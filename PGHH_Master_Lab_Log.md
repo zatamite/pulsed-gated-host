@@ -694,3 +694,78 @@ Because biological *Drosophila* `APL` is a **graded non-spiking GABAergic neuron
 2. **`H1_inphase_vs_antiphase` (Falsified Gamma Phase Selectivity):** `H1_pulsed_antiphase` (`VisP1 +0.265`, `VisP3 +0.291`, `Comp Rev +0.265`) actually **beat** `H1_pulsed_inphase` (`VisP1 +0.225`, `VisP3 +0.227`, `Comp Rev +0.209`; `ΔVisAcq = -0.040`, `ΔVisRev = -0.064`). **Exact biophysical mechanism:** concentrating visual spikes into `266.6 Hz` trough bursts (`~3.3×` stronger instantaneous coincidence drive inside the `W_osc = 0` gaps) recruited *more* visual KCs whose `tau_e = 80 ms` eligibility trace carried straight across the `~15–20 ms` gamma gap into the very next `W_osc = 1` plasticity window! **Takeaway:** Cross-modal binding selectivity is governed by the `tau_e = 80 ms` eligibility window (proven by `H0_async_temporal` failing at `650 ms`), **NOT** by millisecond-level `40 Hz` gamma phase alignment.
 3. **`H0b_local_pe_vs_val_pe` (Rigidity Trap Replicated Cross-Modally):** `H0b_coinc_local_pe` dropped from `Comp Acq +0.183` → `Rev +0.153` (`OlfP3` fell to `+0.078`, `VisP3` to `+0.120`), while `H0b_coinc_val_pe` stayed rock-solid (`Comp Acq +0.225` → `Rev +0.223`, **`ΔCompRev = +0.070`**).
 4. **Bonus Cross-Modal Check (`IncongP1/P3`):** On incongruent cues (`A+V2`, `B+V1`), every coincident keyed arm scored **`-0.074` to `-0.123`** (slight visual dominance because `Light` had a steeper baseline readout shift and `30` VPNs drove more KC→MBON gain than `14–15` ALPNs).
+
+
+
+---
+
+## `v4.0` — Phase 4: `B = 32` Final Falsification & Held-Out Stress Test (Repaired `v783`) — **`ALL GATES PASS` (`H1` vs `H0b` Closed)**
+
+- **Modules & Script:** `src/mb_plasticity.py` (generalized to arbitrary even `batch_size`, backwards-compatible with `B=16`), `experiments/exp04_stress_falsification.py`
+- **Artifacts:** `results/exp04_metrics_v783.json`, `results/exp04_stress_falsification_v783.png`
+- **Timestamp:** `2026-12-26T14:00:10` | **Wall:** `2,856.2 s` (`47.6 min`, `14.2 sim_ms/s`, **`1,299.2` whole-brain fly-seconds**) | **Peak VRAM:** **`633.6 MB` (`0.619 GB`)**
+- **Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU | PyTorch `2.11.0+cu128` | `@torch.no_grad()` strictly enforced
+- **Zero New Patches & Zero Retuning from `v3.0d`:** Exact frozen substrate (`repair_al_nt_signs=True`: `112,609` GABA/Glu edges flipped, `32,756` ALLN `5-HT/DA/OA` edges muted; hemispheric graded non-spiking `APL` `apl_gain=0.002`, `tau_apl=5.0 ms`; `62,261` `kc_to_mbon` plastic edges, `split_max_abs_diff = 6.104e-04 mV`; `KC→KC` untouched at `1.0×`; `eta=4.5e-2`, `tau_e=80.0 ms`, `ITI=500.0 ms`, `active=400.0 ms`, `n_cycles=3`, `d_osc=0.2499`, `eta_pulsed=0.18007`).
+- **Design (`B = 32`):** `4` core arms × **`8` independent flies per arm** (`4` forward Clone-0 + `4` mirror Clone-1, independent per-lane Poisson noise) testing **3 stress tests** on **brand-new held-out glomerulus odors** (100% disjoint from `v3.0/v3.1`'s 9 glomeruli):
+  - `Odor D` (`10` ALPNs): `['VA5', 'DM3', 'VC2']` @ `150 Hz`
+  - `Odor E` (`12` ALPNs): `['VC4', 'DM5', 'VA4']` @ `150 Hz`
+  - `Odor F` (`17` ALPNs): `['VA1v', 'VP1d+VP4', 'DL1']` @ `150 Hz` (distractor wash + `280` `bg_alpn @ 5 Hz`)
+  - Innate `v783` Sugar/Bitter reflex IDs (`verified_ids.json`): `sugar_grn_right = 20`, `bitter_grn = 20`, `mn9_left = [138332]`
+
+### Stage 0 Pre-Flight Audit (Held-Out `Odor D/E/F` `1,000 ms` + `v783` Reflex `1,000 ms`) → **`PASS`**
+- `odor_d`: `135` KCs | `R_pam=6.71 Hz (11/38)`, `R_ppl1=4.30 Hz (11/53)`, `V_pre=-0.201`, `DAN(PAM/PPL1)=0.05/7.31 Hz`
+- `odor_e`: `131` KCs | `R_pam=4.84 Hz (11/38)`, `R_ppl1=3.02 Hz (10/53)`, `V_pre=-0.206`, `DAN(PAM/PPL1)=0.00/2.88 Hz`
+- `odor_f`: `171` KCs | `R_pam=8.89 Hz (11/38)`, `R_ppl1=4.57 Hz (13/53)`, `V_pre=-0.299`, `DAN(PAM/PPL1)=0.00/8.31 Hz`
+- **Pairwise Jaccards (`max = 0.118 <= 0.25`):** `J(D,E)=0.118`, `J(D,F)=0.089`, `J(E,F)=0.102`.
+- **Pre-Plasticity `v783` Innate Reflex:** **`MN9_L Sugar = 67.00 Hz` | `Sugar+Bitter = 0.00 Hz` | `Suppression = 100.00%`**.
+- **Phasic DAN Baselines (`B1/B3/B4/B5`, `D/E/F max + 0.05`):** `d_pam_base=0.0503`, `d_ppl1_base=0.1054`.
+- **Block 2 Un-Baselined Wash (`5,000 ms`, `d_pam_base=0.0, d_ppl1_base=0.0`):** Raw live DAN mean across all 32 lanes = **`PAM = 0.0000 (0.01 Hz)` | `PPL1 = 0.0564 (8.45 Hz)`**.
+
+### 4-Arm (`N = 8` Flies/Arm, Mean ± SD) Summary Table Across 5 Epochs + Final Reflex
+
+| Arm (`N=8`) | P1 Acq | P2 Ret (5s Wash) | P3 Rev 1 | P4 Rev 2 | P5 Rev 3 | Ret% | `B2dL2` | `G_B2` | `\|dF\|P2` | `Drift_P5` | `Max\|w\|` (max) | `TwD1/P2/P5` | `MN9_S` (Hz) | `Supp%` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `frozen_ctrl` | -0.004±0.080 | +0.026±0.058 | -0.008±0.052 | +0.003±0.073 | -0.045±0.051 | 0.0% | 0.0000 | 1.000 | 0.017 | 0.000 | 26.4 | 0.0000/0.0000/0.0000 | 72.0±5.6 | 97.7±1.7 |
+| `keyed_bidir_nogate` | +0.196±0.055 | +0.195±0.035 | +0.213±0.050 | +0.212±0.046 | +0.232±0.076 | 99.3% | **0.1380** | 1.000 | **0.074** | 0.241 | 26.7 | 0.0704/0.0582/0.0621 | 68.3±6.8 | 95.9±2.1 |
+| `keyed_valence_pe` | +0.230±0.070 | +0.194±0.048 | +0.190±0.020 | +0.193±0.037 | +0.227±0.050 | 84.2% | **0.0700** | 0.210 | **0.039** | 0.221 | 27.6 | 0.0688/0.0626/0.0633 | 70.4±4.5 | 99.5±0.7 |
+| `keyed_pulsed_norm` | +0.186±0.032 | +0.212±0.052 | +0.220±0.072 | +0.198±0.081 | +0.251±0.060 | 113.8% | **0.0693** | 0.051 | **0.032** | 0.221 | 28.2 | 0.0696/0.0635/0.0621 | 71.5±7.6 | 98.4±1.5 |
+
+- **Counterbalanced C0 / C1 Means:**
+  - `frozen_ctrl`: `P1=-0.006/-0.002`, `P3=-0.011/-0.005`, `P5=-0.015/-0.074`
+  - `keyed_bidir_nogate`: `P1=+0.170/+0.223`, `P3=+0.225/+0.200`, `P5=+0.282/+0.182`
+  - `keyed_valence_pe`: `P1=+0.191/+0.270`, `P3=+0.198/+0.182`, `P5=+0.265/+0.188`
+  - `keyed_pulsed_norm`: `P1=+0.181/+0.191`, `P3=+0.277/+0.163`, `P5=+0.280/+0.222`
+- **Stage C `MN9_L` Sugar+Bitter Mean ± SD:** `frozen_ctrl = 1.6±1.2 Hz`, `keyed_bidir_nogate = 2.9±1.8 Hz`, `keyed_valence_pe = 0.4±0.5 Hz`, `keyed_pulsed_norm = 1.1±1.0 Hz`.
+- **Zero-Drift & Zero-Saturation Across 4 Consecutive Flips:** `Drift_P1..P5` stayed flat (`keyed_valence_pe: 0.203 → 0.205 → 0.211 → 0.218 → 0.221`; `keyed_pulsed_norm: 0.205 → 0.206 → 0.211 → 0.219 → 0.221`), `max |w| <= 28.2 mV` (cap `< 500 mV`), and `zeroed_frac_p5 = 0.38%` (`keyed_pulsed_norm`).
+
+### Welch Two-Sample `t`-Tests & Cohen's `d` (`N = 8` vs `N = 8`)
+
+#### 1. `keyed_valence_pe` vs `keyed_bidir_nogate` (Un-Baselined 5,000 ms Wash Audit)
+| Metric | `keyed_valence_pe` | `keyed_bidir_nogate` | `Δ` | `t` | `p`-value | Cohen's `d` |
+|---|---:|---:|---:|---:|---:|---:|
+| `p2` (`D/E` Ret) | +0.1938±0.0482 | +0.1951±0.0348 | -0.0013 | -0.06 | `0.9519` | -0.03 |
+| `ret_ratio` (`P2/P1`) | +0.8687±0.1871 | +1.0673±0.3288 | -0.1987 | -1.49 | `0.1653` | -0.74 |
+| **`b2_drift_delta`** | **+0.0700±0.0087** | **+0.1380±0.0245** | **-0.0680** | **-7.39** | **`4.884e-05`** | **-3.69** |
+| **`abs_dval_f_p2`** | **+0.0392±0.0149** | **+0.0739±0.0137** | **-0.0348** | **-4.85** | **`0.0002635`** | **-2.42** |
+
+- **Takeaway:** During the `5,000 ms` un-baselined noisy wash (`8.45 Hz` raw endogenous `PPL1` chatter), `keyed_valence_pe` **cut unnecessary synaptic drift in half** (`0.0700` vs `0.1380`, `p = 4.88e-5, d = -3.69`) and **cut false distractor carving `|dVal_F|_P2` nearly in half** (`0.0392` vs `0.0739`, `p = 2.64e-4, d = -2.42`). Meanwhile, trained `D/E` `P2` scores stayed statistically equivalent (`p = 0.95`) because `Odor F` had low KC overlap (`J = 0.089–0.102`) with `D/E`.
+
+#### 2. `keyed_pulsed_norm` (`H1`) vs `keyed_valence_pe` (`H0b`)
+| Metric | `keyed_pulsed_norm` (`H1`) | `keyed_valence_pe` (`H0b`) | `Δ` | `t` | `p`-value | Cohen's `d` |
+|---|---:|---:|---:|---:|---:|---:|
+| `p1` (Acq) | +0.1861±0.0321 | +0.2303±0.0700 | -0.0442 | -1.62 | `0.1361` | -0.81 |
+| `p2` (Ret) | +0.2118±0.0515 | +0.1938±0.0482 | +0.0180 | +0.72 | `0.4835` | +0.36 |
+| `p3` (Rev 1) | +0.2198±0.0720 | +0.1896±0.0204 | +0.0302 | +1.14 | `0.2865` | +0.57 |
+| `p4` (Rev 2) | +0.1981±0.0805 | +0.1935±0.0366 | +0.0046 | +0.15 | `0.8849` | +0.07 |
+| `p5` (Rev 3) | +0.2513±0.0605 | +0.2265±0.0497 | +0.0248 | +0.89 | `0.3865` | +0.45 |
+| `rev3_minus_rev1` | +0.0315±0.0824 | +0.0369±0.0382 | -0.0054 | -0.17 | `0.8698` | -0.08 |
+| `b2_drift_delta` | +0.0693±0.0088 | +0.0700±0.0087 | -0.0007 | -0.16 | `0.8732` | -0.08 |
+| `drift_p5` | +0.2210±0.0034 | +0.2215±0.0031 | -0.0005 | -0.30 | `0.7687` | -0.15 |
+
+- **Definitive `H1` vs `H0b` Verdict:** **ZERO statistically significant differences across all 8 metrics (all `p > 0.13`)** at tightly matched final drift (`0.2210` vs `0.2215`, `p = 0.77`). Layer 3 nested `6/40 Hz` rhythmic pulsing adds **no measurable advantage** over Layer `0+1+2` unpulsed `keyed_valence_pe`. The small reversal edges seen in `v3.0b/c/d` (`N=2` twins/arm) fell cleanly within `N=8` sampling variance.
+
+### Pre-Registered Gate Summary (`G0..G5`)
+- `G0_stage0`: **`PASS`** | `G1_frozen_ctrl`: **`PASS`**
+- `keyed_bidir_nogate`: `G2_Acq=PASS | G3_Wash=PASS | G4_Rev=PASS | G5_Refl=PASS | ALL=PASS` *(producer note: barely cleared `|dF|_P2 = 0.074 <= 0.08` while incurring `2×` wash drift `0.1380` vs `0.0700`)*
+- `keyed_valence_pe`: `G2_Acq=PASS | G3_Wash=PASS | G4_Rev=PASS | G5_Refl=PASS | ALL=PASS`
+- `keyed_pulsed_norm`: `G2_Acq=PASS | G3_Wash=PASS | G4_Rev=PASS | G5_Refl=PASS | ALL=PASS`

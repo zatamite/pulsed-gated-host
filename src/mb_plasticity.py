@@ -151,7 +151,7 @@ class GradedAPLFeedback:
 
 
 class MBKeyedPlasticity:
-    """Vectorized 8-arm x 2-twin keyed-channel KC->MBON plasticity engine."""
+    """Vectorized keyed-channel KC->MBON plasticity engine (arbitrary even batch_size)."""
 
     def __init__(
         self,
@@ -170,7 +170,8 @@ class MBKeyedPlasticity:
         self.batch_size = plastic_edges.batch_size
         self.device = plastic_edges.weights.device
         self.params = params or MBPlasticityParams()
-        assert self.batch_size == 16, f"MBKeyedPlasticity expects batch_size=16 (8 arms x 2 twins), got {self.batch_size}"
+        B = self.batch_size
+        assert B >= 2 and (B % 2) == 0, f"MBKeyedPlasticity expects an even batch_size >= 2, got {B}"
 
         p = self.params
         self.d_osc = measure_osc_duty_cycle(p.dt, p.theta_hz, p.gamma_hz)
@@ -209,6 +210,7 @@ class MBKeyedPlasticity:
 
         # Determine per-lane policy tags (default = exact v3.0 8-arm x 2-twin layout)
         if lane_policy_override is None:
+            assert B == 16, f"Default lane policies require batch_size=16, got {B}; pass lane_policy_override for B!=16"
             policies = [
                 "frozen", "frozen",
                 "unkeyed_global", "unkeyed_global",
@@ -220,7 +222,7 @@ class MBKeyedPlasticity:
                 "shuffled_locks", "shuffled_locks",
             ]
         else:
-            assert len(lane_policy_override) == 16, f"Expected 16 lane policies, got {len(lane_policy_override)}"
+            assert len(lane_policy_override) == B, f"Expected {B} lane policies, got {len(lane_policy_override)}"
             valid_policies = {
                 "frozen", "unkeyed_global", "keyed_ltd_norm", "keyed_bidir_nogate",
                 "keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm", "shuffled_locks",
@@ -230,10 +232,10 @@ class MBKeyedPlasticity:
             policies = list(lane_policy_override)
         self.lane_policies = policies
 
-        # Assemble [E_mb, 16] lock tensors per lane
+        # Assemble [E_mb, B] lock tensors per lane
         E = self.edges.n_edges
-        self.mask_pam = e_pam_real.unsqueeze(1).expand(E, 16).clone().contiguous()
-        self.mask_ppl1 = e_ppl1_real.unsqueeze(1).expand(E, 16).clone().contiguous()
+        self.mask_pam = e_pam_real.unsqueeze(1).expand(E, B).clone().contiguous()
+        self.mask_ppl1 = e_ppl1_real.unsqueeze(1).expand(E, B).clone().contiguous()
         etas_list: list[float] = []
         beta_list: list[float] = []
         is_glob_list: list[bool] = []
@@ -264,12 +266,12 @@ class MBKeyedPlasticity:
             osc_list.append(pol == "keyed_pulsed_norm")
             shuf_lane_list.append(pol == "shuffled_locks")
 
-        self.etas = torch.tensor(etas_list, dtype=torch.float32, device=self.device).view(1, 16)
-        self.beta_rec = torch.tensor(beta_list, dtype=torch.float32, device=self.device).view(1, 16)
-        self.is_global = torch.tensor(is_glob_list, dtype=torch.bool, device=self.device).view(1, 16)
-        self.use_local_pe = torch.tensor(loc_pe_list, dtype=torch.bool, device=self.device).view(1, 16)
-        self.use_val_pe = torch.tensor(val_pe_list, dtype=torch.bool, device=self.device).view(1, 16)
-        self.use_osc = torch.tensor(osc_list, dtype=torch.bool, device=self.device).view(1, 16)
+        self.etas = torch.tensor(etas_list, dtype=torch.float32, device=self.device).view(1, B)
+        self.beta_rec = torch.tensor(beta_list, dtype=torch.float32, device=self.device).view(1, B)
+        self.is_global = torch.tensor(is_glob_list, dtype=torch.bool, device=self.device).view(1, B)
+        self.use_local_pe = torch.tensor(loc_pe_list, dtype=torch.bool, device=self.device).view(1, B)
+        self.use_val_pe = torch.tensor(val_pe_list, dtype=torch.bool, device=self.device).view(1, B)
+        self.use_osc = torch.tensor(osc_list, dtype=torch.bool, device=self.device).view(1, B)
         self.is_shuf_lane = torch.tensor(shuf_lane_list, dtype=torch.bool, device=self.device)
 
         # Soft upper bound w_max = bound_mult * max(|w_init|, w_syn) [E_mb, 1]
@@ -284,7 +286,7 @@ class MBKeyedPlasticity:
 
         self.pe = SplitPEGate(
             self.n_neurons,
-            16,
+            B,
             params=GateParams(
                 dt=p.dt,
                 tau_fast=p.tau_fast,
@@ -310,9 +312,10 @@ class MBKeyedPlasticity:
     @torch.no_grad()
     def reset_traces(self) -> None:
         """Reset eligibility, DAN, and PE traces between blocks/probes (preserves weights!)."""
-        self.e_kc = torch.zeros((self.n_neurons, 16), dtype=torch.float32, device=self.device)
-        self.r_pam_dan = torch.zeros(16, dtype=torch.float32, device=self.device)
-        self.r_ppl1_dan = torch.zeros(16, dtype=torch.float32, device=self.device)
+        B = self.batch_size
+        self.e_kc = torch.zeros((self.n_neurons, B), dtype=torch.float32, device=self.device)
+        self.r_pam_dan = torch.zeros(B, dtype=torch.float32, device=self.device)
+        self.r_ppl1_dan = torch.zeros(B, dtype=torch.float32, device=self.device)
         self.pe.r_fast.zero_()
         self.pe.r_pred.zero_()
 
@@ -322,9 +325,10 @@ class MBKeyedPlasticity:
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """Execute one zero-backprop keyed-channel KC->MBON plasticity step.
 
-        Returns (g_post_mean_mbon [16], d_pam_eff [16], d_ppl1_eff [16], d_pam_raw [16], d_ppl1_raw [16]).
+        Returns (g_post_mean_mbon [B], d_pam_eff [B], d_ppl1_eff [B], d_pam_raw [B], d_ppl1_raw [B]).
         """
         p = self.params
+        B = self.batch_size
         spk_f = spikes_nb.to(torch.float32)
 
         # 1. Presynaptic KC eligibility trace (configurable tau_e)
@@ -340,7 +344,7 @@ class MBKeyedPlasticity:
         d_pam = ((d_pam_raw - self.d_pam_base) / max(1.0 - self.d_pam_base, 0.1)).clamp(0.0, 1.0)
         d_ppl1 = ((d_ppl1_raw - self.d_ppl1_base) / max(1.0 - self.d_ppl1_base, 0.1)).clamp(0.0, 1.0)
 
-        # 3. Local SplitPE gate across all neurons [N, 16]
+        # 3. Local SplitPE gate across all neurons [N, B]
         g_local = self.pe.step(spikes_nb, t_ms=t_ms)
 
         # 4. Compartment valence-mismatch surprise gate (real MBONs except shuffled_locks lanes)
@@ -359,9 +363,9 @@ class MBKeyedPlasticity:
         g_val_lane = torch.sigmoid(p.k_pe * (surp_val - p.pe_thresh))
         g_val_lane = torch.where(reinf_on, g_val_lane, torch.zeros_like(g_val_lane))
 
-        # Assemble effective postsynaptic gate G_eff [N, 16]
+        # Assemble effective postsynaptic gate G_eff [N, B]
         g_eff = torch.where(self.use_local_pe, g_local, torch.ones_like(g_local))
-        g_val_mat = torch.maximum(g_local, g_val_lane.view(1, 16))
+        g_val_mat = torch.maximum(g_local, g_val_lane.view(1, B))
         g_eff = torch.where(self.use_val_pe, g_val_mat, g_eff)
 
         if oscillatory_window(t_ms, theta_hz=p.theta_hz, gamma_hz=p.gamma_hz) == 0.0:
@@ -375,12 +379,12 @@ class MBKeyedPlasticity:
 
         # 5. Apply plastic weight update only when phasic DAN reinforcement is nonzero
         if bool(((d_pam + d_ppl1) > 1e-6).any().item()):
-            e_edge = self.e_kc.index_select(0, self.edges.pre_idx)     # [E, 16]
-            g_edge = g_eff.index_select(0, self.edges.post_idx)        # [E, 16]
+            e_edge = self.e_kc.index_select(0, self.edges.pre_idx)     # [E, B]
+            g_edge = g_eff.index_select(0, self.edges.post_idx)        # [E, B]
             w_abs = self.edges.weights.abs()
             w_ratio = (w_abs / self._w_max).clamp(0.0, 1.0)
-            dp = d_pam.view(1, 16)
-            dl = d_ppl1.view(1, 16)
+            dp = d_pam.view(1, B)
+            dl = d_ppl1.view(1, B)
 
             # Keyed arms (LTD + optional opposing-valence recovery LTP)
             ltd_drive = dp * self.mask_pam + dl * self.mask_ppl1
@@ -414,9 +418,9 @@ class MBKeyedPlasticity:
         mean_abs_w = w.abs().mean(dim=0)
         zeroed = (w.abs() <= 1e-6).float().mean(dim=0)
 
-        # Twin cosine distance for each of the 8 arms (Clone 0 vs Clone 1)
+        # Twin cosine distance for each (even=Clone 0, odd=Clone 1) pair
         twin_cos: list[float] = []
-        for a in range(8):
+        for a in range(self.batch_size // 2):
             w0, w1 = w[:, 2 * a], w[:, 2 * a + 1]
             denom = (torch.linalg.vector_norm(w0) * torch.linalg.vector_norm(w1)).clamp(min=1e-12)
             cs = float((torch.dot(w0, w1) / denom).clamp(-1.0, 1.0).item())
