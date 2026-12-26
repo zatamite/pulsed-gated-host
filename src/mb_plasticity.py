@@ -71,6 +71,83 @@ def measure_osc_duty_cycle(dt: float = 0.1, theta_hz: float = 6.0, gamma_hz: flo
     return float(on_cnt / max(n_steps, 1))
 
 
+class GradedAPLFeedback:
+    """Hemispheric graded non-spiking GABAergic APL feedback (FlyWire v783).
+
+    Tracks APL_L and APL_R as two INDEPENDENT graded state variables [2, B] using
+    each hemisphere's exact real v783 KC->APL_L/R and APL_L/R->KC synaptic weights.
+    Spiking outgoing edges from APL_L/R must be zeroed in W_csr to avoid double-counting.
+    """
+
+    def __init__(
+        self,
+        n_neurons: int,
+        batch_size: int,
+        apl_left_idx: int,
+        apl_right_idx: int,
+        kc_indices: list[int],
+        pre_arr: np.ndarray,
+        post_arr: np.ndarray,
+        counts_arr: np.ndarray,
+        w_syn: float = 0.275,
+        apl_gain: float = 0.005,
+        tau_apl: float = 5.0,
+        dt: float = 0.1,
+        device: str | torch.device = "cuda",
+    ) -> None:
+        self.n_neurons = int(n_neurons)
+        self.batch_size = int(batch_size)
+        self.apl_left_idx = int(apl_left_idx)
+        self.apl_right_idx = int(apl_right_idx)
+        self.apl_gain = float(apl_gain)
+        self.tau_apl = float(tau_apl)
+        self.dt = float(dt)
+        self.device = torch.device(device)
+
+        kc_mask = np.zeros(n_neurons, dtype=bool)
+        kc_mask[np.array(kc_indices, dtype=np.int32)] = True
+
+        # Separate hemispheric input (KC -> APL_L / APL_R) and output (APL_L / APL_R -> KC)
+        in_mat = np.zeros((2, n_neurons), dtype=np.float32)
+        out_mat = np.zeros((n_neurons, 2), dtype=np.float32)
+        stats: dict[str, Any] = {}
+        for row, (label, aidx) in enumerate([("left", self.apl_left_idx), ("right", self.apl_right_idx)]):
+            m_in = (post_arr == aidx) & kc_mask[pre_arr]
+            m_out = (pre_arr == aidx) & kc_mask[post_arr]
+            np.add.at(in_mat[row], pre_arr[m_in], np.abs(counts_arr[m_in]))
+            # Ensure inhibitory sign from real FlyWire weights (counts_arr is already negative)
+            np.add.at(out_mat[:, row], post_arr[m_out], counts_arr[m_out] * float(w_syn))
+            stats[label] = {
+                "idx": aidx,
+                "n_kc_to_apl_edges": int(m_in.sum()),
+                "sum_kc_to_apl_syn": float(np.abs(counts_arr[m_in]).sum()),
+                "n_apl_to_kc_edges": int(m_out.sum()),
+                "sum_apl_to_kc_syn": float(np.abs(counts_arr[m_out]).sum()),
+            }
+
+        self.in_mat = torch.from_numpy(in_mat).to(device=self.device)     # [2, N]
+        self.out_mat = torch.from_numpy(out_mat).to(device=self.device)   # [N, 2]
+        self._decay = math.exp(-self.dt / self.tau_apl)
+        self._scale = self.apl_gain * self.dt
+        self.hemi_stats = stats
+        self.state = torch.zeros((2, self.batch_size), dtype=torch.float32, device=self.device)
+
+    @torch.no_grad()
+    def reset(self) -> None:
+        self.state.zero_()
+
+    @torch.no_grad()
+    def inject_into_g(self, g_nb: torch.Tensor) -> None:
+        """Add hemispheric graded GABAergic conductance into sim.g [N, B]."""
+        g_nb.add_(self.out_mat @ self.state)
+
+    @torch.no_grad()
+    def update(self, spikes_nb: torch.Tensor) -> None:
+        """Update independent APL_L (row 0) and APL_R (row 1) graded activities."""
+        kc_drive = self.in_mat @ spikes_nb.to(torch.float32)  # [2, B]
+        self.state.mul_(self._decay).add_(kc_drive, alpha=self._scale)
+
+
 class MBKeyedPlasticity:
     """Vectorized 8-arm x 2-twin keyed-channel KC->MBON plasticity engine."""
 

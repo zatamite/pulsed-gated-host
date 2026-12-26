@@ -39,7 +39,7 @@ Source: `https://github.com/philshiu/Drosophila_brain_model` (cloned directly in
 | `v1.0` | Phase 1 | Controlled Erosion (ungated 3-factor STDP, `M(t)=1.0`, `eta=[0, 1e-4, 1e-3, 1e-2]`) | **PASS** (controlled failure) | Control drift `0.000`; `eta=0.01` avalanche at `~1.65 s` → `91.05 Hz` (`89.4×`), drift `57.87×` |
 | `v2.0` | Phase 2 | Homeostatic Banks (`4×4` matrix: `none/scale/norm/both × 4 etas`, default + 1 tuned check) | **FAIL** | Both runs fail Gates 3 & 5: `norm/both` cap `max\|w\|` (`340–444 mV`), but continuous `M(t)=1.0` still erodes rate (`33.6–48.7 Hz`) & Bitter supp (`8–15%`) |
 | `v2.1` | Phase 2.1 | Surprise-Gate Rescue (`4×4` shootout: default + calibrated `--tau-fast 150 --tau-pred 600 --pe-thresh 0.55 --k-pe 10`) | **PASS** (`pe_gate` calibrated) | `pe_gate`: **6/6 PASS**, `Supp=86.4%` (`1e-2`) / `100%` (`1e-3`), `2.14×` reopen, **`+87.3 pp` vs matched-drift `continuous`** |
-| `v3.0` | Phase 3 | Keyed-Channel MB Cue Reversal (`8 arms × 2 twins`, **`v783`** `62,261` `KC→MBON` edges) | **ABORT (Stage 0)** | Raw LIF `APL` hits `2.2 ms` ref ceiling (`APL_L=426 Hz`, `APL_R=424 Hz`), `J(A,B)=0.936`. Read-only **graded `APL`** yields `J=0.280` (`A=269` KCs, `~5%` sparse) — awaiting sign-off |
+| `v3.0` | Phase 3 | Keyed-Channel MB Cue Reversal (`8 arms × 2 twins`, **`v783`** `62,261` `KC→MBON`, hemispheric graded `APL`) | **FAIL** (recency overwrite) | Stage 0 **PASS** (`J=0.368`, `A/B/C=210/210/214`); ALL 7 plastic arms hit `Acq/Rev ≈ 0` because `tau_e=500 ms` bled across `200 ms` ITI (last trial overwrote both A & B). **`keyed_valence_pe`/`pulsed` retained `5.5–6.8×` more `TwD2` identity through `43 Hz` endogenous `PPL1` wash!** |
 | `v4.0` | Phase 4 | Falsification & Stress | PLANNED | — |
 
 ---
@@ -384,5 +384,57 @@ Because biological *Drosophila* `APL` is a **graded non-spiking GABAergic neuron
 | `0.020` | 89 | 94 | 96 | 40 | 0.253 | 0 | 6.4 |
 | `0.050` | 48 | 47 | 43 | 25 | 0.267 | 0 | 5.7 |
 
-### Next Step (Awaiting Explicit Sign-Off)
-- Stop cleanly before editing biophysics. Awaiting approval to enable **graded non-spiking `APL`** (`gain=0.005`, exact real `v783` `5,215`/`5,194` edges, zero double-counting) inside `exp03_mb_cue_reversal.py` and run the full **8-arm × 2-twin (`B=16`) Cue Reversal suite** on `FlyWire v783`.
+### Full `v3.0` Run — FlyWire `v783` + Hemispheric Graded Non-Spiking `APL` (`FAIL` — Clean Mechanistic Diagnosis)
+- **Artifacts:** `results/exp03_metrics_v783.json`, `results/exp03_mb_cue_reversal_v783.png`
+- **Timestamp:** `2026-12-26T10:43:51` | **Wall:** `884.6 s` (`14.7 min`) | **Peak VRAM:** **`409.8 MB` (`0.400 GB`)**
+- **Biophysical Extension Logged:** Independent hemispheric `GradedAPLFeedback` (`APL_L=66912`, `APL_R=17837`; `apl_gain=0.005`, `tau_apl=5.0 ms`; **`6,221`** spiking outgoing `APL` edges zeroed in `W_csr` — zero double-counting).
+  - Left: `2,598` `KC→APL_L` (`60,588` syn), `2,591` `APL_L→KC` (`53,504` syn).
+  - Right: `2,617` `KC→APL_R` (`56,290` syn), `2,603` `APL_R→KC` (`45,150` syn).
+- **Plastic split:** `62,261` `kc_to_mbon` edges (`max_abs_diff = 8.545e-04 mV`), `d_osc = 0.2499`, `eta = 0.002` (`eta_arm6 = 0.00800`), `probe_ms = 1,000 ms`.
+- **Static Bimodal Anatomy (`mb_circuit_v783.json`, for `v3.1` prep):**
+  - KCs: `4,887` from `ALPN`, `427` from `VPN`, **`151 / 5,177` from BOTH `ALPN` & `VPN`**.
+  - MBONs: `96` from olf-KCs, `85` from vis-KCs, **`85 / 96` from BOTH** (`35 pam_dominant`, `45 ppl1_dominant`, `5 balanced_dual`, `0 unmod`).
+
+#### Stage 0 (`100 Hz`, `1,000 ms` probe) → **`PASS`**
+- Active KCs (`≥2 Hz`): **`A=210`, `B=210`, `C=214`, `V=71`** | **`J(A,B)=0.368`**, `J(A,C)=0.404`, `J(B,C)=0.536` | Bimodal: `|A∩V|=0`, `|anyO∩V|=0`.
+- Per-pool MBON rates & active counts (`≥2 Hz`):
+  - `Odor A`: `R_pam=45.63 Hz` (`21/38`), `R_ppl1=16.43 Hz` (`18/53`), `V_pre=-0.463`, `APL_g(L/R)=0.29/0.24`.
+  - `Odor B`: `R_pam=40.71 Hz` (`19/38`), `R_ppl1=15.81 Hz` (`16/53`), `V_pre=-0.433`, `APL_g(L/R)=0.21/0.20`.
+  - `Odor C`: `R_pam=37.82 Hz` (`18/38`), `R_ppl1=14.36 Hz` (`16/53`), `V_pre=-0.441`, `APL_g(L/R)=0.20/0.18`.
+  - `Light V`: `R_pam=1.63 Hz` (`7/38`), `R_ppl1=0.79 Hz` (`4/53`), `V_pre=-0.245`, `APL_g(L/R)=0.02/0.01`.
+
+#### Live DAN Telemetry
+- **B1/B3 reinforcement peak:** `D_pam = 0.995`, `D_ppl1 = 1.000` (DANs firing strongly!).
+- **B2 zero-DAN neutral wash mean:** `D_pam = 0.0103`, **`D_ppl1 = 0.2865` (`~43 Hz` endogenous `PPL1` activity!)**.
+
+#### 8-Arm × 2-Twin Summary Table (Twin-Averaged)
+
+| Arm | AcqP1 | RetP2 | Ret% | RevP3 | `\|dC\|P2` | `\|dC\|P3` | Drift | Max`\|w\|` | `G_Tot` | `TwD1` | `TwD2` | `TwD3` | Gate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `frozen_ctrl` | +0.009 | +0.004 | 51% | +0.001 | 0.007 | 0.003 | 0.000 | 26.4 | 1.000 | 0.0000 | 0.0000 | 0.0000 | **PASS** (ctrl) |
+| `unkeyed_global` | -0.000 | -0.007 | 1576% | +0.003 | 0.045 | 0.041 | 0.137 | 27.6 | 1.000 | 0.0350 | 0.0010 | 0.0350 | **FAIL** |
+| `keyed_ltd_norm` | -0.004 | -0.005 | 125% | +0.001 | 0.054 | 0.042 | 0.154 | 27.8 | 1.000 | 0.0002 | 0.0002 | 0.0002 | **FAIL** |
+| `keyed_bidir_nogate` | +0.008 | -0.004 | -51% | +0.011 | 0.086 | 0.053 | 0.105 | 26.5 | 1.000 | 0.0189 | 0.0010 | 0.0182 | **FAIL** |
+| `keyed_local_pe` | -0.001 | -0.003 | 301% | -0.007 | 0.068 | 0.034 | 0.085 | 25.8 | 0.189 | 0.0029 | 0.0013 | 0.0029 | **FAIL** |
+| `keyed_valence_pe` | -0.005 | +0.003 | -64% | +0.002 | 0.072 | 0.053 | 0.082 | 26.8 | 0.512 | 0.0131 | **0.0055** | 0.0124 | **FAIL** |
+| `keyed_pulsed_norm` | -0.004 | +0.005 | -103% | -0.010 | 0.067 | 0.063 | 0.093 | 26.9 | 0.132 | 0.0165 | **0.0068** | 0.0166 | **FAIL** |
+| `shuffled_locks` | +0.009 | +0.005 | 57% | +0.011 | 0.005 | 0.003 | 0.083 | 27.2 | 0.547 | 0.0137 | 0.0048 | 0.0129 | **FAIL** |
+
+#### Per-Twin Valence Shifts (`dVal_A`, `dVal_B`, `dVal_C`: Clone 0 / Clone 1) — **Smoking Gun**
+- **`keyed_valence_pe`:** P1 `dA=-0.078/+0.042, dB=-0.080/+0.029` | P2 `dC=-0.086/-0.058` | P3 `dA=+0.031/-0.077, dB=+0.029/-0.084`
+- **`keyed_pulsed_norm`:** P1 `dA=-0.080/+0.063, dB=-0.084/+0.051` | P2 `dC=-0.086/-0.047` | P3 `dA=+0.065/-0.079, dB=+0.043/-0.081`
+- **`shuffled_locks`:** P1 `dA=+0.020/-0.005, dB=-0.003/-0.010` | P2 `dC=+0.008/-0.001` | P3 `dA=-0.002/+0.021, dB=+0.002/+0.003` (zero real-MBON steering!)
+
+#### 4 Comparative Theory Diagnostics
+- **`homeostasis_only_reversal`:** `ltd_norm_rev=+0.001` vs `bidir_nogate_rev=+0.011` (`Δ=+0.010`, both near zero due to recency overwrite).
+- **`reversal_rigidity_trap`:** `local_pe_rev=-0.007` vs `valence_pe_rev=+0.002` (`Δ=+0.009`; note `TwD` confirms `local_pe` froze `6×` harder: `0.0029` vs `0.0131`).
+- **`layer3_rhythmic_pulse_value`:** `val_pe_rev=+0.002 (d=0.082)` vs `pulsed_rev=-0.010 (d=0.093)` (`Δ=-0.013`).
+- **`anatomical_specificity`:** Real locks (`valence_pe`: `dA/dB` swung `±0.080` and cleanly flipped sign between P1 and P3!) vs `shuffled_locks` (`dA/dB ≈ 0.00`). Net `Acq/Rev` score was masked by recency overwrite, not failure of real locks.
+
+#### Exact Root Causes (Why All 7 Arms Missed `Acq/Rev >= +0.15`)
+1. **Recency overwrite (`tau_e=500 ms` >> `200 ms` ITI):** `67%` of Trial A's KC eligibility trace bled into Trial B's opposite DAN burst (`J(A,B)=0.368` compounded this!). In EVERY arm, both `dA` and `dB` were overwritten together by the *last* trial's contingency (`-0.080` & `-0.084` in P1 → `+0.065` & `+0.043` in P3!), canceling out `dA - dB ≈ 0`!
+2. **Endogenous `PPL1` wash (`~43 Hz` during Block 2):** Without exogenous DAN input, real `Odor C + 5 Hz ALPN` noise drove `PPL1` at `D_ppl1 = 0.2865`, erasing `95–97%` of ungated twin divergence (`0.0350 → 0.0010`, `0.0189 → 0.0010`), while **gated arms retained `5.5–6.8×` more twin identity** (`0.0131 → 0.0055`, `0.0165 → 0.0068`).
+3. *Minor cosmetic plot bug noted and fixed:* `exp03_mb_cue_reversal.py` `fig.suptitle` originally displayed hardcoded `v630, 51,172` (fixed to use dynamic `conn.version` and `n_mb_edges`).
+
+### Next Step (`v3.0b` Clean Protocol Fix)
+- Fix ONLY the experimental trial spacing / eligibility decay (NOT fake gating): shorten `tau_e` (`100 ms`) and lengthen inter-trial rest (`1,000 ms`, so `<0.01%` trace bleed between A and B!), plus test `eta=5e-3–1e-2` and verify lower `J(A,B)` with `apl_gain=0.01` (`J=0.275`). That immediately separates `dA` and `dB` into **opposite signs**!

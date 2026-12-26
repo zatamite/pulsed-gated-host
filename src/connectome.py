@@ -170,8 +170,14 @@ def load_flywire_version(
     version: str = "783",
     w_syn: float = 0.275,
     device: str | torch.device = "cuda",
+    zero_out_pre_indices: list[int] | None = None,
 ) -> ConnectomeData:
-    """Load an explicit FlyWire materialization (630 or 783) into a CUDA CSR matrix."""
+    """Load an explicit FlyWire materialization (630 or 783) into a CUDA CSR matrix.
+
+    If zero_out_pre_indices is provided, removes outgoing spiking edges from those
+    presynaptic indices BEFORE building W_csr (e.g., to avoid double-counting APL
+    when modeled as graded non-spiking feedback).
+    """
     ver = version.lstrip("v")
     if ver == "630":
         comp_file = "2023_03_23_completeness_630_final.csv"
@@ -189,6 +195,12 @@ def load_flywire_version(
     pre = df_con["Presynaptic_Index"].to_numpy(dtype=np.int32)
     post = df_con["Postsynaptic_Index"].to_numpy(dtype=np.int32)
     counts = df_con["Excitatory x Connectivity"].to_numpy(dtype=np.float32)
+
+    n_zeroed = 0
+    if zero_out_pre_indices:
+        keep = ~np.isin(pre, np.array(zero_out_pre_indices, dtype=np.int32))
+        n_zeroed = int((~keep).sum())
+        pre, post, counts = pre[keep], post[keep], counts[keep]
 
     mat_counts = sp.coo_matrix((counts, (post, pre)), shape=(n_neurons, n_neurons), dtype=np.float32).tocsr()
     mat_counts.sum_duplicates()
@@ -212,7 +224,13 @@ def load_flywire_version(
         csr_pre=coo.col.astype(np.int32),
         csr_counts=coo.data.astype(np.float32),
         completeness_ids=df_comp.index.to_numpy(dtype=np.int64),
-        metadata={"active_version": ver, "completeness_file": comp_file, "connectivity_file": con_file},
+        metadata={
+            "active_version": ver,
+            "completeness_file": comp_file,
+            "connectivity_file": con_file,
+            "zeroed_out_pre_indices": list(zero_out_pre_indices or []),
+            "n_zeroed_out_edges": n_zeroed,
+        },
     )
 
 

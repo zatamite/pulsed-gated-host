@@ -360,6 +360,46 @@ def main() -> None:
     print("  Top PAM-dominant MBONs :", [(m["cell_type"] or m["hemibrain_type"] or str(m["idx"]), m["side"], int(m["pam_syn"]), int(m["ppl1_syn"])) for m in top_pam])
     print("  Top PPL1-dominant MBONs:", [(m["cell_type"] or m["hemibrain_type"] or str(m["idx"]), m["side"], int(m["pam_syn"]), int(m["ppl1_syn"])) for m in top_ppl1])
 
+    # Static bimodal anatomy counts (zero simulation time, for v3.1 prep)
+    alpn_kc_mask = node_masks["olfactory_pn"][pre_arr] & node_masks["kenyon_cell"][post_arr]
+    vpn_kc_mask = node_masks["visual_projection"][pre_arr] & node_masks["kenyon_cell"][post_arr]
+    kcs_from_alpn = set(int(x) for x in np.unique(post_arr[alpn_kc_mask]).tolist())
+    kcs_from_vpn = set(int(x) for x in np.unique(post_arr[vpn_kc_mask]).tolist())
+    kcs_both = sorted(kcs_from_alpn & kcs_from_vpn)
+
+    kc_olf_mask = np.zeros(n_neurons, dtype=bool)
+    kc_vis_mask = np.zeros(n_neurons, dtype=bool)
+    if kcs_from_alpn:
+        kc_olf_mask[np.array(sorted(kcs_from_alpn), dtype=np.int32)] = True
+    if kcs_from_vpn:
+        kc_vis_mask[np.array(sorted(kcs_from_vpn), dtype=np.int32)] = True
+
+    mbons_from_olf_kc = set(int(x) for x in np.unique(post_arr[kc_olf_mask[pre_arr] & node_masks["mbon"][post_arr]]).tolist())
+    mbons_from_vis_kc = set(int(x) for x in np.unique(post_arr[kc_vis_mask[pre_arr] & node_masks["mbon"][post_arr]]).tolist())
+    mbons_both = sorted(mbons_from_olf_kc & mbons_from_vis_kc)
+    mbons_both_set = set(mbons_both)
+    mbons_both_by_class = {
+        cls: sum(1 for i in idxs if i in mbons_both_set)
+        for cls, idxs in mbon_lock["indices_by_class"].items()
+    }
+    static_bimodal_anatomy = {
+        "n_kcs_total": len(groups_out["kenyon_cell"]["indices"]),
+        "n_kcs_from_alpn": len(kcs_from_alpn),
+        "n_kcs_from_vpn": len(kcs_from_vpn),
+        "n_kcs_from_both_alpn_and_vpn": len(kcs_both),
+        "kcs_from_both_indices": kcs_both,
+        "n_mbons_total": len(groups_out["mbon"]["indices"]),
+        "n_mbons_from_olf_kcs": len(mbons_from_olf_kc),
+        "n_mbons_from_vis_kcs": len(mbons_from_vis_kc),
+        "n_mbons_from_both_olf_and_vis_kcs": len(mbons_both),
+        "mbons_from_both_by_compartment": mbons_both_by_class,
+        "mbons_from_both_indices": mbons_both,
+    }
+    print(f"\n=== Static Bimodal Anatomy (v{ver}, for v3.1 prep) ===")
+    print(f"  - KCs from ALPN={len(kcs_from_alpn):,}, VPN={len(kcs_from_vpn):,}, BOTH={len(kcs_both):,} / {len(groups_out['kenyon_cell']['indices']):,}")
+    print(f"  - MBONs from olf-KCs={len(mbons_from_olf_kc)}, vis-KCs={len(mbons_from_vis_kc)}, BOTH={len(mbons_both)} / {len(groups_out['mbon']['indices'])} "
+          f"(by lock: {mbons_both_by_class})")
+
     out_path = data_dir / f"mb_circuit_v{ver}.json"
     payload = {
         "materialization": f"v{ver}",
@@ -377,6 +417,7 @@ def main() -> None:
             "alpn_to_kc": alpn_to_kc_aff,
         },
         "mbon_compartment_lock": mbon_lock,
+        "static_bimodal_anatomy": static_bimodal_anatomy,
     }
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"\n[OK] Saved verified MB circuit map: {out_path}")

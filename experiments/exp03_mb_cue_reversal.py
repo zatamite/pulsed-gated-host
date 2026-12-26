@@ -37,7 +37,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from src.connectome import load_flywire_connectome, load_flywire_version, split_connectome, verify_split_equivalence
 from src.homeostasis import HomeostasisParams, HomeostaticBank
-from src.mb_plasticity import ARM_NAMES, MBKeyedPlasticity, MBPlasticityParams
+from src.mb_plasticity import ARM_NAMES, GradedAPLFeedback, MBKeyedPlasticity, MBPlasticityParams
 from src.neurons import LIFParams, LIFSimulator
 
 
@@ -51,6 +51,9 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--beta-rec", type=float, default=0.6, help="Opposing-valence recovery ratio")
     ap.add_argument("--bound-mult", type=float, default=2.5, help="Soft upper bound multiplier")
     ap.add_argument("--alpha-norm", type=float, default=0.5, help="Per-MBON norm homeo alpha")
+    ap.add_argument("--apl-gain", type=float, default=0.005, help="Graded non-spiking APL gain (0 disables)")
+    ap.add_argument("--tau-apl", type=float, default=5.0, help="Graded APL decay time constant (ms)")
+    ap.add_argument("--probe-ms", type=float, default=1000.0, help="Frozen probe duration per cue (ms)")
     ap.add_argument("--dan-hz", type=float, default=150.0, help="Reinforcement DAN Poisson rate (Hz)")
     ap.add_argument("--wash-noise-hz", type=float, default=5.0, help="Background ALPN noise during B2 wash (Hz)")
     ap.add_argument("--tau-fast", type=float, default=150.0, help="SplitPE tau_fast (ms)")
@@ -97,8 +100,10 @@ def run_stage0_audit(
     device: torch.device,
     seed: int,
     apl_by_side: dict[str, dict[str, Any]] | None = None,
+    apl_fb: GradedAPLFeedback | None = None,
+    probe_ms: float = 1000.0,
 ) -> tuple[dict[str, Any], float, bool]:
-    """Frozen sensory separability & bimodal KC overlap audit (500 ms per cue, B=4)."""
+    """Frozen sensory separability & bimodal KC overlap audit (probe_ms per cue, B=4)."""
     cue_names = ["odor_a", "odor_b", "odor_c", "light_v"]
     all_poi = sorted(set(i for name in cue_names for i in ensembles[name]))
     pos_map = {i: p for p, i in enumerate(all_poi)}
@@ -111,12 +116,13 @@ def run_stage0_audit(
     tested: list[dict[str, Any]] = []
     chosen_hz = 100.0
     chosen_report: dict[str, Any] | None = None
-    probe_ms = 500.0
     n_steps = int(round(probe_ms / params.dt))
     t_sec = probe_ms / 1000.0
 
     for hz in (100.0, 150.0, 200.0):
         sim = LIFSimulator(n_neurons=n_neurons, batch_size=4, W_csr=W_csr, params=params, device=device, seed=seed)
+        if apl_fb is not None:
+            apl_fb.reset()
         rates = torch.zeros((len(all_poi), 4), dtype=torch.float32, device=device)
         for lane, cname in enumerate(cue_names):
             for idx in ensembles[cname]:
@@ -124,39 +130,55 @@ def run_stage0_audit(
         p_idx, p_probs = sim.configure_poisson_inputs(all_poi, rates, zero_refractory_on_active=True)
 
         kc_spk = torch.zeros((len(kc_idx), 4), dtype=torch.float32, device=device)
-        pam_spk = torch.zeros(4, dtype=torch.float32, device=device)
-        ppl1_spk = torch.zeros(4, dtype=torch.float32, device=device)
+        pam_spk = torch.zeros((len(pam_dom_idx), 4), dtype=torch.float32, device=device)
+        ppl1_spk = torch.zeros((len(ppl1_dom_idx), 4), dtype=torch.float32, device=device)
         apl_l_spk = torch.zeros(4, dtype=torch.float32, device=device)
         apl_r_spk = torch.zeros(4, dtype=torch.float32, device=device)
+        apl_g_sum = torch.zeros((2, 4), dtype=torch.float32, device=device)
         for _ in range(n_steps):
+            if apl_fb is not None:
+                apl_fb.inject_into_g(sim.g)
             spk = sim.step(p_idx, p_probs)
+            if apl_fb is not None:
+                apl_fb.update(spk)
+                apl_g_sum.add_(apl_fb.state)
             kc_spk.add_(spk.index_select(0, kc_t).to(torch.float32))
-            pam_spk.add_(spk.index_select(0, pam_t).sum(dim=0).to(torch.float32))
-            ppl1_spk.add_(spk.index_select(0, ppl1_t).sum(dim=0).to(torch.float32))
+            pam_spk.add_(spk.index_select(0, pam_t).to(torch.float32))
+            ppl1_spk.add_(spk.index_select(0, ppl1_t).to(torch.float32))
             if apl_l_idx is not None:
                 apl_l_spk.add_(spk[apl_l_idx].to(torch.float32))
             if apl_r_idx is not None:
                 apl_r_spk.add_(spk[apl_r_idx].to(torch.float32))
 
         kc_rates = (kc_spk / t_sec).cpu().numpy()
+        pam_rates = (pam_spk / t_sec).cpu().numpy()
+        ppl1_rates = (ppl1_spk / t_sec).cpu().numpy()
         active_sets: dict[str, set[int]] = {}
         active_counts: dict[str, int] = {}
         r_pam: dict[str, float] = {}
         r_ppl1: dict[str, float] = {}
+        act_pam_mbons: dict[str, int] = {}
+        act_ppl1_mbons: dict[str, int] = {}
         v_pre: dict[str, float] = {}
         apl_l_hz: dict[str, float] = {}
         apl_r_hz: dict[str, float] = {}
+        apl_l_g: dict[str, float] = {}
+        apl_r_g: dict[str, float] = {}
         for lane, cname in enumerate(cue_names):
             act = set(np.flatnonzero(kc_rates[:, lane] >= 2.0).tolist())
             active_sets[cname] = act
             active_counts[cname] = len(act)
-            rp = float(pam_spk[lane].item() / (len(pam_dom_idx) * t_sec))
-            rl = float(ppl1_spk[lane].item() / (len(ppl1_dom_idx) * t_sec))
+            rp = float(pam_rates[:, lane].mean())
+            rl = float(ppl1_rates[:, lane].mean())
             r_pam[cname] = rp
             r_ppl1[cname] = rl
+            act_pam_mbons[cname] = int((pam_rates[:, lane] >= 2.0).sum())
+            act_ppl1_mbons[cname] = int((ppl1_rates[:, lane] >= 2.0).sum())
             v_pre[cname] = float((rl - rp) / (rl + rp + 1.0))
             apl_l_hz[cname] = float(apl_l_spk[lane].item() / t_sec) if apl_l_idx is not None else 0.0
             apl_r_hz[cname] = float(apl_r_spk[lane].item() / t_sec) if apl_r_idx is not None else 0.0
+            apl_l_g[cname] = float(apl_g_sum[0, lane].item() / n_steps) if apl_fb is not None else 0.0
+            apl_r_g[cname] = float(apl_g_sum[1, lane].item() / n_steps) if apl_fb is not None else 0.0
 
         def _jacc(s1: set[int], s2: set[int]) -> float:
             u = len(s1 | s2)
@@ -165,6 +187,7 @@ def run_stage0_audit(
         any_odor = active_sets["odor_a"] | active_sets["odor_b"] | active_sets["odor_c"]
         rep = {
             "drive_hz": float(hz),
+            "probe_ms": float(probe_ms),
             "active_kc_counts": active_counts,
             "mean_odor_active_kc": float(np.mean([active_counts["odor_a"], active_counts["odor_b"], active_counts["odor_c"]])),
             "jaccard_ab": _jacc(active_sets["odor_a"], active_sets["odor_b"]),
@@ -174,19 +197,26 @@ def run_stage0_audit(
             "bimodal_overlap_any_odor_v": int(len(any_odor & active_sets["light_v"])),
             "r_pam_dom_hz": r_pam,
             "r_ppl1_dom_hz": r_ppl1,
+            "active_pam_dom_mbons_ge2hz": act_pam_mbons,
+            "active_ppl1_dom_mbons_ge2hz": act_ppl1_mbons,
             "apl_left_hz": apl_l_hz,
             "apl_right_hz": apl_r_hz,
+            "apl_left_graded_mean": apl_l_g,
+            "apl_right_graded_mean": apl_r_g,
             "v_pre": v_pre,
         }
         tested.append(rep)
         print(
             f"  [Stage 0 @ {hz:5.0f} Hz] active KC: A={active_counts['odor_a']}, B={active_counts['odor_b']}, "
             f"C={active_counts['odor_c']}, V={active_counts['light_v']} | J(A,B)={rep['jaccard_ab']:.3f}, "
-            f"|A∩V|={rep['bimodal_overlap_a_v']}, |anyO∩V|={rep['bimodal_overlap_any_odor_v']} | "
-            f"R_pam(A)={r_pam['odor_a']:.2f} Hz, R_ppl1(A)={r_ppl1['odor_a']:.2f} Hz | "
-            f"APL_L(A/V)={apl_l_hz['odor_a']:.1f}/{apl_l_hz['light_v']:.1f} Hz, "
-            f"APL_R(A/V)={apl_r_hz['odor_a']:.1f}/{apl_r_hz['light_v']:.1f} Hz"
+            f"|A∩V|={rep['bimodal_overlap_a_v']}, |anyO∩V|={rep['bimodal_overlap_any_odor_v']}"
         )
+        for cn in cue_names:
+            print(
+                f"      {cn:7s}: R_pam={r_pam[cn]:5.2f} Hz ({act_pam_mbons[cn]:2d}/{len(pam_dom_idx)}>=2Hz) | "
+                f"R_ppl1={r_ppl1[cn]:5.2f} Hz ({act_ppl1_mbons[cn]:2d}/{len(ppl1_dom_idx)}>=2Hz) | "
+                f"V_pre={v_pre[cn]:+.3f} | APL_g(L/R)={apl_l_g[cn]:.2f}/{apl_r_g[cn]:.2f}"
+            )
         if rep["mean_odor_active_kc"] >= 50.0 and chosen_report is None:
             chosen_hz = hz
             chosen_report = rep
@@ -224,8 +254,9 @@ def run_frozen_probe(
     probe_ms: float,
     seed: int,
     label: str,
+    apl_fb: GradedAPLFeedback | None = None,
 ) -> dict[str, dict[str, list[float]]]:
-    """Run frozen 3-cue probe (Odor A, B, C; 500 ms each, membrane reset between cues)."""
+    """Run frozen 3-cue probe (Odor A, B, C; probe_ms each, membrane + APL reset between cues)."""
     n_steps = int(round(probe_ms / sim.params.dt))
     t_sec = probe_ms / 1000.0
     n_pam = int(pam_dom_t.numel())
@@ -234,6 +265,8 @@ def run_frozen_probe(
 
     for ci, cname in enumerate(["odor_a", "odor_b", "odor_c"]):
         sim.reset_state()
+        if apl_fb is not None:
+            apl_fb.reset()
         sim.rng.manual_seed(seed + 17 * ci)
         idx_list = ensembles[cname]
         rates = torch.full((len(idx_list), 16), odor_hz, dtype=torch.float32, device=sim.device)
@@ -242,7 +275,11 @@ def run_frozen_probe(
         pam_cnt = torch.zeros(16, dtype=torch.float32, device=sim.device)
         ppl1_cnt = torch.zeros(16, dtype=torch.float32, device=sim.device)
         for _ in range(n_steps):
+            if apl_fb is not None:
+                apl_fb.inject_into_g(sim.g)
             spk = sim.step(p_idx, p_probs)
+            if apl_fb is not None:
+                apl_fb.update(spk)
             pam_cnt.add_(spk.index_select(0, pam_dom_t).sum(dim=0).to(torch.float32))
             ppl1_cnt.add_(spk.index_select(0, ppl1_dom_t).sum(dim=0).to(torch.float32))
 
@@ -274,10 +311,10 @@ def _score_probe(
     return {"dVal_A": dA, "dVal_B": dB, "dVal_C": dC, "score": scores}
 
 
-def make_plot(audit: dict[str, Any], arm_summaries: list[dict[str, Any]], out_path: Path) -> None:
+def make_plot(audit: dict[str, Any], arm_summaries: list[dict[str, Any]], out_path: Path, version_label: str = "flywire_v783", n_mb_edges: int = 0) -> None:
     fig, axes = plt.subplots(2, 2, figsize=(15, 9.5), dpi=140)
     fig.suptitle(
-        "Phase 3.0 (v3.0): Keyed-Channel Mushroom Body Cue Reversal (FlyWire v630, 51,172 KC→MBON edges)",
+        f"Phase 3.0 (v3.0): Keyed-Channel Mushroom Body Cue Reversal ({version_label}, {n_mb_edges:,} KC→MBON edges)",
         fontsize=12.5,
         fontweight="bold",
     )
@@ -371,9 +408,11 @@ def main() -> None:
     data_dir = REPO_ROOT / "data" / "flywire"
     mb_path = data_dir / f"mb_circuit_v{ver}.json"
     mb = json.loads(mb_path.read_text(encoding="utf-8"))
-    conn = load_flywire_version(data_dir, version=ver, w_syn=args.w_syn, device=device)
-    con_path = data_dir / conn.metadata["connectivity_file"]
     apl_by_side = mb.get("apl_by_side", {})
+    use_graded_apl = bool(args.apl_gain > 0.0 and "apl_left" in apl_by_side and "apl_right" in apl_by_side)
+    zero_apl_pre = [apl_by_side["apl_left"]["idx"], apl_by_side["apl_right"]["idx"]] if use_graded_apl else None
+    conn = load_flywire_version(data_dir, version=ver, w_syn=args.w_syn, device=device, zero_out_pre_indices=zero_apl_pre)
+    con_path = data_dir / conn.metadata["connectivity_file"]
 
     # Verified MB groups
     kc_idx = mb["groups"]["kenyon_cell"]["indices"]
@@ -393,25 +432,58 @@ def main() -> None:
     }
     bg_alpn = alpn_ranked[60:]
 
-    # Build exact 51,172-edge KC->MBON plastic mask
+    # Build exact KC->MBON plastic mask
     kc_mask_n = np.zeros(conn.n_neurons, dtype=bool)
     mbon_mask_n = np.zeros(conn.n_neurons, dtype=bool)
     kc_mask_n[np.array(kc_idx, dtype=np.int32)] = True
     mbon_mask_n[np.array(mbon_all_idx, dtype=np.int32)] = True
     plastic_mask = kc_mask_n[conn.csr_pre] & mbon_mask_n[conn.csr_post]
     n_mb_edges = int(plastic_mask.sum())
-    print(f"Plastic KC->MBON edges: {n_mb_edges:,} (expected 51,172) | top PAM DANs: {len(pam_dan_top40)} | PPL1 DANs: {len(ppl1_dan_idx)}")
+    expected_mb = mb["pathways"]["kc_to_mbon"]["n_edges"]
+    print(f"Plastic KC->MBON edges: {n_mb_edges:,} (mb_circuit_v{ver}: {expected_mb:,}) | "
+          f"top PAM DANs: {len(pam_dan_top40)} | PPL1 DANs: {len(ppl1_dan_idx)}")
     print(f"MBON locks: pam_dom={len(pam_dom_idx)}, ppl1_dom={len(ppl1_dom_idx)}, all_mbon={len(mbon_all_idx)}")
+
+    # Optional hemispheric graded non-spiking APL feedback (zero double-counting!)
+    lif_params = LIFParams(w_syn=args.w_syn, t_delay=args.t_delay)
+    apl_fb_s0: GradedAPLFeedback | None = None
+    apl_fb_16: GradedAPLFeedback | None = None
+    bio_ext: dict[str, Any] = {"graded_nonspiking_apl": False}
+    if use_graded_apl:
+        df_con_raw = pd.read_parquet(con_path)
+        pre_r = df_con_raw["Presynaptic_Index"].to_numpy(dtype=np.int32)
+        post_r = df_con_raw["Postsynaptic_Index"].to_numpy(dtype=np.int32)
+        cnt_r = df_con_raw["Excitatory x Connectivity"].to_numpy(dtype=np.float32)
+        apl_fb_s0 = GradedAPLFeedback(
+            conn.n_neurons, 4, apl_by_side["apl_left"]["idx"], apl_by_side["apl_right"]["idx"],
+            kc_idx, pre_r, post_r, cnt_r, w_syn=args.w_syn, apl_gain=args.apl_gain, tau_apl=args.tau_apl, dt=lif_params.dt, device=device,
+        )
+        apl_fb_16 = GradedAPLFeedback(
+            conn.n_neurons, 16, apl_by_side["apl_left"]["idx"], apl_by_side["apl_right"]["idx"],
+            kc_idx, pre_r, post_r, cnt_r, w_syn=args.w_syn, apl_gain=args.apl_gain, tau_apl=args.tau_apl, dt=lif_params.dt, device=device,
+        )
+        bio_ext = {
+            "graded_nonspiking_apl": True,
+            "apl_gain": float(args.apl_gain),
+            "tau_apl_ms": float(args.tau_apl),
+            "hemispheric_independent_states": True,
+            "spiking_apl_outgoing_zeroed_in_w_csr": int(conn.metadata.get("n_zeroed_out_edges", 0)),
+            "apl_hemisphere_stats": apl_fb_16.hemi_stats,
+        }
+        print(f"Biophysical extension: Graded non-spiking APL (gain={args.apl_gain}, tau_apl={args.tau_apl} ms, "
+              f"independent L/R, zeroed {bio_ext['spiking_apl_outgoing_zeroed_in_w_csr']} spiking APL edges in W_csr)")
 
     # =========================================================================
     # STAGE 0 — Pre-Flight Sensory Separability & Bimodal Overlap Audit
     # =========================================================================
-    lif_params = LIFParams(w_syn=args.w_syn, t_delay=args.t_delay)
-    print("\n--- Stage 0: Pre-Flight Sensory Separability & Bimodal Overlap Audit ---")
+    print(f"\n--- Stage 0: Pre-Flight Sensory Separability & Bimodal Overlap Audit ({args.probe_ms:.0f} ms) ---")
     audit, odor_hz, aborted = run_stage0_audit(
         conn.W_csr, conn.n_neurons, ensembles, kc_idx, pam_dom_idx, ppl1_dom_idx, lif_params, device, args.seed,
         apl_by_side=apl_by_side,
+        apl_fb=apl_fb_s0,
+        probe_ms=args.probe_ms,
     )
+    del apl_fb_s0
 
     results_dir = REPO_ROOT / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
@@ -524,6 +596,8 @@ def main() -> None:
     def _run_block(schedule: list[tuple[tuple[torch.Tensor, torch.Tensor], float]], desc: str, is_b2: bool = False) -> None:
         nonlocal gate_cnt, dan_pam_b1_max, dan_ppl1_b1_max, dan_pam_b2_sum, dan_ppl1_b2_sum, b2_steps
         sim.reset_state()
+        if apl_fb_16 is not None:
+            apl_fb_16.reset()
         mb_plast.reset_traces()
         total_s = sum(int(round(ms / lif_params.dt)) for _, ms in schedule)
         step_g = 0
@@ -533,7 +607,11 @@ def main() -> None:
                 for _ in range(n_s):
                     step_g += 1
                     t_ms = step_g * lif_params.dt
+                    if apl_fb_16 is not None:
+                        apl_fb_16.inject_into_g(sim.g)
                     spk = sim.step(pi, pp)
+                    if apl_fb_16 is not None:
+                        apl_fb_16.update(spk)
                     g_m, dp, dl = mb_plast.update(spk, t_ms=t_ms)
                     homeo.apply(step_g)
                     gate_sum.add_(g_m)
@@ -551,20 +629,20 @@ def main() -> None:
     b1_sched = [(p_A_pam, 400.0), (p_rest, 200.0), (p_B_ppl1, 400.0), (p_rest, 200.0)] * 2
     _run_block(b1_sched, "Block 1 Acquisition")
     st_p1 = mb_plast.stats()
-    probe1 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, 500.0, args.seed + 100, "P1")
+    probe1 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, args.probe_ms, args.seed + 100, "P1", apl_fb=apl_fb_16)
     sc1 = _score_probe(probe1, v_pre, reversed_phase=False)
 
     # BLOCK 2 — Neutral Identity-Persistence Wash (2,000 ms)
     _run_block([(p_wash, 2000.0)], "Block 2 Neutral Wash", is_b2=True)
     st_p2 = mb_plast.stats()
-    probe2 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, 500.0, args.seed + 200, "P2")
+    probe2 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, args.probe_ms, args.seed + 200, "P2", apl_fb=apl_fb_16)
     sc2 = _score_probe(probe2, v_pre, reversed_phase=False)
 
     # BLOCK 3 — Cue Reversal (4 x 600 ms = 2,400 ms, flipped contingencies)
     b3_sched = [(p_A_ppl1, 400.0), (p_rest, 200.0), (p_B_pam, 400.0), (p_rest, 200.0)] * 2
     _run_block(b3_sched, "Block 3 Reversal")
     st_p3 = mb_plast.stats()
-    probe3 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, 500.0, args.seed + 300, "P3")
+    probe3 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, args.probe_ms, args.seed + 300, "P3", apl_fb=apl_fb_16)
     sc3 = _score_probe(probe3, v_pre, reversed_phase=True)
 
     if device.type == "cuda":
@@ -693,6 +771,8 @@ def main() -> None:
         "timestamp": datetime.now().isoformat(timespec="seconds"),
         "synthetic": False,
         "connectome_version": conn.version,
+        "biophysical_extension": bio_ext,
+        "static_bimodal_anatomy": {k: v for k, v in mb.get("static_bimodal_anatomy", {}).items() if not k.endswith("_indices")},
         "n_neurons": conn.n_neurons,
         "n_plastic_kc_mbon_edges": n_mb_edges,
         "split_max_abs_diff_mV": max_diff,
@@ -717,7 +797,7 @@ def main() -> None:
         "diagnostics": diagnostics,
     }
     metrics_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    make_plot(audit, arm_summaries, plot_path)
+    make_plot(audit, arm_summaries, plot_path, version_label=conn.version, n_mb_edges=n_mb_edges)
     print(f"\n[OK] Saved metrics: {metrics_path}")
     print(f"[OK] Saved plot:    {plot_path}")
 
