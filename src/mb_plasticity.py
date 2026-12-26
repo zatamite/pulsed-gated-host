@@ -1,0 +1,299 @@
+"""Biologically grounded keyed-channel KC->MBON plasticity for Phase 3.0 (v3.0).
+
+Operates strictly on the verified FlyWire v630 KC->MBON PlasticEdgeSet (51,172 edges)
+under @torch.no_grad() (zero autograd / zero backprop), supporting 8 parallel arms x
+2 counterbalanced twins (batch_size=16):
+
+  - Lanes  0/ 1: frozen_ctrl        (eta = 0)
+  - Lanes  2/ 3: unkeyed_global     (signed M_global = D_pam - D_ppl1 across all 83 MBONs)
+  - Lanes  4/ 5: keyed_ltd_norm     (real PAM/PPL1 locks, LTD + norm only, AlwaysOn)
+  - Lanes  6/ 7: keyed_bidir_nogate (real PAM/PPL1 locks, bidir + norm, AlwaysOn)
+  - Lanes  8/ 9: keyed_local_pe     (real PAM/PPL1 locks, bidir + norm, local SplitPE only)
+  - Lanes 10/11: keyed_valence_pe   (real PAM/PPL1 locks, bidir + norm, local + valence PE)
+  - Lanes 12/13: keyed_pulsed_norm  (real PAM/PPL1 locks, bidir + norm, val PE + 6/40 Hz, eta/d_osc)
+  - Lanes 14/15: shuffled_locks     (permuted 30/48/5 locks, bidir + norm, local + valence PE)
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import torch
+
+from src.connectome import PlasticEdgeSet
+from src.gating import GateParams, SplitPEGate, oscillatory_window
+
+ARM_NAMES = [
+    "frozen_ctrl",
+    "unkeyed_global",
+    "keyed_ltd_norm",
+    "keyed_bidir_nogate",
+    "keyed_local_pe",
+    "keyed_valence_pe",
+    "keyed_pulsed_norm",
+    "shuffled_locks",
+]
+
+
+@dataclass
+class MBPlasticityParams:
+    """Parameters for keyed-channel KC->MBON three-factor plasticity."""
+
+    dt: float = 0.1
+    tau_e: float = 500.0
+    tau_dan: float = 100.0
+    dan_norm_hz: float = 150.0
+    eta: float = 2e-3
+    beta_rec: float = 0.6
+    bound_mult: float = 2.5
+    w_syn: float = 0.275
+    reinf_active_thresh: float = 0.05
+    tau_fast: float = 150.0
+    tau_pred: float = 600.0
+    r_eps: float = 2.0
+    pe_thresh: float = 0.55
+    k_pe: float = 10.0
+    theta_hz: float = 6.0
+    gamma_hz: float = 40.0
+    shuffle_seed: int = 42
+
+
+def measure_osc_duty_cycle(dt: float = 0.1, theta_hz: float = 6.0, gamma_hz: float = 40.0, window_ms: float = 1000.0) -> float:
+    """Measure exact duty cycle of the nested theta/gamma window over window_ms."""
+    n_steps = int(round(window_ms / dt))
+    on_cnt = 0
+    for s in range(n_steps):
+        if oscillatory_window((s + 1) * dt, theta_hz=theta_hz, gamma_hz=gamma_hz) > 0.0:
+            on_cnt += 1
+    return float(on_cnt / max(n_steps, 1))
+
+
+class MBKeyedPlasticity:
+    """Vectorized 8-arm x 2-twin keyed-channel KC->MBON plasticity engine."""
+
+    def __init__(
+        self,
+        plastic_edges: PlasticEdgeSet,
+        n_neurons: int,
+        pam_dan_idx: list[int],
+        ppl1_dan_idx: list[int],
+        mbon_all_idx: list[int],
+        mbon_pam_dom_idx: list[int],
+        mbon_ppl1_dom_idx: list[int],
+        params: MBPlasticityParams | None = None,
+    ) -> None:
+        self.edges = plastic_edges
+        self.n_neurons = int(n_neurons)
+        self.batch_size = plastic_edges.batch_size
+        self.device = plastic_edges.weights.device
+        self.params = params or MBPlasticityParams()
+        assert self.batch_size == 16, f"MBKeyedPlasticity expects batch_size=16 (8 arms x 2 twins), got {self.batch_size}"
+
+        p = self.params
+        self.d_osc = measure_osc_duty_cycle(p.dt, p.theta_hz, p.gamma_hz)
+
+        # Indices for live DAN & real anatomical MBON valence readout
+        self.pam_dan_t = torch.tensor(pam_dan_idx, dtype=torch.int64, device=self.device)
+        self.ppl1_dan_t = torch.tensor(ppl1_dan_idx, dtype=torch.int64, device=self.device)
+        self.mbon_pam_dom_t = torch.tensor(mbon_pam_dom_idx, dtype=torch.int64, device=self.device)
+        self.mbon_ppl1_dom_t = torch.tensor(mbon_ppl1_dom_idx, dtype=torch.int64, device=self.device)
+
+        # Build edge-level compartment lock masks [E_mb] for real and shuffled 30/48/5 MBON maps
+        pam_real_node = torch.zeros(self.n_neurons, dtype=torch.float32, device=self.device)
+        ppl1_real_node = torch.zeros(self.n_neurons, dtype=torch.float32, device=self.device)
+        pam_real_node[self.mbon_pam_dom_t] = 1.0
+        ppl1_real_node[self.mbon_ppl1_dom_t] = 1.0
+
+        # Randomly permute lock identity across the 83 verified MBONs (seed=42) for Arm 7
+        rng = np.random.default_rng(p.shuffle_seed)
+        mbon_arr = np.array(sorted(mbon_all_idx), dtype=np.int64)
+        perm = rng.permutation(mbon_arr)
+        n_pam = len(mbon_pam_dom_idx)
+        n_ppl1 = len(mbon_ppl1_dom_idx)
+        pam_shuf_node = torch.zeros(self.n_neurons, dtype=torch.float32, device=self.device)
+        ppl1_shuf_node = torch.zeros(self.n_neurons, dtype=torch.float32, device=self.device)
+        pam_shuf_node[torch.from_numpy(perm[:n_pam]).to(self.device)] = 1.0
+        ppl1_shuf_node[torch.from_numpy(perm[n_pam : n_pam + n_ppl1]).to(self.device)] = 1.0
+
+        e_pam_real = pam_real_node.index_select(0, self.edges.post_idx)
+        e_ppl1_real = ppl1_real_node.index_select(0, self.edges.post_idx)
+        e_pam_shuf = pam_shuf_node.index_select(0, self.edges.post_idx)
+        e_ppl1_shuf = ppl1_shuf_node.index_select(0, self.edges.post_idx)
+
+        # Assemble [E_mb, 16] lock tensors per lane
+        E = self.edges.n_edges
+        self.mask_pam = e_pam_real.unsqueeze(1).expand(E, 16).clone().contiguous()
+        self.mask_ppl1 = e_ppl1_real.unsqueeze(1).expand(E, 16).clone().contiguous()
+        # Arm 1 (lanes 2/3): unkeyed_global -> handled via global scalar rule
+        self.mask_pam[:, 2:4] = 0.0
+        self.mask_ppl1[:, 2:4] = 0.0
+        # Arm 7 (lanes 14/15): shuffled_locks
+        self.mask_pam[:, 14:16] = e_pam_shuf.unsqueeze(1).expand(E, 2)
+        self.mask_ppl1[:, 14:16] = e_ppl1_shuf.unsqueeze(1).expand(E, 2)
+
+        # Per-lane learning rates, recovery ratios, and gate policy flags [1, 16]
+        etas_list = [p.eta] * 16
+        etas_list[0] = etas_list[1] = 0.0                                       # Arm 0: frozen_ctrl
+        etas_list[12] = etas_list[13] = p.eta / max(self.d_osc, 1e-6)           # Arm 6: duty-cycle normalized
+        self.etas = torch.tensor(etas_list, dtype=torch.float32, device=self.device).view(1, 16)
+
+        beta_list = [p.beta_rec] * 16
+        beta_list[0] = beta_list[1] = 0.0
+        beta_list[2] = beta_list[3] = 0.0                                       # Arm 1: global signed rule
+        beta_list[4] = beta_list[5] = 0.0                                       # Arm 2: LTD + norm only
+        self.beta_rec = torch.tensor(beta_list, dtype=torch.float32, device=self.device).view(1, 16)
+
+        self.is_global = torch.zeros((1, 16), dtype=torch.bool, device=self.device)
+        self.is_global[0, 2:4] = True
+
+        self.use_local_pe = torch.zeros((1, 16), dtype=torch.bool, device=self.device)
+        self.use_local_pe[0, 8:16] = True
+
+        self.use_val_pe = torch.zeros((1, 16), dtype=torch.bool, device=self.device)
+        self.use_val_pe[0, 10:16] = True
+
+        self.use_osc = torch.zeros((1, 16), dtype=torch.bool, device=self.device)
+        self.use_osc[0, 12:14] = True
+
+        # Soft upper bound w_max = bound_mult * max(|w_init|, w_syn) [E_mb, 1]
+        self._sign_col = self.edges.sign.unsqueeze(1)
+        self._w_max = (p.bound_mult * torch.clamp(self.edges.w_init.abs(), min=p.w_syn)).unsqueeze(1).contiguous()
+        self._w_init_norm = torch.linalg.vector_norm(self.edges.w_init).clamp(min=1e-12)
+
+        # Traces & live DAN / PE state
+        self._decay_e = math.exp(-p.dt / p.tau_e)
+        self._decay_dan = math.exp(-p.dt / p.tau_dan)
+        self._alpha_dan = 1000.0 / p.tau_dan
+
+        self.pe = SplitPEGate(
+            self.n_neurons,
+            16,
+            params=GateParams(
+                dt=p.dt,
+                tau_fast=p.tau_fast,
+                tau_pred=p.tau_pred,
+                r_eps=p.r_eps,
+                pe_thresh=p.pe_thresh,
+                k_pe=p.k_pe,
+                theta_hz=p.theta_hz,
+                gamma_hz=p.gamma_hz,
+            ),
+            device=self.device,
+        )
+        self.reset_traces()
+
+    @torch.no_grad()
+    def reset_traces(self) -> None:
+        """Reset eligibility, DAN, and PE traces between blocks/probes (preserves weights!)."""
+        self.e_kc = torch.zeros((self.n_neurons, 16), dtype=torch.float32, device=self.device)
+        self.r_pam_dan = torch.zeros(16, dtype=torch.float32, device=self.device)
+        self.r_ppl1_dan = torch.zeros(16, dtype=torch.float32, device=self.device)
+        self.pe.r_fast.zero_()
+        self.pe.r_pred.zero_()
+
+    @torch.no_grad()
+    def update(self, spikes_nb: torch.Tensor, t_ms: float) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Execute one zero-backprop keyed-channel KC->MBON plasticity step.
+
+        Returns (g_post_mean_mbon [16], d_pam [16], d_ppl1 [16]) for logging.
+        """
+        p = self.params
+        spk_f = spikes_nb.to(torch.float32)
+
+        # 1. Presynaptic KC eligibility trace (tau_e = 500 ms)
+        self.e_kc.mul_(self._decay_e).add_(spk_f)
+
+        # 2. Live real DAN firing-rate traces (tau_dan = 100 ms), normalized to [0, 1]
+        pam_rate_now = spk_f.index_select(0, self.pam_dan_t).mean(dim=0)
+        ppl1_rate_now = spk_f.index_select(0, self.ppl1_dan_t).mean(dim=0)
+        self.r_pam_dan.mul_(self._decay_dan).add_(pam_rate_now, alpha=self._alpha_dan)
+        self.r_ppl1_dan.mul_(self._decay_dan).add_(ppl1_rate_now, alpha=self._alpha_dan)
+        d_pam = (self.r_pam_dan / p.dan_norm_hz).clamp(0.0, 1.0)
+        d_ppl1 = (self.r_ppl1_dan / p.dan_norm_hz).clamp(0.0, 1.0)
+
+        # 3. Local SplitPE gate across all neurons [N, 16]
+        g_local = self.pe.step(spikes_nb, t_ms=t_ms)
+
+        # 4. Compartment valence-mismatch surprise gate (using real anatomical MBONs)
+        r_pam_live = self.pe.r_fast.index_select(0, self.mbon_pam_dom_t).mean(dim=0)
+        r_ppl1_live = self.pe.r_fast.index_select(0, self.mbon_ppl1_dom_t).mean(dim=0)
+        v_live = (r_ppl1_live - r_pam_live) / (r_ppl1_live + r_pam_live + 1.0)
+        reinf_on = (d_pam + d_ppl1) > p.reinf_active_thresh
+        target_sign = torch.where(d_pam >= d_ppl1, torch.ones_like(v_live), -torch.ones_like(v_live))
+        surp_val = (target_sign - torch.tanh(2.0 * v_live)).abs()
+        g_val_lane = torch.sigmoid(p.k_pe * (surp_val - p.pe_thresh))
+        g_val_lane = torch.where(reinf_on, g_val_lane, torch.zeros_like(g_val_lane))
+
+        # Assemble effective postsynaptic gate G_eff [N, 16]
+        g_eff = torch.where(self.use_local_pe, g_local, torch.ones_like(g_local))
+        g_val_mat = torch.maximum(g_local, g_val_lane.view(1, 16))
+        g_eff = torch.where(self.use_val_pe, g_val_mat, g_eff)
+
+        if oscillatory_window(t_ms, theta_hz=p.theta_hz, gamma_hz=p.gamma_hz) == 0.0:
+            g_eff = torch.where(self.use_osc, torch.zeros_like(g_eff), g_eff)
+
+        # Mean effective gate across all 83 real MBONs (for G_tot telemetry)
+        g_mbon_mean = torch.cat([
+            g_eff.index_select(0, self.mbon_pam_dom_t),
+            g_eff.index_select(0, self.mbon_ppl1_dom_t),
+        ], dim=0).mean(dim=0)
+
+        # 5. Apply plastic weight update only when DAN reinforcement is nonzero
+        if bool(((d_pam + d_ppl1) > 1e-6).any().item()):
+            e_edge = self.e_kc.index_select(0, self.edges.pre_idx)     # [E, 16]
+            g_edge = g_eff.index_select(0, self.edges.post_idx)        # [E, 16]
+            w_abs = self.edges.weights.abs()
+            w_ratio = (w_abs / self._w_max).clamp(0.0, 1.0)
+            dp = d_pam.view(1, 16)
+            dl = d_ppl1.view(1, 16)
+
+            # Keyed arms (LTD + optional opposing-valence recovery LTP)
+            ltd_drive = dp * self.mask_pam + dl * self.mask_ppl1
+            rec_drive = dl * self.mask_pam + dp * self.mask_ppl1
+            d_mag_keyed = (
+                -ltd_drive * w_ratio
+                + self.beta_rec * rec_drive * (1.0 - w_ratio)
+            ) * e_edge
+
+            # Arm 1 (unkeyed_global): signed global scalar M_global = D_pam - D_ppl1
+            m_glob = dp - dl
+            d_mag_glob = torch.where(
+                m_glob >= 0.0,
+                m_glob * (1.0 - w_ratio),
+                m_glob * w_ratio,
+            ) * e_edge
+
+            d_mag = torch.where(self.is_global, d_mag_glob, d_mag_keyed)
+            step_scale = self.etas * p.dt * g_edge
+            new_mag = torch.clamp(w_abs + step_scale * d_mag, min=0.0)
+            self.edges.weights.copy_(new_mag * self._sign_col)
+
+        return g_mbon_mean, d_pam, d_ppl1
+
+    @torch.no_grad()
+    def stats(self) -> dict[str, Any]:
+        w = self.edges.weights
+        w_init = self.edges.w_init.unsqueeze(1)
+        rel_drift = torch.linalg.vector_norm(w - w_init, dim=0) / self._w_init_norm
+        max_abs_w = w.abs().amax(dim=0)
+        mean_abs_w = w.abs().mean(dim=0)
+        zeroed = (w.abs() <= 1e-6).float().mean(dim=0)
+
+        # Twin cosine distance for each of the 8 arms (Clone 0 vs Clone 1)
+        twin_cos: list[float] = []
+        for a in range(8):
+            w0, w1 = w[:, 2 * a], w[:, 2 * a + 1]
+            denom = (torch.linalg.vector_norm(w0) * torch.linalg.vector_norm(w1)).clamp(min=1e-12)
+            cs = float((torch.dot(w0, w1) / denom).clamp(-1.0, 1.0).item())
+            twin_cos.append(max(0.0, 1.0 - cs))
+
+        return {
+            "rel_l2_drift": [float(x) for x in rel_drift.cpu().tolist()],
+            "max_abs_w": [float(x) for x in max_abs_w.cpu().tolist()],
+            "mean_abs_w": [float(x) for x in mean_abs_w.cpu().tolist()],
+            "zeroed_frac": [float(x) for x in zeroed.cpu().tolist()],
+            "twin_cos_dist": twin_cos,
+        }

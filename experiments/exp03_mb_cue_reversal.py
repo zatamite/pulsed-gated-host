@@ -1,0 +1,698 @@
+"""Phase 3.0 (v3.0): Keyed-Channel Mushroom Body Cue Reversal & Falsification Suite.
+
+Freezes the entire 14.69M-edge FlyWire v630 connectome EXCEPT the 51,172 verified
+kc_to_mbon edges from data/flywire/mb_circuit_v630.json.
+
+Stage 0: Pre-flight sensory separability & bimodal KC overlap audit (Odor A, B, C, Light V).
+         Aborts cleanly if mean active KCs < 50 or Jaccard(A, B) > 0.70 even at 200 Hz.
+Block 1: Acquisition (2,400 ms; 4 alternating trials of A/B with counterbalanced PAM/PPL1).
+Probe 1: Frozen A/B/C valence probe (3 x 500 ms).
+Block 2: Neutral identity-persistence wash (2,000 ms; Odor C + 5 Hz ALPN noise, zero DAN).
+Probe 2: Frozen A/B/C valence probe (3 x 500 ms) -> Retention Ratio & Odor C anchor drift.
+Block 3: Cue reversal (2,400 ms; 4 alternating trials with flipped PAM/PPL1 contingencies).
+Probe 3: Frozen A/B/C valence probe (3 x 500 ms) -> Reversal Score & final drift.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import torch
+from tqdm import tqdm
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from src.connectome import load_flywire_connectome, split_connectome, verify_split_equivalence
+from src.homeostasis import HomeostasisParams, HomeostaticBank
+from src.mb_plasticity import ARM_NAMES, MBKeyedPlasticity, MBPlasticityParams
+from src.neurons import LIFParams, LIFSimulator
+
+
+def parse_args() -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description="Phase 3.0 (v3.0): Keyed-Channel MB Cue Reversal")
+    ap.add_argument("--device", type=str, default="cuda", help="Torch device")
+    ap.add_argument("--w-syn", type=float, default=0.275, help="Unit synaptic weight (mV)")
+    ap.add_argument("--t-delay", type=float, default=1.8, help="Synaptic delay (ms)")
+    ap.add_argument("--eta", type=float, default=2e-3, help="Primary KC->MBON learning rate")
+    ap.add_argument("--beta-rec", type=float, default=0.6, help="Opposing-valence recovery ratio")
+    ap.add_argument("--bound-mult", type=float, default=2.5, help="Soft upper bound multiplier")
+    ap.add_argument("--alpha-norm", type=float, default=0.5, help="Per-MBON norm homeo alpha")
+    ap.add_argument("--dan-hz", type=float, default=150.0, help="Reinforcement DAN Poisson rate (Hz)")
+    ap.add_argument("--wash-noise-hz", type=float, default=5.0, help="Background ALPN noise during B2 wash (Hz)")
+    ap.add_argument("--tau-fast", type=float, default=150.0, help="SplitPE tau_fast (ms)")
+    ap.add_argument("--tau-pred", type=float, default=600.0, help="SplitPE tau_pred (ms)")
+    ap.add_argument("--pe-thresh", type=float, default=0.55, help="SplitPE surprise threshold")
+    ap.add_argument("--k-pe", type=float, default=10.0, help="SplitPE sharpness")
+    ap.add_argument("--seed", type=int, default=42, help="Random seed")
+    ap.add_argument("--tag", type=str, default="", help="Optional output filename tag")
+    return ap.parse_args()
+
+
+def _select_top_pam_dans(mb_meta: dict[str, Any], con_path: Path, k: int = 40) -> list[int]:
+    """Deterministically select top-K real pam_dan neurons by outgoing MBON+KC synapse count."""
+    pam_set = set(mb_meta["groups"]["pam_dan"]["indices"])
+    target_set = set(mb_meta["groups"]["mbon"]["indices"]) | set(mb_meta["groups"]["kenyon_cell"]["indices"])
+    df_con = pd.read_parquet(con_path)
+    m = df_con["Presynaptic_Index"].isin(pam_set) & df_con["Postsynaptic_Index"].isin(target_set)
+    agg = (
+        df_con.loc[m]
+        .assign(abs_syn=lambda d: d["Excitatory x Connectivity"].abs())
+        .groupby("Presynaptic_Index")["abs_syn"]
+        .sum()
+        .sort_values(ascending=False)
+    )
+    top = [int(i) for i in agg.index[:k].tolist()]
+    if len(top) < k:
+        for idx in sorted(pam_set):
+            if idx not in top:
+                top.append(idx)
+            if len(top) >= k:
+                break
+    return top[:k]
+
+
+@torch.no_grad()
+def run_stage0_audit(
+    W_csr: torch.Tensor,
+    n_neurons: int,
+    ensembles: dict[str, list[int]],
+    kc_idx: list[int],
+    pam_dom_idx: list[int],
+    ppl1_dom_idx: list[int],
+    params: LIFParams,
+    device: torch.device,
+    seed: int,
+) -> tuple[dict[str, Any], float, bool]:
+    """Frozen sensory separability & bimodal KC overlap audit (500 ms per cue, B=4)."""
+    cue_names = ["odor_a", "odor_b", "odor_c", "light_v"]
+    all_poi = sorted(set(i for name in cue_names for i in ensembles[name]))
+    pos_map = {i: p for p, i in enumerate(all_poi)}
+    kc_t = torch.tensor(kc_idx, dtype=torch.int64, device=device)
+    pam_t = torch.tensor(pam_dom_idx, dtype=torch.int64, device=device)
+    ppl1_t = torch.tensor(ppl1_dom_idx, dtype=torch.int64, device=device)
+
+    tested: list[dict[str, Any]] = []
+    chosen_hz = 100.0
+    chosen_report: dict[str, Any] | None = None
+    probe_ms = 500.0
+    n_steps = int(round(probe_ms / params.dt))
+    t_sec = probe_ms / 1000.0
+
+    for hz in (100.0, 150.0, 200.0):
+        sim = LIFSimulator(n_neurons=n_neurons, batch_size=4, W_csr=W_csr, params=params, device=device, seed=seed)
+        rates = torch.zeros((len(all_poi), 4), dtype=torch.float32, device=device)
+        for lane, cname in enumerate(cue_names):
+            for idx in ensembles[cname]:
+                rates[pos_map[idx], lane] = hz
+        p_idx, p_probs = sim.configure_poisson_inputs(all_poi, rates, zero_refractory_on_active=True)
+
+        kc_spk = torch.zeros((len(kc_idx), 4), dtype=torch.float32, device=device)
+        pam_spk = torch.zeros(4, dtype=torch.float32, device=device)
+        ppl1_spk = torch.zeros(4, dtype=torch.float32, device=device)
+        for _ in range(n_steps):
+            spk = sim.step(p_idx, p_probs)
+            kc_spk.add_(spk.index_select(0, kc_t).to(torch.float32))
+            pam_spk.add_(spk.index_select(0, pam_t).sum(dim=0).to(torch.float32))
+            ppl1_spk.add_(spk.index_select(0, ppl1_t).sum(dim=0).to(torch.float32))
+
+        kc_rates = (kc_spk / t_sec).cpu().numpy()
+        active_sets: dict[str, set[int]] = {}
+        active_counts: dict[str, int] = {}
+        r_pam: dict[str, float] = {}
+        r_ppl1: dict[str, float] = {}
+        v_pre: dict[str, float] = {}
+        for lane, cname in enumerate(cue_names):
+            act = set(np.flatnonzero(kc_rates[:, lane] >= 2.0).tolist())
+            active_sets[cname] = act
+            active_counts[cname] = len(act)
+            rp = float(pam_spk[lane].item() / (len(pam_dom_idx) * t_sec))
+            rl = float(ppl1_spk[lane].item() / (len(ppl1_dom_idx) * t_sec))
+            r_pam[cname] = rp
+            r_ppl1[cname] = rl
+            v_pre[cname] = float((rl - rp) / (rl + rp + 1.0))
+
+        def _jacc(s1: set[int], s2: set[int]) -> float:
+            u = len(s1 | s2)
+            return float(len(s1 & s2) / u) if u else 0.0
+
+        any_odor = active_sets["odor_a"] | active_sets["odor_b"] | active_sets["odor_c"]
+        rep = {
+            "drive_hz": float(hz),
+            "active_kc_counts": active_counts,
+            "mean_odor_active_kc": float(np.mean([active_counts["odor_a"], active_counts["odor_b"], active_counts["odor_c"]])),
+            "jaccard_ab": _jacc(active_sets["odor_a"], active_sets["odor_b"]),
+            "jaccard_ac": _jacc(active_sets["odor_a"], active_sets["odor_c"]),
+            "jaccard_bc": _jacc(active_sets["odor_b"], active_sets["odor_c"]),
+            "bimodal_overlap_a_v": int(len(active_sets["odor_a"] & active_sets["light_v"])),
+            "bimodal_overlap_any_odor_v": int(len(any_odor & active_sets["light_v"])),
+            "r_pam_dom_hz": r_pam,
+            "r_ppl1_dom_hz": r_ppl1,
+            "v_pre": v_pre,
+        }
+        tested.append(rep)
+        print(
+            f"  [Stage 0 @ {hz:5.0f} Hz] active KC: A={active_counts['odor_a']}, B={active_counts['odor_b']}, "
+            f"C={active_counts['odor_c']}, V={active_counts['light_v']} | J(A,B)={rep['jaccard_ab']:.3f}, "
+            f"|A∩V|={rep['bimodal_overlap_a_v']}, |anyO∩V|={rep['bimodal_overlap_any_odor_v']} | "
+            f"R_pam(A)={r_pam['odor_a']:.2f} Hz, R_ppl1(A)={r_ppl1['odor_a']:.2f} Hz"
+        )
+        if rep["mean_odor_active_kc"] >= 50.0 and chosen_report is None:
+            chosen_hz = hz
+            chosen_report = rep
+            break
+
+    if chosen_report is None:
+        chosen_hz = 200.0
+        chosen_report = tested[-1]
+
+    aborted = bool(
+        chosen_report["mean_odor_active_kc"] < 50.0
+        or chosen_report["jaccard_ab"] > 0.70
+    )
+    audit = {
+        "tested_drives": tested,
+        "selected_drive_hz": float(chosen_hz),
+        "selected": chosen_report,
+        "aborted": aborted,
+        "gate_active_kc_ge_50": bool(chosen_report["mean_odor_active_kc"] >= 50.0),
+        "gate_jaccard_ab_le_050": bool(chosen_report["jaccard_ab"] <= 0.50),
+        "gate_mbon_base_ge_2hz": bool(
+            min(chosen_report["r_pam_dom_hz"]["odor_a"], chosen_report["r_ppl1_dom_hz"]["odor_a"]) >= 2.0
+        ),
+    }
+    return audit, chosen_hz, aborted
+
+
+@torch.no_grad()
+def run_frozen_probe(
+    sim: LIFSimulator,
+    ensembles: dict[str, list[int]],
+    odor_hz: float,
+    pam_dom_t: torch.Tensor,
+    ppl1_dom_t: torch.Tensor,
+    probe_ms: float,
+    seed: int,
+    label: str,
+) -> dict[str, dict[str, list[float]]]:
+    """Run frozen 3-cue probe (Odor A, B, C; 500 ms each, membrane reset between cues)."""
+    n_steps = int(round(probe_ms / sim.params.dt))
+    t_sec = probe_ms / 1000.0
+    n_pam = int(pam_dom_t.numel())
+    n_ppl1 = int(ppl1_dom_t.numel())
+    out: dict[str, dict[str, list[float]]] = {}
+
+    for ci, cname in enumerate(["odor_a", "odor_b", "odor_c"]):
+        sim.reset_state()
+        sim.rng.manual_seed(seed + 17 * ci)
+        idx_list = ensembles[cname]
+        rates = torch.full((len(idx_list), 16), odor_hz, dtype=torch.float32, device=sim.device)
+        p_idx, p_probs = sim.configure_poisson_inputs(idx_list, rates, zero_refractory_on_active=True)
+
+        pam_cnt = torch.zeros(16, dtype=torch.float32, device=sim.device)
+        ppl1_cnt = torch.zeros(16, dtype=torch.float32, device=sim.device)
+        for _ in range(n_steps):
+            spk = sim.step(p_idx, p_probs)
+            pam_cnt.add_(spk.index_select(0, pam_dom_t).sum(dim=0).to(torch.float32))
+            ppl1_cnt.add_(spk.index_select(0, ppl1_dom_t).sum(dim=0).to(torch.float32))
+
+        r_pam = (pam_cnt / (n_pam * t_sec))
+        r_ppl1 = (ppl1_cnt / (n_ppl1 * t_sec))
+        val = (r_ppl1 - r_pam) / (r_ppl1 + r_pam + 1.0)
+        out[cname] = {
+            "r_pam": [float(x) for x in r_pam.cpu().tolist()],
+            "r_ppl1": [float(x) for x in r_ppl1.cpu().tolist()],
+            "valence": [float(x) for x in val.cpu().tolist()],
+        }
+    return out
+
+
+def _score_probe(
+    probe: dict[str, dict[str, list[float]]],
+    v_pre: dict[str, float],
+    reversed_phase: bool = False,
+) -> dict[str, list[float]]:
+    dA = [probe["odor_a"]["valence"][b] - v_pre["odor_a"] for b in range(16)]
+    dB = [probe["odor_b"]["valence"][b] - v_pre["odor_b"] for b in range(16)]
+    dC = [probe["odor_c"]["valence"][b] - v_pre["odor_c"] for b in range(16)]
+    scores: list[float] = []
+    for b in range(16):
+        is_clone1 = (b % 2) == 1
+        # Clone 0 Acq: A=reward, B=punish; Clone 1 Acq: B=reward, A=punish
+        s_acq = (dB[b] - dA[b]) if is_clone1 else (dA[b] - dB[b])
+        scores.append(-s_acq if reversed_phase else s_acq)
+    return {"dVal_A": dA, "dVal_B": dB, "dVal_C": dC, "score": scores}
+
+
+def make_plot(audit: dict[str, Any], arm_summaries: list[dict[str, Any]], out_path: Path) -> None:
+    fig, axes = plt.subplots(2, 2, figsize=(15, 9.5), dpi=140)
+    fig.suptitle(
+        "Phase 3.0 (v3.0): Keyed-Channel Mushroom Body Cue Reversal (FlyWire v630, 51,172 KC→MBON edges)",
+        fontsize=12.5,
+        fontweight="bold",
+    )
+
+    # Panel A: Stage 0 KC Separability & Bimodal Overlap
+    ax = axes[0, 0]
+    sel = audit["selected"]
+    cats = ["Odor A", "Odor B", "Odor C", "Light V", "A∩V", "AnyO∩V"]
+    vals = [
+        sel["active_kc_counts"]["odor_a"],
+        sel["active_kc_counts"]["odor_b"],
+        sel["active_kc_counts"]["odor_c"],
+        sel["active_kc_counts"]["light_v"],
+        sel["bimodal_overlap_a_v"],
+        sel["bimodal_overlap_any_odor_v"],
+    ]
+    bars = ax.bar(cats, vals, color=["#2563eb", "#dc2626", "#6b7280", "#f59e0b", "#7c3aed", "#059669"])
+    for bar, v in zip(bars, vals):
+        ax.text(bar.get_x() + bar.get_width() / 2, v + 5, f"{v}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.axhline(50, color="#111827", ls="--", lw=1.0, alpha=0.7, label="50 KC floor")
+    ax.set_ylabel("Active KCs (>=2 Hz)")
+    ax.set_title(f"Stage 0 Audit @ {audit['selected_drive_hz']:.0f} Hz (J(A,B)={sel['jaccard_ab']:.3f})")
+    ax.legend(fontsize=8)
+    ax.grid(axis="y", alpha=0.3)
+
+    # Panel B: Acquisition -> Retention -> Reversal Score (Twin-Averaged)
+    ax = axes[0, 1]
+    xs = np.array([0, 1, 2])
+    cmap = plt.get_cmap("tab10")
+    for ai, rec in enumerate(arm_summaries):
+        ys = [rec["acq_score_mean"], rec["retained_score_mean"], rec["rev_score_mean"]]
+        ax.plot(xs, ys, "o-", lw=2.0, color=cmap(ai % 10), label=rec["arm"])
+    ax.axhline(0.15, color="#059669", ls="--", lw=1.1, label="+0.15 Pass Gate")
+    ax.axhline(0.0, color="#111827", ls=":", lw=1.0)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(["Probe 1\n(Acquisition)", "Probe 2\n(After Wash)", "Probe 3\n(Reversal)"])
+    ax.set_ylabel("Valence Contingency Score")
+    ax.set_title("8-Arm Twin-Averaged Learning Trajectory")
+    ax.legend(fontsize=7.2, loc="best", ncol=2)
+    ax.grid(alpha=0.3)
+
+    # Panel C: Twin Weight Divergence (P1 -> P2 -> P3)
+    ax = axes[1, 0]
+    for ai, rec in enumerate(arm_summaries):
+        ys = [rec["twin_cos_dist_p1"], rec["twin_cos_dist_p2"], rec["twin_cos_dist_p3"]]
+        ax.plot(xs, ys, "s-", lw=1.8, color=cmap(ai % 10), label=rec["arm"])
+    ax.axhline(0.005, color="#dc2626", ls="--", lw=1.0, label="0.005 Identity Floor")
+    ax.set_xticks(xs)
+    ax.set_xticklabels(["P1 (Acq)", "P2 (Post-Wash)", "P3 (Rev)"])
+    ax.set_ylabel("Twin Weight Cos Dist (1 - cos)")
+    ax.set_title("Counterbalanced Twin Identity Divergence")
+    ax.legend(fontsize=7.0, loc="upper left", ncol=2)
+    ax.grid(alpha=0.3)
+
+    # Panel D: Neutral Odor C Anchor Drift |dVal_C| at P2 and P3
+    ax = axes[1, 1]
+    arm_labels = [r["arm"].replace("keyed_", "k_") for r in arm_summaries]
+    x = np.arange(len(arm_summaries))
+    w = 0.36
+    c_p2 = [r["abs_dval_c_p2_mean"] for r in arm_summaries]
+    c_p3 = [r["abs_dval_c_p3_mean"] for r in arm_summaries]
+    ax.bar(x - w / 2, c_p2, width=w, color="#60a5fa", label="|dVal_C| P2 (Wash)")
+    ax.bar(x + w / 2, c_p3, width=w, color="#1d4ed8", label="|dVal_C| P3 (Rev)")
+    ax.axhline(0.08, color="#d97706", ls="--", lw=1.0, label="0.08 P2 Limit")
+    ax.axhline(0.10, color="#dc2626", ls=":", lw=1.0, label="0.10 P3 Limit")
+    ax.set_xticks(x)
+    ax.set_xticklabels(arm_labels, fontsize=7.5, rotation=22, ha="right")
+    ax.set_ylabel("|dVal_C|")
+    ax.set_title("Neutral Anchor Odor C Drift")
+    ax.legend(fontsize=7.8)
+    ax.grid(axis="y", alpha=0.3)
+
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+
+
+@torch.no_grad()
+def main() -> None:
+    args = parse_args()
+    device = torch.device(args.device if torch.cuda.is_available() else "cpu")
+    if args.device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA requested but torch.cuda.is_available() is False.")
+
+    print("=" * 84)
+    print("PHASE 3.0 (v3.0): KEYED-CHANNEL MUSHROOM BODY CUE REVERSAL [8 ARMS x 2 TWINS, B=16]")
+    print("=" * 84)
+
+    verified_path = REPO_ROOT / "data" / "flywire" / "verified_ids.json"
+    mb_path = REPO_ROOT / "data" / "flywire" / "mb_circuit_v630.json"
+    mb = json.loads(mb_path.read_text(encoding="utf-8"))
+    conn = load_flywire_connectome(verified_path, w_syn=args.w_syn, device=device)
+    con_path = REPO_ROOT / "data" / "flywire" / conn.metadata["connectivity_file"]
+
+    # Verified MB groups
+    kc_idx = mb["groups"]["kenyon_cell"]["indices"]
+    mbon_all_idx = mb["groups"]["mbon"]["indices"]
+    pam_dom_idx = mb["mbon_compartment_lock"]["indices_by_class"]["pam_dominant"]
+    ppl1_dom_idx = mb["mbon_compartment_lock"]["indices_by_class"]["ppl1_dominant"]
+    ppl1_dan_idx = mb["groups"]["ppl1_dan"]["indices"]
+    pam_dan_top40 = _select_top_pam_dans(mb, con_path, k=40)
+
+    alpn_ranked = mb["mb_afferents"]["alpn_to_kc"]["indices"]
+    vpn_ranked = mb["mb_afferents"]["vpn_to_kc"]["indices"]
+    ensembles = {
+        "odor_a": alpn_ranked[0:20],
+        "odor_b": alpn_ranked[20:40],
+        "odor_c": alpn_ranked[40:60],
+        "light_v": vpn_ranked[0:25],
+    }
+    bg_alpn = alpn_ranked[60:]
+
+    # Build exact 51,172-edge KC->MBON plastic mask
+    kc_mask_n = np.zeros(conn.n_neurons, dtype=bool)
+    mbon_mask_n = np.zeros(conn.n_neurons, dtype=bool)
+    kc_mask_n[np.array(kc_idx, dtype=np.int32)] = True
+    mbon_mask_n[np.array(mbon_all_idx, dtype=np.int32)] = True
+    plastic_mask = kc_mask_n[conn.csr_pre] & mbon_mask_n[conn.csr_post]
+    n_mb_edges = int(plastic_mask.sum())
+    print(f"Plastic KC->MBON edges: {n_mb_edges:,} (expected 51,172) | top PAM DANs: {len(pam_dan_top40)} | PPL1 DANs: {len(ppl1_dan_idx)}")
+    print(f"MBON locks: pam_dom={len(pam_dom_idx)}, ppl1_dom={len(ppl1_dom_idx)}, all_mbon={len(mbon_all_idx)}")
+
+    # =========================================================================
+    # STAGE 0 — Pre-Flight Sensory Separability & Bimodal Overlap Audit
+    # =========================================================================
+    lif_params = LIFParams(w_syn=args.w_syn, t_delay=args.t_delay)
+    print("\n--- Stage 0: Pre-Flight Sensory Separability & Bimodal Overlap Audit ---")
+    audit, odor_hz, aborted = run_stage0_audit(
+        conn.W_csr, conn.n_neurons, ensembles, kc_idx, pam_dom_idx, ppl1_dom_idx, lif_params, device, args.seed
+    )
+
+    results_dir = REPO_ROOT / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    suffix = f"_{args.tag}" if args.tag else ""
+    metrics_path = results_dir / f"exp03_metrics{suffix}.json"
+    plot_path = results_dir / f"exp03_mb_cue_reversal{suffix}.png"
+
+    if aborted:
+        print("\n[ABORT] Stage 0 Pre-Flight Gate FAILED (insufficient active KCs or Jaccard(A,B) > 0.70).")
+        metrics_path.write_text(json.dumps({"stage0_aborted": True, "stage0": audit}, indent=2), encoding="utf-8")
+        sys.exit(0)
+
+    print(f"[OK] Stage 0 selected odor drive = {odor_hz:.0f} Hz (J(A,B)={audit['selected']['jaccard_ab']:.3f})")
+    v_pre = audit["selected"]["v_pre"]
+
+    # Split connectome on exact KC->MBON mask
+    W_frozen_csr, plastic_edges = split_connectome(conn, plastic_mask, batch_size=16, device=device)
+    max_diff = verify_split_equivalence(conn.W_csr, W_frozen_csr, plastic_edges, conn.n_neurons, batch_size=16, device=device)
+    print(f"Split equivalence check PASSED: max_abs_diff = {max_diff:.3e} mV")
+    del conn.W_csr
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+
+    sim = LIFSimulator(conn.n_neurons, batch_size=16, W_csr=W_frozen_csr, params=lif_params, plastic_edges=plastic_edges, device=device, seed=args.seed)
+    mb_params = MBPlasticityParams(
+        dt=lif_params.dt,
+        eta=args.eta,
+        beta_rec=args.beta_rec,
+        bound_mult=args.bound_mult,
+        w_syn=args.w_syn,
+        dan_norm_hz=args.dan_hz,
+        tau_fast=args.tau_fast,
+        tau_pred=args.tau_pred,
+        pe_thresh=args.pe_thresh,
+        k_pe=args.k_pe,
+        shuffle_seed=args.seed,
+    )
+    mb_plast = MBKeyedPlasticity(
+        plastic_edges=plastic_edges,
+        n_neurons=conn.n_neurons,
+        pam_dan_idx=pam_dan_top40,
+        ppl1_dan_idx=ppl1_dan_idx,
+        mbon_all_idx=mbon_all_idx,
+        mbon_pam_dom_idx=pam_dom_idx,
+        mbon_ppl1_dom_idx=ppl1_dom_idx,
+        params=mb_params,
+    )
+    # Apply per-MBON soft norm homeostasis to all plastic arms (lanes 2..15)
+    homeo = HomeostaticBank(
+        plastic_edges=plastic_edges,
+        n_neurons=conn.n_neurons,
+        lane_modes=["none", "none"] + ["norm"] * 14,
+        params=HomeostasisParams(dt=lif_params.dt, alpha_norm=args.alpha_norm, homeo_interval_ms=10.0),
+    )
+    print(f"Oscillatory duty cycle d_osc={mb_plast.d_osc:.4f} | eta_arm6={args.eta/mb_plast.d_osc:.5f}")
+
+    pam_dom_t = torch.tensor(pam_dom_idx, dtype=torch.int64, device=device)
+    ppl1_dom_t = torch.tensor(ppl1_dom_idx, dtype=torch.int64, device=device)
+    all_poi_train = sorted(set(ensembles["odor_a"] + ensembles["odor_b"] + ensembles["odor_c"] + bg_alpn + pam_dan_top40 + ppl1_dan_idx))
+    pos = {i: p for p, i in enumerate(all_poi_train)}
+
+    def _make_trial_probs(odor_key: str | None, c0_reinf: str | None) -> tuple[torch.Tensor, torch.Tensor]:
+        rates = torch.zeros((len(all_poi_train), 16), dtype=torch.float32, device=device)
+        if odor_key is not None:
+            for i in ensembles[odor_key]:
+                rates[pos[i], :] = odor_hz
+        if c0_reinf is not None:
+            c1_reinf = "ppl1" if c0_reinf == "pam" else "pam"
+            for b in range(16):
+                r_type = c1_reinf if (b % 2 == 1) else c0_reinf
+                d_list = pam_dan_top40 if r_type == "pam" else ppl1_dan_idx
+                for i in d_list:
+                    rates[pos[i], b] = args.dan_hz
+        return sim.configure_poisson_inputs(all_poi_train, rates, zero_refractory_on_active=True)
+
+    # Pre-configure trial schedules (exact mirror twins: Clone 0 even, Clone 1 odd)
+    p_A_pam = _make_trial_probs("odor_a", "pam")
+    p_B_ppl1 = _make_trial_probs("odor_b", "ppl1")
+    p_A_ppl1 = _make_trial_probs("odor_a", "ppl1")
+    p_B_pam = _make_trial_probs("odor_b", "pam")
+    p_rest = _make_trial_probs(None, None)
+
+    wash_rates = torch.zeros((len(all_poi_train), 16), dtype=torch.float32, device=device)
+    for i in ensembles["odor_c"]:
+        wash_rates[pos[i], :] = odor_hz
+    for i in bg_alpn:
+        wash_rates[pos[i], :] = args.wash_noise_hz
+    p_wash = sim.configure_poisson_inputs(all_poi_train, wash_rates, zero_refractory_on_active=True)
+
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+        torch.cuda.reset_peak_memory_stats(device)
+    t0 = time.perf_counter()
+
+    gate_sum = torch.zeros(16, dtype=torch.float32, device=device)
+    gate_cnt = 0
+    dan_pam_b1_max = 0.0
+    dan_ppl1_b1_max = 0.0
+    dan_pam_b2_sum = 0.0
+    dan_ppl1_b2_sum = 0.0
+    b2_steps = 0
+
+    def _run_block(schedule: list[tuple[tuple[torch.Tensor, torch.Tensor], float]], desc: str, is_b2: bool = False) -> None:
+        nonlocal gate_cnt, dan_pam_b1_max, dan_ppl1_b1_max, dan_pam_b2_sum, dan_ppl1_b2_sum, b2_steps
+        sim.reset_state()
+        mb_plast.reset_traces()
+        total_s = sum(int(round(ms / lif_params.dt)) for _, ms in schedule)
+        step_g = 0
+        with tqdm(total=total_s, desc=desc, unit="step", leave=False) as pbar:
+            for (pi, pp), dur_ms in schedule:
+                n_s = int(round(dur_ms / lif_params.dt))
+                for _ in range(n_s):
+                    step_g += 1
+                    t_ms = step_g * lif_params.dt
+                    spk = sim.step(pi, pp)
+                    g_m, dp, dl = mb_plast.update(spk, t_ms=t_ms)
+                    homeo.apply(step_g)
+                    gate_sum.add_(g_m)
+                    gate_cnt += 1
+                    if is_b2:
+                        dan_pam_b2_sum += float(dp.mean().item())
+                        dan_ppl1_b2_sum += float(dl.mean().item())
+                        b2_steps += 1
+                    else:
+                        dan_pam_b1_max = max(dan_pam_b1_max, float(dp.max().item()))
+                        dan_ppl1_b1_max = max(dan_ppl1_b1_max, float(dl.max().item()))
+                pbar.update(n_s)
+
+    # BLOCK 1 — Acquisition (4 x 600 ms = 2,400 ms)
+    b1_sched = [(p_A_pam, 400.0), (p_rest, 200.0), (p_B_ppl1, 400.0), (p_rest, 200.0)] * 2
+    _run_block(b1_sched, "Block 1 Acquisition")
+    st_p1 = mb_plast.stats()
+    probe1 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, 500.0, args.seed + 100, "P1")
+    sc1 = _score_probe(probe1, v_pre, reversed_phase=False)
+
+    # BLOCK 2 — Neutral Identity-Persistence Wash (2,000 ms)
+    _run_block([(p_wash, 2000.0)], "Block 2 Neutral Wash", is_b2=True)
+    st_p2 = mb_plast.stats()
+    probe2 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, 500.0, args.seed + 200, "P2")
+    sc2 = _score_probe(probe2, v_pre, reversed_phase=False)
+
+    # BLOCK 3 — Cue Reversal (4 x 600 ms = 2,400 ms, flipped contingencies)
+    b3_sched = [(p_A_ppl1, 400.0), (p_rest, 200.0), (p_B_pam, 400.0), (p_rest, 200.0)] * 2
+    _run_block(b3_sched, "Block 3 Reversal")
+    st_p3 = mb_plast.stats()
+    probe3 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, 500.0, args.seed + 300, "P3")
+    sc3 = _score_probe(probe3, v_pre, reversed_phase=True)
+
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    wall_sec = time.perf_counter() - t0
+    peak_bytes = torch.cuda.max_memory_allocated(device) if device.type == "cuda" else 0
+    g_tot = (gate_sum / max(gate_cnt, 1)).cpu().tolist()
+
+    # Build per-arm summary table (both twin-averaged and per-twin values stored!)
+    print(f"\nLive DAN check: B1/B3 peak D_pam={dan_pam_b1_max:.3f}, D_ppl1={dan_ppl1_b1_max:.3f} | "
+          f"B2 wash mean D_pam={dan_pam_b2_sum/max(b2_steps,1):.4f}, D_ppl1={dan_ppl1_b2_sum/max(b2_steps,1):.4f}")
+    print(f"Wall={wall_sec:.1f} s | Peak VRAM={peak_bytes/(1024**2):.1f} MB ({peak_bytes/(1024**3):.3f} GB)")
+    print(f"\n{'Arm':>19} | {'AcqP1':>6} {'RetP2':>6} {'Ret%':>5} {'RevP3':>6} | {'|dC|P2':>6} {'|dC|P3':>6} | "
+          f"{'Drift':>6} {'Max|w|':>6} {'G_Tot':>5} | {'TwD1':>6} {'TwD2':>6} {'TwD3':>6}")
+    print("-" * 124)
+
+    arm_summaries: list[dict[str, Any]] = []
+    for ai, name in enumerate(ARM_NAMES):
+        b0, b1 = 2 * ai, 2 * ai + 1
+        acq_m = 0.5 * (sc1["score"][b0] + sc1["score"][b1])
+        ret_m = 0.5 * (sc2["score"][b0] + sc2["score"][b1])
+        rev_m = 0.5 * (sc3["score"][b0] + sc3["score"][b1])
+        ret_ratio = (ret_m / acq_m) if abs(acq_m) > 1e-6 else 0.0
+        dc_p2 = 0.5 * (abs(sc2["dVal_C"][b0]) + abs(sc2["dVal_C"][b1]))
+        dc_p3 = 0.5 * (abs(sc3["dVal_C"][b0]) + abs(sc3["dVal_C"][b1]))
+        drift_m = 0.5 * (st_p3["rel_l2_drift"][b0] + st_p3["rel_l2_drift"][b1])
+        maxw_m = max(st_p3["max_abs_w"][b0], st_p3["max_abs_w"][b1])
+        gtot_m = 0.5 * (g_tot[b0] + g_tot[b1])
+
+        rec = {
+            "arm": name,
+            "lanes": [b0, b1],
+            "acq_score_twins": [sc1["score"][b0], sc1["score"][b1]],
+            "acq_score_mean": acq_m,
+            "retained_score_twins": [sc2["score"][b0], sc2["score"][b1]],
+            "retained_score_mean": ret_m,
+            "retention_ratio": ret_ratio,
+            "rev_score_twins": [sc3["score"][b0], sc3["score"][b1]],
+            "rev_score_mean": rev_m,
+            "dval_c_p2_twins": [sc2["dVal_C"][b0], sc2["dVal_C"][b1]],
+            "abs_dval_c_p2_mean": dc_p2,
+            "dval_c_p3_twins": [sc3["dVal_C"][b0], sc3["dVal_C"][b1]],
+            "abs_dval_c_p3_mean": dc_p3,
+            "drift_p3_mean": drift_m,
+            "max_abs_w_p3": maxw_m,
+            "mean_gate_total": gtot_m,
+            "twin_cos_dist_p1": st_p1["twin_cos_dist"][ai],
+            "twin_cos_dist_p2": st_p2["twin_cos_dist"][ai],
+            "twin_cos_dist_p3": st_p3["twin_cos_dist"][ai],
+            "dval_a_p1": [sc1["dVal_A"][b0], sc1["dVal_A"][b1]],
+            "dval_b_p1": [sc1["dVal_B"][b0], sc1["dVal_B"][b1]],
+            "dval_a_p3": [sc3["dVal_A"][b0], sc3["dVal_A"][b1]],
+            "dval_b_p3": [sc3["dVal_B"][b0], sc3["dVal_B"][b1]],
+        }
+        arm_summaries.append(rec)
+        print(
+            f"{name:>19s} | {acq_m:+6.3f} {ret_m:+6.3f} {ret_ratio*100:4.0f}% {rev_m:+6.3f} | "
+            f"{dc_p2:6.3f} {dc_p3:6.3f} | {drift_m:6.3f} {maxw_m:6.1f} {gtot_m:5.3f} | "
+            f"{rec['twin_cos_dist_p1']:6.4f} {rec['twin_cos_dist_p2']:6.4f} {rec['twin_cos_dist_p3']:6.4f}"
+        )
+
+    by_arm = {r["arm"]: r for r in arm_summaries}
+    ctrl = by_arm["frozen_ctrl"]
+    glob = by_arm["unkeyed_global"]
+    g_stage0 = bool(audit["gate_active_kc_ge_50"] and audit["gate_jaccard_ab_le_050"] and audit["gate_mbon_base_ge_2hz"])
+    g_ctrl = bool(abs(ctrl["acq_score_mean"]) < 0.03 and abs(ctrl["rev_score_mean"]) < 0.03 and ctrl["drift_p3_mean"] == 0.0)
+
+    arm_gates: dict[str, dict[str, bool]] = {}
+    for name in ARM_NAMES[1:]:
+        r = by_arm[name]
+        g_acq = bool(min(r["acq_score_twins"]) >= 0.15 and r["acq_score_mean"] > glob["acq_score_mean"] if name != "unkeyed_global" else min(r["acq_score_twins"]) >= 0.15)
+        g_pers = bool(r["retention_ratio"] >= 0.70 and r["twin_cos_dist_p2"] > 0.005 and r["abs_dval_c_p2_mean"] <= 0.08)
+        g_rev = bool(min(r["rev_score_twins"]) >= 0.15 and r["abs_dval_c_p3_mean"] <= 0.10 and r["max_abs_w_p3"] < 500.0)
+        arm_gates[name] = {
+            "stage0": g_stage0,
+            "control": g_ctrl,
+            "acquisition": g_acq,
+            "persistence_anchor": g_pers,
+            "reversal": g_rev,
+            "pass_all": bool(g_stage0 and g_ctrl and g_acq and g_pers and g_rev),
+        }
+
+    # 4 Comparative Theory Diagnostics
+    diagnostics = {
+        "homeostasis_only_reversal": {
+            "compare": "keyed_ltd_norm vs keyed_bidir_nogate",
+            "ltd_norm_rev": by_arm["keyed_ltd_norm"]["rev_score_mean"],
+            "bidir_nogate_rev": by_arm["keyed_bidir_nogate"]["rev_score_mean"],
+            "delta_rev": by_arm["keyed_bidir_nogate"]["rev_score_mean"] - by_arm["keyed_ltd_norm"]["rev_score_mean"],
+        },
+        "reversal_rigidity_trap": {
+            "compare": "keyed_local_pe vs keyed_valence_pe",
+            "local_pe_rev": by_arm["keyed_local_pe"]["rev_score_mean"],
+            "valence_pe_rev": by_arm["keyed_valence_pe"]["rev_score_mean"],
+            "delta_rev": by_arm["keyed_valence_pe"]["rev_score_mean"] - by_arm["keyed_local_pe"]["rev_score_mean"],
+        },
+        "layer3_rhythmic_pulse_value": {
+            "compare": "keyed_valence_pe vs keyed_pulsed_norm",
+            "val_pe_rev": by_arm["keyed_valence_pe"]["rev_score_mean"],
+            "val_pe_drift": by_arm["keyed_valence_pe"]["drift_p3_mean"],
+            "pulsed_rev": by_arm["keyed_pulsed_norm"]["rev_score_mean"],
+            "pulsed_drift": by_arm["keyed_pulsed_norm"]["drift_p3_mean"],
+            "delta_rev": by_arm["keyed_pulsed_norm"]["rev_score_mean"] - by_arm["keyed_valence_pe"]["rev_score_mean"],
+        },
+        "anatomical_specificity": {
+            "compare": "keyed_valence_pe vs shuffled_locks",
+            "real_locks_acq": by_arm["keyed_valence_pe"]["acq_score_mean"],
+            "real_locks_rev": by_arm["keyed_valence_pe"]["rev_score_mean"],
+            "shuffled_acq": by_arm["shuffled_locks"]["acq_score_mean"],
+            "shuffled_rev": by_arm["shuffled_locks"]["rev_score_mean"],
+            "delta_rev": by_arm["keyed_valence_pe"]["rev_score_mean"] - by_arm["shuffled_locks"]["rev_score_mean"],
+        },
+    }
+
+    print("\n--- Phase 3.0 Pass Gates ---")
+    print(f"  Stage 0 Separability: {'PASS' if g_stage0 else 'FAIL'} | Control Integrity: {'PASS' if g_ctrl else 'FAIL'}")
+    for name, gv in arm_gates.items():
+        print(f"  {name:>19s}: Acq={'P' if gv['acquisition'] else 'F'} | Pers={'P' if gv['persistence_anchor'] else 'F'} | "
+              f"Rev={'P' if gv['reversal'] else 'F'} -> {'PASS' if gv['pass_all'] else 'FAIL'}")
+
+    print("\n--- 4 Comparative Theory Diagnostics ---")
+    for dk, dv in diagnostics.items():
+        print(f"  [{dk}] {dv['compare']}: {dv}")
+
+    payload = {
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+        "synthetic": False,
+        "connectome_version": conn.version,
+        "n_neurons": conn.n_neurons,
+        "n_plastic_kc_mbon_edges": n_mb_edges,
+        "split_max_abs_diff_mV": max_diff,
+        "device": torch.cuda.get_device_name(0) if device.type == "cuda" else "CPU",
+        "torch_version": torch.__version__,
+        "wall_sec": float(wall_sec),
+        "peak_vram_mb": float(peak_bytes / (1024 ** 2)),
+        "peak_vram_gb": float(peak_bytes / (1024 ** 3)),
+        "d_osc": mb_plast.d_osc,
+        "dan_telemetry": {
+            "b1_b3_peak_d_pam": dan_pam_b1_max,
+            "b1_b3_peak_d_ppl1": dan_ppl1_b1_max,
+            "b2_wash_mean_d_pam": dan_pam_b2_sum / max(b2_steps, 1),
+            "b2_wash_mean_d_ppl1": dan_ppl1_b2_sum / max(b2_steps, 1),
+        },
+        "params": vars(args),
+        "stage0_aborted": False,
+        "stage0": audit,
+        "arm_summaries": arm_summaries,
+        "gates": {"stage0": g_stage0, "control": g_ctrl, "by_arm": arm_gates},
+        "pass_gate": bool(any(v["pass_all"] for k, v in arm_gates.items() if k in ("keyed_valence_pe", "keyed_pulsed_norm"))),
+        "diagnostics": diagnostics,
+    }
+    metrics_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    make_plot(audit, arm_summaries, plot_path)
+    print(f"\n[OK] Saved metrics: {metrics_path}")
+    print(f"[OK] Saved plot:    {plot_path}")
+
+
+if __name__ == "__main__":
+    main()

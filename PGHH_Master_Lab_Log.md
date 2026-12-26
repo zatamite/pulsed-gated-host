@@ -39,7 +39,7 @@ Source: `https://github.com/philshiu/Drosophila_brain_model` (cloned directly in
 | `v1.0` | Phase 1 | Controlled Erosion (ungated 3-factor STDP, `M(t)=1.0`, `eta=[0, 1e-4, 1e-3, 1e-2]`) | **PASS** (controlled failure) | Control drift `0.000`; `eta=0.01` avalanche at `~1.65 s` → `91.05 Hz` (`89.4×`), drift `57.87×` |
 | `v2.0` | Phase 2 | Homeostatic Banks (`4×4` matrix: `none/scale/norm/both × 4 etas`, default + 1 tuned check) | **FAIL** | Both runs fail Gates 3 & 5: `norm/both` cap `max\|w\|` (`340–444 mV`), but continuous `M(t)=1.0` still erodes rate (`33.6–48.7 Hz`) & Bitter supp (`8–15%`) |
 | `v2.1` | Phase 2.1 | Surprise-Gate Rescue (`4×4` shootout: default + calibrated `--tau-fast 150 --tau-pred 600 --pe-thresh 0.55 --k-pe 10`) | **PASS** (`pe_gate` calibrated) | `pe_gate`: **6/6 PASS**, `Supp=86.4%` (`1e-2`) / `100%` (`1e-3`), `2.14×` reopen, **`+87.3 pp` vs matched-drift `continuous`** |
-| `v3.0` | Phase 3 | Pulsed PE Gating (`PE+ / PE-`) — verified MB circuit ready (`51,172` `KC→MBON`, `282` `PAM`, `10` `PPL1`) | READY | `mb_circuit_v630.json` verified |
+| `v3.0` | Phase 3 | Keyed-Channel MB Cue Reversal (`8 arms × 2 twins`, `v630` `51,172` `KC→MBON` edges) | **ABORT (Stage 0)** | `J(A,B)=0.972` (`3,934/5,095` KCs active); root cause: **both GABAergic `APL` neurons missing from `v630`**, present & wired in `v783` (`5,194` inh `APL→KC`) |
 | `v4.0` | Phase 4 | Falsification & Stress | PLANNED | — |
 
 ---
@@ -324,7 +324,31 @@ Saved to `data/flywire/mb_circuit_v630.json` (strictly narrowed to real `PAM`/`P
 
 ---
 
-## Next Steps (`v3.0` Phase 3)
+## `v3.0` — Phase 3.0 Stage 0 Pre-Flight Abort (`ABORT` — Missing `APL` in `v630`)
 
-- `v2.1` is **CLOSED (`PASS`)**: calibrated `SplitPEGate` (`pe_gate`) delivers **`+87.3 pp` Bitter suppression advantage at matched L2 weight drift** while reopening `2.14×` on novel spatial surprise.
-- Ready to launch **Phase 3 (`v3.0` Cue Reversal & `v3.1` 3-Arm Cross-Modal Binding)** on the verified `51,172`-edge `KC → MBON` + `282 PAM` / `10 PPL1` + `143 VPN` / `265 ALPN` + `30 PAM-dom / 48 PPL1-dom MBON` circuit map (`data/flywire/mb_circuit_v630.json`).
+- **Modules & Script:** `src/mb_plasticity.py`, `experiments/exp03_mb_cue_reversal.py`
+- **Artifacts:** `results/exp03_metrics.json`
+- **Timestamp:** `2026-12-26T09:54:22`
+- **Substrate:** `flywire_v630` (`51,172` `kc_to_mbon` edges, top `40` `pam_dan`, `10` `ppl1_dan`, `30 pam_dominant` / `48 ppl1_dominant` / `83` MBONs).
+- **Stage 0 Probe (`100 Hz`, 20 ranked ALPNs per odor, 25 VPNs for `Light V`):**
+  - Active KCs (`≥2 Hz`): **`Odor A = 3,934` (`77%`), `Odor B = 3,857` (`76%`), `Odor C = 3,841` (`75%`), `Light V = 47`**.
+  - Pairwise KC Jaccard: **`J(A,B) = 0.972`**, `J(A,C) = 0.967`, `J(B,C) = 0.980` → **Triggered Stage 0 Abort Gate (`> 0.70`)**!
+  - Bimodal overlaps: `|A ∩ V| = 3`, `|any_odor ∩ V| = 3`.
+  - Frozen MBON baselines: `R_pam(A) = 207.27 Hz`, `R_ppl1(A) = 119.33 Hz`, `R(V) = 0.00 Hz`.
+
+### Root-Cause Biophysical Diagnostic (Why `v630` MB Saturated)
+- **ALPN count/rate sweep (300 ms each, `v630`):**
+  - `k=20 @ 10 Hz`: `A=3,896, B=3,828, C=3,802, V=0` | `J(A,B)=0.977`
+  - `k=5  @ 50 Hz`: `A=3,829, B=3,826, C=3,807, V=8` | `J(A,B)=0.985`
+  - `k=2  @ 100 Hz`: `A=3,804, B=3,811, C=3,801, V=42` | `J(A,B)=0.991`
+  - **Even `1` single ALPN @ `100 Hz`:** ignited **`3,796 / 5,095` KCs (`74.5%`)**, mean `52.0 Hz`, max `146.7 Hz` (`0 Hz` control = `0` active).
+- **Exact anatomical cause (`v630` vs `v783`):**
+  - `v630` contains **`284,506` `KC→KC` edges (`284,256` exc / `250` inh, `366,907` synapses)** — **yet BOTH giant GABAergic `APL` feedback-inhibition neurons (`720575940613583001` R, `720575940624547622` L) are absent/unmatched in `v630` (`0` `KC→APL`, `0` `APL→KC` edges)!**
+  - **Verified in already-downloaded `v783` (`Completeness_783.csv`, `99.99%` annotation overlap):**
+    - `APL_R` (`720575940613583001`, idx `17837`): **PRESENT**
+    - `APL_L` (`720575940624547622`, idx `66912`): **PRESENT**
+    - `v783` **`KC→APL`: `5,215` edges (`116,878` syn)** | **`APL→KC`: `5,194` edges (`0` exc / `5,194` PURE INHIBITORY, `98,654` syn)!**
+    - `v783` also provides `100%` `ALPN` (`685/685`), `100%` `VPN` (`8,038/8,038`), `100%` `KC` (`5,177/5,177`), `100%` `MBON` (`96/96`), `100%` `PAM` (`307/307`), and `100%` `PPL1` (`16/16`).
+
+### Next Step (Decision Needed Before Phase 3.0 Re-Run)
+- **Recommended:** Build `data/flywire/mb_circuit_v783.json` and run Phase 3.0 Stage 0 audit on **`FlyWire v783`** (where both giant GABAergic `APL` neurons are genuinely wired — keeping `v630` strictly for `v0.0–v2.1` Sugar/Bitter reflex lineage). If `v783`'s `APL` LIF spikes still allow `KC→KC` saturation under uniform `w_syn=0.275`, document that honestly as well and consider a `v783` `APL` divisive gain / `KC→KC` physiological scaling check.
