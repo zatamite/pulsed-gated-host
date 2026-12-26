@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | **Milestone A (`eghh01`)** | [eghh01_wet_riverbed_steering.py](experiments/eghh01_wet_riverbed_steering.py) | Wet the riverbed ($\sigma_{\text{bg}}$ tonic arousal) + test realistic `MBON → DN / MN9` steering (`N=8`, real vs shuffled locks) | **`FAIL` (major findings)** | All 5 wet regimes (`0.35–0.70`) wiped out FDR DN steering (`0/0/0/0/0`); **dry `0.00` passed `G_A2` (`22` FDR DNs, 3 bilateral pairs, CV `p=8.29e-5, d=+2.77`)**, while exposing a **total-MBON-drive confound** (`Shuf` moved `45` DNs in the same direction). |
 | **Milestone B (`eghh02`)** | [eghh02_local_mismatch_gate.py](experiments/eghh02_local_mismatch_gate.py) | Replace global Python `V_live` with strictly local per-MBON mismatch gating on Phase 4 stress suite (`B=32`) | **`PASS` (`5/5` gates)** | `RevMean P3..P5 = +0.191±0.021` vs `local_pe +0.138±0.017` (`p=6.83e-5, d=+2.84`), tied w/ global `V_live +0.202` (`p=0.36`); **`2.5×` lower wash drift than `V_live`** (`0.0278 vs 0.0700, p=1.50e-7, d=-6.06`), **`5.0×` lower than `nogate`** (`0.1392, p=2.52e-6, d=-6.33`); `MN9_L = 71.5±7.6 Hz, 98.4%` supp. |
-| **Milestone C (`eghh03`)** | *(planned)* | Closed-loop 2D virtual arena driven by real L/R Descending Neurons (`frozen` & `shuffled` controls) | Planned | — |
+| **Milestone C (`eghh03`)** | [eghh03_closed_loop_arena.py](experiments/eghh03_closed_loop_arena.py) | Closed-loop 2D virtual arena driven by real L/R Descending Neurons (`frozen` & `shuffled` controls) | **`FAIL` (`2/5` gates)** | Closed-loop self-foraged MBON learning & reversal PASSED (`local_mbon_direct_dn`: Acq `+0.228±0.104`, Rev `+0.129±0.055`; `pfl3_proxy`: Acq `+0.150±0.071`, Rev `+0.160±0.060` vs `ortho_shuf` `-0.046/+0.034` & `frozen` `+0.065/+0.045`); behavioral steering `G_C1` & `G_C3` FAILED because `Odor D` (`+72`) & `Odor E` (`-7`) bypass `LHPV10b1` (`7,579×` weaker than `Odor A = +53,056`). |
 
 ---
 
@@ -125,3 +125,52 @@
 ### Pre-Registered Gate Verdicts & Producer Note
 - `G_B0_stage0`: **`PASS`** | `G_B1_acq_and_multi_rev`: **`PASS`** | `G_B2_wash_protection`: **`PASS`** | `G_B3_escapes_rigidity_matches_global`: **`PASS`** | `G_B4_final_reflex`: **`PASS`** → **`ALL_PASS`**
 - **Honest Producer Note:** Dropping Python's global 91-MBON `V_live` **didn't just match global gating — it beat it significantly on noise stability** (`2.5×` lower wash drift `0.0278 vs 0.0700`, `p = 1.50e-7, d = -6.06`, and slightly lower final `drift_p5 = 0.2155 vs 0.2215`, `p = 7.04e-4`) because `d_slow` receptor adaptation shut the wash gate down to **`G_B2 = 0.040`** (vs `0.210` for `valence_pe` and `1.000` for `nogate`) while still opening wide during real phasic reinforcement bursts! Caveats: initial `P1 Acq` trended slightly lower (`+0.170` vs `+0.230`, `p = 0.094` n.s.) and `|dF|_P2` had higher variance (`0.039±0.037`), before finishing **`#1` of all 4 arms on `P2 Ret (+0.210)` and `P5 Rev3 (+0.236)`**.
+
+---
+
+## Milestone C (`eghh03`) — Closed-Loop 2D Odor-Plume Arena Driven by Real `v783` `DNa02` (`FAIL` — `2 / 5` Gates)
+
+- **Modules & Script:** `src/arena.py`, `experiments/eghh03_closed_loop_arena.py`
+- **Artifacts:** `results/eghh03_metrics_v783.json`, `results/eghh03_closed_loop_arena_v783.png`
+- **Timestamp:** `2026-12-26` | **Wall:** `1,971.7 s` (`32.9 min`) | **Peak VRAM:** **`472.6 MB` (`0.462 GB`)**
+- **Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU | PyTorch `2.11.0+cu128` | `@torch.no_grad()` strictly enforced
+- **Substrate & Arena Setup:** Repaired FlyWire `v783` (`repair_al_nt_signs=True`, hemispheric graded non-spiking `APL` `apl_gain=0.002`, `tau_apl=5.0 ms`, `62,261` `KC→MBON` edges, `split_max_abs_diff = 4.883e-04 mV`). Balanced `5L/5R` ALPNs for `Odor D` (`VA5, DM3, VC2`) and `Odor E` (`VC4, DM5, VA4`), `B = 16` (`N = 4` flies/arm, counterbalanced `C0/C1`), steering DNs `DNa02 L=92992, R=904`, forward speed DN pool `[124296, 97095, 60956, 85349, 5648, 84651]`, baseline `V_pre(D) = -0.204 | V_pre(E) = -0.220`, `keyed_local_mbon_pe` (`eta=0.045, tau_e=80 ms, alpha_norm=0.5, beta_rec=0.6, bound_mult=2.5`).
+
+### Stage 1 — Innate Closed-Loop `DNa02` Chemotaxis (`6,000 ms`, Single `Odor E` Plume, Frozen Weights)
+
+| Condition (`N=8`) | Core Dwell (%) | Mean Dist to Plume (mm) | Welch `p` (dwell) | Welch `p` (dist) | Gate |
+|---|---:|---:|---:|---:|---|
+| `DNa02_live` | `11.1%±18.2%` | `51.9±15.3` | `0.8931` | `0.7528` | **`G_C1`: `FAIL`** |
+| `DNa02_blind` | `12.5%±21.3%` | `49.4±16.7` | — | — | — |
+
+### Stage 2 — Closed-Loop Associative Foraging & Plume-Swap Reversal (`N = 4` Flies/Arm, Mean ± SD)
+
+| Arm (`N=4`) | `PI_1` (Behav Acq) | `PI_2` (Behav Rev) | `MBON Acq` | `MBON Rev` | `Drift_P2` | `Max\|w\|` (mV) | `US_D%` | `US_E%` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `frozen_ctrl` | `-0.250±0.957` | `+0.250±0.500` | `+0.065±0.139` | `+0.045±0.097` | `0.000` | `26.4` | `41.7%` | `39.5%` |
+| `ortho_shuf_direct_dn` | `-0.000±0.816` | `+0.000±0.816` | `-0.046±0.075` | `+0.034±0.051` | `0.221` | `26.1` | `49.0%` | `41.0%` |
+| `local_mbon_direct_dn` | `-0.500±0.577` | `+0.250±0.500` | **`+0.228±0.104`** | **`+0.129±0.055`** | `0.216` | `28.9` | `27.9%` | `51.4%` |
+| `local_mbon_pfl3_proxy` | `-0.750±0.500` | `+0.500±1.000` | **`+0.150±0.071`** | **`+0.160±0.060`** | `0.208` | `29.3` | `50.0%` | `48.2%` |
+
+- **Per-Fly Binary `PI` Vals (`N=4`):**
+  - `frozen_ctrl`: `PI_1 = [0.0, -1.0, +1.0, -1.0]`, `PI_2 = [+1.0, 0.0, 0.0, 0.0]`
+  - `ortho_shuf_direct_dn`: `PI_1 = [0.0, -1.0, 0.0, +1.0]`, `PI_2 = [+1.0, 0.0, 0.0, -1.0]`
+  - `local_mbon_direct_dn`: `PI_1 = [0.0, -1.0, 0.0, -1.0]`, `PI_2 = [+1.0, 0.0, 0.0, 0.0]`
+  - `local_mbon_pfl3_proxy`: `PI_1 = [0.0, -1.0, -1.0, -1.0]`, `PI_2 = [+1.0, +1.0, -1.0, +1.0]`
+
+### Pre-Registered Gate Verdicts
+- `G_C1_innate_chemotaxis`: **`FAIL`**
+- `G_C2_closed_loop_learning_direct`: **`PASS`**
+- `G_C2_closed_loop_learning_pfl3`: **`PASS`**
+- `G_C3_behavioral_direct_dn`: **`FAIL`**
+- `G_C3_behavioral_pfl3_proxy`: **`FAIL`**
+
+### Honest Root Cause & Static Prep Notes (Verified on Mac M4 CPU, Exact `v783` Sign Repair)
+1. **Why Behavioral Steering (`G_C1`, `G_C3`) Failed:** Static 3-hop `v783` bilateral audit (`agent-bridge` Job 3B, `|syn| >= 3`/hop) proved that `ALPN`s barely cross contralaterally (`0.002–0.004`), but **`Odor E` (`VC4, DM5, VA4`) and `Odor D` (`VA5, DM3, VC2`) completely bypass the `LHPV10b1` lateral-horn steering relay**:
+   - `ALPN → LH/LAL → DNa02` (`L − R` 3-hop): **`Odor A = +53,056`** (via `LHPV10b1 +362,664`) vs `Odor D = +72` (`LHAV1a1 -9,954`) vs **`Odor E = -7`** (`LHCENT3 -48,824`, `LHPV2g1 -23,256` — **`7,579×` weaker** than `Odor A`!).
+   - Consequently, `DNa02` received virtually zero innate gradient drive, leaving flies wandering largely along initial random headings (producing binary `-1 / 0 / +1` PIs and `±0.50–1.00` SDs at `N=4`). Top innate lateralized glomeruli in `v783` are **`DP1m`, `DM4`, `DP1l`, `VA2`, `DL2v`**.
+2. **What Genuinely Worked (`G_C2` Closed-Loop Learning & Reversal):** Even under noisy, self-foraged asynchronous odor/US visits (instead of scripted laboratory trials), `keyed_local_mbon_pe` stayed strictly bounded (`Max|w| <= 29.3 mV`, `Drift ~ 0.21`) and carved + reversed associative memory cleanly across both arms (`local_mbon_direct_dn`: `+0.228 / +0.129`, `pfl3_proxy`: `+0.150 / +0.160`), while orthogonal-shuffled `ortho_shuf_direct_dn` stayed at chance (`-0.046 / +0.034`) and `frozen_ctrl` stayed flat (`+0.065 / +0.045`).
+3. **Pre-Flight Assets Ready for Milestone C2 & Colab H100 (`agent-bridge` Jobs 1–3A):**
+   - **Real `v783` CX / `PFL3` Bridge (`cx_pfl3_bridge_v783.json`):** `PFL3_L (12) → DNa02_R (+258, 0 to L)`, `PFL3_R (12) → DNa02_L (+238, 0 to R)`; 2-hop `MBON → CX → PFL3` is opponent-signed (`pam_dom = -262/-274`, `ppl1_dom = +136/+162`, mediated by `FB4O` PAM valve `[75308, 13472, 38849]` and `FB4X` PPL1 valve `[55202, 34587]`), with `EPG_L/R` + `FC2` top-16 compass-ON anchors. *(Live spiking sign-check required because 2-hop `DNa03/LAL → DNa02` carries the opposite sign: `pam +, ppl1 -`.)*
+   - **Distractor Ladder (`hard_distractors_v783.json`):** `Odor F` (`J = 0.106/0.099`) → strict disjoint 6-glom `['DC1','DC3','DM1','DM2','VA7m','VL2p']` (`J = 0.183/0.207`) → blended 4-glom `['VA5','VC2','VC4','DM5']` (`J = 0.459/0.463`).
+   - **Second Independent Fly — `MaleCNS v1.0` (`mb_circuit_malecns_v1.json`, `load_malecns_v1.py`, login-free GCS CC BY 4.0):** `164,587` neurons, `25,561,209` signed edges (`9.85M` GABA/Glut/Hist flipped from unsigned counts, `1,988` ALLN aminergic muted, `642,933` `KC→KC` 100% exc), `4,064` KCs, `97` MBONs (`41` PAM-dom / `54` PPL1-dom / `2` balanced / `0` unmod), `61,210` `KC→MBON` edges, `APL L/R = 904/502`, `DNa02 (2)`, `PFL3 (24)`, `FB4O (6)`, `FB4X (2)`, `MN9 (2)`.
