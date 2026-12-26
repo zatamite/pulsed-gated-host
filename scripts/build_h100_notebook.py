@@ -783,13 +783,16 @@ def load_malecns_v1(mc_dir: Path, w_syn: float = 0.275, device: torch.device = D
     id_to_side = {}
     id_to_fw = {}
     id_to_hb = {}
-    for row in ann_sub.itertuples(index=False):
-        b = str(int(row.bodyId))
-        t = "" if pd.isna(row.type) else str(row.type)
-        fw = "" if pd.isna(row.flywireType) else str(row.flywireType)
-        hb = "" if pd.isna(row.hemibrainType) else str(row.hemibrainType)
-        cc = "" if pd.isna(getattr(row, "class")) else str(getattr(row, "class"))
-        sd = "" if pd.isna(row.somaSide) else str(row.somaSide).lower()
+    for bid, t_v, fw_v, hb_v, cc_v, sd_v in zip(
+        ann_sub["bodyId"], ann_sub["type"], ann_sub["flywireType"],
+        ann_sub["hemibrainType"], ann_sub["class"], ann_sub["somaSide"],
+    ):
+        b = str(int(bid))
+        t = "" if pd.isna(t_v) else str(t_v)
+        fw = "" if pd.isna(fw_v) else str(fw_v)
+        hb = "" if pd.isna(hb_v) else str(hb_v)
+        cc = "" if pd.isna(cc_v) else str(cc_v)
+        sd = "" if pd.isna(sd_v) else str(sd_v).lower()
         id_to_ct[b] = fw if fw else (t if t else hb)
         id_to_fw[b] = fw; id_to_hb[b] = hb; id_to_cc[b] = cc
         id_to_side[b] = "left" if sd.startswith("l") else ("right" if sd.startswith("r") else sd)
