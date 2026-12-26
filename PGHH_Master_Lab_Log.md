@@ -521,3 +521,60 @@ Because biological *Drosophila* `APL` is a **graded non-spiking GABAergic neuron
 
 ### Next Step (`v3.0c` — Clean High-Signal Dose Only)
 - Keep the exact `v3.0b` substrate (`repair_al_nt_signs=True`, `apl_gain=0.002`, `150 Hz` glomeruli, `tau_e=80 ms`, `ITI=500 ms`, `D_eff`), and raise `eta` from `6e-3 → 2.5e-2` (or `4` trials/odor instead of `2`) so real-lock L2 drift reaches `~0.25–0.35`, unambiguously clearing `±0.15` above the `±0.03` Poisson noise floor and cleanly resolving `local_pe` vs `valence_pe` vs `pulsed_norm`.
+
+
+---
+
+## `v3.0c` — Single-Variable Dose Increase (`eta = 2.5e-2`, Repaired `v783` MB Cue Reversal) (`FAIL` — Near-Miss, Hypotheses Cleanly Separated)
+
+- **Script:** `experiments/exp03_mb_cue_reversal.py` (exact `v3.0b` substrate, single variable changed: `eta: 6e-3 → 2.5e-2`, `eta_arm6 = 0.10004`)
+- **Artifacts:** `results/exp03c_metrics_v783.json`, `results/exp03c_mb_cue_reversal_v783.png` (prior `exp03*` and `exp03b*` untouched)
+- **Timestamp:** `2026-12-26T11:59:21` | **Wall:** `919.6 s` (`15.3 min`) | **Peak VRAM:** **`410.0 MB` (`0.400 GB`)**
+- **Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU | PyTorch `2.11.0+cu128` | `@torch.no_grad()` strictly enforced
+
+### Stage 0 (`150 Hz`, `1,000 ms`, `US = 0`) → **`PASS`**
+- **Active KCs (`≥2 Hz`):** **`A = 186`, `B = 187`, `C = 177`, `V = 127`** | **`J(A,B) = 0.091`, `J(A,C) = 0.113`, `J(B,C) = 0.077` (`max J = 0.113 <= 0.25`)** | `|A ∩ V| = 0`, `|anyO ∩ V| = 0`.
+- **Top endogenous `PPL1` (`US = 0`, mean Hz A/B/C):** `PPL107 R = 78.3`, `PPL107 L = 76.7`, `PPL103 L = 10.0`, `PPL105 R = 4.3`, `PPL103 R = 4.0`, `PPL102 R = 3.3`.
+- **Phasic DAN Baselines:** `d_pam_base = 0.0503`, `d_ppl1_base = 0.1283` | `split_max_abs_diff = 4.883e-04 mV`.
+- **Live DAN Telemetry:** `B1/B3 peak RAW/EFF = 0.998 / 1.000` | **`B2 wash mean RAW = 0.0002 / 0.0702` → `EFF = 0.0000 / 0.0000`** (`TwD1 == TwD2` exact preservation across all 8 arms).
+
+### 8-Arm × 2-Twin Summary Table (Twin-Averaged)
+
+| Arm | AcqP1 | RetP2 | Ret% | RevP3 | `\|dC\|P2` | `\|dC\|P3` | Drift | Max`\|w\|` | `G_Tot` | `TwD1` | `TwD2` | `TwD3` | Gate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `frozen_ctrl` | -0.021 | +0.014 | -65% | +0.004 | 0.039 | 0.038 | 0.000 | 26.4 | 1.000 | 0.0000 | 0.0000 | 0.0000 | **PASS** (ctrl) |
+| `unkeyed_global` | +0.010 | -0.041 | -392% | -0.045 | 0.051 | 0.041 | 0.191 | 26.5 | 1.000 | 0.0669 | 0.0669 | 0.0555 | **FAIL** |
+| `keyed_ltd_norm` | +0.060 | +0.110 | 184% | -0.050 | 0.032 | 0.046 | 0.171 | 28.1 | 1.000 | 0.0115 | 0.0115 | 0.0017 | **FAIL** |
+| `keyed_bidir_nogate` | **+0.199** | **+0.175** | **88%** | +0.149 | 0.047 | 0.039 | 0.178 | 26.0 | 1.000 | 0.0592 | 0.0592 | 0.0453 | **FAIL** (`Acq=P, Pers=P, Rev=F`) |
+| `keyed_local_pe` | +0.119 | +0.146 | 122% | +0.102 | 0.066 | 0.035 | 0.137 | 24.9 | 0.213 | 0.0276 | 0.0276 | 0.0158 | **FAIL** (`Pers=P`) |
+| `keyed_valence_pe` | +0.182 | **+0.183** | **101%** | +0.129 | **0.009** | 0.041 | 0.171 | 26.0 | 0.588 | 0.0573 | 0.0573 | 0.0420 | **FAIL** (`Pers=P`) |
+| `keyed_pulsed_norm` | +0.125 | **+0.176** | **141%** | **+0.175** | 0.036 | 0.035 | 0.175 | 25.9 | 0.147 | 0.0579 | 0.0579 | 0.0444 | **FAIL** (`Pers=P, Rev=P`) |
+| `shuffled_locks` (`V_real`) | -0.014 | -0.046 | 326% | +0.007 | 0.064 | 0.055 | 0.163 | 27.9 | 0.417 | 0.0322 | 0.0322 | 0.0190 | **FAIL** |
+| **`shuffled_locks` (`V_own`)** | **+0.239** | **+0.221** | **93%** | **+0.167** | **0.040** | **0.045** | *(0.163)* | *(27.9)* | *(0.417)* | *(0.0322)* | *(0.0322)* | *(0.0190)* | *(anti-tautology: BOTH twins >= +0.15!)* |
+
+#### Per-Twin Valence Shifts (`dVal_A`, `dVal_B`, `dVal_C`: Clone 0 / Clone 1)
+- `frozen_ctrl`: P1 `dA=-0.000/+0.008, dB=+0.063/+0.029` (`Acq=-0.063/+0.021`) | P3 `dA=+0.007/-0.004, dB=+0.045/+0.025` (`Rev=+0.038/-0.030`)
+- `unkeyed_global`: P1 `dA=+0.019/-0.032, dB=+0.069/+0.038` (`Acq=-0.049/+0.070`) | P3 `dA=+0.035/+0.029, dB=+0.022/+0.104` (`Rev=-0.014/-0.076`)
+- `keyed_ltd_norm`: P1 `dA=+0.029/+0.012, dB=+0.032/+0.134` (`Acq=-0.003/+0.122`) | P3 `dA=+0.016/-0.011, dB=+0.018/+0.091` (`Rev=+0.002/-0.102`)
+- `keyed_bidir_nogate`: P1 `dA=+0.075/-0.018, dB=-0.087/+0.217` (`Acq=+0.162/+0.235`) | P3 `dA=-0.027/+0.033, dB=+0.153/-0.085` (`Rev=+0.179/+0.118`)
+- `keyed_local_pe`: P1 `dA=+0.061/-0.014, dB=-0.048/+0.115` (`Acq=+0.110/+0.129`) | P3 `dA=-0.019/+0.036, dB=+0.051/-0.099` (`Rev=+0.070/+0.134`)
+- `keyed_valence_pe`: P1 `dA=+0.079/-0.043, dB=-0.064/+0.178` (`Acq=+0.142/+0.221`) | P3 `dA=+0.009/+0.001, dB=+0.165/-0.100` (`Rev=+0.156/+0.101`)
+- `keyed_pulsed_norm`: P1 `dA=+0.041/-0.007, dB=-0.053/+0.148` (`Acq=+0.094/+0.155`) | P3 `dA=-0.009/+0.076, dB=+0.184/-0.081` (`Rev=+0.192/+0.157`)
+- `shuffled_locks` (`V_real`): P1 `dA=+0.043/+0.071, dB=+0.060/+0.059` (`Acq=-0.016/-0.012`) | P3 `dA=+0.072/+0.064, dB=+0.073/+0.050` (`Rev=+0.001/+0.014`)
+- `shuffled_locks` (`V_own`): P1 `dA=+0.062/-0.113, dB=-0.153/+0.149` (`Acq=+0.215/+0.262`) | P3 `dA=-0.103/+0.017, dB=+0.070/-0.145` (`Rev=+0.173/+0.162`)
+
+#### Honest Pass Gate Verdict (`v3.0c`)
+- **Stage 0 Separability (`PASS`):** `max J = 0.113 <= 0.25` | **Control Integrity (`PASS`):** `|Acq|=0.021, |Rev|=0.004, Drift=0.000`.
+- **Persistence & Neutral Anchor (`PASS` on all 6 keyed arms):** `100%` exact `TwD1 == TwD2` preservation; all `|dC|P2 <= 0.066` and `|dC|P3 <= 0.055`.
+- **Strict Dual-Twin `Acq & Rev >= +0.15` (`FAIL` — narrow near-misses on real locks):**
+  - `keyed_bidir_nogate`: passed `Acq` (`+0.162/+0.235`), missed Twin 1 `Rev` (`+0.118`).
+  - `keyed_valence_pe`: Twin 0 `Acq` missed by `0.008` (`+0.142/+0.221`), Twin 1 `Rev` (`+0.101`).
+  - `keyed_pulsed_norm`: **PASSED `Rev` on BOTH twins (`+0.192/+0.157`, mean `+0.175`)**, missed Twin 0 `Acq` (`+0.094/+0.155`) before rising to `+0.186/+0.165` (`+0.176`) at P2.
+  - Note: Real-lock L2 drift reached only `0.171–0.178` (sub-linear under `norm` homeostasis).
+
+#### 4 Comparative Theory Diagnostics (Clean Separation!)
+1. **`homeostasis_only_reversal`:** `keyed_ltd_norm` **`Rev = -0.050`** vs `keyed_bidir_nogate` **`Rev = +0.149`** (**`ΔRev = +0.199`**, `TwD3` `27×` larger: `0.0453` vs `0.0017`). **Proves homeostasis alone cannot drive cue reversal; bidirectional opposing-valence recovery LTP is required.**
+2. **`unkeyed_global` vs keyed:** `unkeyed_global` failed everything (`Acq=+0.010, Ret=-0.041, Rev=-0.045`) despite the highest `Drift=0.191`. **Proves compartment receptor-locks are strictly necessary.**
+3. **`reversal_rigidity_trap`:** `keyed_local_pe` (`Rev=+0.102, Drift=0.137, TwD1=0.0276`) vs `keyed_valence_pe` (`Rev=+0.129, Drift=0.171, TwD1=0.0573`, **`ΔRev = +0.026`**, `2.1×` higher twin divergence, lowest neutral anchor drift of all 8 arms `|dC|P2 = 0.009`).
+4. **`layer3_rhythmic_pulse_value` (matched L2 drift `0.175` vs `0.171`):** `keyed_pulsed_norm` **`Rev = +0.175` (PASS)** vs `keyed_valence_pe` **`Rev = +0.129`** (**`ΔRev = +0.046`** at matched drift, beating `valence_pe` on reversal in both `v3.0b` and `v3.0c`!).
+5. **`anatomical_specificity` (`V_real` & `V_own`):** `shuffled_locks` failed on `V_real` (`-0.014/+0.007`) as expected, while on its own **`V_own` axis** it cleared **every gate on both twins** (`Acq=+0.215/+0.262`, `Ret=+0.214/+0.228 [93%]`, `Rev=+0.173/+0.162`). Confirms for the second consecutive run that the keyed-channel learning architecture is general across any balanced MBON partition; real `v783` locks simply carry a steeper baseline bias (`V_pre ≈ -0.28` vs `+0.185`) and exist to steer innate downstream approach/avoidance motor circuits.

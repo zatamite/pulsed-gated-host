@@ -513,7 +513,8 @@ def main() -> None:
     if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA requested but torch.cuda.is_available() is False.")
 
-    phase_label = "Phase 3.0b (v3.0b)" if args.out_prefix == "exp03b" else "Phase 3.0 (v3.0)"
+    _pfx_suf = args.out_prefix[5:] if args.out_prefix.startswith("exp03") else ""
+    phase_label = f"Phase 3.0{_pfx_suf} (v3.0{_pfx_suf})"
     print("=" * 84)
     print(f"{phase_label.upper()}: KEYED-CHANNEL MUSHROOM BODY CUE REVERSAL [8 ARMS x 2 TWINS, B=16]")
     print("=" * 84)
