@@ -12,6 +12,7 @@ Outputs:
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any
@@ -168,17 +169,26 @@ def _build_mbon_compartment_lock(
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Build verified FlyWire Mushroom Body circuit map")
+    ap.add_argument("--version", type=str, default="630", choices=["630", "783", "v630", "v783"], help="FlyWire materialization")
+    args = ap.parse_args()
+    ver = args.version.lstrip("v")
+
     repo_root = Path(__file__).resolve().parent.parent
     data_dir = repo_root / "data" / "flywire"
     tsv_path = data_dir / "Supplemental_file1_neuron_annotations.tsv"
-    comp_path = data_dir / "2023_03_23_completeness_630_final.csv"
-    con_path = data_dir / "2023_03_23_connectivity_630_final.parquet"
+    if ver == "630":
+        comp_path = data_dir / "2023_03_23_completeness_630_final.csv"
+        con_path = data_dir / "2023_03_23_connectivity_630_final.parquet"
+    else:
+        comp_path = data_dir / "Completeness_783.csv"
+        con_path = data_dir / "Connectivity_783.parquet"
 
     for p in (tsv_path, comp_path, con_path):
         if not p.is_file():
             raise FileNotFoundError(f"Missing required file: {p}")
 
-    print("[INFO] Loading FlyWire annotations and v630 tables ...")
+    print(f"[INFO] Loading FlyWire annotations and v{ver} tables ...")
     df_ann = pd.read_csv(tsv_path, sep="\t", low_memory=False)
     df_comp = pd.read_csv(comp_path, index_col=0)
     df_con = pd.read_parquet(con_path)
@@ -193,6 +203,7 @@ def main() -> None:
     ht = _col_str(df_ann, "hemibrain_type")
 
     is_dan = cc == "DAN"
+    is_apl = (ct.str.upper() == "APL") | (ht.str.upper() == "APL")
     group_masks: dict[str, pd.Series] = {
         "pam_dan": is_dan & (ct.str.startswith("PAM") | ht.str.startswith("PAM")),
         "ppl1_dan": is_dan & (ct.str.startswith("PPL1") | ht.str.startswith("PPL1")),
@@ -202,13 +213,14 @@ def main() -> None:
         "olfactory_pn": cc == "ALPN",
         "olfactory_orn": (sc == "sensory") & (cc == "olfactory"),
         "visual_projection": sc == "visual_projection",
+        "apl": is_apl,
     }
 
     groups_out: dict[str, dict[str, Any]] = {}
     node_masks: dict[str, np.ndarray] = {}
     node_sets: dict[str, set[int]] = {}
 
-    print("\n=== Verified FlyWire v630 Mushroom Body & Sensory Groups ===")
+    print(f"\n=== Verified FlyWire v{ver} Mushroom Body & Sensory Groups ===")
     for gname, mask in group_masks.items():
         rids = df_ann.loc[mask, "root_id"].dropna().astype(np.int64).unique().tolist()
         matched_rids = [int(r) for r in rids if int(r) in id2idx]
@@ -245,6 +257,9 @@ def main() -> None:
 
     pathway_specs = [
         ("kc_to_mbon", "kenyon_cell", "mbon"),
+        ("kc_to_apl", "kenyon_cell", "apl"),
+        ("apl_to_kc", "apl", "kenyon_cell"),
+        ("kc_to_kc", "kenyon_cell", "kenyon_cell"),
         ("alpn_to_kc", "olfactory_pn", "kenyon_cell"),
         ("vpn_to_kc", "visual_projection", "kenyon_cell"),
         ("orn_to_alpn", "olfactory_orn", "olfactory_pn"),
@@ -255,7 +270,7 @@ def main() -> None:
     ]
 
     pathways_out: dict[str, dict[str, Any]] = {}
-    print("\n=== Verified FlyWire v630 Mushroom Body Directed Pathways ===")
+    print(f"\n=== Verified FlyWire v{ver} Mushroom Body Directed Pathways ===")
     for pname, src, dst in pathway_specs:
         st = _extract_edge_stats(
             pre_arr,
@@ -316,7 +331,22 @@ def main() -> None:
           f"(top={alpn_to_kc_aff['ranked'][0]['cell_type'] or alpn_to_kc_aff['ranked'][0]['root_id']}, "
           f"{alpn_to_kc_aff['ranked'][0]['kc_syn_sum']:.0f} syn)")
 
-    print("\n=== MBON Compartment Receptor-Lock Map (PAM vs PPL1, 83 MBONs) ===")
+    # Explicit APL_L / APL_R side-tagged entries
+    apl_by_side: dict[str, dict[str, Any]] = {}
+    for idx in groups_out["apl"]["indices"]:
+        rid = int(comp_ids[idx])
+        meta = ann_by_rid.get(rid, {})
+        side = meta.get("side", "unknown").lower() or "unknown"
+        apl_by_side[f"apl_{side}"] = {
+            "idx": int(idx),
+            "root_id": rid,
+            "side": side,
+            "top_nt": meta.get("top_nt", ""),
+        }
+    print(f"\n=== Explicit APL Neurons (v{ver}) ===")
+    print(f"  {apl_by_side}")
+
+    print(f"\n=== MBON Compartment Receptor-Lock Map (PAM vs PPL1, {len(groups_out['mbon']['indices'])} MBONs) ===")
     for cls, cnt in mbon_lock["counts"].items():
         print(f"  - {cls:15s}: {cnt:2d} MBONs")
     top_pam = sorted(
@@ -330,14 +360,16 @@ def main() -> None:
     print("  Top PAM-dominant MBONs :", [(m["cell_type"] or m["hemibrain_type"] or str(m["idx"]), m["side"], int(m["pam_syn"]), int(m["ppl1_syn"])) for m in top_pam])
     print("  Top PPL1-dominant MBONs:", [(m["cell_type"] or m["hemibrain_type"] or str(m["idx"]), m["side"], int(m["pam_syn"]), int(m["ppl1_syn"])) for m in top_ppl1])
 
-    out_path = data_dir / "mb_circuit_v630.json"
+    out_path = data_dir / f"mb_circuit_v{ver}.json"
     payload = {
-        "materialization": "v630",
+        "materialization": f"v{ver}",
         "synthetic": False,
         "annotation_source": str(tsv_path.name),
         "completeness_source": str(comp_path.name),
         "connectivity_source": str(con_path.name),
-        "n_neurons_v630": int(n_neurons),
+        f"n_neurons_v{ver}": int(n_neurons),
+        "n_neurons": int(n_neurons),
+        "apl_by_side": apl_by_side,
         "groups": groups_out,
         "pathways": pathways_out,
         "mb_afferents": {

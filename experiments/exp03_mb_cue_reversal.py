@@ -35,7 +35,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.connectome import load_flywire_connectome, split_connectome, verify_split_equivalence
+from src.connectome import load_flywire_connectome, load_flywire_version, split_connectome, verify_split_equivalence
 from src.homeostasis import HomeostasisParams, HomeostaticBank
 from src.mb_plasticity import ARM_NAMES, MBKeyedPlasticity, MBPlasticityParams
 from src.neurons import LIFParams, LIFSimulator
@@ -44,6 +44,7 @@ from src.neurons import LIFParams, LIFSimulator
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Phase 3.0 (v3.0): Keyed-Channel MB Cue Reversal")
     ap.add_argument("--device", type=str, default="cuda", help="Torch device")
+    ap.add_argument("--version", type=str, default="v783", choices=["630", "783", "v630", "v783"], help="FlyWire materialization")
     ap.add_argument("--w-syn", type=float, default=0.275, help="Unit synaptic weight (mV)")
     ap.add_argument("--t-delay", type=float, default=1.8, help="Synaptic delay (ms)")
     ap.add_argument("--eta", type=float, default=2e-3, help="Primary KC->MBON learning rate")
@@ -95,6 +96,7 @@ def run_stage0_audit(
     params: LIFParams,
     device: torch.device,
     seed: int,
+    apl_by_side: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], float, bool]:
     """Frozen sensory separability & bimodal KC overlap audit (500 ms per cue, B=4)."""
     cue_names = ["odor_a", "odor_b", "odor_c", "light_v"]
@@ -103,6 +105,8 @@ def run_stage0_audit(
     kc_t = torch.tensor(kc_idx, dtype=torch.int64, device=device)
     pam_t = torch.tensor(pam_dom_idx, dtype=torch.int64, device=device)
     ppl1_t = torch.tensor(ppl1_dom_idx, dtype=torch.int64, device=device)
+    apl_l_idx = apl_by_side["apl_left"]["idx"] if (apl_by_side and "apl_left" in apl_by_side) else None
+    apl_r_idx = apl_by_side["apl_right"]["idx"] if (apl_by_side and "apl_right" in apl_by_side) else None
 
     tested: list[dict[str, Any]] = []
     chosen_hz = 100.0
@@ -122,11 +126,17 @@ def run_stage0_audit(
         kc_spk = torch.zeros((len(kc_idx), 4), dtype=torch.float32, device=device)
         pam_spk = torch.zeros(4, dtype=torch.float32, device=device)
         ppl1_spk = torch.zeros(4, dtype=torch.float32, device=device)
+        apl_l_spk = torch.zeros(4, dtype=torch.float32, device=device)
+        apl_r_spk = torch.zeros(4, dtype=torch.float32, device=device)
         for _ in range(n_steps):
             spk = sim.step(p_idx, p_probs)
             kc_spk.add_(spk.index_select(0, kc_t).to(torch.float32))
             pam_spk.add_(spk.index_select(0, pam_t).sum(dim=0).to(torch.float32))
             ppl1_spk.add_(spk.index_select(0, ppl1_t).sum(dim=0).to(torch.float32))
+            if apl_l_idx is not None:
+                apl_l_spk.add_(spk[apl_l_idx].to(torch.float32))
+            if apl_r_idx is not None:
+                apl_r_spk.add_(spk[apl_r_idx].to(torch.float32))
 
         kc_rates = (kc_spk / t_sec).cpu().numpy()
         active_sets: dict[str, set[int]] = {}
@@ -134,6 +144,8 @@ def run_stage0_audit(
         r_pam: dict[str, float] = {}
         r_ppl1: dict[str, float] = {}
         v_pre: dict[str, float] = {}
+        apl_l_hz: dict[str, float] = {}
+        apl_r_hz: dict[str, float] = {}
         for lane, cname in enumerate(cue_names):
             act = set(np.flatnonzero(kc_rates[:, lane] >= 2.0).tolist())
             active_sets[cname] = act
@@ -143,6 +155,8 @@ def run_stage0_audit(
             r_pam[cname] = rp
             r_ppl1[cname] = rl
             v_pre[cname] = float((rl - rp) / (rl + rp + 1.0))
+            apl_l_hz[cname] = float(apl_l_spk[lane].item() / t_sec) if apl_l_idx is not None else 0.0
+            apl_r_hz[cname] = float(apl_r_spk[lane].item() / t_sec) if apl_r_idx is not None else 0.0
 
         def _jacc(s1: set[int], s2: set[int]) -> float:
             u = len(s1 | s2)
@@ -160,6 +174,8 @@ def run_stage0_audit(
             "bimodal_overlap_any_odor_v": int(len(any_odor & active_sets["light_v"])),
             "r_pam_dom_hz": r_pam,
             "r_ppl1_dom_hz": r_ppl1,
+            "apl_left_hz": apl_l_hz,
+            "apl_right_hz": apl_r_hz,
             "v_pre": v_pre,
         }
         tested.append(rep)
@@ -167,7 +183,9 @@ def run_stage0_audit(
             f"  [Stage 0 @ {hz:5.0f} Hz] active KC: A={active_counts['odor_a']}, B={active_counts['odor_b']}, "
             f"C={active_counts['odor_c']}, V={active_counts['light_v']} | J(A,B)={rep['jaccard_ab']:.3f}, "
             f"|A∩V|={rep['bimodal_overlap_a_v']}, |anyO∩V|={rep['bimodal_overlap_any_odor_v']} | "
-            f"R_pam(A)={r_pam['odor_a']:.2f} Hz, R_ppl1(A)={r_ppl1['odor_a']:.2f} Hz"
+            f"R_pam(A)={r_pam['odor_a']:.2f} Hz, R_ppl1(A)={r_ppl1['odor_a']:.2f} Hz | "
+            f"APL_L(A/V)={apl_l_hz['odor_a']:.1f}/{apl_l_hz['light_v']:.1f} Hz, "
+            f"APL_R(A/V)={apl_r_hz['odor_a']:.1f}/{apl_r_hz['light_v']:.1f} Hz"
         )
         if rep["mean_odor_active_kc"] >= 50.0 and chosen_report is None:
             chosen_hz = hz
@@ -349,11 +367,13 @@ def main() -> None:
     print("PHASE 3.0 (v3.0): KEYED-CHANNEL MUSHROOM BODY CUE REVERSAL [8 ARMS x 2 TWINS, B=16]")
     print("=" * 84)
 
-    verified_path = REPO_ROOT / "data" / "flywire" / "verified_ids.json"
-    mb_path = REPO_ROOT / "data" / "flywire" / "mb_circuit_v630.json"
+    ver = args.version.lstrip("v")
+    data_dir = REPO_ROOT / "data" / "flywire"
+    mb_path = data_dir / f"mb_circuit_v{ver}.json"
     mb = json.loads(mb_path.read_text(encoding="utf-8"))
-    conn = load_flywire_connectome(verified_path, w_syn=args.w_syn, device=device)
-    con_path = REPO_ROOT / "data" / "flywire" / conn.metadata["connectivity_file"]
+    conn = load_flywire_version(data_dir, version=ver, w_syn=args.w_syn, device=device)
+    con_path = data_dir / conn.metadata["connectivity_file"]
+    apl_by_side = mb.get("apl_by_side", {})
 
     # Verified MB groups
     kc_idx = mb["groups"]["kenyon_cell"]["indices"]
@@ -389,7 +409,8 @@ def main() -> None:
     lif_params = LIFParams(w_syn=args.w_syn, t_delay=args.t_delay)
     print("\n--- Stage 0: Pre-Flight Sensory Separability & Bimodal Overlap Audit ---")
     audit, odor_hz, aborted = run_stage0_audit(
-        conn.W_csr, conn.n_neurons, ensembles, kc_idx, pam_dom_idx, ppl1_dom_idx, lif_params, device, args.seed
+        conn.W_csr, conn.n_neurons, ensembles, kc_idx, pam_dom_idx, ppl1_dom_idx, lif_params, device, args.seed,
+        apl_by_side=apl_by_side,
     )
 
     results_dir = REPO_ROOT / "results"
@@ -400,7 +421,14 @@ def main() -> None:
 
     if aborted:
         print("\n[ABORT] Stage 0 Pre-Flight Gate FAILED (insufficient active KCs or Jaccard(A,B) > 0.70).")
-        metrics_path.write_text(json.dumps({"stage0_aborted": True, "stage0": audit}, indent=2), encoding="utf-8")
+        metrics_path.write_text(json.dumps({
+            "connectome_version": conn.version,
+            "n_neurons": conn.n_neurons,
+            "n_plastic_kc_mbon_edges": n_mb_edges,
+            "apl_by_side": apl_by_side,
+            "stage0_aborted": True,
+            "stage0": audit,
+        }, indent=2), encoding="utf-8")
         sys.exit(0)
 
     print(f"[OK] Stage 0 selected odor drive = {odor_hz:.0f} Hz (J(A,B)={audit['selected']['jaccard_ab']:.3f})")

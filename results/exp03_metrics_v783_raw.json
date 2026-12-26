@@ -1,0 +1,119 @@
+{
+  "connectome_version": "flywire_v783",
+  "n_neurons": 138639,
+  "n_plastic_kc_mbon_edges": 62261,
+  "apl_by_side": {
+    "apl_right": {
+      "idx": 17837,
+      "root_id": 720575940613583001,
+      "side": "right",
+      "top_nt": "gaba"
+    },
+    "apl_left": {
+      "idx": 66912,
+      "root_id": 720575940624547622,
+      "side": "left",
+      "top_nt": "gaba"
+    }
+  },
+  "stage0_aborted": true,
+  "stage0": {
+    "tested_drives": [
+      {
+        "drive_hz": 100.0,
+        "active_kc_counts": {
+          "odor_a": 4172,
+          "odor_b": 3958,
+          "odor_c": 3930,
+          "light_v": 129
+        },
+        "mean_odor_active_kc": 4020.0,
+        "jaccard_ab": 0.9361752798285305,
+        "jaccard_ac": 0.9336515513126492,
+        "jaccard_bc": 0.9789262418464626,
+        "bimodal_overlap_a_v": 2,
+        "bimodal_overlap_any_odor_v": 3,
+        "r_pam_dom_hz": {
+          "odor_a": 215.57894736842104,
+          "odor_b": 197.57894736842104,
+          "odor_c": 193.6315789473684,
+          "light_v": 1.4210526315789473
+        },
+        "r_ppl1_dom_hz": {
+          "odor_a": 146.33962264150944,
+          "odor_b": 131.54716981132074,
+          "odor_c": 128.45283018867926,
+          "light_v": 0.1509433962264151
+        },
+        "apl_left_hz": {
+          "odor_a": 426.0,
+          "odor_b": 426.0,
+          "odor_c": 422.0,
+          "light_v": 60.0
+        },
+        "apl_right_hz": {
+          "odor_a": 424.0,
+          "odor_b": 426.0,
+          "odor_c": 420.0,
+          "light_v": 32.0
+        },
+        "v_pre": {
+          "odor_a": -0.19078473919098993,
+          "odor_b": -0.20001985338575431,
+          "odor_c": -0.20173907163450597,
+          "light_v": -0.49382239382239385
+        }
+      }
+    ],
+    "selected_drive_hz": 100.0,
+    "selected": {
+      "drive_hz": 100.0,
+      "active_kc_counts": {
+        "odor_a": 4172,
+        "odor_b": 3958,
+        "odor_c": 3930,
+        "light_v": 129
+      },
+      "mean_odor_active_kc": 4020.0,
+      "jaccard_ab": 0.9361752798285305,
+      "jaccard_ac": 0.9336515513126492,
+      "jaccard_bc": 0.9789262418464626,
+      "bimodal_overlap_a_v": 2,
+      "bimodal_overlap_any_odor_v": 3,
+      "r_pam_dom_hz": {
+        "odor_a": 215.57894736842104,
+        "odor_b": 197.57894736842104,
+        "odor_c": 193.6315789473684,
+        "light_v": 1.4210526315789473
+      },
+      "r_ppl1_dom_hz": {
+        "odor_a": 146.33962264150944,
+        "odor_b": 131.54716981132074,
+        "odor_c": 128.45283018867926,
+        "light_v": 0.1509433962264151
+      },
+      "apl_left_hz": {
+        "odor_a": 426.0,
+        "odor_b": 426.0,
+        "odor_c": 422.0,
+        "light_v": 60.0
+      },
+      "apl_right_hz": {
+        "odor_a": 424.0,
+        "odor_b": 426.0,
+        "odor_c": 420.0,
+        "light_v": 32.0
+      },
+      "v_pre": {
+        "odor_a": -0.19078473919098993,
+        "odor_b": -0.20001985338575431,
+        "odor_c": -0.20173907163450597,
+        "light_v": -0.49382239382239385
+      }
+    },
+    "aborted": true,
+    "gate_active_kc_ge_50": true,
+    "gate_jaccard_ab_le_050": false,
+    "gate_mbon_base_ge_2hz": true
+  }
+}

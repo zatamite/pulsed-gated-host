@@ -165,6 +165,57 @@ def load_flywire_connectome(
     )
 
 
+def load_flywire_version(
+    data_dir: Path,
+    version: str = "783",
+    w_syn: float = 0.275,
+    device: str | torch.device = "cuda",
+) -> ConnectomeData:
+    """Load an explicit FlyWire materialization (630 or 783) into a CUDA CSR matrix."""
+    ver = version.lstrip("v")
+    if ver == "630":
+        comp_file = "2023_03_23_completeness_630_final.csv"
+        con_file = "2023_03_23_connectivity_630_final.parquet"
+    elif ver == "783":
+        comp_file = "Completeness_783.csv"
+        con_file = "Connectivity_783.parquet"
+    else:
+        raise ValueError(f"Unsupported FlyWire version '{version}'. Expected '630' or '783'.")
+
+    dev = torch.device(device)
+    df_comp = pd.read_csv(data_dir / comp_file, index_col=0)
+    df_con = pd.read_parquet(data_dir / con_file)
+    n_neurons = len(df_comp)
+    pre = df_con["Presynaptic_Index"].to_numpy(dtype=np.int32)
+    post = df_con["Postsynaptic_Index"].to_numpy(dtype=np.int32)
+    counts = df_con["Excitatory x Connectivity"].to_numpy(dtype=np.float32)
+
+    mat_counts = sp.coo_matrix((counts, (post, pre)), shape=(n_neurons, n_neurons), dtype=np.float32).tocsr()
+    mat_counts.sum_duplicates()
+    mat_counts.sort_indices()
+    mat_counts.eliminate_zeros()
+
+    coo = mat_counts.tocoo()
+    mat_weighted = mat_counts.copy()
+    mat_weighted.data = (mat_weighted.data * float(w_syn)).astype(np.float32)
+    W_csr = _scipy_csr_to_torch_csr(mat_weighted, dev)
+
+    return ConnectomeData(
+        n_neurons=n_neurons,
+        n_edges_raw=int(len(df_con)),
+        n_edges_csr=int(mat_counts.nnz),
+        w_syn=float(w_syn),
+        version=f"flywire_v{ver}",
+        synthetic=False,
+        W_csr=W_csr,
+        csr_post=coo.row.astype(np.int32),
+        csr_pre=coo.col.astype(np.int32),
+        csr_counts=coo.data.astype(np.float32),
+        completeness_ids=df_comp.index.to_numpy(dtype=np.int64),
+        metadata={"active_version": ver, "completeness_file": comp_file, "connectivity_file": con_file},
+    )
+
+
 def select_recurrent_plastic_mask(
     conn: ConnectomeData,
     seed_neuron_indices: list[int],
