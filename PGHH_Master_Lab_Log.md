@@ -769,3 +769,26 @@ Because biological *Drosophila* `APL` is a **graded non-spiking GABAergic neuron
 - `keyed_bidir_nogate`: `G2_Acq=PASS | G3_Wash=PASS | G4_Rev=PASS | G5_Refl=PASS | ALL=PASS` *(producer note: barely cleared `|dF|_P2 = 0.074 <= 0.08` while incurring `2×` wash drift `0.1380` vs `0.0700`)*
 - `keyed_valence_pe`: `G2_Acq=PASS | G3_Wash=PASS | G4_Rev=PASS | G5_Refl=PASS | ALL=PASS`
 - `keyed_pulsed_norm`: `G2_Acq=PASS | G3_Wash=PASS | G4_Rev=PASS | G5_Refl=PASS | ALL=PASS`
+
+
+---
+
+## Program Wrap-Up (Phases 0–4): Plain-English Conclusions & Next Steps
+
+### What Held Up
+1. **Whole-brain zero-backprop simulation is fast and tiny on one GPU:** The full 138,639-neuron FlyWire `v783` brain ran `B = 32` flies simultaneously in `633.6 MB` VRAM (`1,299.2` whole-brain fly-seconds in `47.6 min`).
+2. **Learning did not break the fly's innate wiring:** After unseen odor acquisition, a 5,000 ms un-baselined noisy wash, and 4 consecutive rule flips, `v783` Sugar/Bitter `MN9_L` feeding reflex stayed intact (`68.3–71.5 Hz`, `95.9–99.5%` Bitter suppression).
+3. **Surviving minimal learning stack (`Layers 0 + 1 + 2`):** Keyed `PAM`/`PPL1` compartment locks + bidirectional recovery (`beta_rec = 0.6`) + valence-mismatch surprise gating (`keyed_valence_pe`) + soft E/I normalization (`alpha_norm = 0.5`). Under the 5 s un-baselined noisy wash (`8.45 Hz` raw `PPL1` chatter), `keyed_valence_pe` cut unnecessary drift in half (`0.0700 vs 0.1380, p = 4.88e-5, d = -3.69`) and false distractor carving nearly in half (`0.0392 vs 0.0739, p = 2.64e-4, d = -2.42`).
+4. **Zero-retuning generalization passed:** The frozen `v3.0d` configuration passed every pre-registered gate out of the box on three unseen held-out glomerulus odor bundles (`Odor D/E/F`, `max J = 0.118`).
+
+### What Got Falsified (Honest Cuts)
+1. **Layer 3 `6/40 Hz` rhythmic pulsing (`H1`) adds no measurable benefit:** At `N = 8` flies/arm (`v4.0`), `keyed_pulsed_norm` vs `keyed_valence_pe` showed **zero statistically significant differences across all 8 metrics** (`p = 0.14–0.88`, matched drift `0.2210 vs 0.2215, p = 0.77`).
+2. **`40 Hz` gamma phase alignment does not gate cross-modal binding (`v3.1`):** Anti-phase trough bursts outperformed in-phase bursts; binding timing is set by `tau_e = 80 ms`, not gamma phase.
+3. **Homeostasis alone & unkeyed global washes fail:** `keyed_ltd_norm` could not reverse rules (`-0.041`), and `unkeyed_global` failed every task (`v3.0d`, `v3.1`).
+4. **Real vs random MBON partition (`shuffled_locks V_own`):** Any balanced `38/53` partition supports the same learning math; FlyWire's anatomical lock layout matters for wiring into downstream motor circuits, not for making the learning rule intrinsically special.
+
+### Next Steps
+1. **Test on more than one fly:** Replicate the pruned Layer `0+1+2` rule (`keyed_valence_pe`, no pulsing clock) on additional connectomes (*hemibrain*, second-individual EM volumes) and under edge-dropout / weight-jitter perturbations.
+2. **Closed-loop motor readout:** Replace the direct MBON valence readout with real downstream approach/avoidance motor neurons.
+3. **Endogenous `MBON → DAN` feedback:** Test how real same-pool disinhibitory positive feedback (isolated sandbox finding) balances memory consolidation against reversal flexibility.
+4. **Harder distractor overlap & trace timescales:** Push distractor overlap (`J = 0.20–0.35`) and multi-timescale eligibility traces (`80 ms` vs `1–5 s`) to locate where `keyed_valence_pe` itself fails.
