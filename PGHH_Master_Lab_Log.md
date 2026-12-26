@@ -38,7 +38,8 @@ Source: `https://github.com/philshiu/Drosophila_brain_model` (cloned directly in
 | `v0.0` | Phase 0 | The Dry Riverbed (static FlyWire `v630` LIF + Sugar/Bitter MN9 + `B=1..16` scaling) | **PASS** | MN9_L `77.0 → 2.0 Hz` (`97.4%` suppression), `B=16` VRAM `0.281 GB` |
 | `v1.0` | Phase 1 | Controlled Erosion (ungated 3-factor STDP, `M(t)=1.0`, `eta=[0, 1e-4, 1e-3, 1e-2]`) | **PASS** (controlled failure) | Control drift `0.000`; `eta=0.01` avalanche at `~1.65 s` → `91.05 Hz` (`89.4×`), drift `57.87×` |
 | `v2.0` | Phase 2 | Homeostatic Banks (`4×4` matrix: `none/scale/norm/both × 4 etas`, default + 1 tuned check) | **FAIL** | Both runs fail Gates 3 & 5: `norm/both` cap `max\|w\|` (`340–444 mV`), but continuous `M(t)=1.0` still erodes rate (`33.6–48.7 Hz`) & Bitter supp (`8–15%`) |
-| `v3.0` | Phase 3 | Pulsed PE Gating (`PE+ / PE-`) — `v630` cell-type annotations ready (`83.37%` overlap) | PLANNED | `cell_types_v630.json` verified |
+| `v2.1` | Phase 2.1 | Surprise-Gate Rescue (`4×4` shootout: `continuous/soft_bound/pe_gate/pe_pulsed × 4 etas`) + `mb_circuit_v630.json` | **FAIL** (partial rescue!) | `pe_pulsed`: Bitter supp rescued `2.3% → 52.7%` (`1e-2`), `30.9% → 92.2%` (`1e-3`), `SubPk=1.60 Hz`; shot-noise kept `G_B1l=0.380` (`pe_gate`) / `1.36×` reopen |
+| `v3.0` | Phase 3 | Pulsed PE Gating (`PE+ / PE-`) — verified MB circuit ready (`51,172` `KC→MBON`, `282` `PAM`, `10` `PPL1`) | READY | `mb_circuit_v630.json` verified |
 | `v4.0` | Phase 4 | Falsification & Stress | PLANNED | — |
 
 ---
@@ -207,10 +208,78 @@ Source: `https://raw.githubusercontent.com/flyconnectome/flywire_annotations/mai
 
 ---
 
-## Next Steps (`v2.x` Redesign / `v3.0`)
+## `v2.1` — Phase 2.1: Modular Plugin Refactor & Surprise-Gate Rescue Shootout (`FAIL` — Honest Default Result, Strong Partial Rescue)
 
-- Homeostatic banks alone (`norm`/`scale`/`both`) cap weights (`340–444 mV`) under continuous `M(t)=1.0`, **but cannot prevent Sugar-only Hebbian rewiring from destroying Bitter suppression (`8–15%`)** or transient bursting (`33.6–41.3 Hz`).
-- Candidate Phase 2 redesign options for review before Phase 3:
-  1. Per-synapse soft upper bound / weight-dependent STDP (biological multiplicative STDP: `A+ * (w_max - w)`), preventing budget concentration onto 15% of synapses.
-  2. Test balanced Sugar+Bitter alternating exposure during Stage B (so Bitter pathways are not selectively pruned away during 5 s of Sugar-only wash).
-  3. Advance directly to **Phase 3 pulsed `PE+/PE-` gating (`M(t)`)** on top of the `both` (`alpha_norm=0.5, r_cap=200`) homeostatic bank — directly testing the core PGHH hypothesis that **sparse pulsed gating** preserves reflexes where continuous `M(t)=1.0` fails!
+- **New Modules & Scripts:** `src/gating.py` (`AlwaysOnGate`, `SplitPEGate`, `PulsedOscillatoryPEGate`, `BatchedGateBank`), extended `src/plasticity.py` (`soft_bound` + `gate_post`), `experiments/sandbox/README.md`, `experiments/exp02b_surprise_rescue.py`, `scripts/build_mb_circuit_v630.py`.
+- **Artifacts:** `results/exp02b_metrics.json`, `results/exp02b_surprise_rescue.png`, `data/flywire/mb_circuit_v630.json`
+- **Timestamp:** `2026-12-26T09:12:14`
+- **Setup:** Exact `flywire_v630` + 200,000-edge `PlasticEdgeSet` (`max_abs_diff = 8.545e-04 mV`). Fixed homeostatic bank (`mode="both"`, `r_cap=200.0 Hz`, `alpha_norm=0.5`, `gamma_scale=0.002`). Exact spec defaults: `tau_fast=50.0 ms`, `tau_pred=400.0 ms`, `r_eps=2.0 Hz`, `pe_thresh=0.35`, `k_pe=6.0`, `theta/gamma=6.0/40.0 Hz`, `bound_mult=2.5`.
+- **Warmup:** `MN9_L=77.8 Hz`, `MN9_R=51.1 Hz`, `active_core_gate_neurons (r_base > 0.5 Hz) = 337`.
+- **Timing & VRAM:** Stage B `312.5 s` (`16.0 sim_ms/s`), Total `398.0 s`, Peak VRAM **`537.8 MB` (`0.525 GB`)**.
+
+### Parallel 4×4 Shootout (`batch_size=16`, B1 steady / B2 10-vs-11 spatial surprise / B3 return, ZERO Bitter)
+
+| Ln | Policy | `eta` | SubPk (Hz) | PopPk (Hz) | L2Drift | CosDist | Max`|w|` | `dW_B2` | `G_B1l` | `G_B2o` | Reopen | MN9_S | MN9_SB | Supp% |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | `continuous` | `0.0` | 1.54 | 0.14 | 0.005 | 0.0000 | 236.7 | 0.0592 | 1.000 | 1.000 | 1.00× | 84.0 | 2.0 | 97.6 |
+| 1 | `continuous` | `1e-4` | 1.50 | 0.14 | 0.024 | 0.0003 | 238.9 | 0.0216 | 1.000 | 1.000 | 1.00× | 83.0 | 9.0 | 89.2 |
+| 2 | `continuous` | `1e-3` | 2.24 | 0.20 | 0.180 | 0.0160 | 239.8 | 0.0596 | 1.000 | 1.000 | 1.00× | 123.0 | 85.0 | **30.9** |
+| 3 | `continuous` | `1e-2` | 3.44 | 0.33 | 0.628 | 0.1650 | 333.4 | 0.2329 | 1.000 | 1.000 | 1.00× | 218.0 | 213.0 | **2.3** |
+| 4 | `soft_bound` | `0.0` | 1.41 | 0.13 | 0.010 | 0.0000 | 249.4 | 0.0167 | 1.000 | 1.000 | 1.00× | 86.0 | 2.0 | 97.7 |
+| 5 | `soft_bound` | `1e-4` | 1.46 | 0.14 | 0.011 | 0.0001 | 239.7 | 0.0605 | 1.000 | 1.000 | 1.00× | 83.0 | 5.0 | 94.0 |
+| 6 | `soft_bound` | `1e-3` | 1.57 | 0.14 | 0.076 | 0.0029 | 255.6 | 0.0348 | 1.000 | 1.000 | 1.00× | 86.0 | 56.0 | 34.9 |
+| 7 | `soft_bound` | `1e-2` | 3.93 | 0.45 | 0.264 | 0.0333 | 215.9 | 0.1020 | 1.000 | 1.000 | 1.00× | 195.0 | 185.0 | **5.1** |
+| 8 | `pe_gate` | `0.0` | 1.50 | 0.14 | 0.005 | 0.0000 | 242.5 | 0.0335 | 0.408 | 0.535 | 1.31× | 73.0 | 3.0 | 95.9 |
+| 9 | `pe_gate` | `1e-4` | 1.42 | 0.13 | 0.010 | 0.0000 | 247.8 | 0.0600 | 0.416 | 0.556 | 1.34× | 82.0 | 5.0 | 93.9 |
+| 10 | `pe_gate` | `1e-3` | 1.61 | 0.15 | 0.074 | 0.0027 | 276.0 | 0.0454 | 0.394 | 0.506 | 1.28× | 82.0 | 23.0 | **72.0** |
+| 11 | `pe_gate` | `1e-2` | 33.22 | 5.94 | 0.767 | 0.2588 | 216.4 | 0.1431 | 0.380 | 0.440 | 1.16× | 94.0 | 41.0 | **56.4** |
+| 12 | `pe_pulsed` | `0.0` | 1.38 | 0.13 | 0.004 | 0.0000 | 239.9 | 0.0632 | 0.105 | 0.155 | 1.48× | 80.0 | 1.0 | 98.8 |
+| 13 | `pe_pulsed` | `1e-4` | 1.39 | 0.13 | 0.006 | 0.0000 | 245.6 | 0.0583 | 0.104 | 0.146 | 1.40× | 81.0 | 2.0 | 97.5 |
+| 14 | `pe_pulsed` | `1e-3` | 1.56 | 0.15 | 0.014 | 0.0001 | 232.6 | 0.0639 | 0.099 | 0.146 | 1.47× | 77.0 | 6.0 | **92.2** |
+| 15 | `pe_pulsed` | `1e-2` | 1.60 | 0.15 | 0.067 | 0.0022 | 241.1 | 0.0256 | 0.094 | 0.128 | 1.36× | 91.0 | 43.0 | **52.7** |
+
+### Phase 2.1 Gate Evaluation (6 Mandatory Checks)
+- **`[1]` In-Run Regression (`continuous Supp < 35%`):** **PASS** (`1e-3: 30.9%`, `1e-2: 2.3%`).
+- **`soft_bound`:** **FAIL** — G2 PASS (`d=0.00969, 97.7%`), G3 PASS (`3.93 Hz / 0.45 Hz / 215.9 mV`), G4 PASS (`0.264 / 0.0333`), G5 N/A, **G6 FAIL** (`1e-3: 34.9%`, `1e-2: 5.1%`).
+- **`pe_gate`:** **FAIL** — G2 PASS (`d=0.00541, 95.9%`), **G3 FAIL** (`SubPk=33.22 Hz` after B3 return), G4 PASS (`0.767 / 0.2588`), **G5 FAIL** (`B1l=0.380 >= 0.25`, `1.16× < 2.0×`), **G6 FAIL** (`1e-3: 72.0%` PASS, `1e-2: 56.4%` FAIL).
+- **`pe_pulsed`:** **FAIL** — G2 PASS (`d=0.00438, 98.8%`), G3 PASS (`1.60 Hz / 0.15 Hz / 241.1 mV`), G4 PASS (`0.0666 / 0.00221`), **G5 FAIL** (`B1l=0.094 < 0.25` PASS, `1.36× < 2.0×`), **G6 FAIL** (`1e-3: 92.2%` PASS, `1e-2: 52.7%` FAIL).
+
+### Diagnostics & Anomalies
+1. **Huge Bitter suppression rescue from gating (not soft-bound):** `soft_bound` alone tamed firing rates (`3.93 Hz`) yet STILL wiped out Bitter suppression (`5.1%` at `1e-2`). Adding `PE` / `PE+osc` jumped Bitter suppression from `30.9% → 72.0%` (`pe_gate`) / **`92.2%`** (`pe_pulsed`) at `eta=1e-3`, and **`2.3% → 52.7–56.4%`** at `eta=1e-2`.
+2. **Exact root cause of Gate 5 miss (shot-noise leak):** At `tau_fast=50 ms`, single-spike Poisson fluctuations kept the un-pulsed `SplitPEGate` leaking at `~0.38–0.41` during boring B1 steady state. Longer smoothing (`tau_fast ≈ 150–200 ms`) or a higher `pe_thresh` (e.g., `0.6–0.8`) is needed to drive `G_B1l` near `0` so the gate snaps sharply open (`≥2×`) on B2/B3 shifts and preserves `≥70%` suppression at `eta=1e-2`.
+3. **Diagnostic note on `dW_B2` at `eta=0.0`:** Non-zero `dW_B2` (`0.017–0.063`) on frozen `eta=0.0` lanes comes from `HomeostaticBank` (`mode="both"`) adjusting to the B2 10/11 spatial shift and relaxing back in B3 (`L2Drift` end stays `0.004–0.010`).
+
+---
+
+## Verified FlyWire `v630` Mushroom Body Circuit Map (`scripts/build_mb_circuit_v630.py`)
+
+Saved to `data/flywire/mb_circuit_v630.json` (strictly narrowed to real `PAM`/`PPL1` MB DAN subtypes).
+
+| Group | Matched `v630` / Total `v783` | Overlap (%) |
+|---|---:|---:|
+| `pam_dan` (reward) | **282 / 307** | 91.9% |
+| `ppl1_dan` (punishment) | **10 / 16** | 62.5% |
+| `other_mb_dan` | 6 / 8 | 75.0% |
+| `kenyon_cell` | **5,095 / 5,177** | 98.4% |
+| `mbon` | **83 / 96** | 86.5% |
+| `olfactory_pn` (`ALPN`) | **563 / 685** | 82.2% |
+| `olfactory_orn` | **2,224 / 2,282** | 97.5% |
+| `visual_projection` | **6,335 / 8,038** | 78.8% |
+
+| Directed Pathway (`v630`) | Edges | Exc / Inh | Total `|syn|` | Unique Pre → Post |
+|---|---:|---:|---:|---:|
+| **`kc_to_mbon`** | **51,172** | 51,164 / 8 | 219,640 | 5,095 → 83 |
+| **`alpn_to_kc`** | **19,303** | 19,036 / 267 | 219,627 | 265 → 4,740 |
+| **`vpn_to_kc`** | **793** | 624 / 169 | 5,136 | 143 → 354 |
+| `orn_to_alpn` | 14,579 | 14,574 / 5 | 107,988 | 2,137 → 472 |
+| `pam_to_kc` | 31,914 | 31,911 / 3 | 38,619 | 282 → 5,019 |
+| `pam_to_mbon` | 1,213 | 1,209 / 4 | 8,638 | 281 → 57 |
+| `ppl1_to_kc` | 8,793 | 8,793 / 0 | 13,654 | 9 → 4,422 |
+| `ppl1_to_mbon` | 190 | 190 / 0 | 3,038 | 10 → 73 |
+
+---
+
+## Next Steps (`v2.2` Gate Calibration or `v3.0` MB Cue Reversal)
+
+- Option A: Quick single-command `v2.1` calibration (`--tau-fast 150 --tau-pred 600 --pe-thresh 0.55 --k-pe 10`) to eliminate shot-noise leak and clear all 6 `v2.1` gates cleanly.
+- Option B: Move straight to **Phase 3 (`v3.0` Cue Reversal & `v3.1` 3-Arm Cross-Modal Binding)** using the verified `51,172`-edge `KC → MBON` + `282 PAM` / `10 PPL1` circuit in `data/flywire/mb_circuit_v630.json`.

@@ -20,9 +20,12 @@ import torch
 from src.connectome import PlasticEdgeSet
 
 
+VALID_STDP_MODES = ("additive", "soft_bound")
+
+
 @dataclass
 class STDPParams:
-    """Raw 3-factor pair-based STDP parameters."""
+    """Raw 3-factor pair-based STDP parameters (additive or soft-bounded)."""
 
     dt: float = 0.1                 # ms (must match LIFParams.dt)
     tau_plus: float = 20.0          # ms (pre-synaptic trace decay)
@@ -30,8 +33,11 @@ class STDPParams:
     tau_e: float = 500.0            # ms (eligibility trace decay)
     a_plus: float = 1.0             # LTP amplitude
     a_minus: float = 1.0            # LTD amplitude
-    enforce_dales_sign: bool = True # Optional sign-only floor (NO upper clip)
+    enforce_dales_sign: bool = True # Optional sign-only floor (NO upper clip in additive mode)
     blowup_threshold: float = 1e5   # mV threshold for flagging numerical divergence
+    mode: str = "additive"          # "additive" (v1.0/v2.0 default) or "soft_bound" (v2.1)
+    bound_mult: float = 2.5         # Per-edge ceiling multiplier for soft_bound mode
+    w_syn: float = 0.275            # Minimum baseline scale for soft_bound w_max (mV)
 
 
 def estimate_stdp_vram_bytes(n_neurons: int, n_edges: int, batch_size: int) -> int:
@@ -52,6 +58,7 @@ class UngatedThreeFactorSTDP:
         etas: list[float],
         params: STDPParams | None = None,
         safety_headroom_gb: float = 1.0,
+        lane_modes: list[str] | None = None,
     ) -> None:
         self.edges = plastic_edges
         self.n_neurons = int(n_neurons)
@@ -61,6 +68,15 @@ class UngatedThreeFactorSTDP:
 
         if len(etas) != self.batch_size:
             raise ValueError(f"Expected {self.batch_size} learning rates, got {len(etas)}")
+
+        if lane_modes is None:
+            lane_modes = [self.params.mode] * self.batch_size
+        if len(lane_modes) != self.batch_size:
+            raise ValueError(f"Expected {self.batch_size} lane_modes, got {len(lane_modes)}")
+        for lm in lane_modes:
+            if lm not in VALID_STDP_MODES:
+                raise ValueError(f"Unknown STDP mode '{lm}'. Valid: {VALID_STDP_MODES}")
+        self.lane_modes = list(lane_modes)
 
         # VRAM pre-flight check before allocating [E, B] and [N, B]
         est_bytes = estimate_stdp_vram_bytes(self.n_neurons, self.edges.n_edges, self.batch_size)
@@ -81,6 +97,14 @@ class UngatedThreeFactorSTDP:
         self._decay_e = math.exp(-p.dt / p.tau_e)
 
         self.etas = torch.tensor(etas, dtype=torch.float32, device=self.device).view(1, self.batch_size)
+        self._mask_soft = torch.tensor(
+            [lm == "soft_bound" for lm in self.lane_modes],
+            dtype=torch.bool,
+            device=self.device,
+        ).view(1, self.batch_size)
+        self._any_soft = bool(self._mask_soft.any().item())
+        self._w_max = (p.bound_mult * torch.clamp(self.edges.w_init.abs(), min=p.w_syn)).unsqueeze(1).contiguous()
+
         self.x_pre = torch.zeros((self.n_neurons, self.batch_size), dtype=torch.float32, device=self.device)
         self.x_post = torch.zeros((self.n_neurons, self.batch_size), dtype=torch.float32, device=self.device)
         self.e_trace = torch.zeros((self.edges.n_edges, self.batch_size), dtype=torch.float32, device=self.device)
@@ -92,16 +116,25 @@ class UngatedThreeFactorSTDP:
         self.est_vram_mb = float(est_bytes / (1024 ** 2))
 
     @torch.no_grad()
-    def update(self, spikes_nb: torch.Tensor, mod_signal: float = 1.0, t_ms: float = 0.0) -> None:
-        """Apply one ungated 3-factor STDP step.
+    def update(
+        self,
+        spikes_nb: torch.Tensor,
+        mod_signal: float = 1.0,
+        t_ms: float = 0.0,
+        gate_post: torch.Tensor | None = None,
+    ) -> None:
+        """Apply one 3-factor STDP step (additive or multiplicative soft_bound).
 
         Equations:
             x_pre  <- x_pre * exp(-dt/tau_+) + s
             x_post <- x_post * exp(-dt/tau_-) + s
             e_k    <- e_k * exp(-dt/tau_e) + a_+ * x_pre[pre] * s[post] - a_- * x_post[post] * s[pre]
-            w_k    <- w_k + sign_k * (eta_b * M(t) * dt) * e_k
+            w_k    <- w_k + sign_k * (eta_b * M(t) * gate_edge * dt) * e_eff
 
-        NO homeostatic scaling, NO PE+/PE- gating, NO upper weight clipping.
+        For "soft_bound" lanes:
+            w_max = bound_mult * max(|w_init|, w_syn)
+            e_eff = e_k * clamp(1 - |w_k|/w_max, 0)  if e_k >= 0
+                  = e_k * clamp(|w_k|/w_max, 0)      if e_k < 0
         """
         p = self.params
         spk_f = spikes_nb.to(torch.float32)
@@ -121,11 +154,26 @@ class UngatedThreeFactorSTDP:
             post_tr = self.x_post.index_select(0, self.edges.post_idx)
             self.e_trace.add_(p.a_plus * (pre_tr * post_s) - p.a_minus * (post_tr * pre_s))
 
-        # Apply ungated chemical wash M(t) to non-diverged lanes
+        # Apply chemical wash M(t) (with optional postsynaptic gate G_post[N, B])
         active_lanes = (~self._diverged).to(torch.float32).view(1, self.batch_size)
         scale = self.etas * (float(mod_signal) * p.dt) * active_lanes
         if (scale != 0.0).any():
-            self.edges.weights.add_(self._sign_col * self.e_trace * scale)
+            if self._any_soft:
+                ratio = self.edges.weights.abs() / self._w_max
+                ltp_fac = torch.clamp(1.0 - ratio, min=0.0)
+                ltd_fac = torch.clamp(ratio, min=0.0)
+                e_soft = torch.where(self.e_trace >= 0.0, self.e_trace * ltp_fac, self.e_trace * ltd_fac)
+                e_eff = torch.where(self._mask_soft, e_soft, self.e_trace)
+            else:
+                e_eff = self.e_trace
+
+            if gate_post is not None:
+                gate_edge = gate_post.index_select(0, self.edges.post_idx)
+                step_scale = scale * gate_edge
+            else:
+                step_scale = scale
+
+            self.edges.weights.add_(self._sign_col * e_eff * step_scale)
             if p.enforce_dales_sign:
                 mag = torch.clamp(self.edges.weights * self._sign_col, min=0.0)
                 self.edges.weights.copy_(mag * self._sign_col)
