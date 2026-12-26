@@ -50,6 +50,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--eta", type=float, default=6e-3, help="Primary KC->MBON learning rate")
     ap.add_argument("--tau-e", type=float, default=80.0, help="Presynaptic KC eligibility trace tau_e (ms)")
     ap.add_argument("--iti-ms", type=float, default=500.0, help="Inter-trial rest interval in B1/B3 (ms)")
+    ap.add_argument("--n-cycles", type=int, default=2, help="Number of A/B trial cycles in B1 and B3")
     ap.add_argument("--odor-hz", type=float, default=150.0, help="Primary odor ALPN drive (Hz)")
     ap.add_argument("--beta-rec", type=float, default=0.6, help="Opposing-valence recovery ratio")
     ap.add_argument("--bound-mult", type=float, default=2.5, help="Soft upper bound multiplier")
@@ -834,8 +835,8 @@ def main() -> None:
                         dan_ppl1_b1_raw_max = max(dan_ppl1_b1_raw_max, float(dl_raw.max().item()))
                 pbar.update(n_s)
 
-    # BLOCK 1 — Acquisition (4 trials x (400 ms + ITI))
-    b1_sched = [(p_A_pam, 400.0), (p_rest, args.iti_ms), (p_B_ppl1, 400.0), (p_rest, args.iti_ms)] * 2
+    # BLOCK 1 — Acquisition (n_cycles x 2 trials x (400 ms + ITI))
+    b1_sched = [(p_A_pam, 400.0), (p_rest, args.iti_ms), (p_B_ppl1, 400.0), (p_rest, args.iti_ms)] * args.n_cycles
     _run_block(b1_sched, "Block 1 Acquisition")
     st_p1 = mb_plast.stats()
     probe1 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, shuf_pam_t, shuf_ppl1_t, args.probe_ms, args.seed + 100, "P1", apl_fb=apl_fb_16)
@@ -849,8 +850,8 @@ def main() -> None:
     sc2 = _score_probe(probe2, v_pre, reversed_phase=False, key="valence")
     sc2_own = _score_probe(probe2, v_pre_shuf, reversed_phase=False, key="valence_shuf")
 
-    # BLOCK 3 — Cue Reversal (4 trials x (400 ms + ITI), flipped contingencies)
-    b3_sched = [(p_A_ppl1, 400.0), (p_rest, args.iti_ms), (p_B_pam, 400.0), (p_rest, args.iti_ms)] * 2
+    # BLOCK 3 — Cue Reversal (n_cycles x 2 trials x (400 ms + ITI), flipped contingencies)
+    b3_sched = [(p_A_ppl1, 400.0), (p_rest, args.iti_ms), (p_B_pam, 400.0), (p_rest, args.iti_ms)] * args.n_cycles
     _run_block(b3_sched, "Block 3 Reversal")
     st_p3 = mb_plast.stats()
     probe3 = run_frozen_probe(sim, ensembles, odor_hz, pam_dom_t, ppl1_dom_t, shuf_pam_t, shuf_ppl1_t, args.probe_ms, args.seed + 300, "P3", apl_fb=apl_fb_16)
