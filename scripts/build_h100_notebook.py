@@ -140,6 +140,15 @@ from typing import Any
 
 DEVICE = torch.device("cuda")
 
+ARMS_4 = ["keyed_bidir_nogate", "keyed_local_pe", "keyed_valence_pe", "keyed_local_mbon_pe"]
+ARM_COLORS = {
+    "keyed_bidir_nogate": "#dc2626",
+    "keyed_local_pe": "#f59e0b",
+    "keyed_valence_pe": "#2563eb",
+    "keyed_local_mbon_pe": "#059669",
+}
+cols = ARM_COLORS
+
 # Verified Shiu et al. (2024) FlyWire v783 Sugar / Bitter GRNs & MN9_L root IDs
 SUGAR_GRN_R_RIDS = [
     720575940624963786, 720575940630233916, 720575940637568838, 720575940638202345,
@@ -1074,22 +1083,47 @@ mc_bg = [i for i in mc.alpn_ranked if i not in set(mc_d + mc_e + mc_f)]
 print(f"MaleCNS Odors: D={len(mc_d)} ALPNs | E={len(mc_e)} | F={len(mc_f)} | bg={len(mc_bg)}")
 assert len(mc_d) >= 4 and len(mc_e) >= 4 and len(mc_f) >= 4, "Missing ALPNs for Odor D/E/F in MaleCNS!"
 
-# Stage 0: test default apl_gain=0.002 first; only sweep if Stage 0 fails
-s0_candidates = [0.002, 0.004, 0.008, 0.001, 0.016]
+# Unsupervised anatomical FIB-SEM (MaleCNS) vs TEM (FlyWire v783) KC->MBON synapse density ratio
+kc_m_s0 = np.zeros(mc.n_neurons, dtype=bool); kc_m_s0[mc.kc_idx] = True
+mb_m_s0 = np.zeros(mc.n_neurons, dtype=bool); mb_m_s0[mc.mbon_idx] = True
+_kcm_raw = kc_m_s0[mc.pre_raw] & mb_m_s0[mc.post_raw]
+mean_syn_mc = float(np.abs(mc.cnt_raw[_kcm_raw]).sum() / max(int(_kcm_raw.sum()), 1))
+V783_MEAN_KC_MBON_SYN = 4.123  # 256,719 syn / 62,261 edges in FlyWire v783
+fibsem_to_tem_ratio = float(mean_syn_mc / V783_MEAN_KC_MBON_SYN)
+w_syn_density_matched = round(0.275 * (V783_MEAN_KC_MBON_SYN / max(mean_syn_mc, 1e-6)), 4)
+print(f"MaleCNS KC->MBON density: {mean_syn_mc:.3f} syn/edge vs v783 {V783_MEAN_KC_MBON_SYN:.3f} "
+      f"(ratio={fibsem_to_tem_ratio:.2f}x) -> density-matched w_syn={w_syn_density_matched:.4f} mV")
+
+def _rescale_mc_w_syn(new_w: float) -> None:
+    if abs(new_w - mc.w_syn) < 1e-9:
+        return
+    ratio = float(new_w / mc.w_syn)
+    mc.W_csr = torch.sparse_csr_tensor(
+        mc.W_csr.crow_indices(), mc.W_csr.col_indices(), mc.W_csr.values() * ratio,
+        size=mc.W_csr.size(), dtype=torch.float32, device=DEVICE, check_invariants=False,
+    )
+    mc.w_syn = float(new_w)
+
+# Stage 0: test raw TEM (w_syn=0.275, apl_gain=0.002) FIRST honestly; only calibrate unsupervised scale if it fails
+s0_candidates = [(0.275, 0.002)]
+for ws in (w_syn_density_matched, 0.135, 0.175):
+    for ag in (0.002, 0.004, 0.008):
+        s0_candidates.append((ws, ag))
 s0_log = []
-chosen_apl_gain = None
+chosen_w_syn_mc, chosen_apl_gain = None, None
 v_pre_mc, d_pam_b_mc, d_ppl1_b_mc = None, 0.0, 0.0
-for ag in s0_candidates:
+for ws, ag in s0_candidates:
+    _rescale_mc_w_syn(ws)
     pc, jj = probe_odors_frozen(mc, {"odor_d": mc_d, "odor_e": mc_e, "odor_f": mc_f}, apl_gain=ag, probe_ms=800.0)
     min_kc = min(v["n_active_kc"] for v in pc.values())
     max_j = max(jj.values())
     min_mbon = min(min(v["r_pam_dom"], v["r_ppl1_dom"]) for v in pc.values())
     ok = (min_kc >= 50) and (max_j <= 0.25) and (min_mbon >= 2.0)
-    s0_log.append({"apl_gain": ag, "per_cue": pc, "jaccards": jj, "ok": ok})
-    print(f"  Stage 0 apl_gain={ag:.3f} | KC={[pc[k]['n_active_kc'] for k in ('odor_d','odor_e','odor_f')]} | "
+    s0_log.append({"w_syn": ws, "apl_gain": ag, "per_cue": pc, "jaccards": jj, "ok": ok})
+    print(f"  Stage 0 w_syn={ws:.4f} apl_gain={ag:.3f} | KC={[pc[k]['n_active_kc'] for k in ('odor_d','odor_e','odor_f')]} | "
           f"maxJ={max_j:.3f} | minMBON={min_mbon:.2f} Hz | ok={ok}")
     if ok:
-        chosen_apl_gain = ag
+        chosen_w_syn_mc, chosen_apl_gain = ws, ag
         v_pre_mc = {k: v["valence"] for k, v in pc.items()}
         d_pam_b_mc = float(min(0.90, max(v["d_pam_raw"] for v in pc.values()) + 0.05))
         d_ppl1_b_mc = float(min(0.90, max(v["d_ppl1_raw"] for v in pc.values()) + 0.05))
@@ -1099,21 +1133,22 @@ if chosen_apl_gain is None:
     # Honest diagnostic fallback: pick lowest maxJ with >=50 KC and mark G_M0 = False
     valid = [r for r in s0_log if min(v["n_active_kc"] for v in r["per_cue"].values()) >= 50]
     best = min(valid or s0_log, key=lambda r: max(r["jaccards"].values()))
-    chosen_apl_gain = best["apl_gain"]
+    chosen_w_syn_mc, chosen_apl_gain = best["w_syn"], best["apl_gain"]
+    _rescale_mc_w_syn(chosen_w_syn_mc)
     v_pre_mc = {k: v["valence"] for k, v in best["per_cue"].items()}
     d_pam_b_mc = float(min(0.90, max(v["d_pam_raw"] for v in best["per_cue"].values()) + 0.05))
     d_ppl1_b_mc = float(min(0.90, max(v["d_ppl1_raw"] for v in best["per_cue"].values()) + 0.05))
     g_m0 = False
-    print(f"  [WARN] G_M0 FAIL — proceeding transparently with apl_gain={chosen_apl_gain:.3f} to log full stress behavior.")
+    print(f"  [WARN] G_M0 FAIL — proceeding transparently with w_syn={chosen_w_syn_mc:.4f}, apl_gain={chosen_apl_gain:.3f}.")
 else:
     g_m0 = True
+    print(f"  [G_M0 PASS] Selected w_syn={chosen_w_syn_mc:.4f} mV, apl_gain={chosen_apl_gain:.3f} (ZERO plasticity retuning).")
 
 # Split KC->MBON plastic edges (61,210 expected in MaleCNS v1.0)
 B_MC = 32
-ARMS_4 = ["keyed_bidir_nogate", "keyed_local_pe", "keyed_valence_pe", "keyed_local_mbon_pe"]
 pol_32 = [a for a in ARMS_4 for _ in range(8)]
-kc_m = np.zeros(mc.n_neurons, dtype=bool); kc_m[mc.kc_idx] = True
-mb_m = np.zeros(mc.n_neurons, dtype=bool); mb_m[mc.mbon_idx] = True
+kc_m = kc_m_s0
+mb_m = mb_m_s0
 pm_mc = kc_m[mc.csr_pre] & mb_m[mc.csr_post]
 W_f_mc, pe_mc = split_connectome(mc, pm_mc, batch_size=B_MC, device=DEVICE)
 split_err_mc = verify_split_equivalence(mc.W_csr, W_f_mc, pe_mc, mc.n_neurons, B_MC, DEVICE)
@@ -1121,11 +1156,11 @@ print(f"MaleCNS plastic KC->MBON edges: {int(pm_mc.sum()):,} | split_max_abs_dif
 del mc.W_csr; torch.cuda.empty_cache()
 
 torch.cuda.reset_peak_memory_stats(DEVICE)
-sim_mc = LIFSimulator(mc.n_neurons, B_MC, W_f_mc, LIFParams(w_syn=0.275, t_delay=1.8), pe_mc, DEVICE, seed=42)
+sim_mc = LIFSimulator(mc.n_neurons, B_MC, W_f_mc, LIFParams(w_syn=chosen_w_syn_mc, t_delay=1.8), pe_mc, DEVICE, seed=42)
 apl_mc = GradedAPLFeedback(mc.n_neurons, B_MC, mc.apl_l, mc.apl_r, mc.kc_idx, mc.pre_raw, mc.post_raw, mc.cnt_raw,
-                           w_syn=0.275, apl_gain=chosen_apl_gain, device=DEVICE)
+                           w_syn=chosen_w_syn_mc, apl_gain=chosen_apl_gain, device=DEVICE)
 mb_p_mc = MBKeyedPlasticity(pe_mc, mc.n_neurons, mc.pam_dan_top40, mc.ppl1_dan_idx, mc.pam_dom_idx, mc.ppl1_dom_idx,
-                            pol_32, MBPlasticityParams(d_pam_base=d_pam_b_mc, d_ppl1_base=d_ppl1_b_mc))
+                            pol_32, MBPlasticityParams(w_syn=chosen_w_syn_mc, d_pam_base=d_pam_b_mc, d_ppl1_base=d_ppl1_b_mc))
 hom_mc = SoftEINormBank(pe_mc, mc.n_neurons, alpha_norm=0.5)
 
 res_mc = run_mbon_stress_protocol(
@@ -1180,6 +1215,8 @@ print(f"  local_mbon_pe vs nogate       : b2_dl2 p={w_lm_vs_ng_b2['p']:.3e} (d={
 s1_payload = {
     "suite": "suite1_malecns_v1", "timestamp": datetime.now().isoformat(timespec="seconds"),
     "gpu": gpu_name, "batch_size": B_MC, "n_neurons": mc.n_neurons, "n_plastic_edges": int(pm_mc.sum()),
+    "chosen_w_syn": chosen_w_syn_mc, "fibsem_to_tem_syn_ratio": fibsem_to_tem_ratio,
+    "mean_kc_mbon_syn_malecns": mean_syn_mc, "w_syn_density_matched": w_syn_density_matched,
     "chosen_apl_gain": chosen_apl_gain, "stage0_log": s0_log, "split_max_abs_diff_mV": split_err_mc,
     "wall_sec": res_mc["wall_sec"], "peak_vram_mb": peak_vram_mc,
     "d_base": {"pam": d_pam_b_mc, "ppl1": d_ppl1_b_mc}, "v_pre": v_pre_mc,
@@ -1189,8 +1226,7 @@ s1_payload = {
 (OUT_DIR / "suite1_malecns_v1_metrics.json").write_text(json.dumps(s1_payload, indent=2), encoding="utf-8")
 
 fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8), dpi=140)
-fig.suptitle(f"Suite 1 — MaleCNS v1.0 Cross-Sex Replication (Male Fly, B=32, apl_gain={chosen_apl_gain})", fontsize=12, fontweight="bold")
-cols = {"keyed_bidir_nogate": "#dc2626", "keyed_local_pe": "#f59e0b", "keyed_valence_pe": "#2563eb", "keyed_local_mbon_pe": "#059669"}
+fig.suptitle(f"Suite 1 — MaleCNS v1.0 Cross-Sex Replication (Male Fly, B=32, w_syn={chosen_w_syn_mc:.4f}, apl_gain={chosen_apl_gain})", fontsize=12, fontweight="bold")
 xs = np.arange(5)
 for r in mc_arm_sum:
     m = np.array([r[k]["mean"] for k in ("p1","p2","p3","p4","p5")]); s = np.array([r[k]["sd"] for k in ("p1","p2","p3","p4","p5")])
