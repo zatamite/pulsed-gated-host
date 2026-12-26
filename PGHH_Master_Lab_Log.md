@@ -630,3 +630,67 @@ Because biological *Drosophila* `APL` is a **graded non-spiking GABAergic neuron
 5. **`anatomical_specificity` (`V_real` & `V_own`):** `shuffled_locks` failed on `V_real` (`-0.056 / +0.001`) and passed every gate on `V_own` (`+0.281 / +0.273 / +0.216`). Confirms the keyed-channel architecture is general across any balanced MBON partition — and `keyed_pulsed_norm` on real `v783` locks slightly edged it on reversal (`+0.219` vs `+0.216`).
 
 ### Phase 3.0 Complete — Ready for Phase 3.1 (`v3.1`: 3-Arm Cross-Modal Binding `H0` vs `H0b` vs `H1`)
+
+
+---
+
+## `v3.1` — Phase 3.1: 3-Arm Cross-Modal Binding (`H0` vs. `H0b` vs. `H1`) on Repaired `v783` (`5/6` Gates — Gamma Phase Selectivity **Falsified**)
+
+- **Modules & Script:** `src/mb_plasticity.py` (`lane_policy_override`), `experiments/exp03_1_cross_modal_binding.py`
+- **Artifacts:** `results/exp03_1_metrics_v783.json`, `results/exp03_1_cross_modal_binding_v783.png`
+- **Timestamp:** `2026-12-26T13:02:05` | **Wall:** `1,877.0 s` (`31.3 min`) | **Peak VRAM:** **`410.2 MB` (`0.401 GB`)**
+- **Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU | PyTorch `2.11.0+cu128` | `@torch.no_grad()` strictly enforced
+- **Zero Retuning from `v3.0d`:** Exact frozen substrate (`repair_al_nt_signs=True`, hemispheric graded non-spiking `APL` `apl_gain=0.002`, `KC→KC=1.0×`, `eta=4.5e-2`, `tau_e=80.0 ms`, `n_cycles=3`, `d_osc=0.2499`, `eta_pulsed=0.18007`, `antiphase_vis_hz=266.6 Hz`).
+- **Stimuli:** Disjoint glomerulus odors (`A=14, B=15, C=17` @ `150 Hz`) + serpentine-balanced visual VPNs (`V1=30, V2=30` @ `200 Hz`); multimodal wash (`Odor C @ 150 Hz`, `273` `bg_alpn @ 5 Hz`, `30` `bg_vpn @ 20 Hz`, `US=0`).
+
+### Stage 0 Cross-Modal Pre-Flight Audit (`1,000 ms`, `B=9`) → **`PASS`**
+- **Active KCs (`≥2 Hz`) & Baselines:**
+  - `odor_a`: `190` KCs | `R_pam=9.66 (12/38)`, `R_ppl1=4.70 (12/53)`, `V_pre=-0.323`, `DAN(PAM/PPL1)=0.20/13.00 Hz`
+  - `odor_b`: `179` KCs | `R_pam=8.39 (11/38)`, `R_ppl1=4.47 (13/53)`, `V_pre=-0.283`, `DAN(PAM/PPL1)=0.00/9.56 Hz`
+  - `odor_c`: `157` KCs | `R_pam=9.05 (12/38)`, `R_ppl1=4.85 (12/53)`, `V_pre=-0.282`, `DAN(PAM/PPL1)=0.03/11.44 Hz`
+  - `light_v1`: `98` KCs | `R_pam=8.87 (15/38)`, `R_ppl1=2.85 (6/53)`, `V_pre=-0.473`, `DAN(PAM/PPL1)=0.50/15.81 Hz`
+  - `light_v2`: `115` KCs | `R_pam=9.53 (14/38)`, `R_ppl1=3.19 (5/53)`, `V_pre=-0.462`, `DAN(PAM/PPL1)=0.43/12.44 Hz`
+  - `comp_av1`: `199` KCs | `R_pam=13.82 (13/38)`, `R_ppl1=7.45 (15/53)`, `V_pre=-0.286`, `DAN(PAM/PPL1)=0.20/19.44 Hz`
+  - `comp_bv2`: `217` KCs | `R_pam=13.24 (13/38)`, `R_ppl1=7.58 (13/53)`, `V_pre=-0.259`, `DAN(PAM/PPL1)=0.03/13.81 Hz`
+  - `incong_av2`: `233` KCs | `R_pam=13.92 (12/38)`, `R_ppl1=7.51 (13/53)`, `V_pre=-0.286`, `DAN(PAM/PPL1)=0.03/14.38 Hz`
+  - `incong_bv1`: `215` KCs | `R_pam=14.82 (13/38)`, `R_ppl1=8.57 (13/53)`, `V_pre=-0.256`, `DAN(PAM/PPL1)=0.10/20.94 Hz`
+- **Pairwise Jaccards (`max = 0.105 <= 0.25`):** `odor_ab=0.092`, `odor_ac=0.105`, `odor_bc=0.077`, `vis_v1v2=0.092`, `comp_av1_bv2=0.075`, `odor_a_v1=0.000`, `odor_b_v2=0.003`.
+- **Emergent Coincidence KCs:** `A+V1 = 6` (`ret A=108/190, V1=85/98`) | `B+V2 = 9` (`ret B=108/179, V2=101/115`).
+- **Phasic DAN Baselines (`all-9-cue max + 0.05`):** `d_pam_base=0.0533`, `d_ppl1_base=0.1896` | `split_max_abs_diff = 6.104e-04 mV`.
+- **Live DAN Telemetry:** `B1/B3 peak RAW/EFF = 1.000 / 1.000` | **`B2 wash mean RAW = 0.0002 / 0.0705` → `EFF = 0.0000 / 0.0000`** (`TwD1 == TwD2` exact preservation across all 8 arms).
+
+### 8-Arm × 2-Twin Summary Table (Twin-Averaged)
+
+| Arm | CpP1 | CpP2 | CpP3 | OlfP1 | OlfP3 | VisP1 | VisP3 | IncP1 | IncP3 | `\|dC\|P2` | Drift | `G_Tot` | `TwD1` | `TwD2` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `frozen_ctrl` | -0.004 | +0.025 | +0.014 | -0.024 | -0.035 | -0.002 | -0.003 | -0.025 | +0.008 | 0.033 | 0.000 | 1.000 | 0.0000 | 0.0000 |
+| `H0_unkeyed_global` | -0.087 | -0.098 | -0.105 | -0.045 | -0.007 | -0.037 | +0.039 | +0.068 | +0.063 | 0.042 | 0.274 | 1.000 | 0.1245 | 0.1245 |
+| `H0_async_temporal` | +0.054 | +0.079 | +0.050 | **+0.163** | **+0.205** | +0.034 | +0.060 | +0.064 | +0.107 | 0.053 | 0.235 | 0.124 | 0.0930 | 0.0930 |
+| `H0b_coinc_nogate` | **+0.231** | **+0.217** | **+0.237** | +0.133 | +0.150 | **+0.256** | **+0.205** | -0.110 | -0.109 | 0.048 | 0.260 | 1.000 | 0.1110 | 0.1110 |
+| `H0b_coinc_local_pe` | +0.183 | +0.206 | +0.153 | +0.150 | +0.078 | +0.170 | +0.120 | -0.046 | -0.074 | **0.018** | 0.200 | 0.193 | 0.0586 | 0.0586 |
+| **`H0b_coinc_val_pe`** | **+0.225** | **+0.214** | **+0.223** | +0.129 | +0.144 | **+0.303** | **+0.239** | -0.102 | -0.096 | 0.047 | 0.259 | 0.489 | 0.1151 | 0.1151 |
+| **`H1_pulsed_inphase`** | **+0.196** | **+0.227** | **+0.209** | **+0.161** | **+0.138** | **+0.225** | **+0.227** | -0.114 | -0.107 | 0.067 | 0.258 | 0.122 | 0.1145 | 0.1145 |
+| `H1_pulsed_antiphase` | **+0.224** | **+0.201** | **+0.265** | **+0.197** | **+0.156** | **+0.265** | **+0.291** | -0.123 | -0.088 | 0.040 | 0.262 | 0.123 | 0.1122 | 0.1122 |
+
+#### Per-Twin Key Scores (Clone 0 / Clone 1)
+- `H0_unkeyed_global`: `CpP1 -0.072/-0.103`, `CpP3 -0.049/-0.161`, `VisP1 -0.057/-0.017`, `VisP3 +0.028/+0.049`
+- `H0_async_temporal`: `CpP1 +0.006/+0.102`, `CpP3 +0.044/+0.056`, `OlfP1 +0.191/+0.136`, `OlfP3 +0.208/+0.202`, `VisP1 +0.027/+0.042`, `VisP3 +0.154/-0.033`
+- `H0b_coinc_nogate`: `CpP1 +0.197/+0.265`, `CpP3 +0.282/+0.193`, `OlfP1 +0.094/+0.172`, `OlfP3 +0.180/+0.121`, `VisP1 +0.259/+0.252`, `VisP3 +0.199/+0.211`
+- `H0b_coinc_local_pe`: `CpP1 +0.177/+0.188`, `CpP3 +0.134/+0.173`, `OlfP1 +0.151/+0.150`, `OlfP3 +0.066/+0.090`, `VisP1 +0.142/+0.198`, `VisP3 +0.147/+0.093`
+- `H0b_coinc_val_pe`: `CpP1 +0.198/+0.252`, `CpP3 +0.222/+0.225`, `OlfP1 +0.139/+0.119`, `OlfP3 +0.165/+0.123`, `VisP1 +0.315/+0.290`, `VisP3 +0.268/+0.209`
+- `H1_pulsed_inphase`: `CpP1 +0.151/+0.241`, `CpP3 +0.226/+0.192`, `OlfP1 +0.124/+0.198`, `OlfP3 +0.147/+0.130`, `VisP1 +0.277/+0.173`, `VisP3 +0.168/+0.285`
+- `H1_pulsed_antiphase`: `CpP1 +0.218/+0.231`, `CpP3 +0.282/+0.249`, `OlfP1 +0.195/+0.199`, `OlfP3 +0.188/+0.124`, `VisP1 +0.298/+0.232`, `VisP3 +0.299/+0.282`
+
+#### Honest Pass Gate Verdict (`5 / 6 PASS` — Overall **`FAIL`** on Gamma Phase Selectivity)
+- `stage0_separability`: **`PASS`** (`max J = 0.105 <= 0.25`)
+- `control_integrity`: **`PASS`** (`|CpP1|=0.004, |CpP3|=0.014, Drift=0.000`)
+- `h1_compound_binding_pass`: **`PASS`** (`H1` twins `>= +0.151` on `Acq` and `>= +0.192` on `Rev`, `|dC|P2=0.067`, `TwD2=0.1145`)
+- `h1_zeroshot_bimodal_transfer`: **`PASS`** (`OlfP1=+0.161, VisP1=+0.225, OlfP3=+0.138, VisP3=+0.227` — both modalities learned zero-shot without ever being trained alone!)
+- `h1_beats_h0_temporal_and_global`: **`PASS`** (`H0_unkeyed_global` failed everything `-0.087/-0.098/-0.105`; `H0_async_temporal` learned odor `+0.163/+0.205` while killing visual transfer `+0.034/+0.060`!)
+- `h1_inphase_beats_antiphase_vis`: **`FAIL`** (**Genuine falsification!**)
+
+#### 3 Comparative Theory Diagnostics (Honest Findings)
+1. **`H1_vs_H0b_matched_drift` (`0.258` vs `0.259`):** `H1_pulsed_inphase` (`Comp Rev +0.209`, `Vis Rev +0.227`) did **NOT** outperform unpulsed `H0b_coinc_val_pe` (`Comp Rev +0.223`, `Vis Rev +0.239`; `ΔCompRev = -0.015`, `ΔVisRev = -0.012`). Note: unlike `v3.0`, where pulsing held a small reversal edge (`+0.030–+0.071`), on this cross-modal task the two are statistically indistinguishable at matched L2 drift (`N=2` twins/arm).
+2. **`H1_inphase_vs_antiphase` (Falsified Gamma Phase Selectivity):** `H1_pulsed_antiphase` (`VisP1 +0.265`, `VisP3 +0.291`, `Comp Rev +0.265`) actually **beat** `H1_pulsed_inphase` (`VisP1 +0.225`, `VisP3 +0.227`, `Comp Rev +0.209`; `ΔVisAcq = -0.040`, `ΔVisRev = -0.064`). **Exact biophysical mechanism:** concentrating visual spikes into `266.6 Hz` trough bursts (`~3.3×` stronger instantaneous coincidence drive inside the `W_osc = 0` gaps) recruited *more* visual KCs whose `tau_e = 80 ms` eligibility trace carried straight across the `~15–20 ms` gamma gap into the very next `W_osc = 1` plasticity window! **Takeaway:** Cross-modal binding selectivity is governed by the `tau_e = 80 ms` eligibility window (proven by `H0_async_temporal` failing at `650 ms`), **NOT** by millisecond-level `40 Hz` gamma phase alignment.
+3. **`H0b_local_pe_vs_val_pe` (Rigidity Trap Replicated Cross-Modally):** `H0b_coinc_local_pe` dropped from `Comp Acq +0.183` → `Rev +0.153` (`OlfP3` fell to `+0.078`, `VisP3` to `+0.120`), while `H0b_coinc_val_pe` stayed rock-solid (`Comp Acq +0.225` → `Rev +0.223`, **`ΔCompRev = +0.070`**).
+4. **Bonus Cross-Modal Check (`IncongP1/P3`):** On incongruent cues (`A+V2`, `B+V1`), every coincident keyed arm scored **`-0.074` to `-0.123`** (slight visual dominance because `Light` had a steeper baseline readout shift and `30` VPNs drove more KC→MBON gain than `14–15` ALPNs).

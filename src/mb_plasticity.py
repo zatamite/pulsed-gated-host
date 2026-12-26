@@ -163,6 +163,7 @@ class MBKeyedPlasticity:
         mbon_pam_dom_idx: list[int],
         mbon_ppl1_dom_idx: list[int],
         params: MBPlasticityParams | None = None,
+        lane_policy_override: list[str] | None = None,
     ) -> None:
         self.edges = plastic_edges
         self.n_neurons = int(n_neurons)
@@ -206,40 +207,70 @@ class MBKeyedPlasticity:
         e_pam_shuf = pam_shuf_node.index_select(0, self.edges.post_idx)
         e_ppl1_shuf = ppl1_shuf_node.index_select(0, self.edges.post_idx)
 
+        # Determine per-lane policy tags (default = exact v3.0 8-arm x 2-twin layout)
+        if lane_policy_override is None:
+            policies = [
+                "frozen", "frozen",
+                "unkeyed_global", "unkeyed_global",
+                "keyed_ltd_norm", "keyed_ltd_norm",
+                "keyed_bidir_nogate", "keyed_bidir_nogate",
+                "keyed_local_pe", "keyed_local_pe",
+                "keyed_valence_pe", "keyed_valence_pe",
+                "keyed_pulsed_norm", "keyed_pulsed_norm",
+                "shuffled_locks", "shuffled_locks",
+            ]
+        else:
+            assert len(lane_policy_override) == 16, f"Expected 16 lane policies, got {len(lane_policy_override)}"
+            valid_policies = {
+                "frozen", "unkeyed_global", "keyed_ltd_norm", "keyed_bidir_nogate",
+                "keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm", "shuffled_locks",
+            }
+            bad = [x for x in lane_policy_override if x not in valid_policies]
+            assert not bad, f"Unknown lane policy tags: {bad}"
+            policies = list(lane_policy_override)
+        self.lane_policies = policies
+
         # Assemble [E_mb, 16] lock tensors per lane
         E = self.edges.n_edges
         self.mask_pam = e_pam_real.unsqueeze(1).expand(E, 16).clone().contiguous()
         self.mask_ppl1 = e_ppl1_real.unsqueeze(1).expand(E, 16).clone().contiguous()
-        # Arm 1 (lanes 2/3): unkeyed_global -> handled via global scalar rule
-        self.mask_pam[:, 2:4] = 0.0
-        self.mask_ppl1[:, 2:4] = 0.0
-        # Arm 7 (lanes 14/15): shuffled_locks
-        self.mask_pam[:, 14:16] = e_pam_shuf.unsqueeze(1).expand(E, 2)
-        self.mask_ppl1[:, 14:16] = e_ppl1_shuf.unsqueeze(1).expand(E, 2)
+        etas_list: list[float] = []
+        beta_list: list[float] = []
+        is_glob_list: list[bool] = []
+        loc_pe_list: list[bool] = []
+        val_pe_list: list[bool] = []
+        osc_list: list[bool] = []
+        shuf_lane_list: list[bool] = []
 
-        # Per-lane learning rates, recovery ratios, and gate policy flags [1, 16]
-        etas_list = [p.eta] * 16
-        etas_list[0] = etas_list[1] = 0.0                                       # Arm 0: frozen_ctrl
-        etas_list[12] = etas_list[13] = p.eta / max(self.d_osc, 1e-6)           # Arm 6: duty-cycle normalized
+        for b, pol in enumerate(policies):
+            if pol == "unkeyed_global":
+                self.mask_pam[:, b] = 0.0
+                self.mask_ppl1[:, b] = 0.0
+            elif pol == "shuffled_locks":
+                self.mask_pam[:, b] = e_pam_shuf
+                self.mask_ppl1[:, b] = e_ppl1_shuf
+
+            if pol == "frozen":
+                etas_list.append(0.0)
+            elif pol == "keyed_pulsed_norm":
+                etas_list.append(p.eta / max(self.d_osc, 1e-6))
+            else:
+                etas_list.append(p.eta)
+
+            beta_list.append(0.0 if pol in ("frozen", "unkeyed_global", "keyed_ltd_norm") else p.beta_rec)
+            is_glob_list.append(pol == "unkeyed_global")
+            loc_pe_list.append(pol in ("keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm", "shuffled_locks"))
+            val_pe_list.append(pol in ("keyed_valence_pe", "keyed_pulsed_norm", "shuffled_locks"))
+            osc_list.append(pol == "keyed_pulsed_norm")
+            shuf_lane_list.append(pol == "shuffled_locks")
+
         self.etas = torch.tensor(etas_list, dtype=torch.float32, device=self.device).view(1, 16)
-
-        beta_list = [p.beta_rec] * 16
-        beta_list[0] = beta_list[1] = 0.0
-        beta_list[2] = beta_list[3] = 0.0                                       # Arm 1: global signed rule
-        beta_list[4] = beta_list[5] = 0.0                                       # Arm 2: LTD + norm only
         self.beta_rec = torch.tensor(beta_list, dtype=torch.float32, device=self.device).view(1, 16)
-
-        self.is_global = torch.zeros((1, 16), dtype=torch.bool, device=self.device)
-        self.is_global[0, 2:4] = True
-
-        self.use_local_pe = torch.zeros((1, 16), dtype=torch.bool, device=self.device)
-        self.use_local_pe[0, 8:16] = True
-
-        self.use_val_pe = torch.zeros((1, 16), dtype=torch.bool, device=self.device)
-        self.use_val_pe[0, 10:16] = True
-
-        self.use_osc = torch.zeros((1, 16), dtype=torch.bool, device=self.device)
-        self.use_osc[0, 12:14] = True
+        self.is_global = torch.tensor(is_glob_list, dtype=torch.bool, device=self.device).view(1, 16)
+        self.use_local_pe = torch.tensor(loc_pe_list, dtype=torch.bool, device=self.device).view(1, 16)
+        self.use_val_pe = torch.tensor(val_pe_list, dtype=torch.bool, device=self.device).view(1, 16)
+        self.use_osc = torch.tensor(osc_list, dtype=torch.bool, device=self.device).view(1, 16)
+        self.is_shuf_lane = torch.tensor(shuf_lane_list, dtype=torch.bool, device=self.device)
 
         # Soft upper bound w_max = bound_mult * max(|w_init|, w_syn) [E_mb, 1]
         self._sign_col = self.edges.sign.unsqueeze(1)
@@ -312,15 +343,15 @@ class MBKeyedPlasticity:
         # 3. Local SplitPE gate across all neurons [N, 16]
         g_local = self.pe.step(spikes_nb, t_ms=t_ms)
 
-        # 4. Compartment valence-mismatch surprise gate (real MBONs for lanes 0..13, own shuffled MBONs for lanes 14..15)
+        # 4. Compartment valence-mismatch surprise gate (real MBONs except shuffled_locks lanes)
         r_pam_live = self.pe.r_fast.index_select(0, self.mbon_pam_dom_t).mean(dim=0)
         r_ppl1_live = self.pe.r_fast.index_select(0, self.mbon_ppl1_dom_t).mean(dim=0)
         v_live = (r_ppl1_live - r_pam_live) / (r_ppl1_live + r_pam_live + 1.0)
-        r_pam_shuf_live = self.pe.r_fast.index_select(0, self.mbon_pam_shuf_t).mean(dim=0)
-        r_ppl1_shuf_live = self.pe.r_fast.index_select(0, self.mbon_ppl1_shuf_t).mean(dim=0)
-        v_shuf_live = (r_ppl1_shuf_live - r_pam_shuf_live) / (r_ppl1_shuf_live + r_pam_shuf_live + 1.0)
-        v_live = v_live.clone()
-        v_live[14:16] = v_shuf_live[14:16]
+        if bool(self.is_shuf_lane.any().item()):
+            r_pam_shuf_live = self.pe.r_fast.index_select(0, self.mbon_pam_shuf_t).mean(dim=0)
+            r_ppl1_shuf_live = self.pe.r_fast.index_select(0, self.mbon_ppl1_shuf_t).mean(dim=0)
+            v_shuf_live = (r_ppl1_shuf_live - r_pam_shuf_live) / (r_ppl1_shuf_live + r_pam_shuf_live + 1.0)
+            v_live = torch.where(self.is_shuf_lane, v_shuf_live, v_live)
 
         reinf_on = (d_pam + d_ppl1) > p.reinf_active_thresh
         target_sign = torch.where(d_pam >= d_ppl1, torch.ones_like(v_live), -torch.ones_like(v_live))
