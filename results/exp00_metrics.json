@@ -1,0 +1,219 @@
+{
+  "timestamp": "2026-12-26T08:28:47",
+  "synthetic": false,
+  "connectome_version": "flywire_v630",
+  "n_neurons": 127400,
+  "n_edges_raw": 14687178,
+  "n_edges_csr": 14687178,
+  "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "torch_version": "2.11.0+cu128",
+  "seed": 42,
+  "params": {
+    "dt_ms": 0.1,
+    "v_rest_mV": -52.0,
+    "v_reset_mV": -52.0,
+    "v_thresh_mV": -45.0,
+    "tau_m_ms": 20.0,
+    "tau_syn_ms": 5.0,
+    "t_ref_ms": 2.2,
+    "t_delay_ms": 1.8,
+    "w_syn_mV": 0.275,
+    "f_poi": 250.0,
+    "sugar_hz": 100.0,
+    "bitter_hz": 100.0,
+    "sim_ms": 1000.0
+  },
+  "main_run": {
+    "sim_ms": 1000.0,
+    "n_steps": 10000,
+    "wall_sec": 31.41152700013481,
+    "throughput_sim_ms_per_sec": 31.83544690443442,
+    "realtime_factor": 0.03183544690443442,
+    "peak_vram_mb": 200.68359375,
+    "peak_vram_gb": 0.19598007202148438,
+    "conditions": [
+      "Baseline (0 Hz)",
+      "Sugar (100 Hz)",
+      "Bitter (100 Hz)",
+      "Sugar + Bitter (100 Hz)"
+    ],
+    "mn9_left_hz": [
+      0.0,
+      77.0,
+      0.0,
+      2.0
+    ],
+    "mn9_right_hz": [
+      0.0,
+      52.0,
+      0.0,
+      10.0
+    ],
+    "sugar_suppression_pct_left": 97.40259740259741,
+    "sugar_suppression_pct_right": 80.76923076923077,
+    "sugar_grn_mean_hz": [
+      0.0,
+      98.57142857142857,
+      0.0,
+      97.66666666666667
+    ],
+    "bitter_grn_mean_hz": [
+      0.0,
+      0.0,
+      95.66666666666667,
+      97.47619047619048
+    ],
+    "population_mean_hz": [
+      0.0,
+      0.0917425431711146,
+      0.022794348508634224,
+      0.0796938775510204
+    ],
+    "active_neuron_count": [
+      0,
+      377,
+      57,
+      305
+    ],
+    "total_spikes": [
+      0,
+      11688,
+      2904,
+      10153
+    ],
+    "top_sugar_interneurons": [
+      {
+        "idx": 32464,
+        "sugar_hz": 168.0,
+        "sugar_bitter_hz": 129.0
+      },
+      {
+        "idx": 94232,
+        "sugar_hz": 160.0,
+        "sugar_bitter_hz": 122.0
+      },
+      {
+        "idx": 53886,
+        "sugar_hz": 146.0,
+        "sugar_bitter_hz": 146.0
+      },
+      {
+        "idx": 88808,
+        "sugar_hz": 145.0,
+        "sugar_bitter_hz": 107.0
+      },
+      {
+        "idx": 77021,
+        "sugar_hz": 126.0,
+        "sugar_bitter_hz": 126.0
+      },
+      {
+        "idx": 21319,
+        "sugar_hz": 123.0,
+        "sugar_bitter_hz": 61.0
+      },
+      {
+        "idx": 89304,
+        "sugar_hz": 119.0,
+        "sugar_bitter_hz": 122.0
+      },
+      {
+        "idx": 39236,
+        "sugar_hz": 114.0,
+        "sugar_bitter_hz": 93.0
+      },
+      {
+        "idx": 83522,
+        "sugar_hz": 105.0,
+        "sugar_bitter_hz": 75.0
+      },
+      {
+        "idx": 99658,
+        "sugar_hz": 101.0,
+        "sugar_bitter_hz": 72.0
+      },
+      {
+        "idx": 126175,
+        "sugar_hz": 100.0,
+        "sugar_bitter_hz": 93.0
+      },
+      {
+        "idx": 65552,
+        "sugar_hz": 99.0,
+        "sugar_bitter_hz": 70.0
+      },
+      {
+        "idx": 35583,
+        "sugar_hz": 93.0,
+        "sugar_bitter_hz": 68.0
+      },
+      {
+        "idx": 8055,
+        "sugar_hz": 93.0,
+        "sugar_bitter_hz": 69.0
+      },
+      {
+        "idx": 106937,
+        "sugar_hz": 92.0,
+        "sugar_bitter_hz": 67.0
+      }
+    ],
+    "bin_ms": 10.0,
+    "mon_n_mn9": 2,
+    "mon_n_sugar": 21,
+    "mon_n_bitter": 21,
+    "mon_pos_mn9_l": 0
+  },
+  "batch_scaling_benchmark": [
+    {
+      "batch_size": 1,
+      "sim_ms": 200.0,
+      "n_steps": 2000,
+      "wall_sec": 1.9112334998790175,
+      "throughput_sim_ms_per_sec": 104.64446129301321,
+      "realtime_factor": 0.1046444612930132,
+      "peak_vram_mb": 176.4716796875,
+      "peak_vram_gb": 0.17233562469482422,
+      "total_spikes_all_lanes": 2309
+    },
+    {
+      "batch_size": 4,
+      "sim_ms": 200.0,
+      "n_steps": 2000,
+      "wall_sec": 5.825656900182366,
+      "throughput_sim_ms_per_sec": 34.33089236575865,
+      "realtime_factor": 0.034330892365758654,
+      "peak_vram_mb": 200.2666015625,
+      "peak_vram_gb": 0.1955728530883789,
+      "total_spikes_all_lanes": 8868
+    },
+    {
+      "batch_size": 8,
+      "sim_ms": 200.0,
+      "n_steps": 2000,
+      "wall_sec": 6.2479546999093145,
+      "throughput_sim_ms_per_sec": 32.01047536450655,
+      "realtime_factor": 0.032010475364506547,
+      "peak_vram_mb": 229.97509765625,
+      "peak_vram_gb": 0.22458505630493164,
+      "total_spikes_all_lanes": 18030
+    },
+    {
+      "batch_size": 16,
+      "sim_ms": 200.0,
+      "n_steps": 2000,
+      "wall_sec": 6.16796200000681,
+      "throughput_sim_ms_per_sec": 32.42562129918751,
+      "realtime_factor": 0.03242562129918751,
+      "peak_vram_mb": 288.23291015625,
+      "peak_vram_gb": 0.2814774513244629,
+      "total_spikes_all_lanes": 35139
+    }
+  ],
+  "gates": {
+    "mn9_fires_sugar": true,
+    "bitter_suppresses_mn9": true,
+    "vram_b16_under_2gb": true
+  },
+  "pass_gate": true
+}

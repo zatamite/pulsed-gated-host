@@ -1,0 +1,24 @@
+# Data tables (downloaded FlyWire connectome files excluded)
+data/*
+!data/.gitkeep
+
+# Generated plots (JSON metrics remain tracked)
+results/*.png
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Model weights / large binaries
+*.safetensors
+*.ckpt
+*.gguf
+*.pth
+*.onnx
+*.parquet
+*.pickle
+*.pkl

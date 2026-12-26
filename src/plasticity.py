@@ -1,0 +1,170 @@
+"""Raw ungated 3-factor STDP plasticity engine (Phase 1: Controlled Erosion).
+
+Implements strictly UNGATED pair-based 3-factor STDP on PlasticEdgeSet:
+  - NO homeostatic scaling
+  - NO PE+/PE- prediction-error gating
+  - NO upper weight clipping
+  - Optional Dale's law sign preservation ONLY (sign * w >= 0)
+
+All operations run strictly under @torch.no_grad().
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Any
+
+import torch
+
+from src.connectome import PlasticEdgeSet
+
+
+@dataclass
+class STDPParams:
+    """Raw 3-factor pair-based STDP parameters."""
+
+    dt: float = 0.1                 # ms (must match LIFParams.dt)
+    tau_plus: float = 20.0          # ms (pre-synaptic trace decay)
+    tau_minus: float = 20.0         # ms (post-synaptic trace decay)
+    tau_e: float = 500.0            # ms (eligibility trace decay)
+    a_plus: float = 1.0             # LTP amplitude
+    a_minus: float = 1.0            # LTD amplitude
+    enforce_dales_sign: bool = True # Optional sign-only floor (NO upper clip)
+    blowup_threshold: float = 1e5   # mV threshold for flagging numerical divergence
+
+
+def estimate_stdp_vram_bytes(n_neurons: int, n_edges: int, batch_size: int) -> int:
+    """Estimate bytes allocated by STDP traces and plastic weight tensors."""
+    # float32 (4 bytes): x_pre [N,B], x_post [N,B], e_trace [E,B], weights [E,B]
+    # + temp edge scratch (~2 * [E,B])
+    n_floats = 2 * n_neurons * batch_size + 4 * n_edges * batch_size
+    return int(n_floats * 4)
+
+
+class UngatedThreeFactorSTDP:
+    """Vectorized ungated 3-factor STDP with per-batch-lane learning rates eta [B]."""
+
+    def __init__(
+        self,
+        plastic_edges: PlasticEdgeSet,
+        n_neurons: int,
+        etas: list[float],
+        params: STDPParams | None = None,
+        safety_headroom_gb: float = 1.0,
+    ) -> None:
+        self.edges = plastic_edges
+        self.n_neurons = int(n_neurons)
+        self.batch_size = plastic_edges.batch_size
+        self.device = plastic_edges.weights.device
+        self.params = params or STDPParams()
+
+        if len(etas) != self.batch_size:
+            raise ValueError(f"Expected {self.batch_size} learning rates, got {len(etas)}")
+
+        # VRAM pre-flight check before allocating [E, B] and [N, B]
+        est_bytes = estimate_stdp_vram_bytes(self.n_neurons, self.edges.n_edges, self.batch_size)
+        if self.device.type == "cuda":
+            free_bytes, total_bytes = torch.cuda.mem_get_info(self.device)
+            headroom_bytes = int(safety_headroom_gb * (1024 ** 3))
+            if est_bytes + headroom_bytes > free_bytes:
+                raise MemoryError(
+                    f"STDP allocation estimate ({est_bytes / 1e9:.2f} GB) + "
+                    f"{safety_headroom_gb:.1f} GB headroom exceeds free VRAM "
+                    f"({free_bytes / 1e9:.2f} GB free / {total_bytes / 1e9:.2f} GB total). "
+                    "Reduce max_edges or batch_size."
+                )
+
+        p = self.params
+        self._decay_plus = math.exp(-p.dt / p.tau_plus)
+        self._decay_minus = math.exp(-p.dt / p.tau_minus)
+        self._decay_e = math.exp(-p.dt / p.tau_e)
+
+        self.etas = torch.tensor(etas, dtype=torch.float32, device=self.device).view(1, self.batch_size)
+        self.x_pre = torch.zeros((self.n_neurons, self.batch_size), dtype=torch.float32, device=self.device)
+        self.x_post = torch.zeros((self.n_neurons, self.batch_size), dtype=torch.float32, device=self.device)
+        self.e_trace = torch.zeros((self.edges.n_edges, self.batch_size), dtype=torch.float32, device=self.device)
+
+        self._w_init_norm = torch.linalg.vector_norm(self.edges.w_init).clamp(min=1e-12)
+        self._sign_col = self.edges.sign.unsqueeze(1)
+        self._diverged = torch.zeros(self.batch_size, dtype=torch.bool, device=self.device)
+        self.t_blowup_ms: list[float | None] = [None for _ in range(self.batch_size)]
+        self.est_vram_mb = float(est_bytes / (1024 ** 2))
+
+    @torch.no_grad()
+    def update(self, spikes_nb: torch.Tensor, mod_signal: float = 1.0, t_ms: float = 0.0) -> None:
+        """Apply one ungated 3-factor STDP step.
+
+        Equations:
+            x_pre  <- x_pre * exp(-dt/tau_+) + s
+            x_post <- x_post * exp(-dt/tau_-) + s
+            e_k    <- e_k * exp(-dt/tau_e) + a_+ * x_pre[pre] * s[post] - a_- * x_post[post] * s[pre]
+            w_k    <- w_k + sign_k * (eta_b * M(t) * dt) * e_k
+
+        NO homeostatic scaling, NO PE+/PE- gating, NO upper weight clipping.
+        """
+        p = self.params
+        spk_f = spikes_nb.to(torch.float32)
+
+        # Update per-neuron spike traces
+        self.x_pre.mul_(self._decay_plus).add_(spk_f)
+        self.x_post.mul_(self._decay_minus).add_(spk_f)
+
+        # Decay eligibility trace
+        self.e_trace.mul_(self._decay_e)
+
+        # Pair-based STDP terms on plastic edges (only compute when any spike occurred)
+        if spikes_nb.any():
+            pre_s = spk_f.index_select(0, self.edges.pre_idx)
+            post_s = spk_f.index_select(0, self.edges.post_idx)
+            pre_tr = self.x_pre.index_select(0, self.edges.pre_idx)
+            post_tr = self.x_post.index_select(0, self.edges.post_idx)
+            self.e_trace.add_(p.a_plus * (pre_tr * post_s) - p.a_minus * (post_tr * pre_s))
+
+        # Apply ungated chemical wash M(t) to non-diverged lanes
+        active_lanes = (~self._diverged).to(torch.float32).view(1, self.batch_size)
+        scale = self.etas * (float(mod_signal) * p.dt) * active_lanes
+        if (scale != 0.0).any():
+            self.edges.weights.add_(self._sign_col * self.e_trace * scale)
+            if p.enforce_dales_sign:
+                mag = torch.clamp(self.edges.weights * self._sign_col, min=0.0)
+                self.edges.weights.copy_(mag * self._sign_col)
+
+        # Detect numerical blowup cleanly per batch lane without hiding it
+        if self.edges.n_edges > 0:
+            w = self.edges.weights
+            bad_finite = (~torch.isfinite(w)).any(dim=0)
+            bad_mag = w.abs().amax(dim=0) > p.blowup_threshold
+            newly_bad = (bad_finite | bad_mag) & (~self._diverged)
+            if newly_bad.any():
+                for b in range(self.batch_size):
+                    if bool(newly_bad[b].item()):
+                        self._diverged[b] = True
+                        self.t_blowup_ms[b] = float(t_ms)
+                        # Freeze diverged lane weights at finite sentinel 0 only for continued plotting of other lanes
+                        # (actually restore NaN/inf to clamp so other lanes in SpMM don't get corrupted)
+                        bad_col = w[:, b]
+                        w[:, b] = torch.nan_to_num(bad_col, nan=0.0, posinf=p.blowup_threshold, neginf=-p.blowup_threshold)
+                        w[:, b].clamp_(-p.blowup_threshold, p.blowup_threshold)
+
+    @torch.no_grad()
+    def weight_stats(self) -> dict[str, Any]:
+        """Compute per-lane plastic weight statistics."""
+        w = self.edges.weights
+        w_init = self.edges.w_init.unsqueeze(1)
+        abs_w = w.abs()
+        diff_norm = torch.linalg.vector_norm(w - w_init, dim=0)
+        rel_drift = diff_norm / self._w_init_norm
+        zero_frac = (abs_w <= 1e-6).float().mean(dim=0)
+        huge_frac = (abs_w >= 10.0 * self.edges.w_init.abs().mean().clamp(min=1e-6)).float().mean(dim=0)
+        return {
+            "mean_abs_w": [float(x) for x in abs_w.mean(dim=0).cpu().tolist()],
+            "std_abs_w": [float(x) for x in abs_w.std(dim=0).cpu().tolist()],
+            "max_abs_w": [float(x) for x in abs_w.amax(dim=0).cpu().tolist()],
+            "rel_l2_drift": [float(x) for x in rel_drift.cpu().tolist()],
+            "zeroed_frac": [float(x) for x in zero_frac.cpu().tolist()],
+            "gt_10x_mean_init_frac": [float(x) for x in huge_frac.cpu().tolist()],
+            "mean_abs_e": [float(x) for x in self.e_trace.abs().mean(dim=0).cpu().tolist()],
+            "diverged": [bool(x) for x in self._diverged.cpu().tolist()],
+            "t_blowup_ms": list(self.t_blowup_ms),
+        }
