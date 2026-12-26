@@ -61,6 +61,9 @@ class MBPlasticityParams:
     shuffle_seed: int = 42
     d_pam_base: float = 0.0
     d_ppl1_base: float = 0.0
+    tau_dan_slow: float = 600.0
+    dan_burst_thresh: float = 0.10
+    local_mbon_r_half: float = 6.0
 
 
 def measure_osc_duty_cycle(dt: float = 0.1, theta_hz: float = 6.0, gamma_hz: float = 40.0, window_ms: float = 1000.0) -> float:
@@ -187,6 +190,11 @@ class MBKeyedPlasticity:
         ppl1_real_node = torch.zeros(self.n_neurons, dtype=torch.float32, device=self.device)
         pam_real_node[self.mbon_pam_dom_t] = 1.0
         ppl1_real_node[self.mbon_ppl1_dom_t] = 1.0
+        self._node_pam = pam_real_node.view(self.n_neurons, 1)
+        self._node_ppl1 = ppl1_real_node.view(self.n_neurons, 1)
+        self._is_pam_node = self._node_pam > 0.5
+        self._is_ppl1_node = self._node_ppl1 > 0.5
+        self._is_keyed_mbon_node = self._is_pam_node | self._is_ppl1_node
 
         # Randomly permute lock identity across the 83 verified MBONs (seed=42) for Arm 7
         rng = np.random.default_rng(p.shuffle_seed)
@@ -225,7 +233,8 @@ class MBKeyedPlasticity:
             assert len(lane_policy_override) == B, f"Expected {B} lane policies, got {len(lane_policy_override)}"
             valid_policies = {
                 "frozen", "unkeyed_global", "keyed_ltd_norm", "keyed_bidir_nogate",
-                "keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm", "shuffled_locks",
+                "keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm",
+                "keyed_local_mbon_pe", "shuffled_locks",
             }
             bad = [x for x in lane_policy_override if x not in valid_policies]
             assert not bad, f"Unknown lane policy tags: {bad}"
@@ -241,6 +250,7 @@ class MBKeyedPlasticity:
         is_glob_list: list[bool] = []
         loc_pe_list: list[bool] = []
         val_pe_list: list[bool] = []
+        loc_mbon_pe_list: list[bool] = []
         osc_list: list[bool] = []
         shuf_lane_list: list[bool] = []
 
@@ -261,8 +271,9 @@ class MBKeyedPlasticity:
 
             beta_list.append(0.0 if pol in ("frozen", "unkeyed_global", "keyed_ltd_norm") else p.beta_rec)
             is_glob_list.append(pol == "unkeyed_global")
-            loc_pe_list.append(pol in ("keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm", "shuffled_locks"))
+            loc_pe_list.append(pol in ("keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm", "keyed_local_mbon_pe", "shuffled_locks"))
             val_pe_list.append(pol in ("keyed_valence_pe", "keyed_pulsed_norm", "shuffled_locks"))
+            loc_mbon_pe_list.append(pol == "keyed_local_mbon_pe")
             osc_list.append(pol == "keyed_pulsed_norm")
             shuf_lane_list.append(pol == "shuffled_locks")
 
@@ -271,6 +282,7 @@ class MBKeyedPlasticity:
         self.is_global = torch.tensor(is_glob_list, dtype=torch.bool, device=self.device).view(1, B)
         self.use_local_pe = torch.tensor(loc_pe_list, dtype=torch.bool, device=self.device).view(1, B)
         self.use_val_pe = torch.tensor(val_pe_list, dtype=torch.bool, device=self.device).view(1, B)
+        self.use_local_mbon_pe = torch.tensor(loc_mbon_pe_list, dtype=torch.bool, device=self.device).view(1, B)
         self.use_osc = torch.tensor(osc_list, dtype=torch.bool, device=self.device).view(1, B)
         self.is_shuf_lane = torch.tensor(shuf_lane_list, dtype=torch.bool, device=self.device)
 
@@ -283,6 +295,7 @@ class MBKeyedPlasticity:
         self._decay_e = math.exp(-p.dt / p.tau_e)
         self._decay_dan = math.exp(-p.dt / p.tau_dan)
         self._alpha_dan = 1000.0 / p.tau_dan
+        self._decay_dan_slow = math.exp(-p.dt / p.tau_dan_slow)
 
         self.pe = SplitPEGate(
             self.n_neurons,
@@ -316,6 +329,8 @@ class MBKeyedPlasticity:
         self.e_kc = torch.zeros((self.n_neurons, B), dtype=torch.float32, device=self.device)
         self.r_pam_dan = torch.zeros(B, dtype=torch.float32, device=self.device)
         self.r_ppl1_dan = torch.zeros(B, dtype=torch.float32, device=self.device)
+        self.d_pam_slow = torch.zeros(B, dtype=torch.float32, device=self.device)
+        self.d_ppl1_slow = torch.zeros(B, dtype=torch.float32, device=self.device)
         self.pe.r_fast.zero_()
         self.pe.r_pred.zero_()
 
@@ -343,6 +358,9 @@ class MBKeyedPlasticity:
         d_ppl1_raw = (self.r_ppl1_dan / p.dan_norm_hz).clamp(0.0, 1.0)
         d_pam = ((d_pam_raw - self.d_pam_base) / max(1.0 - self.d_pam_base, 0.1)).clamp(0.0, 1.0)
         d_ppl1 = ((d_ppl1_raw - self.d_ppl1_base) / max(1.0 - self.d_ppl1_base, 0.1)).clamp(0.0, 1.0)
+        # Slow local receptor adaptation trace for phasic burst detection (keyed_local_mbon_pe)
+        self.d_pam_slow.mul_(self._decay_dan_slow).add_(d_pam, alpha=1.0 - self._decay_dan_slow)
+        self.d_ppl1_slow.mul_(self._decay_dan_slow).add_(d_ppl1, alpha=1.0 - self._decay_dan_slow)
 
         # 3. Local SplitPE gate across all neurons [N, B]
         g_local = self.pe.step(spikes_nb, t_ms=t_ms)
@@ -367,6 +385,28 @@ class MBKeyedPlasticity:
         g_eff = torch.where(self.use_local_pe, g_local, torch.ones_like(g_local))
         g_val_mat = torch.maximum(g_local, g_val_lane.view(1, B))
         g_eff = torch.where(self.use_val_pe, g_val_mat, g_eff)
+
+        # 4b. Strictly local per-MBON mismatch gate (ZERO pooling/averaging across MBONs)
+        if bool(self.use_local_mbon_pe.any().item()):
+            dp_burst = (d_pam - 0.8 * self.d_pam_slow).clamp(min=0.0)
+            dl_burst = (d_ppl1 - 0.8 * self.d_ppl1_slow).clamp(min=0.0)
+            pam_b = (dp_burst > p.dan_burst_thresh).view(1, B)
+            ppl1_b = (dl_burst > p.dan_burst_thresh).view(1, B)
+            pam_dom_burst = (dp_burst >= dl_burst).view(1, B)
+            a_nb = self.pe.r_fast / (self.pe.r_fast + p.local_mbon_r_half)
+            # PAM-dom wants LOW on PAM burst (mis=2*a), HIGH on PPL1 burst (mis=2*(1-a))
+            # PPL1-dom wants LOW on PPL1 burst (mis=2*a), HIGH on PAM burst (mis=2*(1-a))
+            mis_pam_node = torch.where(pam_dom_burst, 2.0 * a_nb, 2.0 * (1.0 - a_nb))
+            mis_ppl1_node = torch.where(pam_dom_burst, 2.0 * (1.0 - a_nb), 2.0 * a_nb)
+            mismatch = torch.where(self._is_pam_node, mis_pam_node, mis_ppl1_node)
+            active_mbon_b = self._is_keyed_mbon_node & (pam_b | ppl1_b)
+            g_mbon_mis = torch.where(
+                active_mbon_b,
+                torch.sigmoid(p.k_pe * (mismatch - p.pe_thresh)),
+                torch.zeros_like(g_local),
+            )
+            g_local_mbon_mat = torch.maximum(g_local, g_mbon_mis)
+            g_eff = torch.where(self.use_local_mbon_pe, g_local_mbon_mat, g_eff)
 
         if oscillatory_window(t_ms, theta_hz=p.theta_hz, gamma_hz=p.gamma_hz) == 0.0:
             g_eff = torch.where(self.use_osc, torch.zeros_like(g_eff), g_eff)
