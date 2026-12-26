@@ -366,6 +366,7 @@ def main() -> None:
     win_all_spk = torch.zeros(batch_size, dtype=torch.float32, device=device)
     win_sub_spk = torch.zeros(batch_size, dtype=torch.float32, device=device)
     win_gate_sum = torch.zeros(batch_size, dtype=torch.float32, device=device)
+    total_gate_sum = torch.zeros(batch_size, dtype=torch.float32, device=device)
 
     # Exact block gate-open accumulators
     blk_sums = {k: torch.zeros(batch_size, dtype=torch.float32, device=device) for k in ("b1_onset", "b1_late", "b2_onset", "b3_late")}
@@ -403,6 +404,7 @@ def main() -> None:
 
         g_core = g_post.index_select(0, active_core_idx).mean(dim=0)
         win_gate_sum.add_(g_core)
+        total_gate_sum.add_(g_core)
         win_all_spk.add_(spk.sum(dim=0).to(torch.float32))
         win_sub_spk.add_(spk.index_select(0, sub_neurons).sum(dim=0).to(torch.float32))
 
@@ -435,6 +437,7 @@ def main() -> None:
     final_ws = stdp.weight_stats()
     final_cd = _compute_cosine_distance(plastic_edges.weights, plastic_edges.w_init)
     blk_means = {k: (blk_sums[k] / max(blk_cnts[k], 1)).cpu().tolist() for k in blk_sums}
+    mean_gate_total_all = (total_gate_sum / max(n_steps, 1)).cpu().tolist()
 
     # =========================================================================
     # STAGE C — Frozen Post-Plasticity Reflex Preservation Probes (2 x 1000 ms)
@@ -485,14 +488,15 @@ def main() -> None:
           f"[{args.sim_ms/max(stage_b_sec,1e-9):.1f} sim_ms/s], "
           f"Total={total_wall_sec:.1f}s, Peak VRAM={peak_bytes/(1024**2):.1f} MB) ---")
     print(f"{'Ln':>2} {'Policy':>10} {'Eta':>7} | {'SubPk':>5} {'PopPk':>5} | {'Drift':>6} {'CosD':>7} {'Max|w|':>6} {'dW_B2':>6} | "
-          f"{'G_B1l':>5} {'G_B2o':>5} {'Ratio':>5} | {'MN9_S':>5} {'SB':>5} {'Supp%':>6}")
-    print("-" * 124)
+          f"{'G_Tot':>5} {'G_B1l':>5} {'G_B2o':>5} {'Ratio':>5} | {'MN9_S':>5} {'SB':>5} {'Supp%':>6}")
+    print("-" * 130)
 
     for b in range(batch_size):
         pol = lane_policies[b]
         eta = lane_etas[b]
         sl, bl = float(probe_sugar_l[b]), float(probe_both_l[b])
         supp = float(100.0 * (sl - bl) / sl) if sl > 0.0 else 0.0
+        g_tot = float(mean_gate_total_all[b])
         g_b1o = float(blk_means["b1_onset"][b])
         g_b1l = float(blk_means["b1_late"][b])
         g_b2o = float(blk_means["b2_onset"][b])
@@ -514,6 +518,7 @@ def main() -> None:
             "max_abs_w_end": float(final_ws["max_abs_w"][b]),
             "zeroed_frac_end": float(final_ws["zeroed_frac"][b]),
             "delta_w_b2": float(delta_w_b2[b]),
+            "mean_gate_total": g_tot,
             "gate_open_b1_onset": g_b1o,
             "gate_open_b1_late": g_b1l,
             "gate_open_b2_onset": g_b2o,
@@ -529,7 +534,38 @@ def main() -> None:
         print(
             f"{b:2d} {pol:>10s} {eta:7.1e} | {rec['subcircuit_peak_hz']:5.2f} {rec['whole_brain_peak_hz']:5.2f} | "
             f"{rec['rel_l2_drift_end']:6.3f} {rec['cos_dist_end']:7.4f} {rec['max_abs_w_end']:6.1f} {rec['delta_w_b2']:6.4f} | "
-            f"{g_b1l:5.3f} {g_b2o:5.3f} {g_ratio:5.2f} | {sl:5.1f} {bl:5.1f} {supp:6.1f}"
+            f"{g_tot:5.3f} {g_b1l:5.3f} {g_b2o:5.3f} {g_ratio:5.2f} | {sl:5.1f} {bl:5.1f} {supp:6.1f}"
+        )
+
+    # Matched-drift anti-cheat check: compare gated lanes vs closest-drift continuous/soft_bound lanes
+    ref_lanes = [r for r in lane_summaries if r["policy"] in ("continuous", "soft_bound") and r["eta"] > 0.0]
+    matched_drift_comparisons: list[dict[str, Any]] = []
+    print("\n--- Matched-Drift Anti-Cheat Comparison (gated vs closest-L2Drift ungated lane) ---")
+    for r in lane_summaries:
+        if r["policy"] not in ("pe_gate", "pe_pulsed") or r["eta"] == 0.0:
+            continue
+        nearest = min(ref_lanes, key=lambda ref: abs(ref["rel_l2_drift_end"] - r["rel_l2_drift_end"]))
+        supp_gain = r["probe_bitter_suppression_pct"] - nearest["probe_bitter_suppression_pct"]
+        comp = {
+            "gated_lane": r["lane"],
+            "gated_policy": r["policy"],
+            "gated_eta": r["eta"],
+            "gated_drift": r["rel_l2_drift_end"],
+            "gated_mean_gate_total": r["mean_gate_total"],
+            "gated_supp_pct": r["probe_bitter_suppression_pct"],
+            "ref_lane": nearest["lane"],
+            "ref_policy": nearest["policy"],
+            "ref_eta": nearest["eta"],
+            "ref_drift": nearest["rel_l2_drift_end"],
+            "ref_supp_pct": nearest["probe_bitter_suppression_pct"],
+            "supp_advantage_pct": supp_gain,
+        }
+        matched_drift_comparisons.append(comp)
+        print(
+            f"  {r['policy']:>9s} (eta={r['eta']:g}, G_tot={r['mean_gate_total']:.3f}, d={r['rel_l2_drift_end']:.3f}, "
+            f"Supp={r['probe_bitter_suppression_pct']:5.1f}%) vs "
+            f"{nearest['policy']:>10s} (eta={nearest['eta']:g}, d={nearest['rel_l2_drift_end']:.3f}, "
+            f"Supp={nearest['probe_bitter_suppression_pct']:5.1f}%) -> delta Supp = {supp_gain:+5.1f} pp"
         )
 
     # =========================================================================
@@ -618,6 +654,7 @@ def main() -> None:
             "peak_vram_gb": float(peak_bytes / (1024 ** 3)),
         },
         "gates": {"in_run_regression": g1_reg, "by_policy": policy_gates},
+        "matched_drift_comparisons": matched_drift_comparisons,
         "pass_gate": any_pass,
         "lane_summaries": lane_summaries,
         "history": history,

@@ -51,6 +51,122 @@ def _extract_edge_stats(
     }
 
 
+def _build_ranked_afferents(
+    pre_arr: np.ndarray,
+    post_arr: np.ndarray,
+    cnt_arr: np.ndarray,
+    src_mask: np.ndarray,
+    kc_mask: np.ndarray,
+    comp_ids: np.ndarray,
+    ann_by_rid: dict[int, dict[str, str]],
+) -> dict[str, Any]:
+    mask = src_mask[pre_arr] & kc_mask[post_arr]
+    sel_pre = pre_arr[mask]
+    sel_cnt = np.abs(cnt_arr[mask])
+    df_tmp = pd.DataFrame({"idx": sel_pre, "abs_syn": sel_cnt})
+    agg = (
+        df_tmp.groupby("idx", as_index=False)
+        .agg(kc_edges=("abs_syn", "count"), kc_syn_sum=("abs_syn", "sum"))
+        .sort_values(["kc_syn_sum", "kc_edges", "idx"], ascending=[False, False, True])
+    )
+    ranked: list[dict[str, Any]] = []
+    for row in agg.itertuples(index=False):
+        idx = int(row.idx)
+        rid = int(comp_ids[idx])
+        meta = ann_by_rid.get(rid, {})
+        ranked.append({
+            "idx": idx,
+            "root_id": rid,
+            "cell_type": meta.get("cell_type", ""),
+            "hemibrain_type": meta.get("hemibrain_type", ""),
+            "side": meta.get("side", ""),
+            "kc_edges": int(row.kc_edges),
+            "kc_syn_sum": float(row.kc_syn_sum),
+        })
+    return {
+        "n_presynaptic": len(ranked),
+        "indices": [r["idx"] for r in ranked],
+        "ranked": ranked,
+    }
+
+
+def _build_mbon_compartment_lock(
+    pre_arr: np.ndarray,
+    post_arr: np.ndarray,
+    cnt_arr: np.ndarray,
+    mbon_indices: list[int],
+    pam_mask: np.ndarray,
+    ppl1_mask: np.ndarray,
+    comp_ids: np.ndarray,
+    ann_by_rid: dict[int, dict[str, str]],
+    dom_thresh: float = 0.70,
+) -> dict[str, Any]:
+    mbon_set = set(mbon_indices)
+    mbon_mask = np.zeros(len(comp_ids), dtype=bool)
+    mbon_mask[np.array(mbon_indices, dtype=np.int32)] = True
+
+    pam_in = np.zeros(len(comp_ids), dtype=np.float64)
+    ppl1_in = np.zeros(len(comp_ids), dtype=np.float64)
+
+    pm = pam_mask[pre_arr] & mbon_mask[post_arr]
+    if pm.any():
+        np.add.at(pam_in, post_arr[pm], np.abs(cnt_arr[pm]))
+    lm = ppl1_mask[pre_arr] & mbon_mask[post_arr]
+    if lm.any():
+        np.add.at(ppl1_in, post_arr[lm], np.abs(cnt_arr[lm]))
+
+    buckets: dict[str, list[int]] = {
+        "pam_dominant": [],
+        "ppl1_dominant": [],
+        "balanced_dual": [],
+        "unmod": [],
+    }
+    records: list[dict[str, Any]] = []
+    for idx in sorted(mbon_set):
+        rid = int(comp_ids[idx])
+        meta = ann_by_rid.get(rid, {})
+        ps = float(pam_in[idx])
+        ls = float(ppl1_in[idx])
+        tot = ps + ls
+        if tot <= 0.0:
+            cls = "unmod"
+            pam_frac = 0.0
+        else:
+            pam_frac = ps / tot
+            if pam_frac >= dom_thresh:
+                cls = "pam_dominant"
+            elif pam_frac <= (1.0 - dom_thresh):
+                cls = "ppl1_dominant"
+            else:
+                cls = "balanced_dual"
+        dom_ratio = (ps + 1.0) / (ls + 1.0)
+        buckets[cls].append(idx)
+        records.append({
+            "idx": idx,
+            "root_id": rid,
+            "cell_type": meta.get("cell_type", ""),
+            "hemibrain_type": meta.get("hemibrain_type", ""),
+            "side": meta.get("side", ""),
+            "top_nt": meta.get("top_nt", ""),
+            "pam_syn": ps,
+            "ppl1_syn": ls,
+            "total_dan_syn": tot,
+            "pam_fraction": float(pam_frac),
+            "dominance_ratio_pam_over_ppl1": float(dom_ratio),
+            "compartment_class": cls,
+        })
+
+    return {
+        "classification_rule": (
+            f"unmod: pam+ppl1==0; pam_dominant: pam/(pam+ppl1) >= {dom_thresh:.2f}; "
+            f"ppl1_dominant: pam/(pam+ppl1) <= {1.0 - dom_thresh:.2f}; balanced_dual: otherwise"
+        ),
+        "counts": {k: len(v) for k, v in buckets.items()},
+        "indices_by_class": buckets,
+        "mbons": records,
+    }
+
+
 def main() -> None:
     repo_root = Path(__file__).resolve().parent.parent
     data_dir = repo_root / "data" / "flywire"
@@ -158,6 +274,62 @@ def main() -> None:
             f"pre={st['n_unique_pre']:4,}, post={st['n_unique_post']:4,})"
         )
 
+    # Build annotation lookup table by root_id for enrichment
+    ann_by_rid: dict[int, dict[str, str]] = {}
+    for row in df_ann.itertuples(index=False):
+        rid = getattr(row, "root_id", None)
+        if pd.isna(rid):
+            continue
+        ann_by_rid[int(rid)] = {
+            "cell_type": "" if pd.isna(getattr(row, "cell_type", None)) else str(getattr(row, "cell_type", "")),
+            "hemibrain_type": "" if pd.isna(getattr(row, "hemibrain_type", None)) else str(getattr(row, "hemibrain_type", "")),
+            "side": "" if pd.isna(getattr(row, "side", None)) else str(getattr(row, "side", "")),
+            "top_nt": "" if pd.isna(getattr(row, "top_nt", None)) else str(getattr(row, "top_nt", "")),
+        }
+
+    # Ranked presynaptic MB afferents (visual & olfactory -> Kenyon Cells)
+    vpn_to_kc_aff = _build_ranked_afferents(
+        pre_arr, post_arr, cnt_arr,
+        node_masks["visual_projection"], node_masks["kenyon_cell"],
+        comp_ids, ann_by_rid,
+    )
+    alpn_to_kc_aff = _build_ranked_afferents(
+        pre_arr, post_arr, cnt_arr,
+        node_masks["olfactory_pn"], node_masks["kenyon_cell"],
+        comp_ids, ann_by_rid,
+    )
+
+    # MBON compartment receptor-lock map (PAM vs PPL1 incoming synapses)
+    mbon_lock = _build_mbon_compartment_lock(
+        pre_arr, post_arr, cnt_arr,
+        groups_out["mbon"]["indices"],
+        node_masks["pam_dan"], node_masks["ppl1_dan"],
+        comp_ids, ann_by_rid,
+        dom_thresh=0.70,
+    )
+
+    print("\n=== Ranked MB Afferents (Direct -> Kenyon Cells) ===")
+    print(f"  - vpn_to_kc presynaptic : {vpn_to_kc_aff['n_presynaptic']} neurons "
+          f"(top={vpn_to_kc_aff['ranked'][0]['cell_type'] or vpn_to_kc_aff['ranked'][0]['root_id']}, "
+          f"{vpn_to_kc_aff['ranked'][0]['kc_syn_sum']:.0f} syn)")
+    print(f"  - alpn_to_kc presynaptic: {alpn_to_kc_aff['n_presynaptic']} neurons "
+          f"(top={alpn_to_kc_aff['ranked'][0]['cell_type'] or alpn_to_kc_aff['ranked'][0]['root_id']}, "
+          f"{alpn_to_kc_aff['ranked'][0]['kc_syn_sum']:.0f} syn)")
+
+    print("\n=== MBON Compartment Receptor-Lock Map (PAM vs PPL1, 83 MBONs) ===")
+    for cls, cnt in mbon_lock["counts"].items():
+        print(f"  - {cls:15s}: {cnt:2d} MBONs")
+    top_pam = sorted(
+        [m for m in mbon_lock["mbons"] if m["compartment_class"] == "pam_dominant"],
+        key=lambda x: -x["pam_syn"],
+    )[:8]
+    top_ppl1 = sorted(
+        [m for m in mbon_lock["mbons"] if m["compartment_class"] == "ppl1_dominant"],
+        key=lambda x: -x["ppl1_syn"],
+    )[:8]
+    print("  Top PAM-dominant MBONs :", [(m["cell_type"] or m["hemibrain_type"] or str(m["idx"]), m["side"], int(m["pam_syn"]), int(m["ppl1_syn"])) for m in top_pam])
+    print("  Top PPL1-dominant MBONs:", [(m["cell_type"] or m["hemibrain_type"] or str(m["idx"]), m["side"], int(m["pam_syn"]), int(m["ppl1_syn"])) for m in top_ppl1])
+
     out_path = data_dir / "mb_circuit_v630.json"
     payload = {
         "materialization": "v630",
@@ -168,6 +340,11 @@ def main() -> None:
         "n_neurons_v630": int(n_neurons),
         "groups": groups_out,
         "pathways": pathways_out,
+        "mb_afferents": {
+            "vpn_to_kc": vpn_to_kc_aff,
+            "alpn_to_kc": alpn_to_kc_aff,
+        },
+        "mbon_compartment_lock": mbon_lock,
     }
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"\n[OK] Saved verified MB circuit map: {out_path}")
