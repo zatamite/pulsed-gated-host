@@ -171,12 +171,19 @@ def load_flywire_version(
     w_syn: float = 0.275,
     device: str | torch.device = "cuda",
     zero_out_pre_indices: list[int] | None = None,
+    repair_al_nt_signs: bool = False,
 ) -> ConnectomeData:
     """Load an explicit FlyWire materialization (630 or 783) into a CUDA CSR matrix.
 
     If zero_out_pre_indices is provided, removes outgoing spiking edges from those
     presynaptic indices BEFORE building W_csr (e.g., to avoid double-counting APL
     when modeled as graded non-spiking feedback).
+
+    If repair_al_nt_signs is True, cross-checks presynaptic neurons against Schlegel
+    et al. (2024) Supplemental_file1_neuron_annotations.tsv:
+      1. Flips mislabeled positive gaba/glutamate edges to inhibitory (-1).
+      2. Mutes non-ionotropic fast EPSPs (serotonin/dopamine/octopamine) in ALLN
+         (chiefly pan-glomerular serotonergic CSD neurons) to 0.
     """
     ver = version.lstrip("v")
     if ver == "630":
@@ -195,6 +202,43 @@ def load_flywire_version(
     pre = df_con["Presynaptic_Index"].to_numpy(dtype=np.int32)
     post = df_con["Postsynaptic_Index"].to_numpy(dtype=np.int32)
     counts = df_con["Excitatory x Connectivity"].to_numpy(dtype=np.float32)
+
+    nt_repair_meta: dict[str, Any] = {"enabled": False}
+    if repair_al_nt_signs:
+        annot_path = data_dir / "Supplemental_file1_neuron_annotations.tsv"
+        if not annot_path.exists():
+            raise FileNotFoundError(f"repair_al_nt_signs=True requires {annot_path}")
+        tsv = pd.read_csv(annot_path, sep="\t", usecols=["root_id", "cell_class", "top_nt"], low_memory=False)
+        id_to_nt = dict(zip(tsv["root_id"].astype(str), tsv["top_nt"].fillna("").astype(str).str.lower()))
+        id_to_cc = dict(zip(tsv["root_id"].astype(str), tsv["cell_class"].fillna("").astype(str)))
+        idx_to_rid = df_comp.index.astype(str).tolist()
+        node_nt = np.array([id_to_nt.get(r, "") for r in idx_to_rid], dtype=object)
+        node_cc = np.array([id_to_cc.get(r, "") for r in idx_to_rid], dtype=object)
+        edge_nt = node_nt[pre]
+        edge_cc = node_cc[pre]
+
+        mag = np.abs(counts)
+        sign = np.sign(counts)
+        mask_inh_fix = ((edge_nt == "gaba") | (edge_nt == "glutamate")) & (sign > 0)
+        n_inh_flipped_edges = int(mask_inh_fix.sum())
+        n_inh_flipped_syn = float(mag[mask_inh_fix].sum())
+        sign[mask_inh_fix] = -1.0
+
+        mask_alln_mod = (edge_cc == "ALLN") & np.isin(edge_nt, ["serotonin", "dopamine", "octopamine"])
+        n_alln_mod_edges = int(mask_alln_mod.sum())
+        n_alln_mod_syn = float(mag[mask_alln_mod].sum())
+        sign[mask_alln_mod] = 0.0
+
+        counts = mag * sign
+        keep_nz = counts != 0.0
+        pre, post, counts = pre[keep_nz], post[keep_nz], counts[keep_nz]
+        nt_repair_meta = {
+            "enabled": True,
+            "n_inh_flipped_edges": n_inh_flipped_edges,
+            "n_inh_flipped_syn": n_inh_flipped_syn,
+            "n_alln_mod_muted_edges": n_alln_mod_edges,
+            "n_alln_mod_muted_syn": n_alln_mod_syn,
+        }
 
     n_zeroed = 0
     if zero_out_pre_indices:
@@ -230,6 +274,7 @@ def load_flywire_version(
             "connectivity_file": con_file,
             "zeroed_out_pre_indices": list(zero_out_pre_indices or []),
             "n_zeroed_out_edges": n_zeroed,
+            "nt_sign_repair": nt_repair_meta,
         },
     )
 

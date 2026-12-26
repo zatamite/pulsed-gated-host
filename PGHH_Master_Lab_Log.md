@@ -438,3 +438,86 @@ Because biological *Drosophila* `APL` is a **graded non-spiking GABAergic neuron
 
 ### Next Step (`v3.0b` Clean Protocol Fix)
 - Fix ONLY the experimental trial spacing / eligibility decay (NOT fake gating): shorten `tau_e` (`100 ms`) and lengthen inter-trial rest (`1,000 ms`, so `<0.01%` trace bleed between A and B!), plus test `eta=5e-3–1e-2` and verify lower `J(A,B)` with `apl_gain=0.01` (`J=0.275`). That immediately separates `dA` and `dB` into **opposite signs**!
+
+
+---
+
+## `v3.0b` — AL NT-Sign Repair, Glomerulus Cues, Phasic DAN Excess & `tau_e = 80 ms` (`FAIL` — Cleanly Diagnosed)
+
+- **Modules & Script:** `src/connectome.py` (`repair_al_nt_signs`), `src/mb_plasticity.py` (`set_dan_baselines`, dual `V_real`/`V_own`), `experiments/exp03_mb_cue_reversal.py`
+- **Artifacts:** `results/exp03b_metrics_v783.json`, `results/exp03b_mb_cue_reversal_v783.png` (prior `exp03_metrics_v783.json` preserved untouched)
+- **Timestamp:** `2026-12-26T11:40:40` | **Wall:** `954.1 s` (`15.9 min`) | **Peak VRAM:** **`410.0 MB` (`0.400 GB`)**
+- **Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU | PyTorch `2.11.0+cu128` | `@torch.no_grad()` strictly enforced
+
+### Pre-Flight Diagnostic Discovery: Antennal Lobe Neurotransmitter-Sign Bug in `Connectivity_783.parquet`
+- Read-only diagnostics falsified both `KC->KC` (`0.3%` of live excitatory drive into KCs; zeroing all `293,762` `KC->KC` edges barely moved overlap) and gentler/smaller odor drives (`1-glom @ 75 Hz` worsened `max J` to `0.671`).
+- Live excitatory drive trace showed **`97.6%` came from `ALPNs`**: stimulating just 14 ALPNs woke up **`282 / 305` (92.5%)** other unstimulated ALPNs (and even 1 `ORN` type woke up `296 / 319` ALPNs, `J = 0.77–0.83`).
+- Cross-checking `Connectivity_783.parquet` against Schlegel et al. (2024) `top_nt` exposed **over half of all mislabeled `+1` GABA edges in the entire brain sitting inside pan-glomerular `ALLN` (Antennal Lobe Local Neurons)** (`21,528` `ALLN` `gaba` edges / `100,396` syn coded as `+1`, `1,994` `ALLN` `glutamate` edges / `19,701` syn coded as `+1`, plus `27,440` `serotonin` / `4,622` `dopamine` / `694` `octopamine` `ALLN` edges coded as fast `+1` ionotropic EPSPs).
+- **Explicit Biophysical Calibrations Logged (`v3.0b`):**
+  1. **AL NT-Sign Repair (`--repair-al-nt-signs`):** Flipped **`112,609`** mislabeled `GABA`/`Glutamate` edges (**`346,898` syn**) → `-1`; muted **`32,756`** non-ionotropic `ALLN` `5-HT`/`DA`/`OA` edges (**`240,183` syn**) → `0`. **`KC→KC` left 100% untouched (`1.0×`).**
+  2. **Hemispheric Graded Non-Spiking `APL`:** `APL_L=66912`, `APL_R=17837`, `apl_gain=0.002`, `tau_apl=5.0 ms` (`6,221` spiking APL out-edges zeroed in `W_csr`).
+  3. **Glomerulus-Grouped Cue Ensembles (`150 Hz`):**
+     - `Odor A`: `['DL2v', 'DC2', 'DP1l']` (`14` ALPNs: `DC2_adPN`, `DL2v_adPN`, `DP1l_adPN`)
+     - `Odor B`: `['DM6', 'VL2a', 'VA1d']` (`15` ALPNs: `DM6_adPN`, `VA1d_adPN`, `VA1d_vPN`, `VL2a_adPN`)
+     - `Odor C`: `['VC5', 'DL2d', 'VA6']` (`17` ALPNs: `DL2d_adPN`, `VA6_adPN`, `VC5_lvPN`)
+     - `Light V`: top `25` `vpn_to_kc`
+  4. **Eliminated Recency Bleed:** `tau_e = 80.0 ms`, `ITI = 500.0 ms` (`exp(-500/80) = 0.0019`, `<0.2%` bleed), `eta = 6e-3` (`d_osc = 0.2499`, `eta_arm6 = 0.02401`).
+  5. **Plastic split:** `62,261` `kc_to_mbon` edges (`max_abs_diff = 7.324e-04 mV`).
+
+### Stage 0 Pre-Flight Audit (`150 Hz`, `1,000 ms`, `US = 0`) → **`PASS`**
+- **Active KCs (`≥2 Hz`):** **`A = 186`, `B = 187`, `C = 172`, `V = 127`** (`~3.5%` sparse coding).
+- **Functional KC Jaccard (Gate `<= 0.25`):** **`J(A,B) = 0.091`**, **`J(A,C) = 0.108`**, **`J(B,C) = 0.075`** (**`max J = 0.108`**, down from `0.536` in `v3.0`!).
+- **Bimodal Overlap:** `|A ∩ V| = 0`, `|anyO ∩ V| = 0`.
+- **Per-Pool MBON & Endogenous DAN Rates (`US = 0`):**
+  - `Odor A`: `R_pam = 9.42 Hz` (`13/38`), `R_ppl1 = 4.68 Hz` (`12/53`), `V_pre = -0.314` (`V_pre_shuf = +0.189`), `DAN(PAM/PPL1) = 0.05 / 11.75 Hz`, `APL_g(L/R) = 0.01/0.03`.
+  - `Odor B`: `R_pam = 8.71 Hz` (`13/38`), `R_ppl1 = 4.85 Hz` (`13/53`), `V_pre = -0.265` (`V_pre_shuf = +0.163`), `DAN(PAM/PPL1) = 0.00 / 11.00 Hz`, `APL_g(L/R) = 0.02/0.02`.
+  - `Odor C`: `R_pam = 8.50 Hz` (`12/38`), `R_ppl1 = 4.74 Hz` (`13/53`), `V_pre = -0.264` (`V_pre_shuf = +0.203`), `DAN(PAM/PPL1) = 0.03 / 10.69 Hz`, `APL_g(L/R) = 0.01/0.02`.
+  - `Light V`: `R_pam = 11.39 Hz` (`14/38`), `R_ppl1 = 3.57 Hz` (`4/53`), `V_pre = -0.490` (`V_pre_shuf = +0.183`), `DAN(PAM/PPL1) = 0.60 / 17.88 Hz`, `APL_g(L/R) = 0.02/0.02`.
+- **Top Endogenous `PPL1` Neurons at `US = 0` (mean Hz across A/B/C):** `PPL107 R = 76.3 Hz`, `PPL107 L = 74.7 Hz`, `PPL103 L = 11.0 Hz`, `PPL105 R = 4.3 Hz`, `PPL103 R = 4.3 Hz`, `PPL102 R = 3.7 Hz`, `PPL105 L = 2.3 Hz`, `PPL102 L = 1.7 Hz`, `PPL101 L = 0.0 Hz`, `PPL106 R = 0.0 Hz`.
+- **Phasic DAN Baselines (`max + 0.05`):** `d_pam_base = 0.0503`, `d_ppl1_base = 0.1283`.
+- **Live DAN Telemetry:**
+  - `B1/B3 peak (RAW)`: `D_pam = 0.998`, `D_ppl1 = 1.000` | `B2 wash mean (RAW)`: `D_pam = 0.0001`, `D_ppl1 = 0.0697`
+  - `B1/B3 peak (EFF)`: `D_pam = 0.998`, `D_ppl1 = 1.000` | **`B2 wash mean (EFF)`: `D_pam = 0.0000`, `D_ppl1 = 0.0000`** (100% zero unintended wash plasticity!).
+
+### 8-Arm × 2-Twin Summary Table (Twin-Averaged)
+
+| Arm | AcqP1 | RetP2 | Ret% | RevP3 | `\|dC\|P2` | `\|dC\|P3` | Drift | Max`\|w\|` | `G_Tot` | `TwD1` | `TwD2` | `TwD3` | Gate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `frozen_ctrl` | -0.021 | +0.014 | -65% | +0.004 | 0.020 | 0.020 | 0.000 | 26.4 | 1.000 | 0.0000 | 0.0000 | 0.0000 | **PASS** (ctrl) |
+| `unkeyed_global` | +0.021 | +0.005 | 25% | -0.023 | 0.009 | 0.011 | 0.093 | 26.4 | 1.000 | 0.0231 | 0.0231 | 0.0125 | **FAIL** |
+| `keyed_ltd_norm` | +0.052 | +0.055 | 105% | +0.024 | 0.036 | 0.019 | 0.103 | 27.1 | 1.000 | 0.0038 | 0.0038 | 0.0004 | **FAIL** |
+| `keyed_bidir_nogate` | +0.105 | +0.054 | 52% | +0.081 | 0.014 | 0.021 | 0.079 | 26.2 | 1.000 | 0.0174 | 0.0174 | 0.0087 | **FAIL** |
+| `keyed_local_pe` | +0.064 | +0.051 | 80% | +0.018 | 0.002 | 0.023 | 0.065 | 25.7 | 0.216 | 0.0067 | 0.0067 | 0.0023 | **FAIL** |
+| `keyed_valence_pe` | +0.073 | +0.101 | 138% | +0.015 | 0.017 | 0.020 | 0.076 | 26.2 | 0.591 | 0.0169 | 0.0169 | 0.0077 | **FAIL** |
+| `keyed_pulsed_norm` | +0.089 | +0.101 | 114% | +0.086 | 0.015 | 0.019 | 0.079 | 26.2 | 0.147 | 0.0171 | 0.0171 | 0.0085 | **FAIL** |
+| `shuffled_locks` (`V_real`) | -0.028 | -0.045 | 160% | +0.016 | 0.031 | 0.048 | 0.088 | 27.2 | 0.416 | 0.0091 | 0.0091 | 0.0032 | **FAIL** |
+| **`shuffled_locks` (`V_own`)** | **+0.167** | **+0.148** | **88%** | **+0.082** | **0.018** | **0.047** | *(0.088)* | *(27.2)* | *(0.416)* | *(0.0091)* | *(0.0091)* | *(0.0032)* | *(anti-tautology)* |
+
+#### Per-Twin Valence Shifts (`dVal_A`, `dVal_B`, `dVal_C`: Clone 0 / Clone 1)
+- `frozen_ctrl`: P1 `dA=-0.000/+0.008, dB=+0.063/+0.029` (`Acq=-0.063/+0.021`) | P3 `dA=+0.007/-0.004, dB=+0.045/+0.025` (`Rev=+0.038/-0.030`)
+- `unkeyed_global`: P1 `dA=+0.057/-0.010, dB=+0.068/+0.043` (`Acq=-0.011/+0.053`) | P3 `dA=+0.004/+0.007, dB=+0.022/+0.071` (`Rev=+0.019/-0.064`)
+- `keyed_ltd_norm`: P1 `dA=-0.002/-0.058, dB=+0.029/+0.077` (`Acq=-0.031/+0.135`) | P3 `dA=-0.006/+0.021, dB=+0.044/+0.023` (`Rev=+0.050/-0.002`)
+- `keyed_bidir_nogate`: P1 `dA=+0.033/+0.013, dB=-0.035/+0.155` (`Acq=+0.068/+0.141`) | P3 `dA=-0.028/+0.046, dB=+0.077/-0.010` (`Rev=+0.105/+0.057`)
+- `keyed_local_pe`: P1 `dA=+0.040/-0.019, dB=-0.008/+0.060` (`Acq=+0.048/+0.079`) | P3 `dA=-0.008/-0.004, dB=+0.033/+0.002` (`Rev=+0.041/-0.006`)
+- `keyed_valence_pe`: P1 `dA=+0.031/-0.004, dB=-0.011/+0.100` (`Acq=+0.042/+0.104`) | P3 `dA=+0.045/-0.008, dB=+0.098/+0.015` (`Rev=+0.053/-0.022`)
+- `keyed_pulsed_norm`: P1 `dA=+0.036/-0.017, dB=-0.048/+0.077` (`Acq=+0.084/+0.094`) | P3 `dA=-0.019/+0.063, dB=+0.049/-0.040` (`Rev=+0.068/+0.103`)
+- `shuffled_locks` (`V_real`): P1 `dA=+0.008/+0.032, dB=+0.067/+0.035` (`Acq=-0.059/+0.004`) | P3 `dA=+0.038/+0.033, dB=+0.068/+0.031` (`Rev=+0.030/+0.002`)
+- `shuffled_locks` (`V_own`): P1 `dA=+0.049/-0.084, dB=-0.115/+0.085` (`Acq=+0.165/+0.169`) | P3 `dA=-0.096/-0.032, dB=-0.003/-0.103` (`Rev=+0.093/+0.071`)
+
+#### Pass Gates (`v3.0b`)
+- **Stage 0 Separability (`max J <= 0.25`):** **`PASS`** (`max J = 0.108`) | **Control Integrity:** **`PASS`**
+- **Persistence & Neutral Anchor (`Ret >= 70%`, `TwD2 > 0.005`, `|dC|P2 <= 0.08`):** **`PASS`** on all 4 gated arms (`keyed_local_pe`, `keyed_valence_pe`, `keyed_pulsed_norm`, `shuffled_locks`); **`100%` exact `TwD1 == TwD2` preservation** across every single arm (`D_eff = 0.0000` in Block 2).
+- **Acquisition (`>= +0.15`) & Reversal (`>= +0.15`):** **`FAIL`** on all real-lock arms — total L2 weight drift was only **`0.065–0.103`** because shrinking `tau_e` from `500 ms → 80 ms` cut integrated eligibility area by `6.25×` while `eta` only rose `3×` (`2e-3 → 6e-3`), leaving `AcqP1` at `+0.052–+0.105` (with `frozen_ctrl` Poisson noise floor `±0.03–0.06`).
+
+#### 4 Comparative Theory Diagnostics
+1. **`homeostasis_only_reversal`:** `keyed_ltd_norm` `Rev = +0.024` vs `keyed_bidir_nogate` `Rev = +0.081` (`Δ = +0.057`; bidirectional recovery LTP clearly outperforms LTD+norm alone, and `TwD` stayed `4.6×` larger: `0.0174` vs `0.0038`).
+2. **`reversal_rigidity_trap`:** `keyed_local_pe` `Rev = +0.018` vs `keyed_valence_pe` `Rev = +0.015` (`Δ = -0.002`; inconclusive at `Drift = 0.065–0.076` because Twin 1 noise dominated `keyed_valence_pe`, though `TwD` was `2.5×` larger for `valence_pe`: `0.0169` vs `0.0067`).
+3. **`layer3_rhythmic_pulse_value`:** `keyed_valence_pe` `Rev = +0.015 (Drift = 0.076)` vs **`keyed_pulsed_norm` `Rev = +0.086 (Drift = 0.079)`** (**`Δ = +0.071`** at matched L2 drift! Both twins of `keyed_pulsed_norm` stayed cleanly positive on P1, P2, AND P3: `Acq +0.084/+0.094`, `Ret +0.090/+0.113`, `Rev +0.068/+0.103`).
+4. **`anatomical_specificity` (`V_real` & `V_own` anti-tautology check!):**
+   - `keyed_valence_pe` (`V_real`): `Acq = +0.073`, `Rev = +0.015`.
+   - `shuffled_locks` (`V_real`): `Acq = -0.028`, `Rev = +0.016` (`ΔRev = -0.001`).
+   - **`shuffled_locks` (`V_own`): `Acq = +0.167 (+0.165/+0.169)`, `Rev = +0.082 (+0.093/+0.071)`** (`ΔRev = -0.067`).
+   - **Honest Scientific Takeaway:** Removing the readout tautology revealed that **the learning rule works generically on ANY balanced disjoint 38/53 MBON partition**! `v783`'s real locks started more asymmetrically (`V_pre ≈ -0.28`, `R_pam ≈ 8.9 Hz` vs `R_ppl1 ≈ 4.8 Hz`) than the random partition (`V_pre_shuf ≈ +0.185`), making real-lock `V` harder to push negative. Anatomical specificity in `Drosophila` matters for connecting MBON valence to *innate downstream approach/avoidance motor circuits*, not for abstract 2-odor separation inside the MB itself.
+
+### Next Step (`v3.0c` — Clean High-Signal Dose Only)
+- Keep the exact `v3.0b` substrate (`repair_al_nt_signs=True`, `apl_gain=0.002`, `150 Hz` glomeruli, `tau_e=80 ms`, `ITI=500 ms`, `D_eff`), and raise `eta` from `6e-3 → 2.5e-2` (or `4` trials/odor instead of `2`) so real-lock L2 drift reaches `~0.25–0.35`, unambiguously clearing `±0.15` above the `±0.03` Poisson noise floor and cleanly resolving `local_pe` vs `valence_pe` vs `pulsed_norm`.

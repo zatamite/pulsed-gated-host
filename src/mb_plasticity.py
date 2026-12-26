@@ -59,6 +59,8 @@ class MBPlasticityParams:
     theta_hz: float = 6.0
     gamma_hz: float = 40.0
     shuffle_seed: int = 42
+    d_pam_base: float = 0.0
+    d_ppl1_base: float = 0.0
 
 
 def measure_osc_duty_cycle(dt: float = 0.1, theta_hz: float = 6.0, gamma_hz: float = 40.0, window_ms: float = 1000.0) -> float:
@@ -190,10 +192,14 @@ class MBKeyedPlasticity:
         perm = rng.permutation(mbon_arr)
         n_pam = len(mbon_pam_dom_idx)
         n_ppl1 = len(mbon_ppl1_dom_idx)
+        shuf_pam_idx = perm[:n_pam]
+        shuf_ppl1_idx = perm[n_pam : n_pam + n_ppl1]
+        self.mbon_pam_shuf_t = torch.from_numpy(shuf_pam_idx).to(dtype=torch.int64, device=self.device)
+        self.mbon_ppl1_shuf_t = torch.from_numpy(shuf_ppl1_idx).to(dtype=torch.int64, device=self.device)
         pam_shuf_node = torch.zeros(self.n_neurons, dtype=torch.float32, device=self.device)
         ppl1_shuf_node = torch.zeros(self.n_neurons, dtype=torch.float32, device=self.device)
-        pam_shuf_node[torch.from_numpy(perm[:n_pam]).to(self.device)] = 1.0
-        ppl1_shuf_node[torch.from_numpy(perm[n_pam : n_pam + n_ppl1]).to(self.device)] = 1.0
+        pam_shuf_node[self.mbon_pam_shuf_t] = 1.0
+        ppl1_shuf_node[self.mbon_ppl1_shuf_t] = 1.0
 
         e_pam_real = pam_real_node.index_select(0, self.edges.post_idx)
         e_ppl1_real = ppl1_real_node.index_select(0, self.edges.post_idx)
@@ -260,7 +266,15 @@ class MBKeyedPlasticity:
             ),
             device=self.device,
         )
+        self.d_pam_base = float(p.d_pam_base)
+        self.d_ppl1_base = float(p.d_ppl1_base)
         self.reset_traces()
+
+    @torch.no_grad()
+    def set_dan_baselines(self, d_pam_base: float, d_ppl1_base: float) -> None:
+        """Set Stage 0 tonic odor-evoked DAN baselines for phasic excess drive."""
+        self.d_pam_base = float(min(max(d_pam_base, 0.0), 0.90))
+        self.d_ppl1_base = float(min(max(d_ppl1_base, 0.0), 0.90))
 
     @torch.no_grad()
     def reset_traces(self) -> None:
@@ -272,32 +286,42 @@ class MBKeyedPlasticity:
         self.pe.r_pred.zero_()
 
     @torch.no_grad()
-    def update(self, spikes_nb: torch.Tensor, t_ms: float) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def update(
+        self, spikes_nb: torch.Tensor, t_ms: float
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """Execute one zero-backprop keyed-channel KC->MBON plasticity step.
 
-        Returns (g_post_mean_mbon [16], d_pam [16], d_ppl1 [16]) for logging.
+        Returns (g_post_mean_mbon [16], d_pam_eff [16], d_ppl1_eff [16], d_pam_raw [16], d_ppl1_raw [16]).
         """
         p = self.params
         spk_f = spikes_nb.to(torch.float32)
 
-        # 1. Presynaptic KC eligibility trace (tau_e = 500 ms)
+        # 1. Presynaptic KC eligibility trace (configurable tau_e)
         self.e_kc.mul_(self._decay_e).add_(spk_f)
 
-        # 2. Live real DAN firing-rate traces (tau_dan = 100 ms), normalized to [0, 1]
+        # 2. Live real DAN firing-rate traces (tau_dan = 100 ms), raw & phasic excess above Stage 0 baseline
         pam_rate_now = spk_f.index_select(0, self.pam_dan_t).mean(dim=0)
         ppl1_rate_now = spk_f.index_select(0, self.ppl1_dan_t).mean(dim=0)
         self.r_pam_dan.mul_(self._decay_dan).add_(pam_rate_now, alpha=self._alpha_dan)
         self.r_ppl1_dan.mul_(self._decay_dan).add_(ppl1_rate_now, alpha=self._alpha_dan)
-        d_pam = (self.r_pam_dan / p.dan_norm_hz).clamp(0.0, 1.0)
-        d_ppl1 = (self.r_ppl1_dan / p.dan_norm_hz).clamp(0.0, 1.0)
+        d_pam_raw = (self.r_pam_dan / p.dan_norm_hz).clamp(0.0, 1.0)
+        d_ppl1_raw = (self.r_ppl1_dan / p.dan_norm_hz).clamp(0.0, 1.0)
+        d_pam = ((d_pam_raw - self.d_pam_base) / max(1.0 - self.d_pam_base, 0.1)).clamp(0.0, 1.0)
+        d_ppl1 = ((d_ppl1_raw - self.d_ppl1_base) / max(1.0 - self.d_ppl1_base, 0.1)).clamp(0.0, 1.0)
 
         # 3. Local SplitPE gate across all neurons [N, 16]
         g_local = self.pe.step(spikes_nb, t_ms=t_ms)
 
-        # 4. Compartment valence-mismatch surprise gate (using real anatomical MBONs)
+        # 4. Compartment valence-mismatch surprise gate (real MBONs for lanes 0..13, own shuffled MBONs for lanes 14..15)
         r_pam_live = self.pe.r_fast.index_select(0, self.mbon_pam_dom_t).mean(dim=0)
         r_ppl1_live = self.pe.r_fast.index_select(0, self.mbon_ppl1_dom_t).mean(dim=0)
         v_live = (r_ppl1_live - r_pam_live) / (r_ppl1_live + r_pam_live + 1.0)
+        r_pam_shuf_live = self.pe.r_fast.index_select(0, self.mbon_pam_shuf_t).mean(dim=0)
+        r_ppl1_shuf_live = self.pe.r_fast.index_select(0, self.mbon_ppl1_shuf_t).mean(dim=0)
+        v_shuf_live = (r_ppl1_shuf_live - r_pam_shuf_live) / (r_ppl1_shuf_live + r_pam_shuf_live + 1.0)
+        v_live = v_live.clone()
+        v_live[14:16] = v_shuf_live[14:16]
+
         reinf_on = (d_pam + d_ppl1) > p.reinf_active_thresh
         target_sign = torch.where(d_pam >= d_ppl1, torch.ones_like(v_live), -torch.ones_like(v_live))
         surp_val = (target_sign - torch.tanh(2.0 * v_live)).abs()
@@ -312,13 +336,13 @@ class MBKeyedPlasticity:
         if oscillatory_window(t_ms, theta_hz=p.theta_hz, gamma_hz=p.gamma_hz) == 0.0:
             g_eff = torch.where(self.use_osc, torch.zeros_like(g_eff), g_eff)
 
-        # Mean effective gate across all 83 real MBONs (for G_tot telemetry)
+        # Mean effective gate across all real MBONs (for G_tot telemetry)
         g_mbon_mean = torch.cat([
             g_eff.index_select(0, self.mbon_pam_dom_t),
             g_eff.index_select(0, self.mbon_ppl1_dom_t),
         ], dim=0).mean(dim=0)
 
-        # 5. Apply plastic weight update only when DAN reinforcement is nonzero
+        # 5. Apply plastic weight update only when phasic DAN reinforcement is nonzero
         if bool(((d_pam + d_ppl1) > 1e-6).any().item()):
             e_edge = self.e_kc.index_select(0, self.edges.pre_idx)     # [E, 16]
             g_edge = g_eff.index_select(0, self.edges.post_idx)        # [E, 16]
@@ -335,7 +359,7 @@ class MBKeyedPlasticity:
                 + self.beta_rec * rec_drive * (1.0 - w_ratio)
             ) * e_edge
 
-            # Arm 1 (unkeyed_global): signed global scalar M_global = D_pam - D_ppl1
+            # Arm 1 (unkeyed_global): signed global scalar M_global = D_pam_eff - D_ppl1_eff
             m_glob = dp - dl
             d_mag_glob = torch.where(
                 m_glob >= 0.0,
@@ -348,7 +372,7 @@ class MBKeyedPlasticity:
             new_mag = torch.clamp(w_abs + step_scale * d_mag, min=0.0)
             self.edges.weights.copy_(new_mag * self._sign_col)
 
-        return g_mbon_mean, d_pam, d_ppl1
+        return g_mbon_mean, d_pam, d_ppl1, d_pam_raw, d_ppl1_raw
 
     @torch.no_grad()
     def stats(self) -> dict[str, Any]:
