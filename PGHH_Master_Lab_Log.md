@@ -37,8 +37,8 @@ Source: `https://github.com/philshiu/Drosophila_brain_model` (cloned directly in
 |---|---|---|---|---|
 | `v0.0` | Phase 0 | The Dry Riverbed (static FlyWire `v630` LIF + Sugar/Bitter MN9 + `B=1..16` scaling) | **PASS** | MN9_L `77.0 → 2.0 Hz` (`97.4%` suppression), `B=16` VRAM `0.281 GB` |
 | `v1.0` | Phase 1 | Controlled Erosion (ungated 3-factor STDP, `M(t)=1.0`, `eta=[0, 1e-4, 1e-3, 1e-2]`) | **PASS** (controlled failure) | Control drift `0.000`; `eta=0.01` avalanche at `~1.65 s` → `91.05 Hz` (`89.4×`), drift `57.87×` |
-| `v2.0` | Phase 2 | Homeostatic Banks | PLANNED | — |
-| `v3.0` | Phase 3 | Pulsed PE Gating (`PE+ / PE-`) | PLANNED | — |
+| `v2.0` | Phase 2 | Homeostatic Banks (`4×4` matrix: `none/scale/norm/both × 4 etas`, default + 1 tuned check) | **FAIL** | Both runs fail Gates 3 & 5: `norm/both` cap `max\|w\|` (`340–444 mV`), but continuous `M(t)=1.0` still erodes rate (`33.6–48.7 Hz`) & Bitter supp (`8–15%`) |
+| `v3.0` | Phase 3 | Pulsed PE Gating (`PE+ / PE-`) — `v630` cell-type annotations ready (`83.37%` overlap) | PLANNED | `cell_types_v630.json` verified |
 | `v4.0` | Phase 4 | Falsification & Stress | PLANNED | — |
 
 ---
@@ -115,7 +115,102 @@ Source: `https://github.com/philshiu/Drosophila_brain_model` (cloned directly in
 
 ---
 
-## Next Steps (`v2.0`+)
+## `v2.0` — Phase 2: Homeostatic Banks & Reflex Preservation (`FAIL` — Honest Diagnostic Result)
 
-- Sync refreshed v2.1 `README.md` / `THEORY.md` from NotebookLM into local repo if desired.
-- Design and execute **Phase 2 (`v2.0` — Homeostatic Banks)** on the exact same `v630` connectome and 200,000-edge `PlasticEdgeSet` baseline to test stabilization without erasing sugar/bitter MN9 selectivity.
+- **Modules & Script:** `src/homeostasis.py`, `experiments/exp02_homeostasis.py`
+- **Connectome & Split:** Exact `flywire_v630` (`N=127,400`, `14,687,178` edges) and exact deterministic 2-hop BFS `PlasticEdgeSet` (`200,000` edges, `123,096` exc / `76,904` inh, `10,275` core neurons) matching `v1.0`.
+- **Grid:** `batch_size=16` (`modes=["none","scale","norm","both"]` × `etas=[0.0, 1e-4, 1e-3, 1e-2]`).
+- **Stages:** A (`500 ms` frozen warmup, 100 Hz Sugar), B (`5,000 ms` live STDP `M(t)=1.0` + homeostasis, 100 Hz Sugar), C (`2 × 1,000 ms` frozen probes: Sugar 100 Hz, Sugar+Bitter 100 Hz).
+
+### Run 1 — Default Spec (`gamma_scale=0.002`, `alpha_norm=0.15`, `r_cap=25.0 Hz`) → **`FAIL`**
+- **Artifacts:** `results/exp02_metrics.json`, `results/exp02_homeostasis.png`
+- **Timestamp:** `2026-12-26T08:48:31`
+- **Warmup Calibration:** `MN9_L=77.8 Hz`, `MN9_R=51.1 Hz`, `active=399`, **`neurons > r_cap (25 Hz) = 156`** (39% of active circuit!).
+- **Timing & VRAM:** Stage B `255.9 s` (`19.5 sim_ms/s`), Total `340.3 s`, Peak VRAM **`445.5 MB` (`0.435 GB`)**.
+- **Split equivalence check:** `max_abs_diff = 4.272e-04 mV`.
+
+| Lane | Mode | `eta` | SubEnd (Hz) | SubPk (Hz) | PopPk (Hz) | L2Drift | CosDist | Max`|w|` (mV) | Zero% | MN9_S (Hz) | MN9_SB (Hz) | Supp% |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | `none` | `0.0` | 0.99 | 1.43 | 0.13 | 0.000 | 0.00000 | 239.5 | 0.0 | 74.0 | 1.0 | 98.6 |
+| 1 | `none` | `1e-4` | 1.12 | 1.43 | 0.13 | 0.025 | 0.00032 | 230.8 | 0.0 | 91.0 | 7.0 | 92.3 |
+| 2 | `none` | `1e-3` | 4.16 | 5.16 | 0.56 | 0.204 | 0.01971 | 215.9 | 0.3 | 285.0 | 277.0 | 2.8 |
+| 3 | `none` | `1e-2` | 84.49 | 88.25 | 12.53 | 52.798 | 0.82503 | 5,174.4 | 14.8 | 397.0 | 399.0 | -0.5 |
+| 4 | `scale` | `0.0` | 1.23 | 2.22 | 0.19 | 54.090 | 0.97510 | 100,000.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 5 | `scale` | `1e-4` | 0.95 | 1.90 | 0.17 | 54.163 | 0.97520 | 100,000.0 | 0.0 | 5.0 | 0.0 | 100.0 |
+| 6 | `scale` | `1e-3` | 2.10 | 2.56 | 0.23 | 53.598 | 0.97520 | 100,000.0 | 0.0 | 1.0 | 1.0 | 0.0 |
+| 7 | `scale` | `1e-2` | 1.18 | 1.72 | 0.17 | 53.818 | 0.97562 | 100,000.0 | 0.6 | 2.0 | 2.0 | 0.0 |
+| 8 | `norm` | `0.0` | 1.05 | 1.50 | 0.14 | 0.000 | 0.00000 | 239.5 | 0.0 | 85.0 | 4.0 | 95.3 |
+| 9 | `norm` | `1e-4` | 1.02 | 1.43 | 0.13 | 0.023 | 0.00027 | 244.4 | 0.0 | 88.0 | 12.0 | 86.4 |
+| 10 | `norm` | `1e-3` | 3.11 | 3.77 | 0.33 | 0.191 | 0.01795 | 246.5 | 0.4 | 202.0 | 191.0 | 5.4 |
+| 11 | `norm` | `1e-2` | 37.94 | 48.68 | 8.62 | 1.311 | 0.46421 | 444.0 | 14.6 | 266.0 | 238.0 | 10.5 |
+| 12 | `both` | `0.0` | 0.67 | 1.11 | 0.10 | 51.204 | 0.97623 | 100,000.0 | 0.0 | 52.0 | 0.0 | 100.0 |
+| 13 | `both` | `1e-4` | 0.82 | 1.20 | 0.11 | 51.064 | 0.97617 | 100,000.0 | 0.0 | 53.0 | 0.0 | 100.0 |
+| 14 | `both` | `1e-3` | 1.43 | 1.79 | 0.16 | 2.886 | 0.67064 | 5,728.5 | 0.5 | 57.0 | 26.0 | 54.4 |
+| 15 | `both` | `1e-2` | 7.59 | 33.54 | 5.97 | 3.103 | 0.68824 | 5,975.1 | 15.1 | 49.0 | 49.0 | 0.0 |
+
+**Run 1 Gate Evaluation:** `[1] In-Run Regression` **PASS** (`88.25 Hz`).
+- `scale`: **FAIL** (G2 `54.09`, G3 `max|w|=100k`, G4 PASS, G5 `MN9_S=2.0, Supp=0.0%`).
+- `norm`: **FAIL** (G2 PASS `0.000`, G3 `sub_pk=48.68, pop_pk=8.62, max|w|=444.0<500`, G4 PASS, G5 `MN9_S=266.0, Supp=10.5%`).
+- `both`: **FAIL** (G2 `51.20`, G3 `sub_pk=33.54, pop_pk=5.97, max|w|=5,975`, G4 PASS, G5 `MN9_S=49.0, Supp=0.0%`).
+
+**Root cause:** Clamping `r_target` to `25.0 Hz` created a permanent positive error on `156/399` naturally active Sugar interneurons driven by frozen `W_frozen_csr` afferents, ratcheting `scale_inh` exponentially to the `100,000 mV` sentinel even at `eta=0.0`. In `both`, `scale_inh`'s upward factor (`1.15×`) beat soft `norm`'s downward pull (`alpha=0.15` → min `0.925×`).
+
+### Run 2 — Single Bounded Hyperparameter Check (`gamma_scale=0.002`, `alpha_norm=0.5`, `r_cap=200.0 Hz`) → **`FAIL`**
+- **Artifacts:** `results/exp02_metrics_tuned.json`, `results/exp02_homeostasis_tuned.png`
+- **Timestamp:** `2026-12-26T08:54:39`
+- **Timing & VRAM:** Stage B `261.4 s` (`19.1 sim_ms/s`), Total `345.8 s`, Peak VRAM **`445.5 MB` (`0.435 GB`)**.
+- **Split equivalence check:** `max_abs_diff = 4.883e-04 mV`.
+
+| Lane | Mode | `eta` | SubEnd (Hz) | SubPk (Hz) | PopPk (Hz) | L2Drift | CosDist | Max`|w|` (mV) | Zero% | MN9_S (Hz) | MN9_SB (Hz) | Supp% |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | `none` | `0.0` | 0.99 | 1.43 | 0.13 | 0.000 | 0.00000 | 239.5 | 0.0 | 74.0 | 1.0 | 98.6 |
+| 1 | `none` | `1e-4` | 1.12 | 1.43 | 0.13 | 0.025 | 0.00032 | 230.8 | 0.0 | 91.0 | 7.0 | 92.3 |
+| 2 | `none` | `1e-3` | 4.16 | 5.16 | 0.56 | 0.204 | 0.01971 | 215.9 | 0.3 | 285.0 | 277.0 | 2.8 |
+| 3 | `none` | `1e-2` | 81.88 | 86.73 | 12.59 | 52.589 | 0.82746 | 5,174.4 | 14.6 | 27.0 | 18.0 | 33.3 |
+| 4 | `scale` | `0.0` | 1.06 | 2.36 | 0.21 | 0.279 | 0.03676 | 506.7 | 0.0 | 103.0 | 10.0 | 90.3 |
+| 5 | `scale` | `1e-4` | 0.96 | 1.94 | 0.18 | 0.263 | 0.03347 | 441.9 | 0.0 | 34.0 | 0.0 | 100.0 |
+| 6 | `scale` | `1e-3` | 1.12 | 1.87 | 0.17 | 0.352 | 0.05679 | 351.2 | 0.3 | 0.0 | 0.0 | 0.0 |
+| 7 | `scale` | `1e-2` | 0.81 | 2.31 | 0.21 | 28.522 | 0.93145 | 100,000.0 | 1.1 | 67.0 | 106.0 | -58.2 |
+| 8 | `norm` | `0.0` | 1.01 | 1.50 | 0.14 | 0.000 | 0.00000 | 239.5 | 0.0 | 85.0 | 4.0 | 95.3 |
+| 9 | `norm` | `1e-4` | 1.04 | 1.47 | 0.14 | 0.022 | 0.00025 | 243.9 | 0.0 | 84.0 | 9.0 | 89.3 |
+| 10 | `norm` | `1e-3` | 3.03 | 3.38 | 0.29 | 0.189 | 0.01756 | 226.6 | 0.4 | 201.0 | 188.0 | 6.5 |
+| 11 | `norm` | `1e-2` | 30.80 | 41.31 | 7.81 | 1.215 | 0.45217 | 390.1 | 15.0 | 113.0 | 104.0 | 8.0 |
+| 12 | `both` | `0.0` | 0.99 | 1.44 | 0.13 | 0.007 | 0.00002 | 245.3 | 0.0 | 83.0 | 2.0 | 97.6 |
+| 13 | `both` | `1e-4` | 1.01 | 1.49 | 0.14 | 0.024 | 0.00028 | 236.7 | 0.0 | 83.0 | 7.0 | 91.6 |
+| 14 | `both` | `1e-3` | 2.06 | 2.44 | 0.21 | 0.182 | 0.01652 | 230.5 | 0.4 | 127.0 | 115.0 | 9.4 |
+| 15 | `both` | `1e-2` | 23.35 | 33.61 | 6.01 | 1.015 | 0.38463 | 340.6 | 14.7 | 20.0 | 17.0 | 15.0 |
+
+**Run 2 Gate Evaluation:** `[1] In-Run Regression` **PASS** (`86.73 Hz`).
+- `scale`: **FAIL** (G2 `0.279`, G3 `max|w|=100k`, G4 PASS, G5 `MN9_S=67.0, Supp=-58.2%`).
+- `norm`: **FAIL** (G2 PASS `0.000`, G3 `sub_pk=41.31, pop_pk=7.81, max|w|=390.1<500`, G4 PASS, G5 `MN9_S=113.0, Supp=8.0%`).
+- `both`: **FAIL** (G2 PASS `0.00694`, G3 `sub_pk=33.61, pop_pk=6.01, max|w|=340.6<500`, G4 PASS, G5 `MN9_S=20.0, Supp=15.0%`).
+
+**Core Scientific Takeaway (Why Phase 2 Failed Honestly):**
+1. Removing `r_cap=25 Hz` fixed `both` Control Integrity (`51.20 → 0.00694`), capped `max|w|` at `340.6 mV` (`<500 mV`), cut `L2Drift` **52×** (`52.59 → 1.015`), and preserved `MN9_S=20.0 Hz`.
+2. **Yet even with conserved per-neuron E/I weight budgets, continuous ungated `M(t)=1.0` Sugar-only STDP still breaks both rate stability (`33.6–41.3 Hz` peak) and Bitter suppression (`8.0–15.0%`, even collapsing to `6.5–9.4%` at `eta=1e-3`).** Heterosynaptic competition concentrates each neuron's fixed budget onto the hottest correlated Sugar-loop edges (`14.7–15.0%` zeroed).
+3. *Chaos anomaly noted:* Lane 3 (`none, eta=1e-2`) differed sharply in Stage C between Run 1 (`MN9_S=397, MN9_SB=399`) and Run 2 (`MN9_S=27, MN9_SB=18`) despite identical `seed=42` — consistent with non-deterministic GPU `index_add_` float32 atomic summation inside the epileptic avalanche regime (`max|w|=5,174 mV`).
+
+---
+
+## Phase 3 Prep — FlyWire Cell-Type Annotations (`scripts/fetch_flywire_annotations.py`)
+
+Source: `https://raw.githubusercontent.com/flyconnectome/flywire_annotations/main/supplemental_files/Supplemental_file1_neuron_annotations.tsv` (`139,248` rows, Schlegel et al. 2024).
+
+- **`v630` verbatim overlap:** **`106,214 / 127,400 (83.37%)`** → **PASSES `≥80%` gate** → saved to `data/flywire/cell_types_v630.json`.
+  - `olfactory_orn`: `2,224 / 2,282` (`97.5%`)
+  - `olfactory_pn`: `563 / 685` (`82.2%`)
+  - `visual_projection`: `6,335 / 8,038` (`78.8%`)
+  - `kenyon_cell`: `5,095 / 5,177` (`98.4%`)
+  - `mbon`: `83 / 96` (`86.5%`)
+  - `dopaminergic_dan`: `5,671 / 5,910` (`96.0%` — broad filter includes `top_nt == "dopamine"`; narrow to `PAM`/`PPL1` before Phase 3).
+- **`v783` verbatim overlap:** `138,625 / 138,639 (99.99%)`.
+
+---
+
+## Next Steps (`v2.x` Redesign / `v3.0`)
+
+- Homeostatic banks alone (`norm`/`scale`/`both`) cap weights (`340–444 mV`) under continuous `M(t)=1.0`, **but cannot prevent Sugar-only Hebbian rewiring from destroying Bitter suppression (`8–15%`)** or transient bursting (`33.6–41.3 Hz`).
+- Candidate Phase 2 redesign options for review before Phase 3:
+  1. Per-synapse soft upper bound / weight-dependent STDP (biological multiplicative STDP: `A+ * (w_max - w)`), preventing budget concentration onto 15% of synapses.
+  2. Test balanced Sugar+Bitter alternating exposure during Stage B (so Bitter pathways are not selectively pruned away during 5 s of Sugar-only wash).
+  3. Advance directly to **Phase 3 pulsed `PE+/PE-` gating (`M(t)`)** on top of the `both` (`alpha_norm=0.5, r_cap=200`) homeostatic bank — directly testing the core PGHH hypothesis that **sparse pulsed gating** preserves reflexes where continuous `M(t)=1.0` fails!
