@@ -66,21 +66,25 @@ HELD_OUT_GLOMS = {
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="EGHH Suite 1 (eghh04): MaleCNS v1.0 Cross-Sex Replication")
     ap.add_argument("--device", type=str, default="cuda")
-    ap.add_argument("--w-syn", type=float, default=0.275)
+    ap.add_argument("--w-syn", type=float, default=0.320)
     ap.add_argument("--t-delay", type=float, default=1.8)
     ap.add_argument("--eta", type=float, default=4.5e-2)
     ap.add_argument("--tau-e", type=float, default=80.0)
     ap.add_argument("--iti-ms", type=float, default=500.0)
     ap.add_argument("--active-ms", type=float, default=400.0)
     ap.add_argument("--n-cycles", type=int, default=3)
-    ap.add_argument("--odor-hz", type=float, default=150.0)
+    ap.add_argument("--odor-hz", type=float, default=200.0)
     ap.add_argument("--dan-hz", type=float, default=150.0)
     ap.add_argument("--wash-ms", type=float, default=5000.0)
     ap.add_argument("--wash-alpn-hz", type=float, default=5.0)
     ap.add_argument("--beta-rec", type=float, default=0.6)
     ap.add_argument("--bound-mult", type=float, default=2.5)
     ap.add_argument("--alpha-norm", type=float, default=0.5)
+    ap.add_argument("--apl-gain", type=float, default=0.0005)
     ap.add_argument("--tau-apl", type=float, default=5.0)
+    ap.add_argument("--min-weight", type=float, default=5.0)
+    ap.add_argument("--mute-non-ionotropic", action=argparse.BooleanOptionalAction, default=True)
+    ap.add_argument("--mute-alln-ach", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--stage0-ms", type=float, default=1000.0)
     ap.add_argument("--probe-ms", type=float, default=800.0)
     ap.add_argument("--max-jaccard-gate", type=float, default=0.25)
@@ -92,6 +96,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--dan-burst-thresh", type=float, default=0.10)
     ap.add_argument("--local-mbon-r-half", type=float, default=6.0)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--tag", type=str, default="r2_f5_parity")
     return ap.parse_args()
 
 
@@ -206,7 +211,14 @@ def _welch_and_cohens_d(a_vals: list[float], b_vals: list[float]) -> dict[str, f
     }
 
 
-def load_malecns_v1(mc_dir: Path, w_syn: float, device: torch.device) -> dict[str, Any]:
+def load_malecns_v1(
+    mc_dir: Path,
+    w_syn: float,
+    device: torch.device,
+    min_weight: float = 5.0,
+    mute_non_ionotropic: bool = True,
+    mute_alln_ach: bool = True,
+) -> dict[str, Any]:
     t0 = time.perf_counter()
     print("\n--- Step 1: Fetching & Loading MaleCNS v1.0 (Public GCS, CC BY 4.0) ---", flush=True)
     for fn, min_b in ((MC_ANN_FILE, 1_000_000), (MC_NT_FILE, 1_000_000), (MC_WT_FILE, 10_000_000)):
@@ -253,25 +265,11 @@ def load_malecns_v1(mc_dir: Path, w_syn: float, device: torch.device) -> dict[st
 
     node_nt = np.array([body_nt.get(b, "") for b in ids], dtype=object)
     node_cc = np.array([id_to_cc.get(b, "") for b in ids], dtype=object)
-    pre_r = np.searchsorted(active_bodies, wt["body_pre"].to_numpy(np.int64)).astype(np.int32)
-    post_r = np.searchsorted(active_bodies, wt["body_post"].to_numpy(np.int64)).astype(np.int32)
+    pre_all = np.searchsorted(active_bodies, wt["body_pre"].to_numpy(np.int64)).astype(np.int32)
+    post_all = np.searchsorted(active_bodies, wt["body_post"].to_numpy(np.int64)).astype(np.int32)
     raw_w = wt["weight"].to_numpy(np.float32)
     assert float(raw_w.min()) >= 0.0, f"Expected unsigned MaleCNS weights, got min={raw_w.min()}"
     del wt, ann, ann_sub, nt_df, nt_sub
-
-    ent = node_nt[pre_r]
-    ecc = node_cc[pre_r]
-    sgn = np.ones_like(raw_w)
-    m_inh = (ent == "gaba") | (ent == "glutamate") | (ent == "histamine")
-    m_mute = (ecc == "ALLN") & np.isin(ent, ["serotonin", "dopamine", "octopamine"])
-    sgn[m_inh] = -1.0
-    sgn[m_mute] = 0.0
-    cnt_r = raw_w * sgn
-    nz = cnt_r != 0.0
-    n_inh_flipped = int(m_inh.sum())
-    n_alln_muted = int(m_mute.sum())
-    pre_r, post_r, cnt_r = pre_r[nz], post_r[nz], cnt_r[nz]
-    del raw_w, sgn, ent, ecc, m_inh, m_mute, nz
 
     kc_idx, mbon_idx, pam_idx, ppl1_idx = [], [], [], []
     apl_l, apl_r = -1, -1
@@ -303,20 +301,57 @@ def load_malecns_v1(mc_dir: Path, w_syn: float, device: torch.device) -> dict[st
         f"MaleCNS MB parse failed: KC={len(kc_idx)}, MBON={len(mbon_idx)}, APL={apl_l}/{apl_r}"
     )
 
-    # Sanity verify KC->KC polarity
+    # Compute anatomical PAM=41 / PPL1=54 MBON receptor-lock partition & top-40 PAM DANs
+    # from RAW unsigned weights BEFORE muting fast-LIF DA EPSPs!
+    pam_d, ppl1_d, bal = _mbon_lock_partition(mbon_idx, set(pam_idx), set(ppl1_idx), pre_all, post_all, raw_w, 0.70)
+    pam_top40 = _top_pam_dans(pam_idx, kc_idx, mbon_idx, pre_all, post_all, raw_w, 40)
+    assert len(pam_d) == 41 and len(ppl1_d) == 54, f"Unexpected MBON lock split: {len(pam_d)}/{len(ppl1_d)}"
+
+    # Apply Job 4 dataset-level sensory parity sign map
+    ent = node_nt[pre_all]
+    ecc = node_cc[pre_all]
     kc_arr = np.array(kc_idx, dtype=np.int32)
     kc_mask_n = np.zeros(n, dtype=bool)
     kc_mask_n[kc_arr] = True
-    mb_mask_n = np.zeros(n, dtype=bool)
-    mb_mask_n[np.array(mbon_idx, dtype=np.int32)] = True
+    is_kckc_all = kc_mask_n[pre_all] & kc_mask_n[post_all]
+
+    if mute_non_ionotropic:
+        sgn = np.zeros_like(raw_w)
+        sgn[ent == "acetylcholine"] = 1.0
+        m_inh = (ent == "gaba") | (ent == "glutamate") | (ent == "histamine")
+        sgn[m_inh] = -1.0
+        sgn[is_kckc_all] = 1.0
+        m_mute_non_iono = (~is_kckc_all) & np.isin(ent, ["serotonin", "dopamine", "octopamine", "unclear", ""])
+        n_alln_muted = int(m_mute_non_iono.sum())
+    else:
+        sgn = np.ones_like(raw_w)
+        m_inh = (ent == "gaba") | (ent == "glutamate") | (ent == "histamine")
+        sgn[m_inh] = -1.0
+        m_alln_mod = (ecc == "ALLN") & np.isin(ent, ["serotonin", "dopamine", "octopamine"])
+        sgn[m_alln_mod] = 0.0
+        n_alln_muted = int(m_alln_mod.sum())
+
+    m_alln_ach = (ecc == "ALLN") & (ent == "acetylcholine")
+    n_alln_ach_muted = 0
+    if mute_alln_ach:
+        sgn[m_alln_ach] = 0.0
+        n_alln_ach_muted = int(m_alln_ach.sum())
+
+    n_self_loops_dropped = int((pre_all == post_all).sum())
+    no_self = pre_all != post_all
+    floor_ok = raw_w >= float(min_weight)
+    keep_raw = no_self & floor_ok & (sgn != 0.0)
+    n_inh_flipped = int((m_inh & keep_raw).sum())
+    pre_r = pre_all[keep_raw]
+    post_r = post_all[keep_raw]
+    cnt_r = raw_w[keep_raw] * sgn[keep_raw]
+    del raw_w, sgn, ent, ecc, m_inh, m_alln_ach, is_kckc_all, pre_all, post_all, no_self, floor_ok, keep_raw
+
+    # Sanity verify KC->KC polarity on kept graph
     kc_kc_m = kc_mask_n[pre_r] & kc_mask_n[post_r]
     n_kc_kc = int(kc_kc_m.sum())
     n_kc_kc_neg = int((cnt_r[kc_kc_m] < 0).sum())
     del kc_kc_m
-
-    # Receptor-lock partition (>=70% incoming PAM vs PPL1 synapses)
-    pam_d, ppl1_d, bal = _mbon_lock_partition(mbon_idx, set(pam_idx), set(ppl1_idx), pre_r, post_r, cnt_r, 0.70)
-    pam_top40 = _top_pam_dans(pam_idx, kc_idx, mbon_idx, pre_r, post_r, cnt_r, 40)
 
     # Ranked excitatory ALPN -> KC afferents
     alpn_cand = [i for i, b in enumerate(ids) if id_to_cc.get(b, "") in ("ALPN", "olfactory_pn")]
@@ -353,10 +388,16 @@ def load_malecns_v1(mc_dir: Path, w_syn: float, device: torch.device) -> dict[st
     mc_meta = {
         "dataset": "flyem_male_cns_v1.0",
         "n_neurons": n,
+        "min_weight": float(min_weight),
+        "mute_non_ionotropic": bool(mute_non_ionotropic),
+        "mute_alln_ach": bool(mute_alln_ach),
+        "n_self_loops_dropped": n_self_loops_dropped,
+        "n_alln_ach_muted": n_alln_ach_muted,
         "n_signed_edges_raw": int(len(cnt_r)),
+        "n_csr_edges": int(len(csr_counts)),
         "n_csr_edges_apl_zeroed": int(len(csr_counts)),
         "n_inh_flipped": n_inh_flipped,
-        "n_alln_muted": n_alln_muted,
+        "n_non_iono_or_alln_muted": n_alln_muted,
         "n_apl_edges_zeroed": n_apl_zeroed,
         "n_kc_kc_edges": n_kc_kc,
         "n_kc_kc_neg": n_kc_kc_neg,
@@ -373,7 +414,8 @@ def load_malecns_v1(mc_dir: Path, w_syn: float, device: torch.device) -> dict[st
 
     print(
         f"  [MaleCNS v1.0 READY in {time.perf_counter()-t0:.1f}s] N={n:,} | CSR={len(csr_counts):,} | "
-        f"inh_flip={n_inh_flipped:,} | alln_mute={n_alln_muted:,} | KC->KC={n_kc_kc:,} (neg={n_kc_kc_neg})",
+        f"min_w={min_weight} | non_iono_mute={mute_non_ionotropic} ({n_alln_muted:,}) | "
+        f"alln_ach_mute={mute_alln_ach} ({n_alln_ach_muted:,}) | self_drop={n_self_loops_dropped} | KC->KC={n_kc_kc:,} (neg={n_kc_kc_neg})",
         flush=True,
     )
     print(
@@ -399,6 +441,7 @@ def run_stage0_odors(
     W_csr: torch.Tensor, n_neurons: int, cues: dict[str, list[int]],
     mc: dict[str, Any], lif: LIFParams, device: torch.device, seed: int,
     apl_gain: float, probe_ms: float, dan_norm_hz: float, max_j_gate: float,
+    odor_hz: float = 200.0,
 ) -> dict[str, Any]:
     names = ["odor_d", "odor_e", "odor_f"]
     B = 3
@@ -407,7 +450,7 @@ def run_stage0_odors(
     rates = torch.zeros((len(all_poi), B), dtype=torch.float32, device=device)
     for b, nm in enumerate(names):
         for i in cues[nm]:
-            rates[pos[i], b] = 150.0
+            rates[pos[i], b] = float(odor_hz)
     sim = LIFSimulator(n_neurons, B, W_csr, params=lif, device=device, seed=seed)
     apl = GradedAPLFeedback(
         n_neurons, B, mc["apl_l"], mc["apl_r"], mc["kc_idx"],
@@ -602,7 +645,12 @@ def main() -> None:
     print("=" * 98, flush=True)
 
     mc_dir = REPO_ROOT / "data" / "malecns_v1"
-    mc = load_malecns_v1(mc_dir, w_syn=args.w_syn, device=device)
+    mc = load_malecns_v1(
+        mc_dir, w_syn=args.w_syn, device=device,
+        min_weight=args.min_weight,
+        mute_non_ionotropic=args.mute_non_ionotropic,
+        mute_alln_ach=args.mute_alln_ach,
+    )
 
     def _glom(gloms: list[str]) -> list[int]:
         return sorted({i for g in gloms for i in mc["glom_map"].get(g, [])})
@@ -616,14 +664,16 @@ def main() -> None:
     assert len(odor_d) >= 4 and len(odor_e) >= 4 and len(odor_f) >= 4, "Missing ALPNs for Odor D/E/F in MaleCNS!"
 
     lif = LIFParams(w_syn=args.w_syn, t_delay=args.t_delay)
-    print("\n--- Step 2: Stage 0 Frozen Separability Check (default apl_gain=0.002 first) ---", flush=True)
+    print(f"\n--- Step 2: Stage 0 Frozen Separability Check (apl_gain={args.apl_gain}, odor_hz={args.odor_hz}, w_syn={args.w_syn}) ---", flush=True)
     s0_log: list[dict[str, Any]] = []
     chosen_gain: float | None = None
     g_m0 = False
-    for ag in [0.002, 0.004, 0.008, 0.001, 0.016]:
+    gain_cands = [args.apl_gain] + [g for g in (0.0005, 0.001, 0.0002, 0.0, 0.002) if abs(g - args.apl_gain) > 1e-9]
+    for ag in gain_cands:
         res0 = run_stage0_odors(
             mc["W_csr"], mc["n_neurons"], cues, mc, lif, device, args.seed,
             apl_gain=ag, probe_ms=args.stage0_ms, dan_norm_hz=args.dan_hz, max_j_gate=args.max_jaccard_gate,
+            odor_hz=args.odor_hz,
         )
         s0_log.append(res0)
         kcs = [res0["per_cue"][k]["n_active_kc"] for k in ("odor_d", "odor_e", "odor_f")]
@@ -880,8 +930,8 @@ def main() -> None:
 
     results_dir = REPO_ROOT / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    metrics_path = results_dir / "eghh04_malecns_metrics_v1.json"
-    plot_path = results_dir / "eghh04_malecns_replication_v1.png"
+    metrics_path = results_dir / f"eghh04_malecns_metrics_{args.tag}.json"
+    plot_path = results_dir / f"eghh04_malecns_replication_{args.tag}.png"
 
     payload = {
         "timestamp": datetime.now().isoformat(timespec="seconds"),

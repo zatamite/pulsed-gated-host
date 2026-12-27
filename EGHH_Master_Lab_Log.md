@@ -214,4 +214,157 @@
   - `local_mbon_pe` vs `local_pe`: `RevMean p = 9.887e-01 (d = -0.01)`
   - `local_mbon_pe` vs `nogate`: `b2_dl2 p = 8.646e-01 (d = -0.09)`
 - **Pre-Registered Cross-Sex Gates:** `G_M0_stage0_separability: FAIL` | `G_M1_acq_and_rev_ge_015: FAIL` | `G_M2_wash_beats_nogate: FAIL` | `G_M3_escapes_rigidity_matches_global: FAIL`.
-- **Honest Root Cause Diagnosis:** `MaleCNS v1.0` has **`2.79×` more `KC→KC` edges per KC** than female `FlyWire v783` (`642,933 / 4,064 = 158.2` vs `293,762 / 5,177 = 56.7`). That dense recurrent mesh pulls the **same overlapping hub core of KCs** into every odor regardless of `w_syn` (`0.135–0.275 mV`) or `apl_gain` (`0.002–0.008`), pinning `maxJ = 0.621–0.669`, firing `PPL1` tonically (`d_ppl1_base = 0.5214`), and collapsing all 4 plasticity arms (including `nogate` and global `V_live`) to `+0.007–0.010`. Testing `MaleCNS` cleanly requires the same `KC→KC` axon-attenuation / `w_syn_kckc` calibration (just like our earlier `v3.0c` `FlyWire v783` diagnostic!).
+- **Honest Root Cause Diagnosis:** `MaleCNS v1.0` has **`2.79×` more `KC→KC` edges per KC** than female `FlyWire v783` (`642,933 / 4,064 = 158.2` vs `293,762 / 5,177 = 56.7`). That dense recurrent mesh pulls the **same overlapping hub core of KCs** into every odor regardless of `w_syn` (`0.135–0.275 mV`) or `apl_gain` (`0.002–0.008`), pinning `maxJ = 0.621–0.669`, firing `PPL1` tonically (`d_ppl1_base = 0.5214`), and collapsing all 4 plasticity arms (including `nogate` and global `V_live`) to `+0.007–0.010`. Testing `MaleCNS` cleanly requires the same `KC→KC` axon-attenuation / `w_syn_kckc` calibration (just like our earlier `v3.0c` `FlyWire v783` diagnostic!). *(Update below: subsequent ablation falsified the `KC→KC` hypothesis and traced the smudge to `ALLN` NT sign inversion + FIB-SEM density!)*
+
+---
+
+## Suite 1B (Local RTX 5070 Ti) — `MaleCNS v1.0` Cross-Sex Parity (`r2_f5_parity`, `3 / 4` Gates `PASS`)
+
+- **Script / Metrics:** `experiments/eghh04_malecns_replication.py` | `results/eghh04_malecns_metrics_r2_f5_parity.json`
+- **Hardware & Runtime:** Local NVIDIA RTX 5070 Ti Laptop GPU | **Wall:** `2,935.2 s` (`48.9 min`) | **Peak VRAM:** **`659.7 MB`** (`0.644 GB`) | `B = 32` (`N = 8` flies/arm)
+- **Root-Cause Correction (Why Earlier `KC→KC` Guess Was Falsified):** Setting `kckc = 0.0` still gave `maxJ = 0.637` (falsifying `KC→KC` recurrence as the driver). Mac M4 Job 4 + Job 5A traced the true `MaleCNS v1.0` smudge to **`ALLN` sign inversion** (`DA/5HT/OA/unclear` mapped to `+1` + `lLN1_bc` relabeled `ACh` in `MaleCNS`), plus `1.92×` global FIB-SEM synapse density vs TEM (`min_w = 5.0` brings `MaleCNS` to `v783` sparseness).
+- **Substrate & Parity (`r2_f5_parity`):** `N = 164,587` neurons | `CSR = 6,085,860` (`min_w = 5.0`, `non_iono_or_alln_muted = 938,454`, `alln_ach_muted = 77,657`, `self_loops_dropped = 101`, `KC→KC = 33,247`, `KC→KC neg = 0`) | `KC = 4,064` | `MBON = 97` (`PAM = 41 / PPL1 = 54 / Bal = 2`, computed from raw unsigned weights before muting fast-LIF `DA` EPSPs) | `PAM_DAN = 316`, `PPL1_DAN = 16` | `ALPN→KC = 268` (`D = 10, E = 15, F = 14, bg = 229`) | Plastic `KC→MBON = 33,496` | `split_max_abs_diff = 8.545e-04 mV`.
+- **Stage 0 Frozen Separability (`G_M0 = PASS`):** `apl_gain = 0.0005` (`odor_hz = 200.0`, `w_syn = 0.32`) | `KC = [156, 160, 146]` | **`maxJ = 0.067`** | `minMBON = 2.37 Hz` | `v_pre = {'odor_d': 0.141, 'odor_e': 0.281, 'odor_f': 0.287}` | `d_base = (0.0500, 0.4138)`.
+- **Block 2 Raw DAN Means:** `PAM = 0.00 Hz` | **`PPL1 = 54.84 Hz`** (over `2×` stronger tonic `PPL1` wash drive than female `v783`).
+
+### 4-Arm Results (`B = 32`, `N = 8` Male Flies/Arm, Zero Gate Retuning)
+
+| Arm (`N=8 MaleCNS`) | `P1` | `P2` | `P3` | `P4` | `P5` | `RevMean` | `Ret%` | `B2dL2` | `G_B2` | `\|dF\|P2` | `Max\|w\|` (mV) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `keyed_bidir_nogate` | `+1.103` | `+1.021` | `+1.014` | `+0.963` | `+1.050` | `+1.009` | `92.5%` | `0.2191` | `1.000` | `0.500` | `46.0` |
+| `keyed_local_pe` | `+0.820` | `+0.854` | `+0.586` | `+0.744` | `+0.548` | `+0.626` | `104.1%` | `0.0724` | `0.038` | `0.251` | `48.4` |
+| `keyed_valence_pe` (Arc 1 global) | `+0.933` | `+0.873` | `+0.847` | `+0.837` | `+0.801` | `+0.829` | `93.6%` | `0.2025` | `0.879` | `0.494` | `45.4` |
+| **`keyed_local_mbon_pe` (EGHH local)** | **`+0.986`** | **`+0.953`** | **`+0.902`** | **`+0.971`** | **`+0.914`** | **`+0.929`** | **`96.6%`** | **`0.1240`** | **`0.212`** | **`0.379`** | **`48.2`** |
+
+- **Welch `t`-tests:**
+  - `local_mbon_pe` vs global `V_live`: `b2_dl2 p = 2.088e-09 (d = -8.89)` | `RevMean p = 3.326e-01 (d = +0.50)`
+  - `local_mbon_pe` vs `nogate`: `b2_dl2 p = 1.994e-10 (d = -8.17)`
+  - `local_mbon_pe` vs `local_pe`: `RevMean p = 1.205e-02 (d = +1.44)`
+- **Pre-Registered Cross-Sex Gates (`3 / 4` `PASS`):**
+  - `G_M0_stage0_separability`: **`PASS`**
+  - `G_M1_acq_and_rev_ge_015`: **`PASS`**
+  - `G_M2_wash_beats_nogate`: **`FAIL`** *(honest accounting: pre-registered `B2dL2 < 0.08` threshold was calibrated to female `v783`; under `MaleCNS`'s `54.84 Hz` tonic `PPL1` wash and frozen `local_mbon_r_half = 6.0 Hz`, `B2dL2` landed at `0.1240`, while cutting drift nearly in half vs `nogate` [`d = -8.17`] and beating global `V_live` [`G_B2 = 0.212` vs `0.879`, `d = -8.89`])*
+  - `G_M3_escapes_rigidity`: **`PASS`**
+
+---
+
+## Suite 2A (Colab G4) — `FlyWire v783` 3-Rung Distractor Interference Ladder (`B = 96`)
+
+- **Notebook / Metrics:** `notebooks/EGHH_G4_Remaining_Suites.ipynb` (Drive ID `1O7DkEuFY_m9pB--0LTKRr57qu6RAEHxH`) | `results/suite2a_distractor_ladder_v783_g4.json`
+- **Hardware & Runtime:** `NVIDIA RTX PRO 6000 Blackwell Server Edition` (`94.97 GB`) | **Wall:** `1,854.0 s` (`30.9 min`) | **Peak VRAM:** **`1,496.0 MB`** | `B = 96` (`N = 8` flies/arm/rung)
+
+### Rung 1 — `Odor F` (Low Overlap: live `J_D = 0.0913`, `J_E = 0.1053`)
+
+| Arm (`N=8`) | `P1` | `P2` | `Ret%` | `RevM` | `B2dL2` | `G_B2` | `\|dDist\|` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `keyed_bidir_nogate` | `+0.2100` | `+0.1738` | `82.7%` | `+0.2001` | `0.13757` | `1.0000` | `0.0819` |
+| `keyed_local_pe` | `+0.1649` | `+0.1744` | `105.8%` | `+0.1418` | `0.02792` | `0.0364` | `0.0206` |
+| `keyed_valence_pe` | `+0.2205` | `+0.2092` | `94.9%` | `+0.1984` | `0.07104` | `0.2221` | `0.0348` |
+| **`keyed_local_mbon_pe`** | **`+0.1716`** | **`+0.1860`** | **`108.4%`** | **`+0.1960`** | **`0.02828`** | **`0.0387`** | **`0.0451`** |
+
+- Welch: `LM` vs `VL` `b2_dl2 p = 9.345e-07 (d = -4.60)` | `LM` vs `NG` `p = 1.678e-06` | `LM` vs `VL` `|dDist| p = 0.3381`.
+
+### Rung 2 — `Hard_Disjoint` (6-Glom: live `J_D = 0.0935`, `J_E = 0.0871`)
+
+| Arm (`N=8`) | `P1` | `P2` | `Ret%` | `RevM` | `B2dL2` | `G_B2` | `\|dDist\|` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `keyed_bidir_nogate` | `+0.2083` | `+0.1799` | `86.4%` | `+0.2048` | `0.19093` | `1.0000` | `0.0941` |
+| `keyed_local_pe` | `+0.1717` | `+0.1715` | `99.9%` | `+0.1516` | `0.05779` | `0.0497` | `0.0241` |
+| `keyed_valence_pe` | `+0.2154` | `+0.1756` | `81.5%` | `+0.1996` | `0.11424` | `0.2052` | `0.0689` |
+| **`keyed_local_mbon_pe`** | **`+0.2017`** | **`+0.1875`** | **`92.9%`** | **`+0.1726`** | **`0.06044`** | **`0.0499`** | **`0.0483`** |
+
+- Welch: `LM` vs `VL` `b2_dl2 p = 2.887e-05 (d = -3.73)` | `LM` vs `NG` `p = 2.583e-09` | `LM` vs `VL` `|dDist| p = 0.0172`.
+
+### Rung 3 — `Blended 2D+2E` (Stress Ceiling: live `J_D = 0.4121`, `J_E = 0.3218`)
+
+| Arm (`N=8`) | `P1` | `P2` | `Ret%` | `RevM` | `B2dL2` | `G_B2` | `\|dDist\|` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `keyed_bidir_nogate` | `+0.2109` | `+0.0745` | `35.3%` | `+0.2155` | `0.17387` | `1.0000` | `0.1604` |
+| `keyed_local_pe` | `+0.1586` | `+0.1330` | `83.9%` | `+0.1365` | `0.04127` | `0.0361` | `0.0857` |
+| `keyed_valence_pe` | `+0.2166` | `+0.1166` | `53.8%` | `+0.2115` | `0.11486` | `0.2820` | `0.1453` |
+| **`keyed_local_mbon_pe`** | **`+0.1916`** | **`+0.1851`** | **`96.6%`** | **`+0.1832`** | **`0.04537`** | **`0.0405`** | **`0.1093`** |
+
+- Welch: `LM` vs `VL` `b2_dl2 p = 1.918e-13 (d = -14.88)` | `LM` vs `NG` `p = 3.935e-15` | `LM` vs `VL` `|dDist| p = 0.0372`.
+- **Headline Finding:** Under `41%` live KC overlap stress (`Blended 2D+2E`), strictly local per-MBON mismatch gating (`keyed_local_mbon_pe`) was the **only** arm that preserved both post-wash memory (`96.6%` retention vs `53.8%` global `V_live` and `35.3%` `nogate`) and reversal flexibility (`RevM = +0.1832`).
+
+---
+
+## Suite 2B (Colab G4) — `FlyWire v783` Perturbed-Connectome Robustness (`192` Whole Brains)
+
+- **Notebook / Metrics:** `notebooks/EGHH_G4_Remaining_Suites.ipynb` | `results/suite2b_connectome_robustness_v783_g4.json`
+- **Hardware & Runtime:** `NVIDIA RTX PRO 6000 Blackwell Server Edition` | **Wall:** `3,128.8 s` (`52.1 min`) | `6` perturbation levels × `32` brains (`16` `local_mbon_pe` vs `16` `nogate`) = **`192` perturbed whole brains**
+
+| Perturbation Level | `LM P1` | `LM P2` | `LM Rev` | `LM B2dL2` | `NG B2dL2` | `b2 p`-value | `LM MN9_L` | `LM Supp` | `NG Supp` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `intact_0pct` | `+0.2023` | `+0.2140` | `+0.2058` | `0.02755` | `0.13708` | `2.202e-12` | `70.2 Hz` | `97.8%` | `97.4%` |
+| `jitter_10pct` | `+0.1566` | `+0.1242` | `+0.1641` | `0.03549` | `0.14684` | `2.832e-12` | `66.6 Hz` | `94.7%` | `94.9%` |
+| `jitter_20pct` | `+0.1719` | `+0.1744` | `+0.1876` | `0.03125` | `0.14436` | `1.481e-11` | `62.2 Hz` | `96.1%` | `96.8%` |
+| `jitter_30pct` | `+0.1431` | `+0.1417` | `+0.1371` | `0.04448` | `0.15405` | `4.209e-11` | `118.1 Hz` | **`63.4%`** | `64.5%` |
+| `dropout_10pct` | `+0.1289` | `+0.0966` | `+0.1038` | `0.03661` | `0.14628` | `1.344e-12` | `69.5 Hz` | `90.5%` | `90.9%` |
+| `dropout_20pct` | `+0.1526` | `+0.1195` | `+0.1127` | `0.00077` | `0.00623` | `1.389e-05` | `52.1 Hz` | `90.8%` | `90.7%` |
+
+- **Honest Limits Readout:**
+  - Clean tolerance up to **`±20%` global weight jitter** across all `15.05M` edges (`Rev = +0.1876`, `MN9_L = 62.2 Hz`, `96.1%` Bitter suppression, `p = 1.48e-11`) and **`10%` whole-brain synapse dropout** (`90.5%` Bitter suppression, `p = 1.34e-12`).
+  - At **`±30%` jitter**, learning holds (`+0.1431 / +0.1371`), but the innate `MN9_L` Sugar/Bitter reflex hits a cliff (`118.1 Hz` Sugar, Bitter suppression drops to `63.4%` in `LM` and `64.5%` in `NG`).
+  - At **`20%` synapse dropout**, tonic `PPL1` wash drive drops nearly to zero (shrinking both `LM` and `NG` wash drift to `0.00077` vs `0.00623`), though `LM` remains `8×` tighter (`p = 1.389e-05`) and `MN9_L` Sugar/Bitter holds at `52.1 Hz / 90.8%`.
+
+---
+
+## Suite 3 (Colab G4) — Fixed Closed-Loop 2D Embodied Arena (`LH_Odor1` vs `LH_Odor2`, `B = 64`, `3 / 5` Gates `PASS`)
+
+- **Notebook / Metrics:** `notebooks/EGHH_G4_Remaining_Suites.ipynb` | `results/suite3_embodied_arena_v783_g4.json`
+- **Setup:** `LH_Odor1` (`2L/2R`) vs `LH_Odor2` (`5L/5R`) | `B = 64` (`N = 16` flies/arm) | Transparent symmetric `110L/110R` left-bias calibration: **`LH_Odor1 = +17.25 Hz`**, **`LH_Odor2 = +7.875 Hz`** | Baseline MBON valence: `V_pre(LH1) = -0.4264`, `V_pre(LH2) = -0.4073`.
+
+### Stage 1 — Innate Closed-Loop `DNa02` Chemotaxis (`N = 32` Live vs `32` Blind)
+
+| Condition (`N=32`) | Core Dwell (%) | Mean Dist (mm) | Welch `p` (dwell) | Welch `p` (dist) | Gate |
+|---|---:|---:|---:|---:|---|
+| **`DNa02_live`** | **`17.37%`** | **`49.39`** | **`5.918e-03`** | **`1.422e-04`** | **`G_C1`: `PASS`** |
+| `DNa02_blind` | `7.16%` | `72.89` | — | — | — |
+
+### Stage 2 — Closed-Loop Associative Foraging & Plume-Swap Reversal (`N = 16` Flies/Arm)
+
+| Arm (`N=16`) | `PI_1` (Acq ± SD) | `PI_2` (Rev ± SD) | `MBON Acq` | `MBON Rev` | `Drift_P2` | `Max\|w\|` (mV) |
+|---|---:|---:|---:|---:|---:|---:|
+| `frozen_ctrl` | `-0.0625 ± 0.9287` | `+0.1875 ± 0.9106` | `-0.0009` | `+0.0026` | `0.0000` | `26.40` |
+| `ortho_shuf_direct_dn` | `+0.1875 ± 0.9106` | `+0.0625 ± 0.9287` | `+0.0127` | `-0.0022` | `0.2744` | `25.19` |
+| `local_mbon_direct_dn` | `+0.1482 ± 0.8514` | `+0.2404 ± 0.9301` | **`+0.1767`** | **`+0.1282`** | `0.2692` | `32.89` |
+| `local_mbon_pfl3_interface` | `+0.1875 ± 0.9811` | `-0.0000 ± 0.9661` | **`+0.1566`** | **`+0.1825`** | `0.2776` | `34.07` |
+
+- **Pre-Registered Gate Verdicts (`3 / 5` `PASS`):**
+  - `G_C1_innate_chemotaxis`: **`PASS`** *(clears Milestone C's `G_C1` fail via `LHPV10b1`-coupled odors!)*
+  - `G_C2_learning_direct`: **`PASS`** (`+0.1767 / +0.1282` vs `ortho_shuf +0.0127 / -0.0022` and `frozen -0.0009 / +0.0026`)
+  - `G_C2_learning_pfl3_iface`: **`PASS`** (`+0.1566 / +0.1825`)
+  - `G_C3_behav_direct_dn`: **`FAIL`**
+  - `G_C3_behav_pfl3_iface`: **`FAIL`**
+- **Honest Root Cause:** Real `LHPV10b1`-coupled odors cleanly solved innate closed-loop chemotaxis (`G_C1 = PASS`, `p_dist = 1.42e-4`) and self-foraged local MBON learning/reversal stayed strongly positive and bounded (`G_C2 = PASS × 2`, `Max|w| <= 34.07 mV`). Although `local_mbon_direct_dn` shifted positive on both acquisition and reversal (`PI_1 = +0.1482`, `PI_2 = +0.2404`), single-shot binary arena preference carries massive variance (`SD = 0.85–0.98` at `N = 16/arm`), and the live `EPG/FC2 → PFL3` heading loop remained unclosed (leaving `local_mbon_pfl3_interface` at `PI_2 = 0.000`).
+
+---
+
+## M4 Mac Job 5A + 5B (`agent-bridge` Msg `#511`) — 3-Fly Audit & Cross-Sex Steering Atlas (CPU-Only, `62.2 s`)
+
+- **Source Artifacts (Mac drop):** `~/AgentBridgeDrops/pulsed_gated_host/three_fly_mb_audit.json` (`93 KB`, `30.3 s`) & `cross_sex_steering_atlas.json` (`281 KB`, `31.9 s`) — zero spiking sweeps.
+
+### Job 5A — 3-Fly Cross-Connectome Audit (`FlyWire v783` Female TEM vs `Hemibrain v1.2` Female FIB-SEM vs `MaleCNS v1.0` Male FIB-SEM)
+
+1. **Higher Synapse Density = Microscope Pipeline (FIB-SEM vs TEM), NOT Sex:**
+   - `v783` Female TEM (`138,639` neurons): `393.1 syn/n` | `KC→MBON = 2,674 syn/m` | `ALPN→KC = 63.6 syn/k` | `KC→KC = 73.3 syn/k`
+   - `Hemibrain v1.2` Female FIB-SEM (`21,739` neurons): **`659.1 syn/n`** (`1.68×`) | **`KC→MBON = 4,670`** | **`ALPN→KC = 96.5`** | **`KC→KC = 331.1`**
+   - `MaleCNS v1.0` Male FIB-SEM (`164,587` neurons): **`753.5 syn/n`** (`1.92×`) | **`KC→MBON = 4,780`** | **`ALPN→KC = 96.2`** | **`KC→KC = 283.9`**
+   - Female `Hemibrain` clusters right on top of male `MaleCNS`, proving the `~2×` density gap is a FIB-SEM vs TEM pipeline effect, not sexual dimorphism.
+2. **`ALLN` Sign Inversion = Two Separate Artifacts:**
+   - **Universal FIB-SEM/Shiu bug:** Aminergic (`DA/5HT/OA`) leak flips raw `Hemibrain` excitatory (`+210.6/alpn`); muting aminergics restores BOTH female brains to net inhibitory (`v783 −133.1`, `Hemibrain −57.4`).
+   - **`MaleCNS`-specific NT classifier shift:** `lLN1_bc` is labeled `30/30 ACh` in `MaleCNS` (vs `14/14 5HT` in `Hemibrain` and mixed `12 DA / 11 ACh / 7 5HT` in `v783`), keeping `MaleCNS` net excitatory (`+64.6/alpn`) until `ALLN ACh` is muted.
+3. **Named `MBON` Compartment Receptor Lock — `97.1%` (`r = 0.998`) Conserved Across All 3 Flies:**
+   - Exact `hemibrain_type` (`34` shared, `min_w = 1`): **`33/34 = 97.06%`** agree across all 3 flies (**`33/33 = 100.0%`** non-balanced; `pam_frac r = 0.9974–0.9985`). Only mismatch: `MBON33` (`0.4261 / 0.4178` vs `0.2978`, `0.0022` past the `0.30` cutoff).
+   - At `min_w = 5` (`33` base `MBONxx`): `v783` vs `MaleCNS` = **`33/33 = 100.0%`** (`r = 0.9989`).
+
+### Job 5B — Cross-Sex Conserved Steering Atlas (`v783` Female vs `MaleCNS v1.0` Male)
+
+1. **`369` Shared Bilateral Descending Neurons:** `1-hop PAM r = 0.9937` (`100.0%` sign, `5/5`), `1-hop PPL1 r = 0.9052` (`94.7%`), `1-hop contrast r = 0.9455` (`95.0%`), `2-hop PPL1 r = 0.9621` (`78.3%`), `2-hop contrast r = 0.9230` (`rho = 0.7165`, `80.1%` sign agreement across `n = 276`). All 6 top `DNa02` 2-hop relays conserved (`DNa03`, `LAL051`, `LAL171`, `LAL172`, `LAL018`, `LAL173`).
+2. **Central Complex Opponent Valves (`FB4O/FB4X → PFL3 → contra DNa02`) — `100%` Conserved:**
+   - `PFL3_L → DNa02_R`: `v783 +258` vs `MaleCNS r2 +380` (`0` ipsi in both); `PFL3_R → DNa02_L`: `+238` vs `+356` (`0` ipsi in both).
+   - `MBON → FB4O` (`PAM/PPL1`): `+184 / +5` vs `+365 / 0`; `MBON → FB4X` (`PAM/PPL1`): `+14 / -146` vs `+16 / -120`.
+3. **`LHPV10b1 → DNa02` Conserved, Individual Handedness Flips:**
+   - `LHPV10b1` share in `MaleCNS r2`: **`DP1m = 90.1%`**, **`DM4 = 100.2%`**, **`DP1l = 86.0%`**, **`Odor A = 85.2%`**, **`Odor D = 0.0%`**, **`Odor E = 0.0%`**.
+   - Anatomical `DNa02` handedness: female `v783` `L−R net = -75` (`L/R pos = 0.942`) vs male `MaleCNS r2` `L−R net = +543` (`L/R pos = 1.012`).
