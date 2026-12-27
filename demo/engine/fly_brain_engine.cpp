@@ -259,6 +259,14 @@ struct FlyState {
     float groom_hz = 0.0f;
     float mdn_hz = 0.0f;
     bool prev_wash = false;
+    // v2.2 Phasic neuromodulator consolidation bursts + exploratory casting
+    float bitter_burst_ms = 0.0f;
+    int bitter_odor_id = 0;
+    float sugar_burst_ms = 0.0f;
+    int sugar_odor_id = 0;
+    float cast_phase = 0.0f;
+    float mem1 = 0.0f;
+    float mem2 = 0.0f;
 
     float mn9_rate_hz = 0.0f;
     float dna02_l_hz = 0.0f;
@@ -321,6 +329,8 @@ public:
     std::vector<uint8_t> is_active_poi;
     std::vector<uint8_t> is_keyed_mbon; // 0, 1=PAM, 2=PPL1
     std::vector<uint8_t> is_kc;
+    std::vector<uint8_t> kc_odor_tag; // 0=shared/other, 1=LH1-selective, 2=LH2-selective
+    float mem_base_p1 = 0.0f, mem_base_l1 = 0.0f, mem_base_p2 = 0.0f, mem_base_l2 = 0.0f;
     std::vector<int32_t> active_nodes; // event-driven sparse active set
     std::vector<uint8_t> node_in_active;
     std::vector<int32_t> delay_buf[delay_steps];
@@ -413,6 +423,36 @@ public:
             mbon_in_edges[post].push_back(e);
         }
         w_init_norm = std::max(1e-6f, static_cast<float>(std::sqrt(norm_sq)));
+
+        // Tag KCs selectively driven by direct 1-hop LH1 vs LH2 ALPNs (for readout & closed-loop MBON->steering)
+        std::vector<int32_t> in1(N, 0), in2(N, 0);
+        auto add_counts = [&](const std::vector<int32_t>& src, std::vector<int32_t>& out) {
+            for (int32_t pre : src) {
+                uint32_t s0 = c.pre_indptr[pre], s1 = c.pre_indptr[pre + 1];
+                for (uint32_t e = s0; e < s1; ++e) {
+                    if (c.st_cnt[e] > 0) out[c.st_post[e]] += c.st_cnt[e];
+                }
+            }
+        };
+        add_counts(c.lh1_l_idx, in1); add_counts(c.lh1_r_idx, in1);
+        add_counts(c.lh2_l_idx, in2); add_counts(c.lh2_r_idx, in2);
+        kc_odor_tag.assign(N, 0);
+        for (int32_t k : c.kc_idx) {
+            int32_t a = in1[k], b = in2[k];
+            if (a >= 3 && a > 2 * b) kc_odor_tag[k] = 1;
+            else if (b >= 3 && b > 2 * a) kc_odor_tag[k] = 2;
+            else if (a > b && a >= 2) kc_odor_tag[k] = 1;
+            else if (b > a && b >= 2) kc_odor_tag[k] = 2;
+        }
+        for (int32_t m : mbon_all_idx) {
+            bool is_p = (is_keyed_mbon[m] == 1);
+            for (uint32_t e : mbon_in_edges[m]) {
+                uint8_t tag = kc_odor_tag[c.pl_pre[e]];
+                float wa = std::fabs(c.pl_w_init[e]);
+                if (tag == 1) { if (is_p) mem_base_p1 += wa; else mem_base_l1 += wa; }
+                else if (tag == 2) { if (is_p) mem_base_p2 += wa; else mem_base_l2 += wa; }
+            }
+        }
         active_nodes.reserve(16384);
         spike_accum.reserve(4096);
     }
@@ -475,6 +515,27 @@ public:
             sq += d * d;
         }
         return static_cast<float>(std::sqrt(sq)) / w_init_norm;
+    }
+
+    // Live learned odor valence directly from the 62,261 real KC->MBON weights!
+    void compute_odor_memory(float& out_mem1, float& out_mem2) const {
+        float p1 = 0.0f, l1 = 0.0f, p2 = 0.0f, l2 = 0.0f;
+        for (int32_t m : mbon_all_idx) {
+            bool is_p = (is_keyed_mbon[m] == 1);
+            for (uint32_t e : mbon_in_edges[m]) {
+                uint8_t tag = kc_odor_tag[c.pl_pre[e]];
+                if (tag == 0) continue;
+                float wa = std::fabs(w_plastic[e]);
+                if (tag == 1) { if (is_p) p1 += wa; else l1 += wa; }
+                else          { if (is_p) p2 += wa; else l2 += wa; }
+            }
+        }
+        float rp1 = (mem_base_p1 > 1e-6f) ? (p1 / mem_base_p1) : 1.0f;
+        float rl1 = (mem_base_l1 > 1e-6f) ? (l1 / mem_base_l1) : 1.0f;
+        float rp2 = (mem_base_p2 > 1e-6f) ? (p2 / mem_base_p2) : 1.0f;
+        float rl2 = (mem_base_l2 > 1e-6f) ? (l2 / mem_base_l2) : 1.0f;
+        out_mem1 = std::clamp((rl1 - rp1) * 4.5f, -1.0f, 1.0f);
+        out_mem2 = std::clamp((rl2 - rp2) * 4.5f, -1.0f, 1.0f);
     }
 
     void soft_normalize_ei() {
@@ -937,6 +998,15 @@ int main(int argc, char** argv) {
             float c1_r = plume(rx, ry, snap.lh1_x, snap.lh1_y);
             float c2_l = plume(lx, ly, snap.lh2_x, snap.lh2_y);
             float c2_r = plume(rx, ry, snap.lh2_x, snap.lh2_y);
+            // Residual odor floor during phasic post-contact consolidation burst so KC eligibility overlaps DAN!
+            if (snap.bitter_burst_ms > 0.0f) {
+                if (snap.bitter_odor_id == 1) { c1_l = std::max(c1_l, 0.42f); c1_r = std::max(c1_r, 0.42f); }
+                else if (snap.bitter_odor_id == 2) { c2_l = std::max(c2_l, 0.42f); c2_r = std::max(c2_r, 0.42f); }
+            }
+            if (snap.sugar_burst_ms > 0.0f) {
+                if (snap.sugar_odor_id == 1) { c1_l = std::max(c1_l, 0.42f); c1_r = std::max(c1_r, 0.42f); }
+                else if (snap.sugar_odor_id == 2) { c2_l = std::max(c2_l, 0.42f); c2_r = std::max(c2_r, 0.42f); }
+            }
             float mouth_x = snap.x + std::cos(snap.heading) * 3.0f;
             float mouth_y = snap.y + std::sin(snap.heading) * 3.0f;
             float& rew_x = snap.swapped ? snap.lh2_x : snap.lh1_x;
@@ -957,8 +1027,8 @@ int main(int argc, char** argv) {
             if (snap.alive) {
                 float base_odor = 12.0f;
                 float gain_odor = 165.0f;
-                float s1_scale = (!snap.swapped && !has_sugar_drop) ? 0.05f : 1.0f;
-                float s2_scale = (snap.swapped && !has_sugar_drop) ? 0.05f : 1.0f;
+                float s1_scale = (!snap.swapped && !has_sugar_drop && snap.sugar_burst_ms <= 0.0f) ? 0.05f : 1.0f;
+                float s2_scale = (snap.swapped && !has_sugar_drop && snap.sugar_burst_ms <= 0.0f) ? 0.05f : 1.0f;
                 push_arr(conn.lh1_l_idx, (base_odor + gain_odor * c1_l) * s1_scale);
                 push_arr(conn.lh1_r_idx, (base_odor + gain_odor * c1_r) * s1_scale);
                 push_arr(conn.lh2_l_idx, (base_odor + gain_odor * c2_l) * s2_scale);
@@ -969,16 +1039,18 @@ int main(int argc, char** argv) {
                     push_arr(conn.ppl1_dan_idx, 35.0f); // tonic wash noise mimicking Block 2
                 }
 
-                // Reward / punishment delivery from consumable droplet or timed 2s lab reflex probe
-                bool give_sugar = (snap.reflex_mode == 1 || snap.reflex_mode == 3) || in_sugar_core;
-                bool give_bitter = (snap.reflex_mode == 2 || snap.reflex_mode == 3) || in_bitter_core;
+                // Reward / punishment delivery from consumable droplet, 2s lab probe, or phasic consolidation burst
+                bool give_sugar = (snap.reflex_mode == 1 || snap.reflex_mode == 3) || in_sugar_core || (snap.sugar_burst_ms > 0.0f);
+                bool give_bitter = (snap.reflex_mode == 2 || snap.reflex_mode == 3) || in_bitter_core || (snap.bitter_burst_ms > 0.0f);
                 if (give_sugar) {
-                    push_arr(conn.sugar_grn_idx, 200.0f);
-                    push_arr(conn.pam_dan_idx, 115.0f);
+                    if ((snap.reflex_mode == 1 || snap.reflex_mode == 3) || in_sugar_core)
+                        push_arr(conn.sugar_grn_idx, 200.0f);
+                    push_arr(conn.pam_dan_idx, in_sugar_core ? 120.0f : 115.0f);
                 }
                 if (give_bitter) {
-                    push_arr(conn.bitter_grn_idx, 200.0f);
-                    push_arr(conn.ppl1_dan_idx, 115.0f);
+                    if ((snap.reflex_mode == 2 || snap.reflex_mode == 3) || in_bitter_core)
+                        push_arr(conn.bitter_grn_idx, 200.0f);
+                    push_arr(conn.ppl1_dan_idx, in_bitter_core ? 125.0f : 120.0f);
                 }
                 // v2.1 Real ethology circuit stimulation inside the 138,639-neuron connectome!
                 if (snap.behavior == "groom_head" || snap.behavior == "groom_wings") {
@@ -1018,11 +1090,17 @@ int main(int argc, char** argv) {
             float dw_val = brain.dw_accum;
             float gr_hz = brain.cnt_groom_dn / (win_s * std::max(1.0f, float(conn.groom_dn_idx.size())));
             float md_hz = brain.cnt_mdn / (win_s * std::max(1.0f, float(conn.mdn_idx.size())));
+            float cur_mem1 = 0.0f, cur_mem2 = 0.0f;
+            brain.compute_odor_memory(cur_mem1, cur_mem2);
 
-            // Update 2D/3D arena ecology & kinematics
+            // Closed-loop steering: innate LHPV10b1->DNa02 + LEARNED MBON opponent steering + weak-odor casting
             float bias_hz = 17.25f * std::max(c1_l, c1_r) + 7.88f * std::max(c2_l, c2_r);
-            float turn_rate = std::clamp(((dl - dr) - bias_hz) / 40.0f * 1.4f, -1.6f, 1.6f);
+            float steer_innate = ((dl - dr) - bias_hz) / 40.0f * 1.0f;
+            float steer_mbon = (cur_mem1 * (c1_l - c1_r) + cur_mem2 * (c2_l - c2_r)) * 28.0f;
+            float odor_peak_all = std::max(std::max(c1_l, c1_r), std::max(c2_l, c2_r));
             float sim_dt_s = win_s;
+            float cast_turn = 0.0f;
+            float turn_rate = std::clamp(steer_innate + steer_mbon, -1.6f, 1.6f);
 
             auto launch_flight = [&](FlyState& st, float tx, float ty, float dur_ms, float peak_mm) {
                 st.flying = true;
@@ -1075,6 +1153,13 @@ int main(int argc, char** argv) {
                 }
                 state.prev_wash = state.wash_active;
                 if (state.gf_burst_ms > 0.0f) state.gf_burst_ms = std::max(0.0f, state.gf_burst_ms - wall_ms);
+                if (state.bitter_burst_ms > 0.0f) state.bitter_burst_ms = std::max(0.0f, state.bitter_burst_ms - wall_ms);
+                if (state.sugar_burst_ms > 0.0f) state.sugar_burst_ms = std::max(0.0f, state.sugar_burst_ms - wall_ms);
+                state.cast_phase += sim_dt_s * 1.9f;
+                cast_turn = (odor_peak_all < 0.25f) ? (std::sin(state.cast_phase) * 0.45f * (1.0f - odor_peak_all / 0.25f)) : 0.0f;
+                turn_rate = std::clamp(steer_innate + steer_mbon + cast_turn, -1.6f, 1.6f);
+                state.mem1 = cur_mem1;
+                state.mem2 = cur_mem2;
                 if (state.reflex_mode != 0 && state.reflex_timer_ms > 0.0f) {
                     state.reflex_timer_ms -= wall_ms;
                     if (state.reflex_timer_ms <= 0.0f) {
@@ -1107,6 +1192,8 @@ int main(int argc, char** argv) {
 
                     // Poison damage when touching Bitter AND MN9_L fails to suppress (e.g. ±30% jitter cliff!)
                     if (cur_in_bitter) {
+                        state.bitter_burst_ms = 1500.0f;
+                        state.bitter_odor_id = state.swapped ? 1 : 2;
                         if (mn9 > 25.0f) {
                             state.health = std::max(0.0f, state.health - 0.16f * sim_dt_s);
                         } else {
@@ -1172,11 +1259,13 @@ int main(int argc, char** argv) {
                         state.speed = 0.0f;
                         state.sugar_vol = std::max(0.0f, state.sugar_vol - 0.56f * sim_dt_s);
                         state.energy = std::min(1.0f, state.energy + 0.24f * sim_dt_s);
+                        state.sugar_odor_id = state.swapped ? 2 : 1;
                         if (state.sugar_vol <= 0.001f) {
                             state.meals_eaten += 1;
                             state.energy = std::min(1.0f, state.energy + 0.22f);
                             state.feeding = false;
                             state.respawn_timer_ms = 900.0f;
+                            state.sugar_burst_ms = 900.0f;
                             // Authentic post-meal grooming (55% face/antennae, 45% wings/abdomen)!
                             state.behavior = (brain.rng.uniform01() < 0.55f) ? "groom_head" : "groom_wings";
                             state.groom_timer_ms = 2300.0f;
@@ -1298,6 +1387,8 @@ int main(int argc, char** argv) {
                    << ",\"cause\":\"" << state.death_cause << "\""
                    << ",\"surv_s\":" << state.survival_sec
                    << ",\"dw\":" << state.dw_activity
+                   << ",\"mem1\":" << state.mem1
+                   << ",\"mem2\":" << state.mem2
                    << ",\"mn9\":" << mn9 << ",\"dnaL\":" << dl << ",\"dnaR\":" << dr
                    << ",\"pam\":" << pam_hz << ",\"ppl1\":" << ppl1_hz
                    << ",\"mbonP\":" << mp_hz << ",\"mbonL\":" << ml_hz
@@ -1484,6 +1575,9 @@ int main(int argc, char** argv) {
                                 state.flying = false; state.flight_ms = 0.0f;
                                 state.behavior = "walk"; state.groom_timer_ms = 0.0f; state.retreat_timer_ms = 0.0f;
                                 state.gf_burst_ms = 0.0f; state.bout_timer_ms = 1200.0f; state.prev_wash = false;
+                                state.bitter_burst_ms = 0.0f; state.bitter_odor_id = 0;
+                                state.sugar_burst_ms = 0.0f; state.sugar_odor_id = 0;
+                                state.cast_phase = 0.0f; state.mem1 = 0.0f; state.mem2 = 0.0f;
                             }
                         }
                     }

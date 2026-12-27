@@ -34,7 +34,7 @@ const live = {
   sugar_vol: 1.0, meals: 0, feeding: false, flying: false,
   energy: 1.0, health: 1.0, alive: true, cause: '', surv_s: 0,
   behavior: 'walk', groom_hz: 0, mdn_hz: 0,
-  dw: 0,
+  dw: 0, mem1: 0, mem2: 0,
   mn9: 0, dnaL: 0, dnaR: 0, pam: 0, ppl1: 0, mbonP: 0, mbonL: 0,
   val: 0, gate: 0.04, drift: 0, kc: 0, sim_ms: 0, rt: 0,
   jitter: 0, gateMode: 'local', reflexMode: 0, reflexTimer: 0,
@@ -357,6 +357,12 @@ function updatePlumeColors() {
   };
   apply(plume1, p1Sugar);
   apply(plume2, !p1Sugar);
+  const m1l = document.getElementById('mem1-lbl');
+  const m2l = document.getElementById('mem2-lbl');
+  if (m1l && m2l) {
+    m1l.className = `mem-lbl ${p1Sugar ? 'mem-emerald' : 'mem-coral'}`;
+    m2l.className = `mem-lbl ${p1Sugar ? 'mem-coral' : 'mem-emerald'}`;
+  }
   const leg = document.getElementById('plume-legend');
   if (leg) {
     leg.textContent = p1Sugar
@@ -770,10 +776,19 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerup', () => { if (dragging) { dragging = 0; controls.enabled = true; } });
 
 // ============================================================================
-// 4. DUAL-MODE ENGINE CLIENT (Native C++17 WebSocket + Full v2.0 Web Parity)
+// 4. DUAL-MODE REAL SPIKING ENGINE CLIENT (Native 138K C++17 WS | Browser 8.8K/62K Worker)
 // ============================================================================
 let ws = null;
-function sendCmd(obj) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj)); }
+let brainWorker = null;
+let workerBooted = false;
+
+function sendCmd(obj) {
+  if (live.mode === 'live' && ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(obj));
+  } else if (brainWorker) {
+    brainWorker.postMessage(obj);
+  }
+}
 function setStatus(txt) { const el = document.getElementById('status-text'); if (el) el.textContent = txt; }
 
 function setModeBadge(mode) {
@@ -782,275 +797,93 @@ function setModeBadge(mode) {
   const dl = document.getElementById('download-btn');
   if (mode === 'live') {
     b.className = 'badge badge-live'; b.textContent = '● LIVE 138,639-NEURON C++'; dl.style.display = 'none';
+  } else if (mode === 'worker') {
+    b.className = 'badge badge-web'; b.textContent = '● LIVE v783 SPIKING (8.8K N • 62K PLASTIC)'; dl.style.display = 'inline-block';
   } else {
-    b.className = 'badge badge-web'; b.textContent = '● WEB DEMO MODE'; dl.style.display = 'inline-block';
+    b.className = 'badge badge-connecting'; b.textContent = 'LOADING v783...'; dl.style.display = 'inline-block';
   }
+}
+
+function handleTick(m) {
+  if (!m || m.type !== 'tick') return;
+  Object.assign(live, {
+    x: m.x, y: m.y, z: m.z || 0, heading: m.heading, speed: m.speed,
+    proboscis: m.proboscis, lh1: m.lh1, lh2: m.lh2,
+    wash: m.wash, wash_ms: m.wash_ms,
+    sugar_vol: m.sugar_vol ?? 1, meals: m.meals ?? 0,
+    feeding: !!m.feeding, flying: !!m.flying,
+    energy: m.energy ?? 1, health: m.health ?? 1,
+    alive: m.alive !== false, cause: m.cause || '', surv_s: m.surv_s || 0,
+    behavior: m.behavior || (m.flying ? 'flight' : (m.feeding ? 'feed' : 'walk')),
+    groom_hz: m.groom_hz || 0, mdn_hz: m.mdn_hz || 0,
+    dw: m.dw || 0, mem1: m.mem1 ?? 0, mem2: m.mem2 ?? 0,
+    mn9: m.mn9, dnaL: m.dnaL, dnaR: m.dnaR,
+    pam: m.pam, ppl1: m.ppl1, mbonP: m.mbonP, mbonL: m.mbonL,
+    val: m.val, gate: m.gate, drift: m.drift,
+    kc: m.kc, sim_ms: m.sim_ms, rt: m.rt,
+  });
+  if (m.reflex !== undefined && m.reflex !== live.reflexMode) {
+    live.reflexMode = m.reflex;
+    updateReflexButtons();
+  }
+  if (live.swapped !== m.swapped) { live.swapped = m.swapped; updatePlumeColors(); }
+  if (!dragging) { plume1.position.set(m.lh1[0], 0, m.lh1[1]); plume2.position.set(m.lh2[0], 0, m.lh2[1]); }
+  if (brainGlowArr && m.spikes) {
+    for (let i = 0; i < m.spikes.length; i++) {
+      const id = m.spikes[i];
+      if (id >= 0 && id < brainCount) brainGlowArr[id] = 1.0;
+    }
+    brainGlowAttr.needsUpdate = true;
+  }
+  if (m.rewired && m.rewired.length) {
+    for (let i = 0; i < m.rewired.length; i++) spawnRewireBeam(m.rewired[i][0], m.rewired[i][1], m.rewired[i][2]);
+    if (brainGlowAttr) brainGlowAttr.needsUpdate = true;
+  }
+  onTelemetryTick();
+}
+
+function bootBrowserWorker() {
+  if (workerBooted) return;
+  workerBooted = true;
+  setModeBadge('connecting');
+  setStatus('Loading real FlyWire v783 sub-connectome (3.63 MB, 8,874 neurons, 62,261 plastic synapses)...');
+  brainWorker = new Worker(new URL('./brainWorker.js', import.meta.url), { type: 'module' });
+  brainWorker.onmessage = (ev) => {
+    const m = ev.data;
+    if (!m) return;
+    if (m.type === 'ready') {
+      setModeBadge('worker');
+      setStatus(`Live FlyWire v783 spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} real plastic KC→MBON edges, zero backprop)!`);
+      // Sync current UI gate/jitter toggles into freshly booted worker
+      brainWorker.postMessage({ cmd: 'set_gate', mode: live.gateMode });
+      brainWorker.postMessage({ cmd: 'set_jitter', value: live.jitter });
+    } else if (m.type === 'tick') {
+      handleTick(m);
+    } else if (m.type === 'error') {
+      console.error('Brain worker error:', m.message);
+      setStatus('Failed to load v783 sub-connectome: ' + m.message);
+    }
+  };
+  const subUrl = new URL('./assets/v783_subconnectome.bin', window.location.href).href;
+  brainWorker.postMessage({ cmd: 'init', url: subUrl });
 }
 
 function tryConnectWS() {
   const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-  if (!isLocal) { setModeBadge('web'); return; }
+  if (!isLocal) { bootBrowserWorker(); return; }
   try {
     ws = new WebSocket(`ws://${location.host}/ws`);
-    const t = setTimeout(() => { if (live.mode !== 'live') setModeBadge('web'); }, 1500);
+    const t = setTimeout(() => { if (live.mode !== 'live') bootBrowserWorker(); }, 1200);
     ws.onopen = () => {
       clearTimeout(t); setModeBadge('live');
-      setStatus('Live 138,639-neuron C++17 engine connected (consumable foraging + live plasticity beams!).');
+      setStatus('Live 138,639-neuron C++17 engine connected (closed MBON→Steering loop + 1.5s phasic Bitter PPL1!).');
     };
-    ws.onmessage = (ev) => {
-      const m = JSON.parse(ev.data);
-      if (m.type !== 'tick') return;
-      Object.assign(live, {
-        x: m.x, y: m.y, z: m.z || 0, heading: m.heading, speed: m.speed,
-        proboscis: m.proboscis, lh1: m.lh1, lh2: m.lh2,
-        wash: m.wash, wash_ms: m.wash_ms,
-        sugar_vol: m.sugar_vol ?? 1, meals: m.meals ?? 0,
-        feeding: !!m.feeding, flying: !!m.flying,
-        energy: m.energy ?? 1, health: m.health ?? 1,
-        alive: m.alive !== false, cause: m.cause || '', surv_s: m.surv_s || 0,
-        behavior: m.behavior || (m.flying ? 'flight' : (m.feeding ? 'feed' : 'walk')),
-        groom_hz: m.groom_hz || 0, mdn_hz: m.mdn_hz || 0,
-        dw: m.dw || 0,
-        mn9: m.mn9, dnaL: m.dnaL, dnaR: m.dnaR,
-        pam: m.pam, ppl1: m.ppl1, mbonP: m.mbonP, mbonL: m.mbonL,
-        val: m.val, gate: m.gate, drift: m.drift,
-        kc: m.kc, sim_ms: m.sim_ms, rt: m.rt,
-      });
-      if (m.reflex !== undefined && m.reflex !== live.reflexMode) {
-        live.reflexMode = m.reflex;
-        updateReflexButtons();
-      }
-      if (live.swapped !== m.swapped) { live.swapped = m.swapped; updatePlumeColors(); }
-      if (!dragging) { plume1.position.set(m.lh1[0], 0, m.lh1[1]); plume2.position.set(m.lh2[0], 0, m.lh2[1]); }
-      if (brainGlowArr && m.spikes) {
-        for (let i = 0; i < m.spikes.length; i++) {
-          const id = m.spikes[i];
-          if (id >= 0 && id < brainCount) brainGlowArr[id] = 1.0;
-        }
-        brainGlowAttr.needsUpdate = true;
-      }
-      if (m.rewired && m.rewired.length) {
-        for (let i = 0; i < m.rewired.length; i++) spawnRewireBeam(m.rewired[i][0], m.rewired[i][1], m.rewired[i][2]);
-        if (brainGlowAttr) brainGlowAttr.needsUpdate = true;
-      }
-      onTelemetryTick();
-    };
-    ws.onclose = () => { if (live.mode === 'live') setModeBadge('web'); };
-  } catch { setModeBadge('web'); }
+    ws.onmessage = (ev) => { handleTick(JSON.parse(ev.data)); };
+    ws.onclose = () => { if (live.mode === 'live') bootBrowserWorker(); };
+    ws.onerror = () => { if (live.mode !== 'live') { clearTimeout(t); bootBrowserWorker(); } };
+  } catch { bootBrowserWorker(); }
 }
 tryConnectWS();
-
-// Full v2.1 Web Demo Mode (bilateral antenna DNa02 chemotaxis + gated KC->MBON learning!)
-let webAccum = 0, webFlightMs = 0, webFlightVx = 0, webFlightVy = 0, webRespawnMs = 0;
-let webBoutMs = 1200, webGroomMs = 0, webRetreatMs = 0, webFlightCooldownMs = 0;
-let webVal1 = 0.35, webVal2 = -0.15; // learned KC->MBON valence for LH_Odor1 & LH_Odor2
-let webCastPhase = 0;
-function spawnWebSugar() {
-  for (let i = 0; i < 20; i++) {
-    const a = Math.random() * Math.PI * 2, r = 18 + Math.random() * 32;
-    const nx = Math.cos(a) * r, ny = Math.sin(a) * r;
-    const p = live.swapped ? live.lh1 : live.lh2;
-    if (Math.hypot(nx - live.x, ny - live.y) >= 24 && Math.hypot(nx - p[0], ny - p[1]) >= 26) {
-      if (live.swapped) live.lh2 = [nx, ny]; else live.lh1 = [nx, ny];
-      break;
-    }
-  }
-  live.sugar_vol = 1.0;
-  plume1.position.set(live.lh1[0], 0, live.lh1[1]);
-  plume2.position.set(live.lh2[0], 0, live.lh2[1]);
-}
-function launchWebFlight(tx, ty) {
-  if (!live.alive || live.flying) return;
-  live.flying = true; webFlightMs = 0;
-  const dx = tx - live.x, dy = ty - live.y, d = Math.max(1, Math.hypot(dx, dy));
-  const travel = Math.max(20, Math.min(44, d));
-  webFlightVx = (dx / d) * travel / 1.1; webFlightVy = (dy / d) * travel / 1.1;
-  live.heading = Math.atan2(dy, dx);
-  webFlightCooldownMs = 4200;
-}
-
-function stepWebFallback(dt) {
-  if (live.paused) return;
-  webAccum += dt;
-  if (webAccum < 0.05) return;
-  webAccum = 0;
-  const s = 0.05;
-
-  if (!live.alive) {
-    live.mn9 = 0; live.dnaL = 0; live.dnaR = 0; live.kc = 0; live.dw = 0; live.speed = 0; live.z = 0;
-    onTelemetryTick(); return;
-  }
-  live.surv_s += s;
-  if (live.wash) { live.wash_ms -= 50; if (live.wash_ms <= 0) { live.wash = false; live.wash_ms = 0; } }
-  if (live.reflexMode && live.reflexTimer > 0) { live.reflexTimer -= 50; if (live.reflexTimer <= 0) { live.reflexMode = 0; updateReflexButtons(); } }
-  if (live.sugar_vol <= 0.001) { webRespawnMs -= 50; if (webRespawnMs <= 0) spawnWebSugar(); }
-  webFlightCooldownMs = Math.max(0, webFlightCooldownMs - 50);
-
-  // Exact bilateral antennae matching fly_brain_engine.cpp (2.5 mm forward, ±1.5 mm lateral)
-  const antDx = Math.cos(live.heading) * 2.5, antDy = Math.sin(live.heading) * 2.5;
-  const latX = -Math.sin(live.heading) * 1.5, latY = Math.cos(live.heading) * 1.5;
-  const lx = live.x + antDx + latX, ly = live.y + antDy + latY;
-  const rx = live.x + antDx - latX, ry = live.y + antDy - latY;
-  const plume = (px, py, ox, oy) => {
-    const dx = px - ox, dy = py - oy;
-    return Math.exp(-(dx * dx + dy * dy) / (2 * 22.0 * 22.0));
-  };
-  const hasSug = live.sugar_vol > 0.001;
-  const s1Scale = (!live.swapped && !hasSug) ? 0.05 : 1.0;
-  const s2Scale = (live.swapped && !hasSug) ? 0.05 : 1.0;
-  const c1L = plume(lx, ly, live.lh1[0], live.lh1[1]) * s1Scale;
-  const c1R = plume(rx, ry, live.lh1[0], live.lh1[1]) * s1Scale;
-  const c2L = plume(lx, ly, live.lh2[0], live.lh2[1]) * s2Scale;
-  const c2R = plume(rx, ry, live.lh2[0], live.lh2[1]) * s2Scale;
-  const c1Mean = 0.5 * (c1L + c1R);
-  const c2Mean = 0.5 * (c2L + c2R);
-  const odorPeak = Math.max(c1Mean, c2Mean);
-
-  const sPlume = live.swapped ? live.lh2 : live.lh1;
-  const bPlume = live.swapped ? live.lh1 : live.lh2;
-  const mouthX = live.x + Math.cos(live.heading) * 3.0;
-  const mouthY = live.y + Math.sin(live.heading) * 3.0;
-  const ds = Math.hypot(mouthX - sPlume[0], mouthY - sPlume[1]);
-  const db = Math.hypot(mouthX - bPlume[0], mouthY - bPlume[1]);
-  const inSug = hasSug && !live.flying && ds < 5.0;
-  const inBit = !live.flying && db < 5.8;
-
-  const sugOn = live.reflexMode === 1 || live.reflexMode === 3 || inSug;
-  const bitOn = live.reflexMode === 2 || live.reflexMode === 3 || inBit;
-  const cliff = live.jitter >= 0.29;
-  const sugRate = cliff ? 118 : 74;
-  const bitSupp = cliff ? 0.634 : (live.jitter >= 0.19 ? 0.961 : 0.984);
-  live.mn9 = sugOn ? (bitOn ? sugRate * (1 - bitSupp) : sugRate) : (Math.random() * 1.2);
-  live.proboscis = Math.min(1, live.mn9 / 75);
-
-  // Gated KC->MBON valence learning & wash retention (identical ordering to local C++ engine)
-  const gT = live.gateMode === 'frozen' ? 0
-    : live.gateMode === 'nogate' ? 0.95
-    : live.gateMode === 'global' ? (live.wash ? 0.28 : 0.65)
-    : (live.wash ? 0.04 : (sugOn || bitOn ? 0.78 : 0.06));
-  live.gate = live.gate * 0.78 + gT * 0.22;
-  const gateNow = live.gateMode === 'frozen' ? 0 : gT;
-  if (inSug) {
-    if (c1Mean >= c2Mean) webVal1 += (0.75 - webVal1) * gateNow * s * 0.9;
-    else webVal2 += (0.75 - webVal2) * gateNow * s * 0.9;
-  }
-  if (inBit) {
-    if (c1Mean >= c2Mean) webVal1 += (-0.75 - webVal1) * gateNow * s * 1.1;
-    else webVal2 += (-0.75 - webVal2) * gateNow * s * 1.1;
-  }
-  if (live.wash) {
-    const decay = gateNow * s * 0.45;
-    webVal1 *= Math.max(0, 1 - decay);
-    webVal2 *= Math.max(0, 1 - decay);
-  }
-  live.val = (c1Mean * webVal1 + c2Mean * webVal2) / Math.max(0.15, c1Mean + c2Mean);
-
-  // Bilateral DNa02 L/R firing rates from antenna contrast + weak-odor casting (ZERO GPS!)
-  webCastPhase += s * 1.9;
-  const eff1 = 0.45 + webVal1; // innate LHPV10b1 + learned MBON valence
-  const eff2 = 0.15 + webVal2;
-  const castDrive = (1.0 - Math.min(1.0, odorPeak * 2.2)) * Math.sin(webCastPhase) * 18.0;
-  const steerHz = (eff1 * (c1L - c1R) + eff2 * (c2L - c2R)) * 520.0 + castDrive + (Math.random() - 0.5) * 14.0;
-  const baseDna = 26.0 + odorPeak * 22.0;
-  live.dnaL = Math.max(0, baseDna + steerHz * 0.5);
-  live.dnaR = Math.max(0, baseDna - steerHz * 0.5);
-
-  if (inBit) {
-    live.health = Math.max(0, live.health - (live.mn9 > 25 ? 0.16 : 0.015) * s);
-    if (!live.flying && live.behavior !== 'retreat') {
-      live.behavior = 'retreat'; webRetreatMs = 550;
-    }
-  } else if (live.energy > 0.25) live.health = Math.min(1, live.health + 0.008 * s);
-
-  if (live.flying) {
-    live.feeding = false; live.behavior = 'flight'; webFlightMs += 50;
-    const u = Math.min(1, webFlightMs / 1100);
-    live.z = 16 * Math.sin(Math.PI * u);
-    live.x += webFlightVx * s; live.y += webFlightVy * s;
-    live.speed = Math.hypot(webFlightVx, webFlightVy);
-    live.energy = Math.max(0, live.energy - 0.03 * s);
-    if (u >= 1) { live.flying = false; live.z = 0; live.behavior = 'pause'; webBoutMs = 600; }
-  } else if (live.behavior === 'retreat') {
-    live.feeding = false; webRetreatMs -= 50;
-    live.speed = -9.5;
-    live.x -= Math.cos(live.heading) * 9.5 * s; live.y -= Math.sin(live.heading) * 9.5 * s;
-    if (webRetreatMs <= 0) {
-      launchWebFlight(live.x + (live.x - bPlume[0]) * 2.5, live.y + (live.y - bPlume[1]) * 2.5);
-      live.behavior = 'flight';
-    }
-  } else if (live.behavior === 'groom_head' || live.behavior === 'groom_wings') {
-    live.feeding = false; live.speed = 0; webGroomMs -= 50;
-    if (webGroomMs <= 0) { live.behavior = 'walk'; webBoutMs = 1100 + Math.random() * 800; }
-  } else if (inSug) {
-    live.feeding = true; live.behavior = 'feed'; live.speed = 0;
-    live.sugar_vol = Math.max(0, live.sugar_vol - 0.56 * s);
-    live.energy = Math.min(1, live.energy + 0.24 * s);
-    if (live.sugar_vol <= 0.001) {
-      live.meals += 1; live.energy = Math.min(1, live.energy + 0.22); live.feeding = false; webRespawnMs = 900;
-      live.behavior = Math.random() < 0.55 ? 'groom_head' : 'groom_wings'; webGroomMs = 2300;
-    }
-  } else {
-    live.feeding = false;
-    if (live.energy < 0.45 && odorPeak < 0.22 && webFlightCooldownMs <= 0) {
-      // Non-GPS hungry exploratory search hop along heading (biased inward near wall)
-      const wallRad = Math.hypot(live.x, live.y);
-      const baseAng = wallRad > 42 ? Math.atan2(-live.y, -live.x) : live.heading;
-      const hopAng = baseAng + (Math.random() - 0.5) * 0.8;
-      launchWebFlight(live.x + Math.cos(hopAng) * 26, live.y + Math.sin(hopAng) * 26);
-      live.behavior = 'flight';
-    } else {
-      webBoutMs -= 50;
-      if (webBoutMs <= 0) {
-        if (live.behavior === 'walk') {
-          const rp = Math.random();
-          if (rp < 0.30) { live.behavior = 'groom_head'; webGroomMs = 2100; }
-          else if (rp < 0.46) { live.behavior = 'groom_wings'; webGroomMs = 1900; }
-          else { live.behavior = 'pause'; webBoutMs = 450 + Math.random() * 550; }
-        } else { live.behavior = 'walk'; webBoutMs = 900 + Math.random() * 1100; }
-      }
-      if (live.behavior === 'pause') {
-        live.speed = 0; live.energy = Math.max(0, live.energy - 0.006 * s);
-      } else {
-        live.behavior = 'walk';
-        const tr = Math.max(-1.6, Math.min(1.6, ((live.dnaL - live.dnaR) / 40.0) * 1.4));
-        live.heading += tr * s;
-        live.speed = Math.max(9.5, Math.min(18.0, 11.5 + odorPeak * 5.0));
-        live.x += Math.cos(live.heading) * live.speed * s;
-        live.y += Math.sin(live.heading) * live.speed * s;
-        live.energy = Math.max(0, live.energy - 0.015 * s);
-      }
-    }
-  }
-  const rad = Math.hypot(live.x, live.y);
-  if (rad > 60) { live.x *= 59 / rad; live.y *= 59 / rad; live.heading = Math.atan2(-live.y, -live.x); }
-
-  if (live.health <= 0.0001) { live.alive = false; live.cause = 'poison'; }
-  else if (live.energy <= 0.0001) { live.alive = false; live.cause = 'starvation'; }
-
-  const learningNow = live.gateMode !== 'frozen' && (sugOn || bitOn || (live.wash && live.gateMode !== 'local'));
-  live.dw = learningNow ? (sugOn || bitOn ? 0.48 + Math.random() * 0.2 : 0.14) : 0.0;
-  if (learningNow) live.drift = Math.min(0.45, live.drift + live.dw * 0.003);
-  live.kc = live.wash ? 194 : Math.round(110 + Math.random() * 25);
-  live.sim_ms += 50; live.rt = 1.0;
-
-  if (brainGlowArr && kcPool.length) {
-    for (let i = 0; i < 40; i++) brainGlowArr[kcPool[Math.floor(Math.random() * kcPool.length)]] = 0.85;
-    if (live.behavior === 'groom_head' || live.behavior === 'groom_wings') {
-      groomPool.forEach((id) => { brainGlowArr[id] = 1.0; });
-    } else if (live.behavior === 'retreat') {
-      mdnPool.forEach((id) => { brainGlowArr[id] = 1.0; });
-    }
-    if (learningNow && pamMbonPool.length && ppl1MbonPool.length) {
-      const cls = bitOn ? 2 : 1;
-      const pool = cls === 1 ? pamMbonPool : ppl1MbonPool;
-      for (let i = 0; i < 8; i++) {
-        spawnRewireBeam(kcPool[Math.floor(Math.random() * kcPool.length)], pool[Math.floor(Math.random() * pool.length)], cls);
-      }
-    }
-    brainGlowAttr.needsUpdate = true;
-  }
-  onTelemetryTick();
-}
 
 function onTelemetryTick() {
   // Audio cues
@@ -1122,6 +955,22 @@ function onTelemetryTick() {
   document.getElementById('rt-badge').textContent = `${live.rt.toFixed(2)}× RT`;
   document.getElementById('sim-clock').textContent = `t = ${(live.sim_ms / 1000).toFixed(2)} s`;
 
+  // Diverging Learned Odor Memory bars (live fractional weights from 62,261 KC->MBON edges!)
+  const updateMemBar = (idPrefix, val) => {
+    const v = Math.max(-1, Math.min(1, val || 0));
+    const fill = document.getElementById(`${idPrefix}-fill`);
+    const txt = document.getElementById(`${idPrefix}-val`);
+    if (fill) {
+      const w = Math.abs(v) * 50;
+      fill.style.left = v >= 0 ? '50%' : `${50 - w}%`;
+      fill.style.width = `${w}%`;
+      fill.style.background = v >= 0 ? 'linear-gradient(90deg, #10b981, #34d399)' : 'linear-gradient(90deg, #fb7185, #f43f5e)';
+    }
+    if (txt) txt.textContent = (v >= 0 ? '+' : '') + v.toFixed(2);
+  };
+  updateMemBar('mem1', live.mem1);
+  updateMemBar('mem2', live.mem2);
+
   const wb = document.getElementById('btn-wash');
   if (wb) {
     wb.classList.toggle('active', !!live.wash);
@@ -1172,25 +1021,17 @@ document.querySelectorAll('#jitter-row .seg').forEach((btn) => {
 });
 
 document.getElementById('btn-drop').addEventListener('click', () => {
-  spawnWebSugar();
-  const s = live.swapped ? live.lh2 : live.lh1;
-  sendCmd({ cmd: 'drop_sugar', x: s[0], y: s[1] });
-  setStatus('Fresh 100% Sugar droplet placed — watch the fly track, stop, and drink it!');
+  sendCmd({ cmd: 'drop_sugar' });
+  setStatus('Fresh 100% Sugar droplet placed — watch the fly sniff, stop, and drink it!');
 });
 
 document.getElementById('btn-groom').addEventListener('click', () => {
   if (!live.alive || live.flying) return;
-  live.behavior = live.behavior === 'groom_head' ? 'groom_wings' : 'groom_head';
-  webGroomMs = 3200;
   sendCmd({ cmd: 'trigger_groom' });
-  setStatus(live.behavior === 'groom_head'
-    ? 'Grooming face & antennae! Stimulating real JO-C/E → DNx01/02 mechanosensory neurons.'
-    : 'Grooming wings & abdomen with hind legs!');
+  setStatus('Grooming triggered! Stimulating real JO-C/E mechanosensory neurons.');
 });
 
 document.getElementById('btn-flight').addEventListener('click', () => {
-  const ang = Math.random() * Math.PI * 2, rad = 16 + Math.random() * 28;
-  launchWebFlight(Math.cos(ang) * rad, Math.sin(ang) * rad);
   sendCmd({ cmd: 'buzz_flight' });
   setStatus('Short Drosophila buzz-flight hop triggered!');
 });
@@ -1262,9 +1103,8 @@ document.getElementById('btn-pause').addEventListener('click', (e) => {
 
 function doRevive() {
   document.getElementById('death-overlay').classList.add('hidden');
-  Object.assign(live, { x: 0, y: 0, z: 0, heading: 0, drift: 0, sim_ms: 0, sugar_vol: 1, meals: 0, energy: 1, health: 1, alive: true, cause: '', surv_s: 0, flying: false, feeding: false, swapped: false, wash: false, reflexMode: 0 });
+  Object.assign(live, { x: 0, y: 0, z: 0, heading: 0, drift: 0, mem1: 0, mem2: 0, sim_ms: 0, sugar_vol: 1, meals: 0, energy: 1, health: 1, alive: true, cause: '', surv_s: 0, flying: false, feeding: false, swapped: false, wash: false, reflexMode: 0 });
   prevAlive = true; prevMeals = 0; trailCount = 0; trailGeo.setDrawRange(0, 0);
-  webVal1 = 0.35; webVal2 = -0.15; webFlightCooldownMs = 0; webCastPhase = 0;
   updatePlumeColors(); sendCmd({ cmd: 'revive' });
   setStatus('New fly spawned with fresh FlyWire v783 weights!');
 }
@@ -1295,7 +1135,6 @@ function applyJointDelta(name, rx, ry, rz) {
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
-  if (live.mode === 'web') stepWebFallback(dt);
 
   // Smooth position/altitude/heading interpolation
   const k = 1 - Math.exp(-8.5 * dt);

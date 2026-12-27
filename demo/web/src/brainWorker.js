@@ -1,0 +1,443 @@
+// brainWorker.js — Real FlyWire v783 Sub-Connectome Web Worker (8.8K neurons, 62,261 plastic edges)
+// Matches fly_brain_engine.cpp physics, closed MBON->Steering loop, and 1.5s phasic Bitter PPL1 burst.
+
+import { SubConnectome, EventDrivenSubBrain } from './brainEngine.js';
+
+let conn = null;
+let brain = null;
+let loopTimer = null;
+
+// Mirror of FlyState in fly_brain_engine.cpp
+const state = {
+  x: 0, y: 0, z: 0, heading: 0, speed: 0, proboscis: 0,
+  lh1X: 28, lh1Y: 0, lh2X: -28, lh2Y: 0,
+  swapped: false, washActive: false, washRemainingMs: 0,
+  reflexMode: 0, reflexTimerMs: 0,
+  sugarVol: 1.0, respawnTimerMs: 0, mealsEaten: 0, feeding: false,
+  energy: 1.0, health: 1.0, alive: true, deathCause: '', survivalSec: 0,
+  flying: false, flightMs: 0, flightDurMs: 1100, flightPeakMm: 15,
+  flightVx: 0, flightVy: 0, flightCooldownMs: 0, bitterCooldownMs: 0,
+  behavior: 'walk', boutTimerMs: 1200, groomTimerMs: 0, retreatTimerMs: 0,
+  gfBurstMs: 0, groomHz: 0, mdnHz: 0, prevWash: false,
+  // v2.2 Phasic neuromodulator consolidation bursts + exploratory casting
+  bitterBurstMs: 0, bitterOdorId: 0,
+  sugarBurstMs: 0, sugarOdorId: 0,
+  castPhase: 0,
+  simMs: 0, paused: false,
+};
+
+// Reusable POI buffers (zero per-step allocations)
+const poiIdx = new Int32Array(1024);
+const poiRate = new Float32Array(1024);
+let poiLen = 0;
+
+function pushPoiArr(arr, hz) {
+  if (hz <= 0.5) return;
+  for (let i = 0; i < arr.length && poiLen < poiIdx.length; i++) {
+    poiIdx[poiLen] = arr[i];
+    poiRate[poiLen] = hz;
+    poiLen++;
+  }
+}
+
+function launchFlight(tx, ty, durMs, peakMm) {
+  state.flying = true;
+  state.flightMs = 0;
+  state.flightDurMs = durMs;
+  state.flightPeakMm = peakMm;
+  const dx = tx - state.x, dy = ty - state.y;
+  const d = Math.max(1.0, Math.hypot(dx, dy));
+  const travel = Math.max(20.0, Math.min(44.0, d));
+  state.flightVx = (dx / d) * travel / (durMs / 1000.0);
+  state.flightVy = (dy / d) * travel / (durMs / 1000.0);
+  state.heading = Math.atan2(dy, dx);
+  state.flightCooldownMs = 4200;
+}
+
+function spawnSugar() {
+  for (let tries = 0; tries < 24; tries++) {
+    const ang = brain.rng.uniform01() * 2.0 * Math.PI;
+    const rad = 18.0 + brain.rng.uniform01() * 32.0;
+    const nx = Math.cos(ang) * rad;
+    const ny = Math.sin(ang) * rad;
+    const dFly = Math.hypot(nx - state.x, ny - state.y);
+    const px = state.swapped ? state.lh1X : state.lh2X;
+    const py = state.swapped ? state.lh1Y : state.lh2Y;
+    if (dFly >= 24.0 && Math.hypot(nx - px, ny - py) >= 26.0) {
+      if (state.swapped) { state.lh2X = nx; state.lh2Y = ny; }
+      else { state.lh1X = nx; state.lh1Y = ny; }
+      break;
+    }
+  }
+  state.sugarVol = 1.0;
+  state.respawnTimerMs = 0;
+}
+
+function resetAll() {
+  brain.resetAll();
+  Object.assign(state, {
+    x: 0, y: 0, z: 0, heading: 0, speed: 0, proboscis: 0,
+    lh1X: 28, lh1Y: 0, lh2X: -28, lh2Y: 0,
+    swapped: false, washActive: false, washRemainingMs: 0,
+    reflexMode: 0, reflexTimerMs: 0, simMs: 0,
+    sugarVol: 1.0, respawnTimerMs: 0, mealsEaten: 0, feeding: false,
+    energy: 1.0, health: 1.0, alive: true, deathCause: '', survivalSec: 0,
+    flying: false, flightMs: 0, flightCooldownMs: 0, bitterCooldownMs: 0,
+    behavior: 'walk', groomTimerMs: 0, retreatTimerMs: 0, gfBurstMs: 0,
+    boutTimerMs: 1200, prevWash: false,
+    bitterBurstMs: 0, bitterOdorId: 0, sugarBurstMs: 0, sugarOdorId: 0, castPhase: 0,
+  });
+}
+
+let lastWallMs = performance.now();
+const WIN_STEPS = 250; // 25 ms sim window per tick
+
+function stepLoop() {
+  if (!brain) return;
+  if (state.paused) {
+    lastWallMs = performance.now();
+    loopTimer = setTimeout(stepLoop, 30);
+    return;
+  }
+
+  const G = conn.groups;
+  brain.resetWindowCounters();
+
+  // Bilateral antennae (2.5 mm forward, ±1.5 mm lateral)
+  const antDx = Math.cos(state.heading) * 2.5;
+  const antDy = Math.sin(state.heading) * 2.5;
+  const latX = -Math.sin(state.heading) * 1.5;
+  const latY = Math.cos(state.heading) * 1.5;
+  const lx = state.x + antDx + latX, ly = state.y + antDy + latY;
+  const rx = state.x + antDx - latX, ry = state.y + antDy - latY;
+
+  const plume = (px, py, ox, oy) => {
+    const dx = px - ox, dy = py - oy;
+    return Math.exp(-(dx * dx + dy * dy) / (2 * 22.0 * 22.0));
+  };
+  let c1L = plume(lx, ly, state.lh1X, state.lh1Y);
+  let c1R = plume(rx, ry, state.lh1X, state.lh1Y);
+  let c2L = plume(lx, ly, state.lh2X, state.lh2Y);
+  let c2R = plume(rx, ry, state.lh2X, state.lh2Y);
+
+  // Residual odor floor during phasic post-contact consolidation burst so KC eligibility overlaps DAN!
+  if (state.bitterBurstMs > 0) {
+    if (state.bitterOdorId === 1) { c1L = Math.max(c1L, 0.42); c1R = Math.max(c1R, 0.42); }
+    else if (state.bitterOdorId === 2) { c2L = Math.max(c2L, 0.42); c2R = Math.max(c2R, 0.42); }
+  }
+  if (state.sugarBurstMs > 0) {
+    if (state.sugarOdorId === 1) { c1L = Math.max(c1L, 0.42); c1R = Math.max(c1R, 0.42); }
+    else if (state.sugarOdorId === 2) { c2L = Math.max(c2L, 0.42); c2R = Math.max(c2R, 0.42); }
+  }
+
+  const mouthX = state.x + Math.cos(state.heading) * 3.0;
+  const mouthY = state.y + Math.sin(state.heading) * 3.0;
+  const rewX = state.swapped ? state.lh2X : state.lh1X;
+  const rewY = state.swapped ? state.lh2Y : state.lh1Y;
+  const punX = state.swapped ? state.lh1X : state.lh2X;
+  const punY = state.swapped ? state.lh1Y : state.lh2Y;
+  const hasSugar = state.sugarVol > 0.001;
+  const inSugar = state.alive && hasSugar && !state.flying && Math.hypot(mouthX - rewX, mouthY - rewY) < 5.0;
+  const inBitter = state.alive && !state.flying && Math.hypot(mouthX - punX, mouthY - punY) < 5.8;
+
+  poiLen = 0;
+  if (state.alive) {
+    const baseOdor = 12.0;
+    const gainOdor = 165.0;
+    const s1Scale = (!state.swapped && !hasSugar && state.sugarBurstMs <= 0) ? 0.05 : 1.0;
+    const s2Scale = (state.swapped && !hasSugar && state.sugarBurstMs <= 0) ? 0.05 : 1.0;
+    pushPoiArr(G.lh1_l, (baseOdor + gainOdor * c1L) * s1Scale);
+    pushPoiArr(G.lh1_r, (baseOdor + gainOdor * c1R) * s1Scale);
+    pushPoiArr(G.lh2_l, (baseOdor + gainOdor * c2L) * s2Scale);
+    pushPoiArr(G.lh2_r, (baseOdor + gainOdor * c2R) * s2Scale);
+
+    if (state.washActive) {
+      pushPoiArr(G.blended_dist, 130.0);
+      pushPoiArr(G.ppl1_dan, 35.0);
+    }
+
+    const giveSugar = (state.reflexMode === 1 || state.reflexMode === 3) || inSugar || state.sugarBurstMs > 0;
+    const giveBitter = (state.reflexMode === 2 || state.reflexMode === 3) || inBitter || state.bitterBurstMs > 0;
+    if (giveSugar) {
+      if (state.reflexMode === 1 || state.reflexMode === 3 || inSugar) pushPoiArr(G.sugar_grn, 200.0);
+      pushPoiArr(G.pam_dan, inSugar ? 120.0 : 115.0);
+    }
+    if (giveBitter) {
+      if (state.reflexMode === 2 || state.reflexMode === 3 || inBitter) pushPoiArr(G.bitter_grn, 200.0);
+      pushPoiArr(G.ppl1_dan, inBitter ? 125.0 : 120.0);
+    }
+    if (state.behavior === 'groom_head' || state.behavior === 'groom_wings') pushPoiArr(G.jo_ce, 180.0);
+    else if (state.behavior === 'retreat') pushPoiArr(G.mdn, 180.0);
+    else if (state.gfBurstMs > 0) pushPoiArr(G.gf, 220.0);
+    else if (state.behavior === 'walk') pushPoiArr(G.p9, 110.0);
+  }
+
+  for (let s = 0; s < WIN_STEPS; s++) {
+    brain.step(poiIdx, poiRate, poiLen, state.alive, (s % 5) === 0);
+  }
+
+  const nowWall = performance.now();
+  const dtWallS = Math.max(1e-4, (nowWall - lastWallMs) / 1000.0);
+  const wallMs = Math.min(dtWallS * 1000.0, 250.0);
+  lastWallMs = nowWall;
+
+  const winMs = WIN_STEPS * brain.dt;
+  const winS = winMs / 1000.0;
+  const mn9 = brain.cntMn9 / winS;
+  const dl = brain.cntDna02L / winS;
+  const dr = brain.cntDna02R / winS;
+  const spHz = brain.cntSpeedDn / (winS * Math.max(1, G.speed_dn.length));
+  const pamHz = brain.cntPamDan / (winS * Math.max(1, G.pam_dan.length));
+  const ppl1Hz = brain.cntPpl1Dan / (winS * Math.max(1, G.ppl1_dan.length));
+  const mpHz = brain.cntMbonPam / (winS * Math.max(1, G.mbon_pam.length));
+  const mlHz = brain.cntMbonPpl1 / (winS * Math.max(1, G.mbon_ppl1.length));
+  let kcAct = 0;
+  for (let i = 0; i < G.kc.length; i++) kcAct += brain.kcFiredWin[G.kc[i]];
+  const drift = brain.computeRelDrift();
+  const meanG = brain.cntGateSamples > 0 ? brain.sumGateMbon / brain.cntGateSamples : 0;
+  const dwVal = brain.dwAccum;
+  const grHz = brain.cntGroomDn / (winS * Math.max(1, G.groom_dn.length));
+  const mdHz = brain.cntMdn / (winS * Math.max(1, G.mdn.length));
+  const mem = brain.computeOdorMemory();
+
+  // Closed-loop steering: innate LHPV10b1->DNa02 + LEARNED MBON opponent steering + weak-odor casting
+  const biasHz = 17.25 * Math.max(c1L, c1R) + 7.88 * Math.max(c2L, c2R);
+  const steerInnate = ((dl - dr) - biasHz) / 40.0 * 1.0;
+  const steerMbon = (mem.mem1 * (c1L - c1R) + mem.mem2 * (c2L - c2R)) * 28.0;
+  const odorPeak = Math.max(c1L, c1R, c2L, c2R);
+  state.castPhase += winS * 1.9;
+  const castTurn = odorPeak < 0.25 ? Math.sin(state.castPhase) * 0.45 * (1.0 - odorPeak / 0.25) : 0;
+  const turnRate = Math.max(-1.6, Math.min(1.6, steerInnate + steerMbon + castTurn));
+
+  // Timers (wall-clock for intuitive UX)
+  if (state.washActive) {
+    state.washRemainingMs -= wallMs;
+    if (state.washRemainingMs <= 0) { state.washActive = false; state.washRemainingMs = 0; }
+  }
+  if (state.prevWash && !state.washActive && state.alive && !state.flying) {
+    state.behavior = 'groom_head'; state.groomTimerMs = 2400;
+  }
+  state.prevWash = state.washActive;
+  if (state.gfBurstMs > 0) state.gfBurstMs = Math.max(0, state.gfBurstMs - wallMs);
+  if (state.bitterBurstMs > 0) state.bitterBurstMs = Math.max(0, state.bitterBurstMs - wallMs);
+  if (state.sugarBurstMs > 0) state.sugarBurstMs = Math.max(0, state.sugarBurstMs - wallMs);
+  if (state.reflexMode !== 0 && state.reflexTimerMs > 0) {
+    state.reflexTimerMs -= wallMs;
+    if (state.reflexTimerMs <= 0) { state.reflexMode = 0; state.reflexTimerMs = 0; }
+  }
+  state.flightCooldownMs = Math.max(0, state.flightCooldownMs - winMs);
+  state.bitterCooldownMs = Math.max(0, state.bitterCooldownMs - winMs);
+
+  // Ecology update
+  if (state.alive) {
+    state.survivalSec += winS;
+    if (state.sugarVol <= 0.001) {
+      state.respawnTimerMs -= winMs;
+      if (state.respawnTimerMs <= 0) spawnSugar();
+    }
+    if (inBitter) {
+      state.health = Math.max(0, state.health - (mn9 > 25 ? 0.16 : 0.015) * winS);
+      state.bitterBurstMs = 1500;
+      state.bitterOdorId = state.swapped ? 1 : 2;
+      if (state.bitterCooldownMs <= 0 && !state.flying && state.behavior !== 'retreat') {
+        state.behavior = 'retreat'; state.retreatTimerMs = 550; state.bitterCooldownMs = 2600;
+      }
+    } else if (state.energy > 0.25) {
+      state.health = Math.min(1.0, state.health + 0.008 * winS);
+    }
+
+    if (state.flying) {
+      state.feeding = false; state.behavior = 'flight'; state.flightMs += winMs;
+      const u = Math.max(0, Math.min(1, state.flightMs / Math.max(100, state.flightDurMs)));
+      state.z = state.flightPeakMm * Math.sin(Math.PI * u);
+      state.x += state.flightVx * winS; state.y += state.flightVy * winS;
+      state.speed = Math.hypot(state.flightVx, state.flightVy);
+      state.energy = Math.max(0, state.energy - 0.032 * winS);
+      if (u >= 1) { state.flying = false; state.z = 0; state.flightMs = 0; state.behavior = 'pause'; state.boutTimerMs = 650; }
+    } else if (state.behavior === 'retreat') {
+      state.feeding = false; state.retreatTimerMs -= wallMs; state.speed = -9.5;
+      state.x -= Math.cos(state.heading) * 9.5 * winS; state.y -= Math.sin(state.heading) * 9.5 * winS;
+      if (state.retreatTimerMs <= 0) {
+        const ax = state.x - punX, ay = state.y - punY, ad = Math.max(1, Math.hypot(ax, ay));
+        state.gfBurstMs = 260;
+        launchFlight(state.x + (ax / ad) * 34, state.y + (ay / ad) * 34, 1050, 16.0);
+        state.behavior = 'flight';
+      }
+    } else if (state.behavior === 'groom_head' || state.behavior === 'groom_wings') {
+      state.feeding = false; state.speed = 0; state.groomTimerMs -= wallMs;
+      if (state.groomTimerMs <= 0) { state.behavior = 'walk'; state.boutTimerMs = 1100 + brain.rng.uniform01() * 800; }
+    } else if (inSugar) {
+      state.feeding = true; state.behavior = 'feed'; state.speed = 0;
+      state.sugarVol = Math.max(0, state.sugarVol - 0.56 * winS);
+      state.energy = Math.min(1.0, state.energy + 0.24 * winS);
+      state.sugarOdorId = state.swapped ? 2 : 1;
+      if (state.sugarVol <= 0.001) {
+        state.mealsEaten++; state.energy = Math.min(1.0, state.energy + 0.22);
+        state.feeding = false; state.respawnTimerMs = 900; state.sugarBurstMs = 900;
+        state.behavior = brain.rng.uniform01() < 0.55 ? 'groom_head' : 'groom_wings';
+        state.groomTimerMs = 2300;
+      }
+    } else {
+      state.feeding = false;
+      if (state.energy < 0.45 && odorPeak < 0.22 && state.flightCooldownMs <= 0) {
+        const wr = Math.hypot(state.x, state.y);
+        const baseAng = wr > 42 ? Math.atan2(-state.y, -state.x) : state.heading;
+        const hopAng = baseAng + brain.rng.uniformSym() * 0.45;
+        state.gfBurstMs = 260;
+        launchFlight(state.x + Math.cos(hopAng) * 26, state.y + Math.sin(hopAng) * 26, 1200, 14.5);
+        state.behavior = 'flight';
+      } else {
+        state.boutTimerMs -= wallMs;
+        if (state.boutTimerMs <= 0) {
+          if (state.behavior === 'walk') {
+            const rp = brain.rng.uniform01();
+            if (rp < 0.28) { state.behavior = 'groom_head'; state.groomTimerMs = 2000; }
+            else if (rp < 0.44) { state.behavior = 'groom_wings'; state.groomTimerMs = 1900; }
+            else { state.behavior = 'pause'; state.boutTimerMs = 450 + brain.rng.uniform01() * 550; }
+          } else {
+            state.behavior = 'walk'; state.boutTimerMs = 900 + brain.rng.uniform01() * 1100;
+          }
+        }
+        if (state.behavior === 'pause') {
+          state.speed = 0; state.energy = Math.max(0, state.energy - 0.006 * winS);
+        } else {
+          state.behavior = 'walk';
+          const fwdSpeed = Math.max(9.5, Math.min(20.0, 11.0 + spHz * 0.28));
+          state.heading += turnRate * winS;
+          state.speed = fwdSpeed;
+          state.x += Math.cos(state.heading) * fwdSpeed * winS;
+          state.y += Math.sin(state.heading) * fwdSpeed * winS;
+          state.energy = Math.max(0, state.energy - 0.015 * winS);
+        }
+      }
+    }
+
+    const rad = Math.hypot(state.x, state.y);
+    if (rad > 60) {
+      const nx = state.x / rad, ny = state.y / rad;
+      state.x = nx * 59; state.y = ny * 59;
+      state.heading = Math.atan2(-ny, -nx) + brain.rng.uniformSym() * 0.45;
+      if (state.flying) { state.flightVx *= -0.5; state.flightVy *= -0.5; }
+    }
+    if (state.health <= 0.0001) { state.alive = false; state.deathCause = 'poison'; state.behavior = 'dead'; state.flying = false; state.feeding = false; state.z = 0; state.speed = 0; }
+    else if (state.energy <= 0.0001) { state.alive = false; state.deathCause = 'starvation'; state.behavior = 'dead'; state.flying = false; state.feeding = false; state.z = 0; state.speed = 0; }
+  } else {
+    state.behavior = 'dead'; state.speed = 0; state.z = 0;
+  }
+
+  state.simMs += winMs;
+  state.proboscis = state.alive ? Math.max(0, Math.min(1, mn9 / 70.0)) : 0;
+
+  // Map sub-connectome indices back to exact full FlyWire v783 3D indices!
+  const s2f = conn.subToFull;
+  const spikes = new Array(brain.spikeAccum.length);
+  for (let i = 0; i < brain.spikeAccum.length; i++) spikes[i] = s2f[brain.spikeAccum[i]];
+  const rewired = new Array(brain.rewiredAccum.length);
+  for (let i = 0; i < brain.rewiredAccum.length; i++) {
+    const rw = brain.rewiredAccum[i];
+    rewired[i] = [s2f[rw[0]], s2f[rw[1]], rw[2]];
+  }
+
+  self.postMessage({
+    type: 'tick',
+    x: state.x, y: state.y, z: state.z, heading: state.heading, speed: state.speed,
+    proboscis: state.proboscis,
+    lh1: [state.lh1X, state.lh1Y], lh2: [state.lh2X, state.lh2Y],
+    swapped: state.swapped, wash: state.washActive, wash_ms: state.washRemainingMs,
+    reflex: state.reflexMode,
+    sugar_vol: state.sugarVol, meals: state.mealsEaten,
+    feeding: state.feeding, flying: state.flying,
+    behavior: state.behavior, groom_hz: grHz, mdn_hz: mdHz,
+    energy: state.energy, health: state.health,
+    alive: state.alive, cause: state.deathCause, surv_s: state.survivalSec,
+    dw: dwVal, mem1: mem.mem1, mem2: mem.mem2,
+    mn9, dnaL: dl, dnaR: dr, pam: pamHz, ppl1: ppl1Hz, mbonP: mpHz, mbonL: mlHz,
+    val: (mlHz - mpHz) / (mlHz + mpHz + 1.0), gate: meanG, drift, kc: kcAct,
+    sim_ms: state.simMs, rt: winS / dtWallS, jitter: brain.jitterFrac,
+    rewired, spikes,
+  });
+
+  loopTimer = setTimeout(stepLoop, 0);
+}
+
+self.onmessage = async (ev) => {
+  const m = ev.data || {};
+  if (m.cmd === 'init') {
+    try {
+      const resp = await fetch(m.url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${m.url}`);
+      const buf = await resp.arrayBuffer();
+      conn = SubConnectome.fromArrayBuffer(buf);
+      brain = new EventDrivenSubBrain(conn);
+      lastWallMs = performance.now();
+      self.postMessage({
+        type: 'ready',
+        nNeurons: conn.nNeurons,
+        nStatic: conn.nStaticEdges,
+        nPlastic: conn.nPlasticEdges,
+      });
+      if (loopTimer) clearTimeout(loopTimer);
+      stepLoop();
+    } catch (err) {
+      self.postMessage({ type: 'error', message: String(err) });
+    }
+    return;
+  }
+
+  if (!brain) return;
+  switch (m.cmd) {
+    case 'set_gate':
+      if (['local', 'global', 'nogate', 'frozen'].includes(m.mode)) brain.gateMode = m.mode;
+      break;
+    case 'set_jitter':
+      brain.jitterFrac = Math.max(0, Math.min(0.5, Number(m.value) || 0));
+      break;
+    case 'swap_rules':
+      state.swapped = !state.swapped;
+      break;
+    case 'trigger_wash':
+      if (state.washActive) { state.washActive = false; state.washRemainingMs = 0; }
+      else { state.washActive = true; state.washRemainingMs = 5000; }
+      break;
+    case 'set_reflex': {
+      const nm = Number(m.mode) | 0;
+      if (state.reflexMode === nm && nm !== 0) { state.reflexMode = 0; state.reflexTimerMs = 0; }
+      else { state.reflexMode = nm; state.reflexTimerMs = nm === 0 ? 0 : 2000; }
+      break;
+    }
+    case 'drop_sugar': {
+      let px = Number.isFinite(m.x) ? m.x : state.x + Math.cos(state.heading) * 28;
+      let py = Number.isFinite(m.y) ? m.y : state.y + Math.sin(state.heading) * 28;
+      const r = Math.hypot(px, py);
+      if (r > 52) { px *= 52 / r; py *= 52 / r; }
+      if (state.swapped) { state.lh2X = px; state.lh2Y = py; }
+      else { state.lh1X = px; state.lh1Y = py; }
+      state.sugarVol = 1.0; state.respawnTimerMs = 0;
+      break;
+    }
+    case 'trigger_groom':
+      if (state.alive && !state.flying) {
+        state.behavior = state.behavior === 'groom_head' ? 'groom_wings' : 'groom_head';
+        state.groomTimerMs = 3200;
+      }
+      break;
+    case 'buzz_flight':
+      if (state.alive && !state.flying) {
+        const ang = brain.rng.uniform01() * 2 * Math.PI;
+        const rad = 12 + brain.rng.uniform01() * 32;
+        launchFlight(Math.cos(ang) * rad, Math.sin(ang) * rad, 1150, 16.5);
+      }
+      break;
+    case 'move_plume':
+      if (Number(m.which) === 1) { state.lh1X = Number(m.x); state.lh1Y = Number(m.y); }
+      else { state.lh2X = Number(m.x); state.lh2Y = Number(m.y); }
+      break;
+    case 'toggle_pause':
+      state.paused = !state.paused;
+      break;
+    case 'reset':
+    case 'revive':
+      resetAll();
+      break;
+  }
+};

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Window Into the Mind v2.1 — Live 138,639-Neuron Drosophila Connectome</title>
+  <title>Window Into the Mind v2.2 — Live FlyWire v783 Drosophila Connectome</title>
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
@@ -14,7 +14,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1>WINDOW INTO THE MIND <span class="ver-tag">v2.1</span></h1>
+        <h1>WINDOW INTO THE MIND <span class="ver-tag">v2.2</span></h1>
         <p class="subtitle">FlyWire v783 • 138,639 Neurons • 15.05M Synapses • Zero Backpropagation</p>
       </div>
     </div>
@@ -39,7 +39,7 @@
       <span id="rt-badge" class="badge badge-rt">0.00× RT</span>
       <button id="btn-sound" class="btn-icon" title="Toggle synthesized audio">🔇</button>
       <a id="download-btn" class="btn-download" href="https://github.com/zatamite/pulsed-gated-host/releases/latest" target="_blank" rel="noopener">
-        ⬇ Native App
+        ⬇ Full 138K Native App
       </a>
     </div>
   </header>
@@ -57,6 +57,23 @@
     <div id="learning-banner" class="learning-banner state-idle">
       <span class="lb-dot"></span>
       <span id="learning-text">GATE LOCKED — waiting for surprise burst</span>
+    </div>
+
+    <div class="mem-card">
+      <div class="mem-head">
+        <span>LEARNED ODOR MEMORY <small>(62,261 KC→MBON)</small></span>
+        <span class="mem-scale">AVOID ← 0 → APPROACH</span>
+      </div>
+      <div class="mem-row">
+        <span id="mem1-lbl" class="mem-lbl mem-emerald">Odor 1</span>
+        <div class="mem-track"><div class="mem-zero"></div><div id="mem1-fill" class="mem-fill"></div></div>
+        <strong id="mem1-val" class="mem-val">+0.00</strong>
+      </div>
+      <div class="mem-row">
+        <span id="mem2-lbl" class="mem-lbl mem-coral">Odor 2</span>
+        <div class="mem-track"><div class="mem-zero"></div><div id="mem2-fill" class="mem-fill"></div></div>
+        <strong id="mem2-val" class="mem-val">+0.00</strong>
+      </div>
     </div>
 
     <div class="brain-stage">

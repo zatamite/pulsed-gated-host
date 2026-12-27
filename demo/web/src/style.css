@@ -168,6 +168,69 @@ html, body {
 .beam-gold { color: #fbbf24; }
 .beam-coral { color: #fb7185; }
 
+/* Learned Odor Memory diverging meter (62,261 real KC->MBON weights) */
+.mem-card {
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mem-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 8.6px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #cbd5e1;
+}
+.mem-head small { font-weight: 500; color: var(--muted); }
+.mem-scale { font-size: 7.8px; font-weight: 700; color: var(--muted); }
+.mem-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 40px;
+  align-items: center;
+  gap: 6px;
+}
+.mem-lbl { font-size: 9px; font-weight: 800; }
+.mem-emerald { color: #34d399; }
+.mem-coral { color: #fb7185; }
+.mem-track {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.92);
+  overflow: hidden;
+}
+.mem-zero {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(226, 232, 240, 0.45);
+  z-index: 2;
+}
+.mem-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 0%;
+  border-radius: 999px;
+  background: #34d399;
+  transition: left 0.12s linear, width 0.12s linear, background 0.18s ease;
+}
+.mem-val {
+  font-family: Consolas, monospace;
+  font-size: 9.2px;
+  text-align: right;
+  color: #f8fafc;
+}
+
 .telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .metric-card {
   background: rgba(7, 11, 20, 0.72); border: 1px solid rgba(148, 163, 184, 0.14);
