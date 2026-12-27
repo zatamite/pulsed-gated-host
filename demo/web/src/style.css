@@ -249,8 +249,26 @@ html, body {
 /* Bottom Status Strip */
 .status-strip {
   position: fixed; left: 14px; right: 14px; bottom: 10px; height: 30px; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px;
   background: var(--panel); backdrop-filter: blur(12px);
   border: 1px solid var(--border); border-radius: 8px; font-size: 10.8px; color: #e2e8f0;
 }
-.sim-clock { font-family: Consolas, monospace; font-size: 10.2px; color: #38bdf8; }
+#status-text {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.status-right {
+  display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+}
+.study-links {
+  display: flex; align-items: center; gap: 6px;
+}
+.study-link {
+  font-size: 9.8px; font-weight: 700; color: #cbd5e1; text-decoration: none;
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.28);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.study-link:hover {
+  color: #7dd3fc; border-color: rgba(56, 189, 248, 0.65); background: rgba(14, 116, 144, 0.20);
+}
+.sim-clock { font-family: Consolas, monospace; font-size: 10.2px; color: #38bdf8; white-space: nowrap; }
