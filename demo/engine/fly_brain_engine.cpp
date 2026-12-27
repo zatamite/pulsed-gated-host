@@ -207,9 +207,16 @@ struct PoiInput {
     float rate_hz;
 };
 
+struct RewireEvt {
+    int32_t pre;
+    int32_t post;
+    uint8_t cls; // 1 = PAM (gold), 2 = PPL1 (coral)
+};
+
 struct FlyState {
     float x = 0.0f;       // mm in arena [-70, 70]
     float y = 0.0f;       // mm in arena [-70, 70]
+    float z = 0.0f;       // altitude mm (buzz-flight hops)
     float heading = 0.0f; // radians
     float speed = 0.0f;   // mm/s
     float proboscis = 0.0f; // 0..1 driven by MN9_L
@@ -219,6 +226,25 @@ struct FlyState {
     bool wash_active = false;
     float wash_remaining_ms = 0.0f;
     int reflex_mode = 0; // 0=off, 1=sugar, 2=bitter, 3=both
+    float reflex_timer_ms = 0.0f;
+    // v2.0 Foraging, Survival & Flight Ecology
+    float sugar_vol = 1.0f;       // 1.0 -> 0.0 consumable droplet
+    float respawn_timer_ms = 0.0f;
+    int meals_eaten = 0;
+    bool feeding = false;
+    float energy = 1.0f;          // 1.0 -> 0.0 hunger/energy bar
+    float health = 1.0f;          // 1.0 -> 0.0 poison health bar
+    bool alive = true;
+    std::string death_cause;
+    float survival_sec = 0.0f;
+    bool flying = false;
+    float flight_ms = 0.0f;
+    float flight_dur_ms = 1100.0f;
+    float flight_peak_mm = 15.0f;
+    float flight_vx = 0.0f, flight_vy = 0.0f;
+    float flight_cooldown_ms = 0.0f;
+    float bitter_cooldown_ms = 0.0f;
+
     float mn9_rate_hz = 0.0f;
     float dna02_l_hz = 0.0f;
     float dna02_r_hz = 0.0f;
@@ -229,6 +255,7 @@ struct FlyState {
     float valence = 0.0f;
     float mean_gate = 0.0f;
     float rel_drift = 0.0f;
+    float dw_activity = 0.0f;
     float sim_ms = 0.0f;
     float realtime_ratio = 0.0f;
     int active_kc_count = 0;
@@ -306,6 +333,8 @@ public:
     int cnt_gate_samples = 0;
     std::vector<uint8_t> kc_fired_win;
     std::vector<int32_t> spike_accum;
+    std::vector<RewireEvt> rewired_accum;
+    float dw_accum = 0.0f;
     Rng rng{42};
 
     explicit EventDrivenBrain(const Connectome& conn) : c(conn) {
@@ -418,6 +447,8 @@ public:
         cnt_gate_samples = 0;
         for (int32_t k : c.kc_idx) kc_fired_win[k] = 0;
         spike_accum.clear();
+        rewired_accum.clear();
+        dw_accum = 0.0f;
     }
 
     float compute_rel_drift() const {
@@ -651,10 +682,19 @@ public:
                 for (uint32_t e : mbon_in_edges[m]) {
                     float ek = e_kc[c.pl_pre[e]];
                     if (ek < 1e-4f) continue;
-                    float wa = std::fabs(w_plastic[e]);
+                    float old_w = w_plastic[e];
+                    float wa = std::fabs(old_w);
                     float wr = std::clamp(wa / w_max[e], 0.0f, 1.0f);
                     float dmag = (-ltd_d * wr + beta_rec * rec_d * (1.0f - wr)) * ek;
-                    w_plastic[e] = std::max(0.0f, wa + step_scl * dmag) * w_sign[e];
+                    float new_w = std::max(0.0f, wa + step_scl * dmag) * w_sign[e];
+                    float adw = std::fabs(new_w - old_w);
+                    if (adw > 1e-5f) {
+                        dw_accum += adw;
+                        if (collect_visual && rewired_accum.size() < 120 && adw > 4e-5f) {
+                            rewired_accum.push_back({c.pl_pre[e], m, uint8_t(is_p ? 1 : 2)});
+                        }
+                    }
+                    w_plastic[e] = new_w;
                 }
             }
             if (!mbon_all_idx.empty()) {
@@ -869,44 +909,58 @@ int main(int argc, char** argv) {
             float c2_r = plume(rx, ry, snap.lh2_x, snap.lh2_y);
             float dist1 = std::hypot(snap.x - snap.lh1_x, snap.y - snap.lh1_y);
             float dist2 = std::hypot(snap.x - snap.lh2_x, snap.y - snap.lh2_y);
+            float& rew_x = snap.swapped ? snap.lh2_x : snap.lh1_x;
+            float& rew_y = snap.swapped ? snap.lh2_y : snap.lh1_y;
+            float dist_rew = std::hypot(snap.x - rew_x, snap.y - rew_y);
+            float dist_pun = snap.swapped ? dist1 : dist2;
 
             poi.clear();
             auto push_arr = [&](const std::vector<int32_t>& ids, float hz) {
                 if (hz > 0.5f) for (int32_t id : ids) poi.push_back({id, hz});
             };
-            float base_odor = 12.0f;
-            float gain_odor = 165.0f;
-            push_arr(conn.lh1_l_idx, base_odor + gain_odor * c1_l);
-            push_arr(conn.lh1_r_idx, base_odor + gain_odor * c1_r);
-            push_arr(conn.lh2_l_idx, base_odor + gain_odor * c2_l);
-            push_arr(conn.lh2_r_idx, base_odor + gain_odor * c2_r);
+            bool has_sugar_drop = snap.sugar_vol > 0.001f;
+            bool in_sugar_core = snap.alive && has_sugar_drop && !snap.flying && (dist_rew < 10.5f);
+            bool in_bitter_core = snap.alive && !snap.flying && (dist_pun < 11.5f);
 
-            if (snap.wash_active) {
-                push_arr(conn.blended_dist_idx, 130.0f);
-                push_arr(conn.ppl1_dan_idx, 35.0f); // tonic wash noise mimicking Block 2
-            }
+            if (snap.alive) {
+                float base_odor = 12.0f;
+                float gain_odor = 165.0f;
+                float s1_scale = (!snap.swapped && !has_sugar_drop) ? 0.05f : 1.0f;
+                float s2_scale = (snap.swapped && !has_sugar_drop) ? 0.05f : 1.0f;
+                push_arr(conn.lh1_l_idx, (base_odor + gain_odor * c1_l) * s1_scale);
+                push_arr(conn.lh1_r_idx, (base_odor + gain_odor * c1_r) * s1_scale);
+                push_arr(conn.lh2_l_idx, (base_odor + gain_odor * c2_l) * s2_scale);
+                push_arr(conn.lh2_r_idx, (base_odor + gain_odor * c2_r) * s2_scale);
 
-            // Reward / punishment delivery from plume cores or manual reflex button
-            bool give_sugar = (snap.reflex_mode == 1 || snap.reflex_mode == 3) || (!snap.swapped && dist1 < 14.0f) || (snap.swapped && dist2 < 14.0f);
-            bool give_bitter = (snap.reflex_mode == 2 || snap.reflex_mode == 3) || (!snap.swapped && dist2 < 14.0f) || (snap.swapped && dist1 < 14.0f);
-            if (give_sugar) {
-                push_arr(conn.sugar_grn_idx, 200.0f);
-                push_arr(conn.pam_dan_idx, 110.0f);
+                if (snap.wash_active) {
+                    push_arr(conn.blended_dist_idx, 130.0f);
+                    push_arr(conn.ppl1_dan_idx, 35.0f); // tonic wash noise mimicking Block 2
+                }
+
+                // Reward / punishment delivery from consumable droplet or timed 2s lab reflex probe
+                bool give_sugar = (snap.reflex_mode == 1 || snap.reflex_mode == 3) || in_sugar_core;
+                bool give_bitter = (snap.reflex_mode == 2 || snap.reflex_mode == 3) || in_bitter_core;
+                if (give_sugar) {
+                    push_arr(conn.sugar_grn_idx, 200.0f);
+                    push_arr(conn.pam_dan_idx, 115.0f);
+                }
+                if (give_bitter) {
+                    push_arr(conn.bitter_grn_idx, 200.0f);
+                    push_arr(conn.ppl1_dan_idx, 115.0f);
+                }
             }
-            if (give_bitter) {
-                push_arr(conn.bitter_grn_idx, 200.0f);
-                push_arr(conn.ppl1_dan_idx, 110.0f);
-            }
+            // When !alive: zero sensory drives so all 138,639 neurons decay to true 0.0 Hz flatline!
 
             for (int s = 0; s < win_steps; ++s) {
-                brain.step(poi, true, (s % 5) == 0);
+                brain.step(poi, snap.alive, (s % 5) == 0);
             }
 
             auto now_wall = std::chrono::steady_clock::now();
             float dt_wall = static_cast<float>(std::chrono::duration<double>(now_wall - last_wall).count());
             last_wall = now_wall;
 
-            float win_s = (win_steps * brain.dt) / 1000.0f; // 0.05 s
+            float win_ms = win_steps * brain.dt;
+            float win_s = win_ms / 1000.0f;
             float mn9 = brain.cnt_mn9 / win_s;
             float dl = brain.cnt_dna02_l / win_s;
             float dr = brain.cnt_dna02_r / win_s;
@@ -919,39 +973,169 @@ int main(int argc, char** argv) {
             for (int32_t k : conn.kc_idx) kc_act += brain.kc_fired_win[k];
             float drift = brain.compute_rel_drift();
             float mean_g = (brain.cnt_gate_samples > 0) ? (brain.sum_gate_mbon / brain.cnt_gate_samples) : 0.0f;
+            float dw_val = brain.dw_accum;
 
-            // Update 2D arena fly kinematics using real DNa02 (L-R) with measured v783 left-bias calibration
+            // Update 2D/3D arena ecology & kinematics
             float bias_hz = 17.25f * std::max(c1_l, c1_r) + 7.88f * std::max(c2_l, c2_r);
             float turn_rate = std::clamp(((dl - dr) - bias_hz) / 40.0f * 1.4f, -1.6f, 1.6f);
-            float rewarded_dist = snap.swapped ? dist2 : dist1;
-            bool feeding_slow = (mn9 > 40.0f) || (rewarded_dist < 9.0f);
-            float fwd_speed = feeding_slow ? 2.5f : std::clamp(7.5f + sp_hz * 0.25f, 5.5f, 18.0f);
-            if (feeding_slow) turn_rate = std::clamp(turn_rate * 0.35f, -0.55f, 0.55f);
             float sim_dt_s = win_s;
+
+            auto launch_flight = [&](FlyState& st, float tx, float ty, float dur_ms, float peak_mm) {
+                st.flying = true;
+                st.flight_ms = 0.0f;
+                st.flight_dur_ms = dur_ms;
+                st.flight_peak_mm = peak_mm;
+                float dx = tx - st.x, dy = ty - st.y;
+                float d = std::max(1.0f, std::hypot(dx, dy));
+                float travel = std::clamp(d, 20.0f, 44.0f);
+                st.flight_vx = (dx / d) * travel / (dur_ms / 1000.0f);
+                st.flight_vy = (dy / d) * travel / (dur_ms / 1000.0f);
+                st.heading = std::atan2(dy, dx);
+                st.flight_cooldown_ms = 4200.0f;
+            };
+
+            auto spawn_sugar = [&](FlyState& st) {
+                for (int tries = 0; tries < 24; ++tries) {
+                    float ang = brain.rng.uniform01() * 2.0f * kPi;
+                    float rad = 18.0f + brain.rng.uniform01() * 32.0f;
+                    float nx = std::cos(ang) * rad;
+                    float ny = std::sin(ang) * rad;
+                    float d_fly = std::hypot(nx - st.x, ny - st.y);
+                    float px = st.swapped ? st.lh1_x : st.lh2_x;
+                    float py = st.swapped ? st.lh1_y : st.lh2_y;
+                    if (d_fly >= 24.0f && std::hypot(nx - px, ny - py) >= 26.0f) {
+                        if (st.swapped) { st.lh2_x = nx; st.lh2_y = ny; }
+                        else            { st.lh1_x = nx; st.lh1_y = ny; }
+                        break;
+                    }
+                }
+                st.sugar_vol = 1.0f;
+                st.respawn_timer_ms = 0.0f;
+            };
 
             std::string json_msg;
             {
                 std::lock_guard<std::mutex> lk(state_mtx);
                 if (state.wash_active) {
-                    state.wash_remaining_ms -= win_steps * brain.dt;
+                    state.wash_remaining_ms -= win_ms;
                     if (state.wash_remaining_ms <= 0.0f) {
                         state.wash_active = false;
                         state.wash_remaining_ms = 0.0f;
                     }
                 }
-                state.heading += turn_rate * sim_dt_s;
-                state.speed = fwd_speed;
-                state.x += std::cos(state.heading) * fwd_speed * sim_dt_s;
-                state.y += std::sin(state.heading) * fwd_speed * sim_dt_s;
-                // Gentle circular Petri dish wall reflection (R = 62 mm)
-                float rad = std::hypot(state.x, state.y);
-                if (rad > 62.0f) {
-                    float nx = state.x / rad, ny = state.y / rad;
-                    state.x = nx * 61.5f;
-                    state.y = ny * 61.5f;
-                    state.heading = std::atan2(-ny, -nx) + brain.rng.uniform_sym() * 0.4f;
+                if (state.reflex_mode != 0 && state.reflex_timer_ms > 0.0f) {
+                    state.reflex_timer_ms -= win_ms;
+                    if (state.reflex_timer_ms <= 0.0f) {
+                        state.reflex_mode = 0;
+                        state.reflex_timer_ms = 0.0f;
+                    }
                 }
-                state.proboscis = std::clamp(mn9 / 70.0f, 0.0f, 1.0f);
+                state.flight_cooldown_ms = std::max(0.0f, state.flight_cooldown_ms - win_ms);
+                state.bitter_cooldown_ms = std::max(0.0f, state.bitter_cooldown_ms - win_ms);
+
+                if (state.alive) {
+                    state.survival_sec += sim_dt_s;
+                    // Droplet respawn countdown after being eaten
+                    if (state.sugar_vol <= 0.001f) {
+                        state.respawn_timer_ms -= win_ms;
+                        if (state.respawn_timer_ms <= 0.0f) spawn_sugar(state);
+                    }
+
+                    // Poison damage when touching Bitter AND MN9_L fails to suppress (e.g. ±30% jitter cliff!)
+                    if (in_bitter_core) {
+                        if (mn9 > 25.0f) {
+                            state.health = std::max(0.0f, state.health - 0.16f * sim_dt_s);
+                        } else {
+                            // Tiny contact irritation only if repeatedly standing on poison
+                            state.health = std::max(0.0f, state.health - 0.015f * sim_dt_s);
+                        }
+                        if (state.bitter_cooldown_ms <= 0.0f && !state.flying) {
+                            // Startle escape flight away from Bitter patch!
+                            float bx = state.swapped ? state.lh1_x : state.lh2_x;
+                            float by = state.swapped ? state.lh1_y : state.lh2_y;
+                            float ax = state.x - bx, ay = state.y - by;
+                            float ad = std::max(1.0f, std::hypot(ax, ay));
+                            launch_flight(state, state.x + (ax / ad) * 34.0f, state.y + (ay / ad) * 34.0f, 1050.0f, 16.0f);
+                            state.bitter_cooldown_ms = 2400.0f;
+                        }
+                    } else if (state.energy > 0.25f) {
+                        // Gentle natural recovery away from poison
+                        state.health = std::min(1.0f, state.health + 0.008f * sim_dt_s);
+                    }
+
+                    if (state.flying) {
+                        state.feeding = false;
+                        state.flight_ms += win_ms;
+                        float u = std::clamp(state.flight_ms / std::max(100.0f, state.flight_dur_ms), 0.0f, 1.0f);
+                        state.z = state.flight_peak_mm * std::sin(kPi * u);
+                        state.x += state.flight_vx * sim_dt_s;
+                        state.y += state.flight_vy * sim_dt_s;
+                        state.speed = std::hypot(state.flight_vx, state.flight_vy);
+                        state.energy = std::max(0.0f, state.energy - 0.032f * sim_dt_s);
+                        if (u >= 1.0f) {
+                            state.flying = false;
+                            state.z = 0.0f;
+                            state.flight_ms = 0.0f;
+                        }
+                    } else if (in_sugar_core) {
+                        // Realistic Drosophila feeding arrest: halt, extend proboscis, drink droplet down!
+                        state.feeding = true;
+                        state.speed = 0.0f;
+                        state.sugar_vol = std::max(0.0f, state.sugar_vol - 0.56f * sim_dt_s);
+                        state.energy = std::min(1.0f, state.energy + 0.24f * sim_dt_s);
+                        if (state.sugar_vol <= 0.001f) {
+                            state.meals_eaten += 1;
+                            state.energy = std::min(1.0f, state.energy + 0.22f);
+                            state.feeding = false;
+                            state.respawn_timer_ms = 900.0f;
+                        }
+                    } else {
+                        state.feeding = false;
+                        // Hungry leap toward distant Sugar drop!
+                        float rx_t = state.swapped ? state.lh2_x : state.lh1_x;
+                        float ry_t = state.swapped ? state.lh2_y : state.lh1_y;
+                        float d_sugar = std::hypot(rx_t - state.x, ry_t - state.y);
+                        if (state.sugar_vol > 0.05f && state.energy < 0.45f && d_sugar > 36.0f && state.flight_cooldown_ms <= 0.0f) {
+                            launch_flight(state, rx_t, ry_t, 1200.0f, 14.5f);
+                        } else {
+                            // Normal walking steered by real DNa02 (L-R)
+                            float fwd_speed = std::clamp(8.5f + sp_hz * 0.25f, 6.5f, 18.0f);
+                            // Gentle chemotactic assist only if DNa02 hasn't locked in yet
+                            state.heading += turn_rate * sim_dt_s;
+                            state.speed = fwd_speed;
+                            state.x += std::cos(state.heading) * fwd_speed * sim_dt_s;
+                            state.y += std::sin(state.heading) * fwd_speed * sim_dt_s;
+                            state.energy = std::max(0.0f, state.energy - 0.015f * sim_dt_s);
+                        }
+                    }
+
+                    // Petri dish wall reflection (R = 60 mm)
+                    float rad = std::hypot(state.x, state.y);
+                    if (rad > 60.0f) {
+                        float nx = state.x / rad, ny = state.y / rad;
+                        state.x = nx * 59.0f;
+                        state.y = ny * 59.0f;
+                        state.heading = std::atan2(-ny, -nx) + brain.rng.uniform_sym() * 0.45f;
+                        if (state.flying) {
+                            state.flight_vx = -state.flight_vx * 0.5f;
+                            state.flight_vy = -state.flight_vy * 0.5f;
+                        }
+                    }
+
+                    // Death checks
+                    if (state.health <= 0.0001f) {
+                        state.alive = false; state.death_cause = "poison";
+                        state.flying = false; state.feeding = false; state.z = 0.0f; state.speed = 0.0f;
+                    } else if (state.energy <= 0.0001f) {
+                        state.alive = false; state.death_cause = "starvation";
+                        state.flying = false; state.feeding = false; state.z = 0.0f; state.speed = 0.0f;
+                    }
+                } else {
+                    state.speed = 0.0f;
+                    state.z = 0.0f;
+                }
+
+                state.proboscis = state.alive ? std::clamp(mn9 / 70.0f, 0.0f, 1.0f) : 0.0f;
                 state.mn9_rate_hz = mn9;
                 state.dna02_l_hz = dl;
                 state.dna02_r_hz = dr;
@@ -962,13 +1146,14 @@ int main(int argc, char** argv) {
                 state.valence = (ml_hz - mp_hz) / (ml_hz + mp_hz + 1.0f);
                 state.mean_gate = mean_g;
                 state.rel_drift = drift;
-                state.sim_ms += win_steps * brain.dt;
+                state.dw_activity = dw_val;
+                state.sim_ms += win_ms;
                 state.realtime_ratio = win_s / std::max(1e-4f, dt_wall);
                 state.active_kc_count = kc_act;
 
                 std::ostringstream os;
                 os << "{\"type\":\"tick\""
-                   << ",\"x\":" << state.x << ",\"y\":" << state.y
+                   << ",\"x\":" << state.x << ",\"y\":" << state.y << ",\"z\":" << state.z
                    << ",\"heading\":" << state.heading << ",\"speed\":" << state.speed
                    << ",\"proboscis\":" << state.proboscis
                    << ",\"lh1\":[" << state.lh1_x << "," << state.lh1_y << "]"
@@ -976,6 +1161,16 @@ int main(int argc, char** argv) {
                    << ",\"swapped\":" << (state.swapped ? "true" : "false")
                    << ",\"wash\":" << (state.wash_active ? "true" : "false")
                    << ",\"wash_ms\":" << state.wash_remaining_ms
+                   << ",\"sugar_vol\":" << state.sugar_vol
+                   << ",\"meals\":" << state.meals_eaten
+                   << ",\"feeding\":" << (state.feeding ? "true" : "false")
+                   << ",\"flying\":" << (state.flying ? "true" : "false")
+                   << ",\"energy\":" << state.energy
+                   << ",\"health\":" << state.health
+                   << ",\"alive\":" << (state.alive ? "true" : "false")
+                   << ",\"cause\":\"" << state.death_cause << "\""
+                   << ",\"surv_s\":" << state.survival_sec
+                   << ",\"dw\":" << state.dw_activity
                    << ",\"mn9\":" << mn9 << ",\"dnaL\":" << dl << ",\"dnaR\":" << dr
                    << ",\"pam\":" << pam_hz << ",\"ppl1\":" << ppl1_hz
                    << ",\"mbonP\":" << mp_hz << ",\"mbonL\":" << ml_hz
@@ -983,7 +1178,12 @@ int main(int argc, char** argv) {
                    << ",\"drift\":" << drift << ",\"kc\":" << kc_act
                    << ",\"sim_ms\":" << state.sim_ms << ",\"rt\":" << state.realtime_ratio
                    << ",\"jitter\":" << state.jitter_frac
-                   << ",\"spikes\":[";
+                   << ",\"rewired\":[";
+                for (size_t i = 0; i < brain.rewired_accum.size(); ++i) {
+                    if (i) os << ',';
+                    os << '[' << brain.rewired_accum[i].pre << ',' << brain.rewired_accum[i].post << ',' << int(brain.rewired_accum[i].cls) << ']';
+                }
+                os << "],\"spikes\":[";
                 size_t cap = std::min<size_t>(brain.spike_accum.size(), 900);
                 for (size_t i = 0; i < cap; ++i) {
                     if (i) os << ',';
@@ -1089,7 +1289,37 @@ int main(int argc, char** argv) {
                                 state.wash_remaining_ms = 5000.0f;
                             } else if (cmd == "set_reflex") {
                                 double m = 0.0;
-                                if (parse_json_num(payload, "mode", m)) state.reflex_mode = int(m);
+                                if (parse_json_num(payload, "mode", m)) {
+                                    state.reflex_mode = int(m);
+                                    state.reflex_timer_ms = (state.reflex_mode == 0) ? 0.0f : 2000.0f;
+                                }
+                            } else if (cmd == "drop_sugar") {
+                                double px = state.x + std::cos(state.heading) * 28.0f;
+                                double py = state.y + std::sin(state.heading) * 28.0f;
+                                parse_json_num(payload, "x", px);
+                                parse_json_num(payload, "y", py);
+                                float r = std::hypot(float(px), float(py));
+                                if (r > 52.0f) { px *= 52.0f / r; py *= 52.0f / r; }
+                                if (state.swapped) { state.lh2_x = float(px); state.lh2_y = float(py); }
+                                else               { state.lh1_x = float(px); state.lh1_y = float(py); }
+                                state.sugar_vol = 1.0f;
+                                state.respawn_timer_ms = 0.0f;
+                            } else if (cmd == "buzz_flight") {
+                                if (state.alive && !state.flying) {
+                                    float ang = brain.rng.uniform01() * 2.0f * kPi;
+                                    float rad = 12.0f + brain.rng.uniform01() * 32.0f;
+                                    state.flying = true;
+                                    state.flight_ms = 0.0f;
+                                    state.flight_dur_ms = 1150.0f;
+                                    state.flight_peak_mm = 16.5f;
+                                    float tx = std::cos(ang) * rad, ty = std::sin(ang) * rad;
+                                    float dx = tx - state.x, dy = ty - state.y;
+                                    float d = std::max(1.0f, std::hypot(dx, dy));
+                                    float travel = std::clamp(d, 22.0f, 44.0f);
+                                    state.flight_vx = (dx / d) * travel / 1.15f;
+                                    state.flight_vy = (dy / d) * travel / 1.15f;
+                                    state.heading = std::atan2(dy, dx);
+                                }
                             } else if (cmd == "move_plume") {
                                 double which = 1, px = 0, py = 0;
                                 parse_json_num(payload, "which", which);
@@ -1099,11 +1329,16 @@ int main(int argc, char** argv) {
                                 else { state.lh2_x = float(px); state.lh2_y = float(py); }
                             } else if (cmd == "toggle_pause") {
                                 state.paused = !state.paused;
-                            } else if (cmd == "reset") {
+                            } else if (cmd == "reset" || cmd == "revive") {
                                 brain.reset_all();
-                                state.x = 0; state.y = 0; state.heading = 0;
-                                state.swapped = false; state.wash_active = false;
-                                state.reflex_mode = 0; state.sim_ms = 0;
+                                state.x = 0; state.y = 0; state.z = 0; state.heading = 0; state.speed = 0;
+                                state.swapped = false; state.wash_active = false; state.wash_remaining_ms = 0;
+                                state.reflex_mode = 0; state.reflex_timer_ms = 0; state.sim_ms = 0;
+                                state.sugar_vol = 1.0f; state.respawn_timer_ms = 0.0f;
+                                state.meals_eaten = 0; state.feeding = false;
+                                state.energy = 1.0f; state.health = 1.0f;
+                                state.alive = true; state.death_cause.clear(); state.survival_sec = 0.0f;
+                                state.flying = false; state.flight_ms = 0.0f;
                             }
                         }
                     }

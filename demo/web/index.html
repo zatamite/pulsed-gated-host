@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Window Into the Mind — Live 138,639-Neuron Drosophila Connectome Demo</title>
+  <title>Window Into the Mind v2.0 — Live 138,639-Neuron Drosophila Connectome</title>
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
@@ -14,26 +14,60 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1>WINDOW INTO THE MIND</h1>
+        <h1>WINDOW INTO THE MIND <span class="ver-tag">v2.0</span></h1>
         <p class="subtitle">FlyWire v783 • 138,639 Neurons • 15.05M Synapses • Zero Backpropagation</p>
       </div>
     </div>
+
+    <!-- Center Survival Strip -->
+    <div class="vitals-strip">
+      <div class="vital-bar">
+        <div class="vb-head"><span>ENERGY</span><strong id="v-energy-txt">100%</strong></div>
+        <div class="vb-track"><div id="v-energy-fill" class="vb-fill vb-energy" style="width:100%"></div></div>
+      </div>
+      <div class="vital-bar">
+        <div class="vb-head"><span>HEALTH</span><strong id="v-health-txt">100%</strong></div>
+        <div class="vb-track"><div id="v-health-fill" class="vb-fill vb-health" style="width:100%"></div></div>
+      </div>
+      <div class="vital-stat"><span>MEALS</span><strong id="v-meals">0</strong></div>
+      <div class="vital-stat"><span>SURVIVED</span><strong id="v-surv">0.0s</strong></div>
+    </div>
+
     <div class="topbar-right">
       <span id="mode-badge" class="badge badge-connecting">CONNECTING...</span>
       <span id="rt-badge" class="badge badge-rt">0.00× RT</span>
+      <button id="btn-sound" class="btn-icon" title="Toggle synthesized audio">🔇</button>
       <a id="download-btn" class="btn-download" href="https://github.com/zatamite/pulsed-gated-host/releases/latest" target="_blank" rel="noopener">
-        ⬇ Download Native 138k-Neuron Windows App
+        ⬇ Native App
       </a>
     </div>
   </header>
 
-  <!-- Docked 3D Holographic Whole-Brain Window -->
+  <!-- Docked 3D Holographic Whole-Brain Window (Live Plasticity Theater) -->
   <aside class="brain-panel">
     <div class="panel-header">
-      <span>LIVE 3D CONNECTOME <small>(138,625 real EM neurons)</small></span>
-      <span id="kc-pill" class="pill-mini">KCs: 0</span>
+      <span>LIVE 3D CONNECTOME <small>(138,625)</small></span>
+      <div class="panel-actions">
+        <button id="btn-zoom-mb" class="pill-btn" title="Zoom directly into Mushroom Body learning hub">Zoom MB</button>
+        <span id="kc-pill" class="pill-mini">KCs: 0</span>
+      </div>
     </div>
-    <div id="brain-canvas-wrap"></div>
+
+    <div id="learning-banner" class="learning-banner state-idle">
+      <span class="lb-dot"></span>
+      <span id="learning-text">GATE LOCKED — waiting for surprise burst</span>
+    </div>
+
+    <div class="brain-stage">
+      <div id="brain-canvas-wrap"></div>
+      <div id="mb-labels" class="mb-labels hidden">
+        <span class="mb-tag" style="top:18%;left:14%;color:#34d399">Kenyon Cells</span>
+        <span class="mb-tag" style="top:22%;right:10%;color:#fbbf24">PAM MBONs</span>
+        <span class="mb-tag" style="bottom:30%;right:12%;color:#fb7185">PPL1 MBONs</span>
+        <span class="mb-tag" style="bottom:14%;left:32%;color:#f97316">DNa02 Turn</span>
+      </div>
+    </div>
+
     <div class="brain-legend">
       <span><i style="background:#38bdf8"></i>ALPN</span>
       <span><i style="background:#34d399"></i>KC</span>
@@ -43,30 +77,35 @@
       <span><i style="background:#f97316"></i>DNa02</span>
       <span><i style="background:#ffffff"></i>MN9_L</span>
     </div>
+    <div class="beam-legend">
+      <span class="beam-gold">━━ Reward rewiring (PAM)</span>
+      <span class="beam-coral">━━ Punishment rewiring (PPL1)</span>
+    </div>
+
     <div class="telemetry-grid">
       <div class="metric-card">
         <div class="m-top"><span>MBON Valence</span><strong id="m-val">0.00</strong></div>
-        <canvas id="sp-val" width="160" height="32"></canvas>
+        <canvas id="sp-val" width="160" height="28"></canvas>
       </div>
       <div class="metric-card">
         <div class="m-top"><span>DNa02 (L − R)</span><strong id="m-dna">0.0 Hz</strong></div>
-        <canvas id="sp-dna" width="160" height="32"></canvas>
+        <canvas id="sp-dna" width="160" height="28"></canvas>
       </div>
       <div class="metric-card">
         <div class="m-top"><span>MN9_L Tongue</span><strong id="m-mn9">0.0 Hz</strong></div>
-        <canvas id="sp-mn9" width="160" height="32"></canvas>
+        <canvas id="sp-mn9" width="160" height="28"></canvas>
       </div>
       <div class="metric-card">
         <div class="m-top"><span>Gate Open %</span><strong id="m-gate">0%</strong></div>
-        <canvas id="sp-gate" width="160" height="32"></canvas>
+        <canvas id="sp-gate" width="160" height="28"></canvas>
       </div>
       <div class="metric-card">
         <div class="m-top"><span>Weight Drift ΔL2</span><strong id="m-drift">0.000</strong></div>
-        <canvas id="sp-drift" width="160" height="32"></canvas>
+        <canvas id="sp-drift" width="160" height="28"></canvas>
       </div>
       <div class="metric-card">
-        <div class="m-top"><span>Active KCs</span><strong id="m-kc">0</strong></div>
-        <canvas id="sp-kc" width="160" height="32"></canvas>
+        <div class="m-top"><span>Plasticity |Δw|</span><strong id="m-dw">0.00</strong></div>
+        <canvas id="sp-dw" width="160" height="28"></canvas>
       </div>
     </div>
   </aside>
@@ -84,15 +123,17 @@
     </div>
 
     <div class="deck-group">
-      <label>EXPERIMENTS</label>
+      <label>FORAGING &amp; LAB ACTIONS</label>
       <div class="btn-grid">
+        <button id="btn-drop" class="ctrl-btn ctrl-sugar">＋ Drop Sugar</button>
+        <button id="btn-flight" class="ctrl-btn ctrl-flight">✈ Buzz Flight</button>
         <button id="btn-swap" class="ctrl-btn">⇄ Swap Rules</button>
         <button id="btn-wash" class="ctrl-btn ctrl-warn">≈ 5s Wash (41%)</button>
-        <button id="btn-sugar" class="ctrl-btn ctrl-sugar">● Sugar (MN9_L)</button>
-        <button id="btn-both" class="ctrl-btn ctrl-bitter">● Sugar + Bitter</button>
+        <button id="btn-sugar" class="ctrl-btn ctrl-sugar">2s Sugar Lab</button>
+        <button id="btn-both" class="ctrl-btn ctrl-bitter">2s Sug+Bitter</button>
         <button id="btn-xray" class="ctrl-btn ctrl-xray">◎ X-Ray Head</button>
         <button id="btn-pause" class="ctrl-btn">❚❚ Pause</button>
-        <button id="btn-reset" class="ctrl-btn">↺ Reset Brain</button>
+        <button id="btn-reset" class="ctrl-btn span-2">↺ Revive / Reset Brain</button>
       </div>
     </div>
 
@@ -106,14 +147,29 @@
     </div>
 
     <div class="deck-note">
-      <strong>Drag plumes directly</strong> on the arena floor.
-      <span id="plume-legend">Green-gold = Sugar (LH_Odor1) · Coral = Bitter (LH_Odor2).</span>
+      <strong>Drag liquid droplets</strong> on the glass floor.
+      <span id="plume-legend">Emerald nectar = Sugar (consumable) · Coral = Bitter poison.</span>
     </div>
   </section>
 
+  <!-- Realistic Death / Neural Flatline Card -->
+  <div id="death-overlay" class="death-overlay hidden">
+    <div class="death-card">
+      <div class="dc-tag">ECG / NEURAL FLATLINE • 0.0 Hz</div>
+      <h2 id="dc-title">FLY DECEASED</h2>
+      <p id="dc-cause">Cause: Starvation</p>
+      <div class="dc-stats">
+        <div><span>Survived</span><strong id="dc-surv">0.0 s</strong></div>
+        <div><span>Meals Eaten</span><strong id="dc-meals">0</strong></div>
+        <div><span>Gate Mode</span><strong id="dc-gate">Local Per-MBON</strong></div>
+      </div>
+      <button id="btn-revive" class="btn-revive">↻ Revive / Spawn New Fly</button>
+    </div>
+  </div>
+
   <!-- Bottom Plain-English Status Strip -->
   <footer id="status-strip" class="status-strip">
-    <span id="status-text">Initializing 3D NeuroMechFly v2 and real 138,625-neuron FlyWire v783 map...</span>
+    <span id="status-text">Initializing macro-lab arena and 138,625-neuron FlyWire v783 map...</span>
     <span id="sim-clock" class="sim-clock">t = 0.00 s</span>
   </footer>
 

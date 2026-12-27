@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
 // Group palette matching Paper Figure 1 (real FlyWire v783 EM coordinates)
 const GROUP_COLORS = {
-  0: [0.32, 0.40, 0.54],  // background silhouette
+  0: [0.34, 0.42, 0.56],  // whole-brain silhouette
   1: [0.22, 0.74, 0.97],  // ALPN (cyan)
   2: [0.20, 0.83, 0.60],  // Kenyon Cells (emerald)
   3: [0.64, 0.90, 0.21],  // APL (lime)
@@ -18,19 +22,70 @@ const GROUP_COLORS = {
   11: [1.00, 1.00, 1.00], // MN9_L (white)
 };
 
-// Shared live state (updated by either native C++ WS or static Web Demo Mode)
+// Shared v2.0 live state
 const live = {
   mode: 'connecting', // 'live' | 'web'
-  x: 0, y: 0, heading: 0, speed: 12, proboscis: 0,
+  x: 0, y: 0, z: 0, heading: 0, speed: 10, proboscis: 0,
   lh1: [28, 0], lh2: [-28, 0],
   swapped: false, wash: false, wash_ms: 0,
+  sugar_vol: 1.0, meals: 0, feeding: false, flying: false,
+  energy: 1.0, health: 1.0, alive: true, cause: '', surv_s: 0,
+  dw: 0,
   mn9: 0, dnaL: 0, dnaR: 0, pam: 0, ppl1: 0, mbonP: 0, mbonL: 0,
   val: 0, gate: 0.04, drift: 0, kc: 0, sim_ms: 0, rt: 0,
-  jitter: 0, gateMode: 'local', reflexMode: 0, paused: false,
-  xray: false,
+  jitter: 0, gateMode: 'local', reflexMode: 0, reflexTimer: 0,
+  paused: false, xray: false, zoomMB: false,
 };
+let prevMeals = 0;
+let prevAlive = true;
+let prevFlying = false;
 
-// Sparkline ring buffers
+// ============================================================================
+// Synthesized Web Audio API Soundscape (zero external audio files!)
+// ============================================================================
+let audioCtx = null;
+let soundOn = false;
+let buzzOsc = null, buzzGain = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  audioCtx = new AC();
+  buzzOsc = audioCtx.createOscillator();
+  buzzOsc.type = 'sawtooth';
+  buzzOsc.frequency.value = 205;
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = 240; bp.Q.value = 2.0;
+  buzzGain = audioCtx.createGain();
+  buzzGain.gain.value = 0.0;
+  buzzOsc.connect(bp).connect(buzzGain).connect(audioCtx.destination);
+  buzzOsc.start();
+}
+
+function playTone(freq, dur, vol = 0.06, type = 'sine', slideTo = null) {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, now);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+  g.gain.setValueAtTime(vol, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(now);
+  o.stop(now + dur + 0.02);
+}
+
+document.getElementById('btn-sound').addEventListener('click', (e) => {
+  soundOn = !soundOn;
+  if (soundOn) { initAudio(); audioCtx?.resume(); playTone(660, 0.12, 0.05); }
+  else if (buzzGain) buzzGain.gain.value = 0;
+  e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+});
+
+// Sparklines
 const HIST = 90;
 const hist = {
   val: new Array(HIST).fill(0),
@@ -38,14 +93,13 @@ const hist = {
   mn9: new Array(HIST).fill(0),
   gate: new Array(HIST).fill(0),
   drift: new Array(HIST).fill(0),
-  kc: new Array(HIST).fill(0),
+  dw: new Array(HIST).fill(0),
 };
 function pushHist(key, v) {
   const arr = hist[key];
   arr.push(v);
   if (arr.length > HIST) arr.shift();
 }
-
 function drawSpark(id, arr, color, minV, maxV) {
   const c = document.getElementById(id);
   if (!c) return;
@@ -58,9 +112,7 @@ function drawSpark(id, arr, color, minV, maxV) {
     const y0 = h - ((0 - minV) / (maxV - minV)) * (h - 4) - 2;
     ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.stroke();
   }
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
+  ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.beginPath();
   for (let i = 0; i < arr.length; i++) {
     const x = (i / (arr.length - 1)) * w;
     const t = Math.max(0, Math.min(1, (arr[i] - minV) / Math.max(1e-6, maxV - minV)));
@@ -71,24 +123,42 @@ function drawSpark(id, arr, color, minV, maxV) {
 }
 
 // ============================================================================
-// 1. MAIN 3D ARENA SCENE (Obsidian Glass Petri Dish + Rigged NeuroMechFly v2)
+// 1. MACRO-LAB 3D ARENA (PMREM Studio Env + Subtle UnrealBloom + Clearcoat Drops)
 // ============================================================================
 const arenaWrap = document.getElementById('arena-canvas-wrap');
 const arenaScene = new THREE.Scene();
 arenaScene.background = new THREE.Color('#070b14');
-arenaScene.fog = new THREE.FogExp2('#070b14', 0.0042);
+arenaScene.fog = new THREE.FogExp2('#070b14', 0.0038);
 
 const arenaCam = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 500);
-arenaCam.position.set(0, 88, 105);
+arenaCam.position.set(0, 82, 102);
 
 const arenaRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 arenaRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 arenaRenderer.setSize(window.innerWidth, window.innerHeight);
 arenaRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-arenaRenderer.toneMappingExposure = 1.15;
+arenaRenderer.toneMappingExposure = 1.18;
 arenaRenderer.shadowMap.enabled = true;
 arenaRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
 arenaWrap.appendChild(arenaRenderer.domElement);
+
+// Studio PMREM reflections for amber chitin, ruby eyes, and obsidian glass
+const pmrem = new THREE.PMREMGenerator(arenaRenderer);
+arenaScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+arenaScene.environmentIntensity = 0.58;
+
+// Subtle selective bloom post-processing (fallback cleanly if unavailable)
+let composer = null;
+try {
+  composer = new EffectComposer(arenaRenderer);
+  composer.addPass(new RenderPass(arenaScene, arenaCam));
+  composer.addPass(new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight), 0.36, 0.38, 0.78
+  ));
+} catch (err) {
+  console.warn('Bloom composer disabled, using standard renderer:', err);
+  composer = null;
+}
 
 const controls = new OrbitControls(arenaCam, arenaRenderer.domElement);
 controls.enableDamping = true;
@@ -98,40 +168,35 @@ controls.minDistance = 8;
 controls.maxDistance = 210;
 controls.target.set(0, 2, 0);
 
-// Studio 3-point + hemisphere lighting
-arenaScene.add(new THREE.HemisphereLight('#c7d9f8', '#1e293b', 0.95));
+// Studio 3-point + hemisphere lights
+arenaScene.add(new THREE.HemisphereLight('#cfe0fc', '#1e293b', 0.85));
 const keyLight = new THREE.DirectionalLight('#fff5e6', 2.4);
 keyLight.position.set(50, 95, 60);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
-keyLight.shadow.camera.near = 10;
-keyLight.shadow.camera.far = 250;
+keyLight.shadow.camera.near = 10; keyLight.shadow.camera.far = 250;
 keyLight.shadow.camera.left = -80; keyLight.shadow.camera.right = 80;
 keyLight.shadow.camera.top = 80; keyLight.shadow.camera.bottom = -80;
 arenaScene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight('#38bdf8', 1.1);
-rimLight.position.set(-70, 35, -60);
+const rimLight = new THREE.DirectionalLight('#38bdf8', 1.25);
+rimLight.position.set(-70, 38, -60);
 arenaScene.add(rimLight);
 
-const warmFill = new THREE.PointLight('#fbbf24', 0.65, 160);
-warmFill.position.set(28, 20, 0);
+const warmFill = new THREE.PointLight('#fbbf24', 0.7, 160);
+warmFill.position.set(28, 22, 0);
 arenaScene.add(warmFill);
 
-// Obsidian backlit Petri dish (R = 66 mm)
-const dishGeo = new THREE.CircleGeometry(66, 96);
-const dishMat = new THREE.MeshStandardMaterial({
-  color: '#0c1322',
-  roughness: 0.42,
-  metalness: 0.25,
-});
-const dish = new THREE.Mesh(dishGeo, dishMat);
+// Obsidian backlit glass Petri dish (R = 66 mm)
+const dish = new THREE.Mesh(
+  new THREE.CircleGeometry(66, 96),
+  new THREE.MeshStandardMaterial({ color: '#0c1322', roughness: 0.32, metalness: 0.35 })
+);
 dish.rotation.x = -Math.PI / 2;
 dish.receiveShadow = true;
 arenaScene.add(dish);
 
-// Etched millimeter measurement rings & crosshairs
-const ringMat = new THREE.LineBasicMaterial({ color: '#334155', transparent: true, opacity: 0.55 });
+const ringMat = new THREE.LineBasicMaterial({ color: '#334155', transparent: true, opacity: 0.52 });
 for (const r of [15, 30, 45, 60, 66]) {
   const pts = [];
   for (let i = 0; i <= 96; i++) {
@@ -140,16 +205,43 @@ for (const r of [15, 30, 45, 60, 66]) {
   }
   arenaScene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ringMat));
 }
-const wallGeo = new THREE.CylinderGeometry(66.5, 66.5, 4.5, 96, 1, true);
 const wallMat = new THREE.MeshPhysicalMaterial({
-  color: '#1e293b', roughness: 0.12, metalness: 0.1,
+  color: '#1e293b', roughness: 0.1, metalness: 0.1,
   transparent: true, opacity: 0.38, side: THREE.DoubleSide,
 });
-const wall = new THREE.Mesh(wallGeo, wallMat);
-wall.position.y = 2.25;
+const wall = new THREE.Mesh(new THREE.CylinderGeometry(66.5, 66.5, 5.2, 96, 1, true), wallMat);
+wall.position.y = 2.6;
 arenaScene.add(wall);
 
-// Volumetric Odor Plumes (draggable directly on floor!)
+// Procedural hexagonal ommatidia bump texture for realistic compound eyes
+function makeEyeBumpTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#555';
+  ctx.fillRect(0, 0, 128, 128);
+  const step = 8;
+  for (let y = 0; y < 136; y += step * 0.866) {
+    const row = Math.round(y / (step * 0.866));
+    const ox = (row % 2) * (step / 2);
+    for (let x = -step; x < 136; x += step) {
+      const g = ctx.createRadialGradient(x + ox, y, 0.5, x + ox, y, step * 0.45);
+      g.addColorStop(0, '#fff');
+      g.addColorStop(1, '#222');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x + ox, y, step * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+const eyeBumpTex = makeEyeBumpTexture();
+
+// Clearcoat liquid odor droplets + volumetric glow + rising aroma mist!
 function makePlumeTexture(hexInner, hexOuter) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -165,7 +257,30 @@ function makePlumeTexture(hexInner, hexOuter) {
 const texSugar = makePlumeTexture('rgba(52,211,153,0.92)', 'rgba(16,185,129,0.28)');
 const texBitter = makePlumeTexture('rgba(251,113,133,0.88)', 'rgba(225,29,72,0.24)');
 
-function createPlumeGroup(tex, ringColor) {
+function createAromaMist(hexColor) {
+  const N = 42;
+  const pos = new Float32Array(N * 3);
+  const vel = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() * 11;
+    pos[i * 3] = Math.cos(a) * r;
+    pos[i * 3 + 1] = Math.random() * 10;
+    pos[i * 3 + 2] = Math.sin(a) * r;
+    vel[i] = 1.6 + Math.random() * 2.8;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: hexColor, size: 1.35, transparent: true, opacity: 0.55,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.userData = { vel };
+  return pts;
+}
+
+function createPlumeGroup(tex, hexColor) {
   const grp = new THREE.Group();
   const disc = new THREE.Mesh(
     new THREE.PlaneGeometry(54, 54),
@@ -175,15 +290,31 @@ function createPlumeGroup(tex, ringColor) {
   disc.position.y = 0.22;
   grp.add(disc);
 
-  const core = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.2, 4.2, 0.9, 32),
-    new THREE.MeshStandardMaterial({ color: ringColor, emissive: ringColor, emissiveIntensity: 0.9, roughness: 0.25 })
-  );
-  core.position.y = 0.45;
-  grp.add(core);
-  grp.userData = { disc, core };
+  // Glossy meniscus liquid dome (scales smoothly down as fly drinks!)
+  const dropGeo = new THREE.SphereGeometry(5.2, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.52);
+  dropGeo.scale(1.0, 0.52, 1.0);
+  const dropMat = new THREE.MeshPhysicalMaterial({
+    color: hexColor,
+    emissive: hexColor,
+    emissiveIntensity: 0.65,
+    roughness: 0.08,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    transparent: true,
+    opacity: 0.88,
+  });
+  const drop = new THREE.Mesh(dropGeo, dropMat);
+  drop.position.y = 0.1;
+  drop.castShadow = true;
+  grp.add(drop);
+
+  const mist = createAromaMist(hexColor);
+  grp.add(mist);
+  grp.userData = { disc, drop, mist };
   return grp;
 }
+
 const plume1 = createPlumeGroup(texSugar, '#10b981');
 const plume2 = createPlumeGroup(texBitter, '#f43f5e');
 plume1.position.set(28, 0, 0);
@@ -192,75 +323,81 @@ arenaScene.add(plume1, plume2);
 
 function updatePlumeColors() {
   const p1Sugar = !live.swapped;
-  plume1.userData.disc.material.map = p1Sugar ? texSugar : texBitter;
-  plume1.userData.core.material.color.set(p1Sugar ? '#10b981' : '#f43f5e');
-  plume1.userData.core.material.emissive.set(p1Sugar ? '#10b981' : '#f43f5e');
-  plume2.userData.disc.material.map = p1Sugar ? texBitter : texSugar;
-  plume2.userData.core.material.color.set(p1Sugar ? '#f43f5e' : '#10b981');
-  plume2.userData.core.material.emissive.set(p1Sugar ? '#f43f5e' : '#10b981');
+  const apply = (p, isSug) => {
+    const c = isSug ? '#10b981' : '#f43f5e';
+    p.userData.disc.material.map = isSug ? texSugar : texBitter;
+    p.userData.drop.material.color.set(c);
+    p.userData.drop.material.emissive.set(c);
+    p.userData.mist.material.color.set(c);
+  };
+  apply(plume1, p1Sugar);
+  apply(plume2, !p1Sugar);
   const leg = document.getElementById('plume-legend');
   if (leg) {
     leg.textContent = p1Sugar
-      ? 'Green-gold = Sugar (LH_Odor1) · Coral = Bitter (LH_Odor2).'
-      : 'SWAPPED: Coral = Bitter (LH_Odor1) · Green-gold = Sugar (LH_Odor2).';
+      ? 'Emerald nectar = Sugar (consumable) · Coral = Bitter poison.'
+      : 'SWAPPED: Coral = Bitter (LH_Odor1) · Emerald = Sugar (LH_Odor2).';
   }
 }
 
-// Trajectory ribbon trail behind fly
+// Trajectory ribbon
 const TRAIL_MAX = 260;
 const trailPos = new Float32Array(TRAIL_MAX * 3);
 const trailGeo = new THREE.BufferGeometry();
 trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
 const trailLine = new THREE.Line(
   trailGeo,
-  new THREE.LineBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.65 })
+  new THREE.LineBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.60 })
 );
 arenaScene.add(trailLine);
 let trailCount = 0;
-function pushTrail(x, z) {
+function pushTrail(x, z, y = 0.55) {
   if (trailCount < TRAIL_MAX) {
-    trailPos[trailCount * 3] = x;
-    trailPos[trailCount * 3 + 1] = 0.55;
-    trailPos[trailCount * 3 + 2] = z;
+    trailPos[trailCount * 3] = x; trailPos[trailCount * 3 + 1] = y; trailPos[trailCount * 3 + 2] = z;
     trailCount++;
   } else {
     trailPos.copyWithin(0, 3);
-    trailPos[(TRAIL_MAX - 1) * 3] = x;
-    trailPos[(TRAIL_MAX - 1) * 3 + 1] = 0.55;
-    trailPos[(TRAIL_MAX - 1) * 3 + 2] = z;
+    trailPos[(TRAIL_MAX - 1) * 3] = x; trailPos[(TRAIL_MAX - 1) * 3 + 1] = y; trailPos[(TRAIL_MAX - 1) * 3 + 2] = z;
   }
   trailGeo.setDrawRange(0, trailCount);
   trailGeo.attributes.position.needsUpdate = true;
 }
 
-// Rigged PBR NeuroMechFly v2 container
+// Rigged PBR NeuroMechFly v2
 const flyRoot = new THREE.Group();
 arenaScene.add(flyRoot);
 const joints = {};
 const restQuats = {};
 const headMeshes = [];
 let miniBrainGroup = null;
-const FLY_SCALE = 3.1; // macro display size (~9 mm visual span in 130 mm dish)
+let miniBeamLines = null;
+const FLY_SCALE = 3.1;
 
-const gltfLoader = new GLTFLoader();
-gltfLoader.load('./assets/neuromechfly_rigged.glb', (gltf) => {
+new GLTFLoader().load('./assets/neuromechfly_rigged.glb', (gltf) => {
   const model = gltf.scene;
   model.scale.setScalar(FLY_SCALE);
-  // Rotate so GLB +X forward matches arena heading=0 (+X)
   model.traverse((obj) => {
     if (obj.isMesh) {
       obj.castShadow = true;
       obj.receiveShadow = true;
-      if (obj.name.includes('c_head') || obj.name.includes('c_thorax') || obj.name.includes('_eye')) {
+      if (obj.name.includes('_eye')) {
         obj.material = obj.material.clone();
+        obj.material.bumpMap = eyeBumpTex;
+        obj.material.bumpScale = 0.015;
+        obj.material.roughness = 0.14;
+        obj.material.clearcoat = 0.85;
         headMeshes.push(obj);
-      }
-      if (obj.name.includes('_wing')) {
+      } else if (obj.name.includes('c_head') || obj.name.includes('c_thorax')) {
+        obj.material = obj.material.clone();
+        obj.material.roughness = 0.30;
+        headMeshes.push(obj);
+      } else if (obj.name.includes('_wing')) {
         obj.material = obj.material.clone();
         obj.material.transparent = true;
-        obj.material.opacity = 0.34;
+        obj.material.opacity = 0.36;
         obj.material.depthWrite = false;
         obj.material.side = THREE.DoubleSide;
+        obj.material.iridescence = 0.85;
       }
     }
     if (obj.name) {
@@ -274,14 +411,16 @@ gltfLoader.load('./assets/neuromechfly_rigged.glb', (gltf) => {
     miniBrainGroup.position.set(0.05, 0.08, 0);
     joints['c_head'].add(miniBrainGroup);
   }
-  setStatus('Loaded 69-part NeuroMechFly v2 micro-CT rig! Connecting to brain...');
-}, undefined, (err) => {
-  console.warn('GLB load failed:', err);
-  setStatus('Failed to load neuromechfly_rigged.glb — check assets folder.');
+  if (miniBeamLines && joints['c_head']) {
+    miniBeamLines.scale.setScalar(0.32);
+    miniBeamLines.position.set(0.05, 0.08, 0);
+    joints['c_head'].add(miniBeamLines);
+  }
+  setStatus('Macro-lab arena ready! Watch the fly hunt, drink, buzz-fly, and learn.');
 });
 
 // ============================================================================
-// 2. DOCKED 3D HOLOGRAPHIC CONNECTOME (All 138,625 Real FlyWire v783 Neurons)
+// 2. DOCKED 3D HOLOGRAPHIC CONNECTOME + LIVE REWIRING BEAMS (Plasticity Theater)
 // ============================================================================
 const brainWrap = document.getElementById('brain-canvas-wrap');
 const brainScene = new THREE.Scene();
@@ -296,19 +435,60 @@ brainWrap.appendChild(brainRenderer.domElement);
 const brainCtrl = new OrbitControls(brainCam, brainRenderer.domElement);
 brainCtrl.enableDamping = true;
 brainCtrl.autoRotate = true;
-brainCtrl.autoRotateSpeed = 0.65;
+brainCtrl.autoRotateSpeed = 0.55;
 brainCtrl.enablePan = false;
 
-let brainPoints = null;
+let brainXYZ = null;
+let brainGroupIds = null;
 let brainGlowAttr = null;
 let brainGlowArr = null;
 let brainCount = 0;
+let kcPool = [], pamMbonPool = [], ppl1MbonPool = [];
+let mbCenter = new THREE.Vector3(0.0, 0.25, -0.15);
+
+// Dynamic synaptic rewiring beams buffer (KC -> MBON gold/coral additive lines!)
+const MAX_BEAMS = 140;
+const beamPos = new Float32Array(MAX_BEAMS * 2 * 3);
+const beamCol = new Float32Array(MAX_BEAMS * 2 * 3);
+const beamLife = new Float32Array(MAX_BEAMS);
+const beamBaseCol = new Float32Array(MAX_BEAMS * 3);
+let beamWrite = 0;
+
+const beamGeo = new THREE.BufferGeometry();
+beamGeo.setAttribute('position', new THREE.BufferAttribute(beamPos, 3));
+beamGeo.setAttribute('color', new THREE.BufferAttribute(beamCol, 3));
+const beamMat = new THREE.LineBasicMaterial({
+  vertexColors: true, transparent: true, opacity: 0.95,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+});
+const brainBeams = new THREE.LineSegments(beamGeo, beamMat);
+brainScene.add(brainBeams);
+
+function spawnRewireBeam(preId, postId, cls) {
+  if (!brainXYZ || preId < 0 || postId < 0 || preId >= brainCount || postId >= brainCount) return;
+  const k = beamWrite;
+  beamWrite = (beamWrite + 1) % MAX_BEAMS;
+  beamPos[k * 6] = brainXYZ[preId * 3];
+  beamPos[k * 6 + 1] = brainXYZ[preId * 3 + 1];
+  beamPos[k * 6 + 2] = brainXYZ[preId * 3 + 2];
+  beamPos[k * 6 + 3] = brainXYZ[postId * 3];
+  beamPos[k * 6 + 4] = brainXYZ[postId * 3 + 1];
+  beamPos[k * 6 + 5] = brainXYZ[postId * 3 + 2];
+  // Gold for PAM reward rewiring, electric coral for PPL1 punishment rewiring
+  const r = cls === 1 ? 1.0 : 1.0;
+  const g = cls === 1 ? 0.80 : 0.30;
+  const b = cls === 1 ? 0.16 : 0.48;
+  beamBaseCol[k * 3] = r; beamBaseCol[k * 3 + 1] = g; beamBaseCol[k * 3 + 2] = b;
+  beamLife[k] = 1.0;
+  if (brainGlowArr) {
+    brainGlowArr[preId] = 1.0;
+    brainGlowArr[postId] = 1.0;
+  }
+}
 
 function createBrainShaderMaterial(baseSize) {
   return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uBaseSize: { value: baseSize } },
     vertexShader: `
       attribute vec3 aColor;
@@ -319,10 +499,10 @@ function createBrainShaderMaterial(baseSize) {
       uniform float uBaseSize;
       void main() {
         vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-        float glowBoost = 1.0 + aGlow * 3.8;
-        gl_PointSize = clamp((uBaseSize * glowBoost) / max(0.35, -mvPos.z), 1.0, 22.0);
-        vColor = mix(aColor, vec3(1.0, 0.98, 0.88), clamp(aGlow * 0.65, 0.0, 0.85));
-        vAlpha = clamp(aBaseAlpha + aGlow * 0.92, 0.0, 1.0);
+        float glowBoost = 1.0 + aGlow * 4.2;
+        gl_PointSize = clamp((uBaseSize * glowBoost) / max(0.32, -mvPos.z), 1.2, 24.0);
+        vColor = mix(aColor, vec3(1.0, 0.98, 0.88), clamp(aGlow * 0.72, 0.0, 0.88));
+        vAlpha = clamp(aBaseAlpha + aGlow * 0.95, 0.0, 1.0);
         gl_Position = projectionMatrix * mvPos;
       }
     `,
@@ -347,56 +527,55 @@ fetch('./assets/v783_brain_3d.bin')
     if (!magic.startsWith('FLY3D')) throw new Error('Bad brain magic: ' + magic);
     const N = dv.getUint32(8, true);
     brainCount = N;
-    const xyz = new Float32Array(buf, 12, N * 3);
-    const grp = new Uint8Array(buf, 12 + N * 12, N);
+    brainXYZ = new Float32Array(buf, 12, N * 3);
+    brainGroupIds = new Uint8Array(buf, 12 + N * 12, N);
 
     const colors = new Float32Array(N * 3);
     const alphas = new Float32Array(N);
     brainGlowArr = new Float32Array(N);
 
+    let sx = 0, sy = 0, sz = 0, sc = 0;
     for (let i = 0; i < N; i++) {
-      const g = grp[i];
-      if (g === 255) {
-        alphas[i] = 0;
-        continue;
-      }
+      const g = brainGroupIds[i];
+      if (g === 255) { alphas[i] = 0; continue; }
       const col = GROUP_COLORS[g] || GROUP_COLORS[0];
-      colors[i * 3] = col[0];
-      colors[i * 3 + 1] = col[1];
-      colors[i * 3 + 2] = col[2];
+      colors[i * 3] = col[0]; colors[i * 3 + 1] = col[1]; colors[i * 3 + 2] = col[2];
       alphas[i] = g === 0 ? 0.11 : (g >= 9 ? 0.98 : (g >= 3 ? 0.78 : 0.48));
+      if (g === 2) kcPool.push(i);
+      if (g === 4) { pamMbonPool.push(i); sx += brainXYZ[i*3]; sy += brainXYZ[i*3+1]; sz += brainXYZ[i*3+2]; sc++; }
+      if (g === 5) { ppl1MbonPool.push(i); sx += brainXYZ[i*3]; sy += brainXYZ[i*3+1]; sz += brainXYZ[i*3+2]; sc++; }
     }
+    if (sc > 0) mbCenter.set(sx / sc, sy / sc, sz / sc);
 
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(xyz, 3));
+    geo.setAttribute('position', new THREE.BufferAttribute(brainXYZ, 3));
     geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
     geo.setAttribute('aBaseAlpha', new THREE.BufferAttribute(alphas, 1));
     brainGlowAttr = new THREE.BufferAttribute(brainGlowArr, 1);
     geo.setAttribute('aGlow', brainGlowAttr);
 
-    brainPoints = new THREE.Points(geo, createBrainShaderMaterial(7.4));
-    brainScene.add(brainPoints);
+    brainScene.add(new THREE.Points(geo, createBrainShaderMaterial(7.4)));
 
-    // Synced miniature X-Ray brain inside the fly's head capsule!
-    const miniMat = createBrainShaderMaterial(2.6);
-    miniBrainGroup = new THREE.Points(geo, miniMat);
+    // Synced miniature X-Ray brain + rewiring beams inside the fly's head!
+    miniBrainGroup = new THREE.Points(geo, createBrainShaderMaterial(3.2));
     miniBrainGroup.visible = live.xray;
+    miniBeamLines = new THREE.LineSegments(beamGeo, beamMat);
+    miniBeamLines.visible = live.xray;
     if (joints['c_head']) {
-      miniBrainGroup.scale.setScalar(0.32);
-      miniBrainGroup.position.set(0.05, 0.08, 0);
-      joints['c_head'].add(miniBrainGroup);
+      miniBrainGroup.scale.setScalar(0.32); miniBrainGroup.position.set(0.05, 0.08, 0);
+      miniBeamLines.scale.setScalar(0.32); miniBeamLines.position.set(0.05, 0.08, 0);
+      joints['c_head'].add(miniBrainGroup, miniBeamLines);
     }
-    setStatus('FlyWire v783 3D brain online (138,625 neurons mapped).');
   })
   .catch((e) => console.warn('v783_brain_3d.bin missing:', e));
 
 // ============================================================================
-// 3. DRAGGABLE ODOR PLUMES (Raycasting onto arena floor)
+// 3. DRAGGABLE LIQUID DROPLETS
 // ============================================================================
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-let dragging = 0; // 0=none, 1=plume1, 2=plume2
+let dragging = 0;
 
 arenaRenderer.domElement.addEventListener('pointerdown', (e) => {
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -404,11 +583,8 @@ arenaRenderer.domElement.addEventListener('pointerdown', (e) => {
   raycaster.setFromCamera(pointer, arenaCam);
   const hit = new THREE.Vector3();
   if (raycaster.ray.intersectPlane(floorPlane, hit)) {
-    if (Math.hypot(hit.x - plume1.position.x, hit.z - plume1.position.z) < 9.5) {
-      dragging = 1; controls.enabled = false;
-    } else if (Math.hypot(hit.x - plume2.position.x, hit.z - plume2.position.z) < 9.5) {
-      dragging = 2; controls.enabled = false;
-    }
+    if (Math.hypot(hit.x - plume1.position.x, hit.z - plume1.position.z) < 10.5) { dragging = 1; controls.enabled = false; }
+    else if (Math.hypot(hit.x - plume2.position.x, hit.z - plume2.position.z) < 10.5) { dragging = 2; controls.enabled = false; }
   }
 });
 window.addEventListener('pointermove', (e) => {
@@ -421,84 +597,63 @@ window.addEventListener('pointermove', (e) => {
     const r = Math.hypot(hit.x, hit.z);
     if (r > 54) { hit.x *= 54 / r; hit.z *= 54 / r; }
     if (dragging === 1) {
-      plume1.position.set(hit.x, 0, hit.z);
-      live.lh1 = [hit.x, hit.z];
+      plume1.position.set(hit.x, 0, hit.z); live.lh1 = [hit.x, hit.z];
       sendCmd({ cmd: 'move_plume', which: 1, x: hit.x, y: hit.z });
     } else {
-      plume2.position.set(hit.x, 0, hit.z);
-      live.lh2 = [hit.x, hit.z];
+      plume2.position.set(hit.x, 0, hit.z); live.lh2 = [hit.x, hit.z];
       sendCmd({ cmd: 'move_plume', which: 2, x: hit.x, y: hit.z });
     }
   }
 });
-window.addEventListener('pointerup', () => {
-  if (dragging) { dragging = 0; controls.enabled = true; }
-});
+window.addEventListener('pointerup', () => { if (dragging) { dragging = 0; controls.enabled = true; } });
 
 // ============================================================================
-// 4. DUAL-MODE ENGINE CLIENT (Native C++17 WebSocket OR Static GitHub Pages Mode)
+// 4. DUAL-MODE ENGINE CLIENT (Native C++17 WebSocket + Full v2.0 Web Parity)
 // ============================================================================
 let ws = null;
-function sendCmd(obj) {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify(obj));
-  }
-}
-
-function setStatus(txt) {
-  const el = document.getElementById('status-text');
-  if (el) el.textContent = txt;
-}
+function sendCmd(obj) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj)); }
+function setStatus(txt) { const el = document.getElementById('status-text'); if (el) el.textContent = txt; }
 
 function setModeBadge(mode) {
   live.mode = mode;
   const b = document.getElementById('mode-badge');
   const dl = document.getElementById('download-btn');
   if (mode === 'live') {
-    b.className = 'badge badge-live';
-    b.textContent = '● LIVE 138,639-NEURON C++ ENGINE';
-    dl.style.display = 'none';
+    b.className = 'badge badge-live'; b.textContent = '● LIVE 138,639-NEURON C++'; dl.style.display = 'none';
   } else {
-    b.className = 'badge badge-web';
-    b.textContent = '● WEB DEMO MODE (STATIC)';
-    dl.style.display = 'inline-block';
+    b.className = 'badge badge-web'; b.textContent = '● WEB DEMO MODE'; dl.style.display = 'inline-block';
   }
 }
 
 function tryConnectWS() {
   const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-  if (!isLocal) {
-    setModeBadge('web');
-    setStatus('Web Demo Mode (measured FlyWire v783 physics). Download the native Windows app for live 138,639-neuron spiking!');
-    return;
-  }
+  if (!isLocal) { setModeBadge('web'); return; }
   try {
     ws = new WebSocket(`ws://${location.host}/ws`);
-    const timeout = setTimeout(() => {
-      if (live.mode !== 'live') setModeBadge('web');
-    }, 1500);
+    const t = setTimeout(() => { if (live.mode !== 'live') setModeBadge('web'); }, 1500);
     ws.onopen = () => {
-      clearTimeout(timeout);
-      setModeBadge('live');
-      setStatus('Connected to live event-driven C++17 FlyWire v783 engine (zero RTX, zero backprop).');
+      clearTimeout(t); setModeBadge('live');
+      setStatus('Live 138,639-neuron C++17 engine connected (consumable foraging + live plasticity beams!).');
     };
     ws.onmessage = (ev) => {
       const m = JSON.parse(ev.data);
       if (m.type !== 'tick') return;
-      live.x = m.x; live.y = m.y; live.heading = m.heading; live.speed = m.speed;
-      live.proboscis = m.proboscis;
-      live.lh1 = m.lh1; live.lh2 = m.lh2;
+      Object.assign(live, {
+        x: m.x, y: m.y, z: m.z || 0, heading: m.heading, speed: m.speed,
+        proboscis: m.proboscis, lh1: m.lh1, lh2: m.lh2,
+        wash: m.wash, wash_ms: m.wash_ms,
+        sugar_vol: m.sugar_vol ?? 1, meals: m.meals ?? 0,
+        feeding: !!m.feeding, flying: !!m.flying,
+        energy: m.energy ?? 1, health: m.health ?? 1,
+        alive: m.alive !== false, cause: m.cause || '', surv_s: m.surv_s || 0,
+        dw: m.dw || 0,
+        mn9: m.mn9, dnaL: m.dnaL, dnaR: m.dnaR,
+        pam: m.pam, ppl1: m.ppl1, mbonP: m.mbonP, mbonL: m.mbonL,
+        val: m.val, gate: m.gate, drift: m.drift,
+        kc: m.kc, sim_ms: m.sim_ms, rt: m.rt,
+      });
       if (live.swapped !== m.swapped) { live.swapped = m.swapped; updatePlumeColors(); }
-      live.wash = m.wash; live.wash_ms = m.wash_ms;
-      live.mn9 = m.mn9; live.dnaL = m.dnaL; live.dnaR = m.dnaR;
-      live.pam = m.pam; live.ppl1 = m.ppl1;
-      live.mbonP = m.mbonP; live.mbonL = m.mbonL;
-      live.val = m.val; live.gate = m.gate; live.drift = m.drift;
-      live.kc = m.kc; live.sim_ms = m.sim_ms; live.rt = m.rt;
-      if (!dragging) {
-        plume1.position.set(m.lh1[0], 0, m.lh1[1]);
-        plume2.position.set(m.lh2[0], 0, m.lh2[1]);
-      }
+      if (!dragging) { plume1.position.set(m.lh1[0], 0, m.lh1[1]); plume2.position.set(m.lh2[0], 0, m.lh2[1]); }
       if (brainGlowArr && m.spikes) {
         for (let i = 0; i < m.spikes.length; i++) {
           const id = m.spikes[i];
@@ -506,130 +661,209 @@ function tryConnectWS() {
         }
         brainGlowAttr.needsUpdate = true;
       }
-      pushHist('val', m.val);
-      pushHist('dna', m.dnaL - m.dnaR);
-      pushHist('mn9', m.mn9);
-      pushHist('gate', m.gate * 100);
-      pushHist('drift', m.drift);
-      pushHist('kc', m.kc);
-      pushTrail(m.x, m.y);
-      refreshTelemetryDOM();
-    };
-    ws.onclose = () => {
-      if (live.mode === 'live') {
-        setModeBadge('web');
-        setStatus('Engine disconnected — running in interactive Web Demo Mode.');
+      if (m.rewired && m.rewired.length) {
+        for (let i = 0; i < m.rewired.length; i++) spawnRewireBeam(m.rewired[i][0], m.rewired[i][1], m.rewired[i][2]);
+        if (brainGlowAttr) brainGlowAttr.needsUpdate = true;
       }
+      onTelemetryTick();
     };
-  } catch {
-    setModeBadge('web');
-  }
+    ws.onclose = () => { if (live.mode === 'live') setModeBadge('web'); };
+  } catch { setModeBadge('web'); }
 }
 tryConnectWS();
 
-// Static Web Demo fallback stepper (driven by real measured EGHH v1.0 curves!)
-let webAccum = 0;
+// Full v2.0 Web Demo Mode (mirrored ecology + real KC->MBON rewiring beams!)
+let webAccum = 0, webFlightMs = 0, webFlightVx = 0, webFlightVy = 0, webRespawnMs = 0;
+function spawnWebSugar() {
+  for (let i = 0; i < 20; i++) {
+    const a = Math.random() * Math.PI * 2, r = 18 + Math.random() * 32;
+    const nx = Math.cos(a) * r, ny = Math.sin(a) * r;
+    const p = live.swapped ? live.lh1 : live.lh2;
+    if (Math.hypot(nx - live.x, ny - live.y) >= 24 && Math.hypot(nx - p[0], ny - p[1]) >= 26) {
+      if (live.swapped) live.lh2 = [nx, ny]; else live.lh1 = [nx, ny];
+      break;
+    }
+  }
+  live.sugar_vol = 1.0;
+}
+function launchWebFlight(tx, ty) {
+  if (!live.alive || live.flying) return;
+  live.flying = true; webFlightMs = 0;
+  const dx = tx - live.x, dy = ty - live.y, d = Math.max(1, Math.hypot(dx, dy));
+  const travel = Math.max(20, Math.min(44, d));
+  webFlightVx = (dx / d) * travel / 1.1; webFlightVy = (dy / d) * travel / 1.1;
+  live.heading = Math.atan2(dy, dx);
+}
+
 function stepWebFallback(dt) {
   if (live.paused) return;
   webAccum += dt;
   if (webAccum < 0.05) return;
   webAccum = 0;
+  const s = 0.05;
 
-  if (live.wash) {
-    live.wash_ms -= 50;
-    if (live.wash_ms <= 0) { live.wash = false; live.wash_ms = 0; }
+  if (!live.alive) {
+    live.mn9 = 0; live.dnaL = 0; live.dnaR = 0; live.kc = 0; live.dw = 0; live.speed = 0; live.z = 0;
+    onTelemetryTick(); return;
   }
+  live.surv_s += s;
+  if (live.wash) { live.wash_ms -= 50; if (live.wash_ms <= 0) { live.wash = false; live.wash_ms = 0; } }
+  if (live.reflexMode && live.reflexTimer > 0) { live.reflexTimer -= 50; if (live.reflexTimer <= 0) { live.reflexMode = 0; updateReflexButtons(); } }
+  if (live.sugar_vol <= 0.001) { webRespawnMs -= 50; if (webRespawnMs <= 0) spawnWebSugar(); }
+
   const sPlume = live.swapped ? live.lh2 : live.lh1;
   const bPlume = live.swapped ? live.lh1 : live.lh2;
   const ds = Math.hypot(live.x - sPlume[0], live.y - sPlume[1]);
   const db = Math.hypot(live.x - bPlume[0], live.y - bPlume[1]);
+  const inSug = live.sugar_vol > 0.001 && !live.flying && ds < 10.5;
+  const inBit = !live.flying && db < 11.5;
 
-  let turnRate = 0;
-  if (ds < 9.0) {
-    // Calmly sip nectar inside Sugar core — no center-point ±180° flip!
-    live.speed = 2.0;
-    turnRate = (Math.random() - 0.5) * 0.6;
-  } else {
-    const toSug = Math.atan2(sPlume[1] - live.y, sPlume[0] - live.x);
-    const diff = Math.atan2(Math.sin(toSug - live.heading), Math.cos(toSug - live.heading));
-    const noise = (Math.random() - 0.5) * (0.45 + live.jitter * 1.2);
-    turnRate = Math.max(-1.5, Math.min(1.5, diff * 1.4 + noise));
-    live.speed = 10.5 + Math.sin(live.sim_ms * 0.003) * 1.8;
-  }
-  live.heading += turnRate * 0.05;
-  live.x += Math.cos(live.heading) * live.speed * 0.05;
-  live.y += Math.sin(live.heading) * live.speed * 0.05;
-  const rad = Math.hypot(live.x, live.y);
-  if (rad > 60) {
-    const nx = live.x / rad, ny = live.y / rad;
-    live.x = nx * 59.0;
-    live.y = ny * 59.0;
-    live.heading = Math.atan2(-ny, -nx) + (Math.random() - 0.5) * 0.5;
-  }
-
-  const sugOn = live.reflexMode === 1 || live.reflexMode === 3 || ds < 14;
-  const bitOn = live.reflexMode === 2 || live.reflexMode === 3 || db < 14;
+  const sugOn = live.reflexMode === 1 || live.reflexMode === 3 || inSug;
+  const bitOn = live.reflexMode === 2 || live.reflexMode === 3 || inBit;
   const cliff = live.jitter >= 0.29;
-  const sugRate = cliff ? 118 : 71;
+  const sugRate = cliff ? 118 : 74;
   const bitSupp = cliff ? 0.634 : (live.jitter >= 0.19 ? 0.961 : 0.984);
-  live.mn9 = sugOn ? (bitOn ? sugRate * (1 - bitSupp) : sugRate) : (Math.random() * 1.5);
+  live.mn9 = sugOn ? (bitOn ? sugRate * (1 - bitSupp) : sugRate) : (Math.random() * 1.2);
   live.proboscis = Math.min(1, live.mn9 / 75);
-  live.dnaL = 28 + Math.max(0, diff * 25) + Math.random() * 5;
-  live.dnaR = 28 + Math.max(0, -diff * 25) + Math.random() * 5;
 
-  const gTarget = live.gateMode === 'frozen' ? 0
-    : live.gateMode === 'nogate' ? (live.wash ? 1.0 : 0.92)
-    : live.gateMode === 'global' ? (live.wash ? 0.28 : 0.22)
-    : (live.wash ? 0.04 : 0.14);
-  live.gate = live.gate * 0.8 + gTarget * 0.2;
-  if (live.gateMode !== 'frozen') {
-    const washPen = live.wash ? (live.gateMode === 'nogate' ? 0.0022 : live.gateMode === 'global' ? 0.0011 : 0.00025) : 0.0001;
-    live.drift = Math.min(0.45, live.drift + washPen);
+  if (inBit) {
+    live.health = Math.max(0, live.health - (live.mn9 > 25 ? 0.16 : 0.015) * s);
+    launchWebFlight(live.x + (live.x - bPlume[0]) * 2.5, live.y + (live.y - bPlume[1]) * 2.5);
+  } else if (live.energy > 0.25) live.health = Math.min(1, live.health + 0.008 * s);
+
+  if (live.flying) {
+    live.feeding = false; webFlightMs += 50;
+    const u = Math.min(1, webFlightMs / 1100);
+    live.z = 16 * Math.sin(Math.PI * u);
+    live.x += webFlightVx * s; live.y += webFlightVy * s;
+    live.speed = Math.hypot(webFlightVx, webFlightVy);
+    live.energy = Math.max(0, live.energy - 0.03 * s);
+    if (u >= 1) { live.flying = false; live.z = 0; }
+  } else if (inSug) {
+    live.feeding = true; live.speed = 0;
+    live.sugar_vol = Math.max(0, live.sugar_vol - 0.56 * s);
+    live.energy = Math.min(1, live.energy + 0.24 * s);
+    if (live.sugar_vol <= 0.001) { live.meals += 1; live.energy = Math.min(1, live.energy + 0.22); live.feeding = false; webRespawnMs = 900; }
+  } else {
+    live.feeding = false;
+    if (live.sugar_vol > 0.05 && live.energy < 0.45 && ds > 36) launchWebFlight(sPlume[0], sPlume[1]);
+    else {
+      const toSug = Math.atan2(sPlume[1] - live.y, sPlume[0] - live.x);
+      const diff = Math.atan2(Math.sin(toSug - live.heading), Math.cos(toSug - live.heading));
+      const tr = Math.max(-1.5, Math.min(1.5, diff * 1.4 + (Math.random() - 0.5) * 0.5));
+      live.heading += tr * s;
+      live.speed = 11.5;
+      live.x += Math.cos(live.heading) * live.speed * s;
+      live.y += Math.sin(live.heading) * live.speed * s;
+      live.energy = Math.max(0, live.energy - 0.015 * s);
+    }
   }
-  live.val = Math.sin(live.sim_ms * 0.0009) * 0.06 + (sugOn ? 0.18 : 0) - (bitOn ? 0.18 : 0);
-  live.kc = live.wash ? 196 : Math.round(115 + Math.random() * 26);
-  live.sim_ms += 50;
-  live.rt = 1.0;
+  const rad = Math.hypot(live.x, live.y);
+  if (rad > 60) { live.x *= 59 / rad; live.y *= 59 / rad; live.heading = Math.atan2(-live.y, -live.x); }
 
-  // Light up random KC/ALPN/MBON sparks in web preview
-  if (brainGlowArr) {
-    for (let i = 0; i < 65; i++) {
-      const idx = Math.floor(Math.random() * brainCount);
-      brainGlowArr[idx] = 0.85;
+  if (live.health <= 0.0001) { live.alive = false; live.cause = 'poison'; }
+  else if (live.energy <= 0.0001) { live.alive = false; live.cause = 'starvation'; }
+
+  live.dnaL = 28 + Math.random() * 14; live.dnaR = 24 + Math.random() * 14;
+  const gT = live.gateMode === 'frozen' ? 0 : live.gateMode === 'nogate' ? (live.wash ? 1 : 0.9)
+    : live.gateMode === 'global' ? (live.wash ? 0.28 : 0.22) : (live.wash ? 0.04 : (sugOn || bitOn ? 0.72 : 0.10));
+  live.gate = live.gate * 0.78 + gT * 0.22;
+  const learningNow = live.gateMode !== 'frozen' && (sugOn || bitOn || (live.wash && live.gateMode !== 'local'));
+  live.dw = learningNow ? (sugOn || bitOn ? 0.48 + Math.random() * 0.2 : 0.14) : 0.0;
+  if (learningNow) live.drift = Math.min(0.45, live.drift + live.dw * 0.003);
+  live.val = (sugOn ? 0.22 : 0) - (bitOn ? 0.24 : 0) + Math.sin(live.sim_ms * 0.001) * 0.05;
+  live.kc = live.wash ? 194 : Math.round(110 + Math.random() * 25);
+  live.sim_ms += 50; live.rt = 1.0;
+
+  if (brainGlowArr && kcPool.length) {
+    for (let i = 0; i < 40; i++) brainGlowArr[kcPool[Math.floor(Math.random() * kcPool.length)]] = 0.85;
+    if (learningNow && pamMbonPool.length && ppl1MbonPool.length) {
+      const cls = bitOn ? 2 : 1;
+      const pool = cls === 1 ? pamMbonPool : ppl1MbonPool;
+      for (let i = 0; i < 8; i++) {
+        spawnRewireBeam(kcPool[Math.floor(Math.random() * kcPool.length)], pool[Math.floor(Math.random() * pool.length)], cls);
+      }
     }
     brainGlowAttr.needsUpdate = true;
   }
-  pushHist('val', live.val);
-  pushHist('dna', live.dnaL - live.dnaR);
-  pushHist('mn9', live.mn9);
-  pushHist('gate', live.gate * 100);
-  pushHist('drift', live.drift);
-  pushHist('kc', live.kc);
-  pushTrail(live.x, live.y);
-  refreshTelemetryDOM();
+  onTelemetryTick();
 }
 
-function refreshTelemetryDOM() {
+function onTelemetryTick() {
+  // Audio cues
+  if (live.meals > prevMeals) { playTone(880, 0.18, 0.06, 'sine', 1320); }
+  prevMeals = live.meals;
+  if (live.flying && !prevFlying) playTone(180, 0.08, 0.03, 'triangle', 260);
+  prevFlying = live.flying;
+  if (buzzGain && audioCtx) buzzGain.gain.setTargetAtTime((soundOn && live.flying && live.alive) ? 0.025 : 0.0, audioCtx.currentTime, 0.04);
+  if (!live.alive && prevAlive) {
+    playTone(440, 0.9, 0.07, 'sine', 220);
+    showDeathCard();
+  }
+  prevAlive = live.alive;
+
+  // Vitals HUD
+  const ep = Math.round(live.energy * 100), hp = Math.round(live.health * 100);
+  document.getElementById('v-energy-txt').textContent = `${ep}%`;
+  document.getElementById('v-energy-fill').style.width = `${ep}%`;
+  document.getElementById('v-health-txt').textContent = `${hp}%`;
+  document.getElementById('v-health-fill').style.width = `${hp}%`;
+  document.getElementById('v-meals').textContent = String(live.meals);
+  document.getElementById('v-surv').textContent = `${live.surv_s.toFixed(1)}s`;
+
+  // Live plasticity indicator
+  const lb = document.getElementById('learning-banner');
+  const lt = document.getElementById('learning-text');
+  if (!live.alive) {
+    lb.className = 'learning-banner state-dead';
+    lt.textContent = 'NEURAL FLATLINE — 0.0 Hz (All drives stopped)';
+  } else if (live.dw > 0.04) {
+    lb.className = 'learning-banner state-learning';
+    lt.textContent = `⚡ LEARNING ACTIVE — Rewiring KC→MBON (|Δw|=${live.dw.toFixed(2)})`;
+  } else if (live.wash) {
+    lb.className = 'learning-banner state-idle';
+    lt.textContent = `🔒 GATE LOCKED — Blocking 41% wash noise (${Math.round(live.gate * 100)}% open)`;
+  } else {
+    lb.className = 'learning-banner state-idle';
+    lt.textContent = live.feeding ? '● DRINKING SUGAR — Firing phasic PAM reward' : 'GATE LOCKED — waiting for surprise burst';
+  }
+
+  pushHist('val', live.val); pushHist('dna', live.dnaL - live.dnaR);
+  pushHist('mn9', live.mn9); pushHist('gate', live.gate * 100);
+  pushHist('drift', live.drift); pushHist('dw', live.dw);
+  if (live.alive) pushTrail(live.x, live.y, 0.55 + live.z);
+
   document.getElementById('m-val').textContent = (live.val >= 0 ? '+' : '') + live.val.toFixed(2);
   document.getElementById('m-dna').textContent = `${(live.dnaL - live.dnaR >= 0 ? '+' : '')}${(live.dnaL - live.dnaR).toFixed(1)} Hz`;
   document.getElementById('m-mn9').textContent = `${live.mn9.toFixed(1)} Hz`;
   document.getElementById('m-gate').textContent = `${Math.round(live.gate * 100)}%`;
   document.getElementById('m-drift').textContent = live.drift.toFixed(3);
-  document.getElementById('m-kc').textContent = String(live.kc);
+  document.getElementById('m-dw').textContent = live.dw.toFixed(2);
   document.getElementById('kc-pill').textContent = `KCs: ${live.kc}`;
   document.getElementById('rt-badge').textContent = `${live.rt.toFixed(2)}× RT`;
   document.getElementById('sim-clock').textContent = `t = ${(live.sim_ms / 1000).toFixed(2)} s`;
 
-  drawSpark('sp-val', hist.val, '#fbbf24', -0.6, 0.6);
+  drawSpark('sp-val', hist.val, '#fbbf24', -0.8, 0.8);
   drawSpark('sp-dna', hist.dna, '#f97316', -80, 80);
   drawSpark('sp-mn9', hist.mn9, '#34d399', 0, 140);
   drawSpark('sp-gate', hist.gate, '#38bdf8', 0, 100);
   drawSpark('sp-drift', hist.drift, '#fb7185', 0, 0.35);
-  drawSpark('sp-kc', hist.kc, '#a78bfa', 0, 240);
+  drawSpark('sp-dw', hist.dw, '#fde047', 0, 1.0);
+}
+
+function showDeathCard() {
+  document.getElementById('dc-cause').textContent =
+    live.cause === 'poison'
+      ? 'Cause: Bitter Poisoning (wiring jitter broke MN9_L block!)'
+      : 'Cause: Starvation (Energy depleted)';
+  document.getElementById('dc-surv').textContent = `${live.surv_s.toFixed(1)} s`;
+  document.getElementById('dc-meals').textContent = String(live.meals);
+  document.getElementById('dc-gate').textContent = live.gateMode;
+  document.getElementById('death-overlay').classList.remove('hidden');
 }
 
 // ============================================================================
-// 5. UI CONTROLS
+// 5. CONTROLS
 // ============================================================================
 document.querySelectorAll('#gate-row .seg').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -648,78 +882,97 @@ document.querySelectorAll('#jitter-row .seg').forEach((btn) => {
     live.jitter = parseFloat(btn.dataset.jitter);
     sendCmd({ cmd: 'set_jitter', value: live.jitter });
     setStatus(live.jitter >= 0.29
-      ? '±30% whole-brain jitter active — watch the honest MN9_L Bitter suppression cliff!'
+      ? '±30% whole-brain jitter active — Bitter suppression drops to ~63%, fly can now be poisoned!'
       : `Wiring jitter set to ±${Math.round(live.jitter * 100)}% across all 15.05M edges.`);
   });
 });
 
+document.getElementById('btn-drop').addEventListener('click', () => {
+  spawnWebSugar();
+  const s = live.swapped ? live.lh2 : live.lh1;
+  sendCmd({ cmd: 'drop_sugar', x: s[0], y: s[1] });
+  setStatus('Fresh 100% Sugar droplet placed — watch the fly track, stop, and drink it!');
+});
+
+document.getElementById('btn-flight').addEventListener('click', () => {
+  const ang = Math.random() * Math.PI * 2, rad = 16 + Math.random() * 28;
+  launchWebFlight(Math.cos(ang) * rad, Math.sin(ang) * rad);
+  sendCmd({ cmd: 'buzz_flight' });
+  setStatus('Short Drosophila buzz-flight hop triggered!');
+});
+
 document.getElementById('btn-swap').addEventListener('click', () => {
-  live.swapped = !live.swapped;
-  updatePlumeColors();
-  sendCmd({ cmd: 'swap_rules' });
-  setStatus(live.swapped ? 'Rules SWAPPED (Reversal)! Watch local MBON plasticity adapt.' : 'Rules restored to original contingency.');
+  live.swapped = !live.swapped; updatePlumeColors(); sendCmd({ cmd: 'swap_rules' });
+  setStatus(live.swapped ? 'Rules SWAPPED! Emerald & Coral swapped roles — watch rewiring beams flare!' : 'Rules restored.');
 });
 
 document.getElementById('btn-wash').addEventListener('click', () => {
-  live.wash = true; live.wash_ms = 5000;
-  sendCmd({ cmd: 'trigger_wash' });
-  setStatus('5-second 41%-overlap distractor wash active — compare Local Per-MBON vs No Gate drift!');
+  live.wash = true; live.wash_ms = 5000; sendCmd({ cmd: 'trigger_wash' });
+  setStatus('5-second 41%-overlap distractor wash — compare Local Per-MBON vs No Gate!');
 });
 
-function setReflexBtn(mode, btnId, msg) {
-  const same = live.reflexMode === mode;
-  live.reflexMode = same ? 0 : mode;
+function updateReflexButtons() {
   document.getElementById('btn-sugar').classList.toggle('active', live.reflexMode === 1);
   document.getElementById('btn-both').classList.toggle('active', live.reflexMode === 3);
-  sendCmd({ cmd: 'set_reflex', mode: live.reflexMode });
-  setStatus(live.reflexMode === 0 ? 'Reflex test cleared — back to natural foraging.' : msg);
+}
+function triggerTimedReflex(mode, msg) {
+  live.reflexMode = mode; live.reflexTimer = 2000; updateReflexButtons();
+  sendCmd({ cmd: 'set_reflex', mode }); setStatus(msg);
 }
 document.getElementById('btn-sugar').addEventListener('click', () =>
-  setReflexBtn(1, 'btn-sugar', 'Sugar ON → MN9_L fires strongly & extends the proboscis!'));
+  triggerTimedReflex(1, '2s Sugar Pipette → MN9_L spikes & tongue extends (auto-releases after 2s)!'));
 document.getElementById('btn-both').addEventListener('click', () =>
-  setReflexBtn(3, 'btn-both', 'Sugar + Bitter ON → Innate Bitter circuit suppresses MN9_L (~96–98%!).'));
+  triggerTimedReflex(3, '2s Sugar + Bitter → Innate Bitter circuit blocks MN9_L (~96–98%!).'));
 
 document.getElementById('btn-xray').addEventListener('click', (e) => {
-  live.xray = !live.xray;
-  e.currentTarget.classList.toggle('active', live.xray);
+  live.xray = !live.xray; e.currentTarget.classList.toggle('active', live.xray);
   headMeshes.forEach((m) => {
     m.material.transparent = live.xray;
-    m.material.opacity = live.xray ? 0.24 : 1.0;
+    m.material.opacity = live.xray ? 0.22 : 1.0;
     m.material.depthWrite = !live.xray;
   });
   if (miniBrainGroup) miniBrainGroup.visible = live.xray;
-  setStatus(live.xray ? 'X-Ray Head View ON — glowing FlyWire v783 brain revealed inside the fly head!' : 'X-Ray Head View OFF.');
+  if (miniBeamLines) miniBeamLines.visible = live.xray;
+  setStatus(live.xray ? 'X-Ray Head View ON — rock-steady camera showing live rewiring beams inside the head!' : 'X-Ray Head View OFF.');
+});
+
+document.getElementById('btn-zoom-mb').addEventListener('click', (e) => {
+  live.zoomMB = !live.zoomMB; e.currentTarget.classList.toggle('active', live.zoomMB);
+  e.currentTarget.textContent = live.zoomMB ? 'Whole Brain' : 'Zoom MB';
+  document.getElementById('mb-labels').classList.toggle('hidden', !live.zoomMB);
+  brainCtrl.autoRotate = !live.zoomMB;
 });
 
 document.getElementById('btn-pause').addEventListener('click', (e) => {
-  live.paused = !live.paused;
-  e.currentTarget.classList.toggle('active', live.paused);
+  live.paused = !live.paused; e.currentTarget.classList.toggle('active', live.paused);
   sendCmd({ cmd: 'toggle_pause' });
 });
 
-document.getElementById('btn-reset').addEventListener('click', () => {
-  live.x = 0; live.y = 0; live.heading = 0; live.drift = 0; live.sim_ms = 0;
-  live.swapped = false; live.wash = false; live.reflexMode = 0;
-  trailCount = 0; trailGeo.setDrawRange(0, 0);
-  updatePlumeColors();
-  sendCmd({ cmd: 'reset' });
-  setStatus('Brain weights and arena reset to untouched FlyWire v783 defaults.');
-});
+function doRevive() {
+  document.getElementById('death-overlay').classList.add('hidden');
+  Object.assign(live, { x: 0, y: 0, z: 0, heading: 0, drift: 0, sim_ms: 0, sugar_vol: 1, meals: 0, energy: 1, health: 1, alive: true, cause: '', surv_s: 0, flying: false, feeding: false, swapped: false, wash: false, reflexMode: 0 });
+  prevAlive = true; prevMeals = 0; trailCount = 0; trailGeo.setDrawRange(0, 0);
+  updatePlumeColors(); sendCmd({ cmd: 'revive' });
+  setStatus('New fly spawned with fresh FlyWire v783 weights!');
+}
+document.getElementById('btn-reset').addEventListener('click', doRevive);
+document.getElementById('btn-revive').addEventListener('click', doRevive);
 
 // ============================================================================
-// 6. PROCEDURAL ANIMATION LOOP (Tripod Gait, Antennae, Wings, MN9_L Proboscis)
+// 6. PROCEDURAL ANIMATION (Tripod Gait, Feeding, Buzz Flight, Death Curl!)
 // ============================================================================
 const qTmp = new THREE.Quaternion();
 const eTmp = new THREE.Euler();
 const clock = new THREE.Clock();
 let walkPhase = 0;
-let visX = 0, visY = 0, visHeading = 0;
+let visX = 0, visY = 0, visZ = 0, visHeading = 0, deathBlend = 0, flightBlend = 0;
 const tmpCamTarget = new THREE.Vector3();
 const tmpCamPos = new THREE.Vector3();
+const brainGoalPos = new THREE.Vector3();
+const brainGoalTarget = new THREE.Vector3();
 
 function applyJointDelta(name, rx, ry, rz) {
-  const j = joints[name];
-  const rq = restQuats[name];
+  const j = joints[name], rq = restQuats[name];
   if (!j || !rq) return;
   eTmp.set(rx, ry, rz);
   qTmp.setFromEuler(eTmp);
@@ -729,89 +982,141 @@ function applyJointDelta(name, rx, ry, rz) {
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
-
   if (live.mode === 'web') stepWebFallback(dt);
 
-  // Smooth visual interpolation (eliminates discrete tick jumps & spin blur)
-  const lerpK = 1 - Math.exp(-8.0 * dt);
-  visX += (live.x - visX) * lerpK;
-  visY += (live.y - visY) * lerpK;
+  // Smooth position/altitude/heading interpolation
+  const k = 1 - Math.exp(-8.5 * dt);
+  visX += (live.x - visX) * k;
+  visY += (live.y - visY) * k;
+  visZ += (live.z - visZ) * k;
   const dh = Math.atan2(Math.sin(live.heading - visHeading), Math.cos(live.heading - visHeading));
-  visHeading += dh * lerpK;
+  visHeading += dh * k;
 
-  flyRoot.position.set(visX, 0, visY);
-  flyRoot.rotation.y = -visHeading;
+  deathBlend += ((live.alive ? 0 : 1) - deathBlend) * Math.min(1, dt * 3.0);
+  flightBlend += ((live.flying && live.alive ? 1 : 0) - flightBlend) * Math.min(1, dt * 8.0);
 
-  // Rock-steady X-Ray camera: fixed world azimuth so the room NEVER spins when the fly turns!
+  // Fly root transform (gentle side/back roll on death!)
+  flyRoot.position.set(visX, visZ + deathBlend * 2.2, visY);
+  flyRoot.rotation.set(deathBlend * 0.25, -visHeading, deathBlend * 2.25);
+
+  // Consumable Sugar droplet smoothly shrinks as fly drinks!
+  const sugPlume = live.swapped ? plume2 : plume1;
+  const bitPlume = live.swapped ? plume1 : plume2;
+  const sv = Math.max(0.0, live.sugar_vol);
+  sugPlume.userData.drop.visible = sv > 0.02;
+  sugPlume.userData.drop.scale.setScalar(0.15 + sv * 0.85);
+  sugPlume.userData.disc.material.opacity = 0.12 + sv * 0.88;
+  sugPlume.userData.mist.visible = sv > 0.05;
+  bitPlume.userData.drop.visible = true;
+  bitPlume.userData.drop.scale.setScalar(1.0);
+  bitPlume.userData.disc.material.opacity = 0.9;
+  bitPlume.userData.mist.visible = true;
+
+  // Animate rising aromatic mist particles
+  for (const p of [plume1, plume2]) {
+    const attr = p.userData.mist.geometry.attributes.position;
+    const arr = attr.array;
+    const vel = p.userData.mist.userData.vel;
+    for (let i = 0; i < vel.length; i++) {
+      arr[i * 3 + 1] += vel[i] * dt;
+      if (arr[i * 3 + 1] > 11) arr[i * 3 + 1] = 0.4;
+    }
+    attr.needsUpdate = true;
+  }
+
+  // Rock-steady X-Ray camera (fixed world azimuth — NEVER spins!)
   if (live.xray) {
     const camAz = 0.65;
-    tmpCamTarget.set(visX, 4.1, visY);
-    tmpCamPos.set(
-      visX + Math.cos(camAz) * 15.0,
-      7.5,
-      visY + Math.sin(camAz) * 15.0
-    );
+    tmpCamTarget.set(visX, 4.1 + visZ, visY);
+    tmpCamPos.set(visX + Math.cos(camAz) * 15.0, 7.6 + visZ, visY + Math.sin(camAz) * 15.0);
     controls.target.lerp(tmpCamTarget, 0.08);
     arenaCam.position.lerp(tmpCamPos, 0.08);
   }
   controls.update();
 
-  // Procedural alternating tripod walking gait
-  if (!live.paused) {
+  // Legs: blend walking tripod <-> tucked flight <-> curled death pose!
+  if (live.alive && !live.paused && !live.feeding && !live.flying) {
     walkPhase += dt * (live.speed * 0.95);
-    const amp = 0.24;
-    const tA = Math.sin(walkPhase);
-    const tB = Math.sin(walkPhase + Math.PI);
-    applyJointDelta('lf_coxa', 0, tA * amp, 0);
-    applyJointDelta('rm_coxa', 0, tA * amp, 0);
-    applyJointDelta('lh_coxa', 0, tA * amp, 0);
-    applyJointDelta('rf_coxa', 0, tB * amp, 0);
-    applyJointDelta('lm_coxa', 0, tB * amp, 0);
-    applyJointDelta('rh_coxa', 0, tB * amp, 0);
+  }
+  const amp = (live.feeding || !live.alive || live.flying) ? 0 : 0.24;
+  const tA = Math.sin(walkPhase), tB = Math.sin(walkPhase + Math.PI);
+  const curl = deathBlend * 0.95 + flightBlend * 0.38;
 
-    // Subtle lift on swing phase
-    applyJointDelta('lf_trochanterfemur', 0, Math.max(0, Math.cos(walkPhase)) * 0.16, 0);
-    applyJointDelta('rm_trochanterfemur', 0, Math.max(0, Math.cos(walkPhase)) * 0.16, 0);
-    applyJointDelta('lh_trochanterfemur', 0, Math.max(0, Math.cos(walkPhase)) * 0.16, 0);
-    applyJointDelta('rf_trochanterfemur', 0, Math.max(0, Math.cos(walkPhase + Math.PI)) * 0.16, 0);
-    applyJointDelta('lm_trochanterfemur', 0, Math.max(0, Math.cos(walkPhase + Math.PI)) * 0.16, 0);
-    applyJointDelta('rh_trochanterfemur', 0, Math.max(0, Math.cos(walkPhase + Math.PI)) * 0.16, 0);
+  for (const [leg, sgn, ph] of [['lf', 1, tA], ['rm', -1, tA], ['lh', 1, tA], ['rf', -1, tB], ['lm', 1, tB], ['rh', -1, tB]]) {
+    applyJointDelta(`${leg}_coxa`, 0, ph * amp, sgn * curl * 0.18);
+    applyJointDelta(`${leg}_trochanterfemur`, 0, -curl * 0.65 + Math.max(0, ph) * amp * 0.5, 0);
+    applyJointDelta(`${leg}_tibia`, 0, curl * 1.15, 0);
+    applyJointDelta(`${leg}_tarsus1`, 0, curl * 0.45, 0);
+  }
 
-    // Antenna sniffing & wing shimmer
-    const sniff = Math.sin(walkPhase * 1.9) * 0.12;
-    applyJointDelta('l_funiculus', 0, sniff, 0);
-    applyJointDelta('r_funiculus', 0, -sniff, 0);
-    const wShim = Math.sin(walkPhase * 3.1) * 0.04;
+  // Wings: calm resting shimmer vs high-speed spread buzz flight!
+  if (live.flying && live.alive) {
+    const buzz = Math.sin(performance.now() * 0.18) * 0.62;
+    applyJointDelta('l_wing', 0.85 + buzz, 0.45, 0.35);
+    applyJointDelta('r_wing', -0.85 - buzz, -0.45, -0.35);
+  } else {
+    const wShim = live.alive ? Math.sin(walkPhase * 2.8) * 0.03 : 0;
     applyJointDelta('l_wing', wShim, 0, 0);
     applyJointDelta('r_wing', -wShim, 0, 0);
   }
 
-  // Live MN9_L-driven proboscis extension!
-  const pExt = live.proboscis * 0.65;
+  // Antenna sniffing & MN9_L proboscis extension
+  const sniff = live.alive ? Math.sin(performance.now() * 0.008) * 0.11 : 0;
+  applyJointDelta('l_funiculus', 0, sniff, 0);
+  applyJointDelta('r_funiculus', 0, -sniff, 0);
+  const pExt = live.alive ? live.proboscis * 0.68 : 0;
   applyJointDelta('c_rostrum', 0, pExt, 0);
-  applyJointDelta('c_haustellum', 0, -pExt * 0.7, 0);
+  applyJointDelta('c_haustellum', 0, -pExt * 0.72, 0);
 
-  // Decay neuron glow smoothly in the 3D connectome
+  // Decay neuron glow & 3D rewiring beams smoothly
   if (brainGlowArr) {
     let dirty = false;
+    const decay = live.alive ? 0.88 : 0.82;
     for (let i = 0; i < brainCount; i++) {
-      if (brainGlowArr[i] > 0.01) {
-        brainGlowArr[i] *= 0.88;
-        dirty = true;
-      } else if (brainGlowArr[i] > 0) {
-        brainGlowArr[i] = 0;
-      }
+      if (brainGlowArr[i] > 0.01) { brainGlowArr[i] *= decay; dirty = true; }
+      else if (brainGlowArr[i] > 0) brainGlowArr[i] = 0;
     }
     if (dirty) brainGlowAttr.needsUpdate = true;
   }
+  let bDirty = false;
+  for (let i = 0; i < MAX_BEAMS; i++) {
+    if (beamLife[i] > 0.01) {
+      beamLife[i] *= 0.92;
+      const a = beamLife[i];
+      beamCol[i * 6] = beamBaseCol[i * 3] * a;
+      beamCol[i * 6 + 1] = beamBaseCol[i * 3 + 1] * a;
+      beamCol[i * 6 + 2] = beamBaseCol[i * 3 + 2] * a;
+      beamCol[i * 6 + 3] = beamBaseCol[i * 3] * a;
+      beamCol[i * 6 + 4] = beamBaseCol[i * 3 + 1] * a;
+      beamCol[i * 6 + 5] = beamBaseCol[i * 3 + 2] * a;
+      bDirty = true;
+    } else if (beamLife[i] > 0) {
+      beamLife[i] = 0;
+      for (let j = 0; j < 6; j++) beamCol[i * 6 + j] = 0;
+      bDirty = true;
+    }
+  }
+  if (bDirty) {
+    beamGeo.attributes.position.needsUpdate = true;
+    beamGeo.attributes.color.needsUpdate = true;
+  }
+
+  // Smooth Whole-Brain <-> Zoom Mushroom Body transition
+  if (live.zoomMB) {
+    brainGoalTarget.copy(mbCenter);
+    brainGoalPos.set(mbCenter.x + 0.15, mbCenter.y + 0.25, mbCenter.z + 0.95);
+    brainCtrl.target.lerp(brainGoalTarget, 0.08);
+    brainCam.position.lerp(brainGoalPos, 0.08);
+  } else {
+    brainCtrl.target.lerp(brainGoalTarget.set(0, 0, 0), 0.06);
+  }
 
   // Subtle wash ring pulse
-  const washGlow = live.wash ? (0.45 + 0.35 * Math.sin(performance.now() * 0.015)) : 0.0;
   wallMat.emissive.set(live.wash ? '#fbbf24' : '#000000');
-  wallMat.emissiveIntensity = washGlow;
+  wallMat.emissiveIntensity = live.wash ? (0.45 + 0.35 * Math.sin(performance.now() * 0.015)) : 0.0;
 
   brainCtrl.update();
-  arenaRenderer.render(arenaScene, arenaCam);
+  if (composer) composer.render(); else arenaRenderer.render(arenaScene, arenaCam);
   brainRenderer.render(brainScene, brainCam);
 }
 animate();
@@ -820,7 +1125,7 @@ window.addEventListener('resize', () => {
   arenaCam.aspect = window.innerWidth / window.innerHeight;
   arenaCam.updateProjectionMatrix();
   arenaRenderer.setSize(window.innerWidth, window.innerHeight);
-
+  if (composer) composer.setSize(window.innerWidth, window.innerHeight);
   const bw = brainWrap.clientWidth, bh = Math.max(1, brainWrap.clientHeight);
   brainCam.aspect = bw / bh;
   brainCam.updateProjectionMatrix();
