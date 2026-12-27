@@ -1016,15 +1016,16 @@ int main(int argc, char** argv) {
             std::string json_msg;
             {
                 std::lock_guard<std::mutex> lk(state_mtx);
+                float wall_ms = std::min(dt_wall * 1000.0f, 250.0f);
                 if (state.wash_active) {
-                    state.wash_remaining_ms -= win_ms;
+                    state.wash_remaining_ms -= wall_ms;
                     if (state.wash_remaining_ms <= 0.0f) {
                         state.wash_active = false;
                         state.wash_remaining_ms = 0.0f;
                     }
                 }
                 if (state.reflex_mode != 0 && state.reflex_timer_ms > 0.0f) {
-                    state.reflex_timer_ms -= win_ms;
+                    state.reflex_timer_ms -= wall_ms;
                     if (state.reflex_timer_ms <= 0.0f) {
                         state.reflex_mode = 0;
                         state.reflex_timer_ms = 0.0f;
@@ -1161,6 +1162,7 @@ int main(int argc, char** argv) {
                    << ",\"swapped\":" << (state.swapped ? "true" : "false")
                    << ",\"wash\":" << (state.wash_active ? "true" : "false")
                    << ",\"wash_ms\":" << state.wash_remaining_ms
+                   << ",\"reflex\":" << state.reflex_mode
                    << ",\"sugar_vol\":" << state.sugar_vol
                    << ",\"meals\":" << state.meals_eaten
                    << ",\"feeding\":" << (state.feeding ? "true" : "false")
@@ -1285,13 +1287,24 @@ int main(int argc, char** argv) {
                             } else if (cmd == "swap_rules") {
                                 state.swapped = !state.swapped;
                             } else if (cmd == "trigger_wash") {
-                                state.wash_active = true;
-                                state.wash_remaining_ms = 5000.0f;
+                                if (state.wash_active) {
+                                    state.wash_active = false;
+                                    state.wash_remaining_ms = 0.0f;
+                                } else {
+                                    state.wash_active = true;
+                                    state.wash_remaining_ms = 5000.0f;
+                                }
                             } else if (cmd == "set_reflex") {
                                 double m = 0.0;
                                 if (parse_json_num(payload, "mode", m)) {
-                                    state.reflex_mode = int(m);
-                                    state.reflex_timer_ms = (state.reflex_mode == 0) ? 0.0f : 2000.0f;
+                                    int nm = int(m);
+                                    if (state.reflex_mode == nm && nm != 0) {
+                                        state.reflex_mode = 0;
+                                        state.reflex_timer_ms = 0.0f;
+                                    } else {
+                                        state.reflex_mode = nm;
+                                        state.reflex_timer_ms = (nm == 0) ? 0.0f : 2000.0f;
+                                    }
                                 }
                             } else if (cmd == "drop_sugar") {
                                 double px = state.x + std::cos(state.heading) * 28.0f;

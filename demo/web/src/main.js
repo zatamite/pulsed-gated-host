@@ -153,7 +153,7 @@ try {
   composer = new EffectComposer(arenaRenderer);
   composer.addPass(new RenderPass(arenaScene, arenaCam));
   composer.addPass(new UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth, window.innerHeight), 0.36, 0.38, 0.78
+    new THREE.Vector2(window.innerWidth, window.innerHeight), 0.24, 0.35, 0.88
   ));
 } catch (err) {
   console.warn('Bloom composer disabled, using standard renderer:', err);
@@ -652,6 +652,10 @@ function tryConnectWS() {
         val: m.val, gate: m.gate, drift: m.drift,
         kc: m.kc, sim_ms: m.sim_ms, rt: m.rt,
       });
+      if (m.reflex !== undefined && m.reflex !== live.reflexMode) {
+        live.reflexMode = m.reflex;
+        updateReflexButtons();
+      }
       if (live.swapped !== m.swapped) { live.swapped = m.swapped; updatePlumeColors(); }
       if (!dragging) { plume1.position.set(m.lh1[0], 0, m.lh1[1]); plume2.position.set(m.lh2[0], 0, m.lh2[1]); }
       if (brainGlowArr && m.spikes) {
@@ -843,6 +847,11 @@ function onTelemetryTick() {
   document.getElementById('rt-badge').textContent = `${live.rt.toFixed(2)}× RT`;
   document.getElementById('sim-clock').textContent = `t = ${(live.sim_ms / 1000).toFixed(2)} s`;
 
+  const wb = document.getElementById('btn-wash');
+  if (wb) {
+    wb.classList.toggle('active', !!live.wash);
+    wb.textContent = live.wash ? `≈ Wash ${(Math.max(0, live.wash_ms) / 1000).toFixed(1)}s` : '≈ 5s Wash (41%)';
+  }
   drawSpark('sp-val', hist.val, '#fbbf24', -0.8, 0.8);
   drawSpark('sp-dna', hist.dna, '#f97316', -80, 80);
   drawSpark('sp-mn9', hist.mn9, '#34d399', 0, 140);
@@ -907,8 +916,17 @@ document.getElementById('btn-swap').addEventListener('click', () => {
 });
 
 document.getElementById('btn-wash').addEventListener('click', () => {
-  live.wash = true; live.wash_ms = 5000; sendCmd({ cmd: 'trigger_wash' });
-  setStatus('5-second 41%-overlap distractor wash — compare Local Per-MBON vs No Gate!');
+  if (live.wash) {
+    live.wash = false; live.wash_ms = 0;
+    setStatus('5s distractor wash turned OFF.');
+  } else {
+    live.wash = true; live.wash_ms = 5000;
+    setStatus('5-second 41%-overlap distractor wash — compare Local Per-MBON vs No Gate!');
+  }
+  sendCmd({ cmd: 'trigger_wash' });
+  const wb = document.getElementById('btn-wash');
+  wb.classList.toggle('active', live.wash);
+  wb.textContent = live.wash ? `≈ Wash ${(live.wash_ms / 1000).toFixed(1)}s` : '≈ 5s Wash (41%)';
 });
 
 function updateReflexButtons() {
@@ -916,8 +934,15 @@ function updateReflexButtons() {
   document.getElementById('btn-both').classList.toggle('active', live.reflexMode === 3);
 }
 function triggerTimedReflex(mode, msg) {
-  live.reflexMode = mode; live.reflexTimer = 2000; updateReflexButtons();
-  sendCmd({ cmd: 'set_reflex', mode }); setStatus(msg);
+  if (live.reflexMode === mode) {
+    live.reflexMode = 0; live.reflexTimer = 0;
+    setStatus('Lab reflex probe stopped.');
+  } else {
+    live.reflexMode = mode; live.reflexTimer = 2000;
+    setStatus(msg);
+  }
+  updateReflexButtons();
+  sendCmd({ cmd: 'set_reflex', mode: live.reflexMode });
 }
 document.getElementById('btn-sugar').addEventListener('click', () =>
   triggerTimedReflex(1, '2s Sugar Pipette → MN9_L spikes & tongue extends (auto-releases after 2s)!'));
