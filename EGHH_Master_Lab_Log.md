@@ -16,6 +16,7 @@
 | **Milestone A (`eghh01`)** | [eghh01_wet_riverbed_steering.py](experiments/eghh01_wet_riverbed_steering.py) | Wet the riverbed ($\sigma_{\text{bg}}$ tonic arousal) + test realistic `MBON → DN / MN9` steering (`N=8`, real vs shuffled locks) | **`FAIL` (major findings)** | All 5 wet regimes (`0.35–0.70`) wiped out FDR DN steering (`0/0/0/0/0`); **dry `0.00` passed `G_A2` (`22` FDR DNs, 3 bilateral pairs, CV `p=8.29e-5, d=+2.77`)**, while exposing a **total-MBON-drive confound** (`Shuf` moved `45` DNs in the same direction). |
 | **Milestone B (`eghh02`)** | [eghh02_local_mismatch_gate.py](experiments/eghh02_local_mismatch_gate.py) | Replace global Python `V_live` with strictly local per-MBON mismatch gating on Phase 4 stress suite (`B=32`) | **`PASS` (`5/5` gates)** | `RevMean P3..P5 = +0.191±0.021` vs `local_pe +0.138±0.017` (`p=6.83e-5, d=+2.84`), tied w/ global `V_live +0.202` (`p=0.36`); **`2.5×` lower wash drift than `V_live`** (`0.0278 vs 0.0700, p=1.50e-7, d=-6.06`), **`5.0×` lower than `nogate`** (`0.1392, p=2.52e-6, d=-6.33`); `MN9_L = 71.5±7.6 Hz, 98.4%` supp. |
 | **Milestone C (`eghh03`)** | [eghh03_closed_loop_arena.py](experiments/eghh03_closed_loop_arena.py) | Closed-loop 2D virtual arena driven by real L/R Descending Neurons (`frozen` & `shuffled` controls) | **`FAIL` (`2/5` gates)** | Closed-loop self-foraged MBON learning & reversal PASSED (`local_mbon_direct_dn`: Acq `+0.228±0.104`, Rev `+0.129±0.055`; `pfl3_proxy`: Acq `+0.150±0.071`, Rev `+0.160±0.060` vs `ortho_shuf` `-0.046/+0.034` & `frozen` `+0.065/+0.045`); behavioral steering `G_C1` & `G_C3` FAILED because `Odor D` (`+72`) & `Odor E` (`-7`) bypass `LHPV10b1` (`7,579×` weaker than `Odor A = +53,056`). |
+| **Suite 1 (`MaleCNS v1.0`)** | [EGHH_H100_Grand_Finale.ipynb](notebooks/EGHH_H100_Grand_Finale.ipynb) (Colab G4) | True cross-sex / cross-fly replication of Milestone B (`B=32`, zero plasticity retuning) on male `MaleCNS v1.0` | **`FAIL` (`0/4` gates)** | Honest cross-specimen boundary: `MaleCNS` has `2.8×` denser `KC→KC` edges/KC (`642,933/4,064` vs `v783` `293,762/5,177`), locking `maxJ = 0.621–0.669` even after `1.84×` FIB-SEM/TEM `w_syn` scaling (`0.275→0.135 mV`) and `4×` `apl_gain`, collapsing all 4 arms to `+0.007`. |
 
 ---
 
@@ -174,3 +175,43 @@
    - **Real `v783` CX / `PFL3` Bridge (`cx_pfl3_bridge_v783.json`):** `PFL3_L (12) → DNa02_R (+258, 0 to L)`, `PFL3_R (12) → DNa02_L (+238, 0 to R)`; 2-hop `MBON → CX → PFL3` is opponent-signed (`pam_dom = -262/-274`, `ppl1_dom = +136/+162`, mediated by `FB4O` PAM valve `[75308, 13472, 38849]` and `FB4X` PPL1 valve `[55202, 34587]`), with `EPG_L/R` + `FC2` top-16 compass-ON anchors. *(Live spiking sign-check required because 2-hop `DNa03/LAL → DNa02` carries the opposite sign: `pam +, ppl1 -`.)*
    - **Distractor Ladder (`hard_distractors_v783.json`):** `Odor F` (`J = 0.106/0.099`) → strict disjoint 6-glom `['DC1','DC3','DM1','DM2','VA7m','VL2p']` (`J = 0.183/0.207`) → blended 4-glom `['VA5','VC2','VC4','DM5']` (`J = 0.459/0.463`).
    - **Second Independent Fly — `MaleCNS v1.0` (`mb_circuit_malecns_v1.json`, `load_malecns_v1.py`, login-free GCS CC BY 4.0):** `164,587` neurons, `25,561,209` signed edges (`9.85M` GABA/Glut/Hist flipped from unsigned counts, `1,988` ALLN aminergic muted, `642,933` `KC→KC` 100% exc), `4,064` KCs, `97` MBONs (`41` PAM-dom / `54` PPL1-dom / `2` balanced / `0` unmod), `61,210` `KC→MBON` edges, `APL L/R = 904/502`, `DNa02 (2)`, `PFL3 (24)`, `FB4O (6)`, `FB4X (2)`, `MN9 (2)`.
+
+---
+
+## Suite 1 (Colab G4) — `MaleCNS v1.0` Cross-Sex Replication (`FAIL` — `0 / 4` Gates)
+
+- **Notebook:** `notebooks/EGHH_H100_Grand_Finale.ipynb` (Drive ID `1Ex04fLdnm3sriioEOjkRYUSz0qzVLe4z`, recovered verbatim from executed Cell 3 output)
+- **Hardware & Runtime:** `NVIDIA RTX PRO 6000 Blackwell Server Edition` (`95.0 GB`, PyTorch `2.14.1+cu130`) | **Wall:** `899.4 s` (`15.0 min`) | **Peak VRAM:** **`818.0 MB`**
+- **Note on Disconnect:** Drive mount failed in Cell 1 (saving to ephemeral `/content/eghh_h100_outputs`), and the Colab kernel reset between Cells 3 and 4 (`NameError: B_LADDER_PER_ARM is not defined` on Cell 4). Suite 1 outputs were fully recovered from the `.ipynb` cell outputs; Suites 2A, 2B, and 3 were split into `notebooks/EGHH_G4_Remaining_Suites.ipynb`.
+- **Substrate & Parity:** `N = 164,587` neurons | `CSR = 25,555,363` | `inh_flip = 9,850,960` | `alln_mute = 1,988` | `KC = 4,064` | `MBON = 97` (`PAM = 41 / PPL1 = 54 / Bal = 2`) | `PAM_DAN = 316`, `PPL1_DAN = 16` | `ALPN→KC = 303` (`D = 10, E = 15, F = 14, bg = 264`) | `KC→KC neg = 0` | Plastic `KC→MBON = 61,210` (`7.575 syn/edge` vs `v783` `4.123`, ratio **`1.84×`**) | `split_max_abs_diff = 7.629e-05 mV`.
+
+### Stage 0 Unsupervised `w_syn × apl_gain` Sweep (All `ok = False`)
+
+| `w_syn` (mV) | `apl_gain` | `KC` (`D / E / F`) | `maxJ` | `minMBON` (Hz) | `ok` |
+|---:|---:|---:|---:|---:|---|
+| `0.2750` | `0.002` | `[144, 138, 134]` | `0.669` | `75.19` | `False` |
+| `0.1497` | `0.002` | `[134, 138, 133]` | `0.633` | `32.20` | `False` |
+| **`0.1497`** | **`0.004`** | `[81, 84, 78]` | **`0.622`** | **`27.08`** | `False` *(selected fallback)* |
+| `0.1497` | `0.008` | `[51, 49, 48]` | `0.623` | `22.89` | `False` |
+| `0.1350` | `0.002` | `[131, 135, 127]` | `0.637` | `22.55` | `False` |
+| `0.1350` | `0.004` | `[80, 80, 75]` | `0.632` | `16.85` | `False` |
+| `0.1350` | `0.008` | `[51, 50, 43]` | `0.621` | `12.71` | `False` |
+| `0.1750` | `0.002` | `[141, 141, 134]` | `0.647` | `41.37` | `False` |
+| `0.1750` | `0.004` | `[84, 83, 76]` | `0.649` | `37.43` | `False` |
+| `0.1750` | `0.008` | `[49, 56, 50]` | `0.650` | `32.11` | `False` |
+
+### 4-Arm Results (`B = 32`, `N = 8` Flies/Arm, `w_syn = 0.1497`, `apl_gain = 0.004`, `d_base = (0.0500, 0.5214)`)
+
+| Arm (`N=8 MaleCNS`) | `P1` | `P2` | `P3` | `P4` | `P5` | `RevMean` | `B2dL2` | `G_B2` | `\|dF\|P2` | `Max\|w\|` (mV) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `keyed_bidir_nogate` | `+0.007` | `+0.007` | `+0.009` | `+0.004` | `+0.010` | `+0.007` | `0.1590` | `1.000` | `0.065` | `38.0` |
+| `keyed_local_pe` | `+0.003` | `-0.001` | `+0.006` | `+0.009` | `+0.007` | `+0.007` | `0.1046` | `0.067` | `0.056` | `37.3` |
+| `keyed_valence_pe` | `+0.011` | `+0.008` | `+0.013` | `+0.007` | `+0.009` | `+0.010` | `0.1586` | `0.915` | `0.063` | `39.8` |
+| `keyed_local_mbon_pe` | `+0.007` | `+0.007` | `+0.009` | `+0.008` | `+0.005` | `+0.007` | `0.1530` | `0.380` | `0.061` | `19.5` |
+
+- **Welch `t`-tests:**
+  - `local_mbon_pe` vs global `V_live`: `b2_dl2 p = 8.728e-01 (d = -0.08)` | `RevMean p = 4.869e-01`
+  - `local_mbon_pe` vs `local_pe`: `RevMean p = 9.887e-01 (d = -0.01)`
+  - `local_mbon_pe` vs `nogate`: `b2_dl2 p = 8.646e-01 (d = -0.09)`
+- **Pre-Registered Cross-Sex Gates:** `G_M0_stage0_separability: FAIL` | `G_M1_acq_and_rev_ge_015: FAIL` | `G_M2_wash_beats_nogate: FAIL` | `G_M3_escapes_rigidity_matches_global: FAIL`.
+- **Honest Root Cause Diagnosis:** `MaleCNS v1.0` has **`2.79×` more `KC→KC` edges per KC** than female `FlyWire v783` (`642,933 / 4,064 = 158.2` vs `293,762 / 5,177 = 56.7`). That dense recurrent mesh pulls the **same overlapping hub core of KCs** into every odor regardless of `w_syn` (`0.135–0.275 mV`) or `apl_gain` (`0.002–0.008`), pinning `maxJ = 0.621–0.669`, firing `PPL1` tonically (`d_ppl1_base = 0.5214`), and collapsing all 4 plasticity arms (including `nogate` and global `V_live`) to `+0.007–0.010`. Testing `MaleCNS` cleanly requires the same `KC→KC` axon-attenuation / `w_syn_kckc` calibration (just like our earlier `v3.0c` `FlyWire v783` diagnostic!).
