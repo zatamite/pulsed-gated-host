@@ -201,10 +201,21 @@ def main() -> None:
     blended_dist_idx = sorted(set(bd_l + bd_r))
     print(f"  Odors: LH1={len(lh1_l)}L/{len(lh1_r)}R | LH2={len(lh2_l)}L/{len(lh2_r)}R | BlendedDist={len(blended_dist_idx)} | Sugar={len(sugar_grn_idx)} | Bitter={len(bitter_grn_idx)}")
 
-    # Write v783_connectome.bin
+    # Real FlyWire v783 ethology circuits (grooming, moonwalker, giant fiber, forward walk)
+    ct_series = comp.join(ann_idx[["cell_type"]], how="left")["cell_type"].fillna("").reset_index(drop=True)
+    jo_c_all = ct_series.index[ct_series.str.startswith("JO-C")].tolist()
+    jo_e_all = ct_series.index[ct_series.str.startswith("JO-E")].tolist()
+    jo_ce_idx = sorted(jo_c_all[:30] + jo_e_all[:30])
+    groom_dn_idx = sorted(ct_series.index[ct_series.isin(["DNx01", "DNx02"])].tolist())
+    mdn_idx = sorted(ct_series.index[ct_series == "MDN"].tolist())
+    gf_idx = sorted(ct_series.index[ct_series == "DNp01"].tolist())
+    p9_idx = sorted(ct_series.index[ct_series == "DNp09"].tolist())
+    print(f"  Ethology circuits: JO-C/E={len(jo_ce_idx)} | DNx01/02={groom_dn_idx} | MDN={mdn_idx} | GF(DNp01)={gf_idx} | P9(DNp09)={p9_idx}")
+
+    # Write v783_connectome.bin (v2 schema: FLYV7832 with ethology circuits)
     bin_path = OUT_DIR / "v783_connectome.bin"
     with bin_path.open("wb") as f:
-        f.write(b"FLYV783\x00")  # 8-byte magic
+        f.write(b"FLYV7832")  # 8-byte magic (v2 with ethology circuits)
         f.write(struct.pack("<IIIffII", N, int(st_post.size), n_plastic, W_SYN, 250.0, apl_l, apl_r))
         # Static outgoing CSR
         f.write(pre_indptr.tobytes())
@@ -239,6 +250,12 @@ def main() -> None:
         write_u32_vec(f, [DNA02_L, DNA02_R])
         write_u32_vec(f, [MN9_L])
         write_u32_vec(f, SPEED_DN_IDX)
+        # v2 ethology circuits
+        write_u32_vec(f, jo_ce_idx)
+        write_u32_vec(f, groom_dn_idx)
+        write_u32_vec(f, mdn_idx)
+        write_u32_vec(f, gf_idx)
+        write_u32_vec(f, p9_idx)
 
     print(f"  [OK] Wrote {bin_path} ({bin_path.stat().st_size / (1024*1024):.2f} MB)")
 
@@ -288,6 +305,12 @@ def main() -> None:
     group[DNA02_L] = 10
     group[DNA02_R] = 10
     group[MN9_L] = 11
+    for i in groom_dn_idx:
+        group[i] = 12  # DNx01/02 antennal grooming command (turquoise)
+    for i in mdn_idx:
+        group[i] = 13  # MDN Moonwalker backward walk (magenta)
+    for i in gf_idx:
+        group[i] = 14  # DNp01 Giant Fiber takeoff (electric yellow)
 
     b3d_path = OUT_DIR / "v783_brain_3d.bin"
     with b3d_path.open("wb") as f:
@@ -309,6 +332,11 @@ def main() -> None:
         "blended_dist": blended_dist_idx,
         "dna02": [DNA02_L, DNA02_R],
         "mn9_l": MN9_L,
+        "jo_ce_count": len(jo_ce_idx),
+        "groom_dn": groom_dn_idx,
+        "mdn": mdn_idx,
+        "gf": gf_idx,
+        "p9": p9_idx,
         "valid_3d_coords": int(valid.sum()),
     }
     (OUT_DIR / "v783_export_meta.json").write_text(json.dumps(meta_out, indent=2), encoding="utf-8")

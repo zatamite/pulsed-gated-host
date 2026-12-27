@@ -148,12 +148,13 @@ struct Connectome {
     std::vector<int32_t> lh1_l_idx, lh1_r_idx, lh2_l_idx, lh2_r_idx;
     std::vector<int32_t> blended_dist_idx;
     std::vector<int32_t> dna02_idx, mn9_l_idx, speed_dn_idx;
+    std::vector<int32_t> jo_ce_idx, groom_dn_idx, mdn_idx, gf_idx, p9_idx;
 
     bool load(const std::string& path) {
         std::ifstream ifs(path, std::ios::binary);
         if (!ifs) return false;
         char magic[8];
-        if (!ifs.read(magic, 8) || std::memcmp(magic, "FLYV783\0", 8) != 0) return false;
+        if (!ifs.read(magic, 8) || std::memcmp(magic, "FLYV7832", 8) != 0) return false;
         if (!ifs.read(reinterpret_cast<char*>(&n_neurons), 4)) return false;
         if (!ifs.read(reinterpret_cast<char*>(&n_static_edges), 4)) return false;
         if (!ifs.read(reinterpret_cast<char*>(&n_plastic_edges), 4)) return false;
@@ -196,7 +197,12 @@ struct Connectome {
                read_i32_block(ifs, blended_dist_idx) &&
                read_i32_block(ifs, dna02_idx) &&
                read_i32_block(ifs, mn9_l_idx) &&
-               read_i32_block(ifs, speed_dn_idx);
+               read_i32_block(ifs, speed_dn_idx) &&
+               read_i32_block(ifs, jo_ce_idx) &&
+               read_i32_block(ifs, groom_dn_idx) &&
+               read_i32_block(ifs, mdn_idx) &&
+               read_i32_block(ifs, gf_idx) &&
+               read_i32_block(ifs, p9_idx);
     }
 };
 
@@ -244,6 +250,15 @@ struct FlyState {
     float flight_vx = 0.0f, flight_vy = 0.0f;
     float flight_cooldown_ms = 0.0f;
     float bitter_cooldown_ms = 0.0f;
+    // v2.1 Authentic Drosophila Ethology States
+    std::string behavior = "walk"; // walk|pause|feed|groom_head|groom_wings|retreat|flight|dead
+    float bout_timer_ms = 1200.0f; // stop-and-go walking/pause bout countdown (wall ms)
+    float groom_timer_ms = 0.0f;
+    float retreat_timer_ms = 0.0f;
+    float gf_burst_ms = 0.0f;
+    float groom_hz = 0.0f;
+    float mdn_hz = 0.0f;
+    bool prev_wash = false;
 
     float mn9_rate_hz = 0.0f;
     float dna02_l_hz = 0.0f;
@@ -329,6 +344,7 @@ public:
     int cnt_pam_dan = 0, cnt_ppl1_dan = 0;
     int cnt_mbon_pam = 0, cnt_mbon_ppl1 = 0;
     int cnt_speed_dn = 0;
+    int cnt_groom_dn = 0, cnt_mdn = 0;
     float sum_gate_mbon = 0.0f;
     int cnt_gate_samples = 0;
     std::vector<uint8_t> kc_fired_win;
@@ -443,6 +459,7 @@ public:
         cnt_pam_dan = cnt_ppl1_dan = 0;
         cnt_mbon_pam = cnt_mbon_ppl1 = 0;
         cnt_speed_dn = 0;
+        cnt_groom_dn = cnt_mdn = 0;
         sum_gate_mbon = 0.0f;
         cnt_gate_samples = 0;
         for (int32_t k : c.kc_idx) kc_fired_win[k] = 0;
@@ -584,6 +601,8 @@ public:
                     if (id == c.dna02_idx[1]) ++cnt_dna02_r;
                 }
                 for (int32_t sid : c.speed_dn_idx) if (id == sid) { ++cnt_speed_dn; break; }
+                for (int32_t gid : c.groom_dn_idx) if (id == gid) { ++cnt_groom_dn; break; }
+                for (int32_t mid : c.mdn_idx) if (id == mid) { ++cnt_mdn; break; }
             } else {
                 v[id] = vi;
                 g[id] = gi;
@@ -816,6 +835,17 @@ void run_benchmark(const Connectome& conn) {
     float s_mn9 = run_probe("Sugar 200Hz (1s)", p_sugar, 1000.0f);
     float b_mn9 = run_probe("Sugar+Bitter (1s)", p_both, 1000.0f);
     run_probe("LH_Odor1 150L/30R (1s)", p_lh1, 1000.0f);
+    std::vector<PoiInput> p_groom;
+    for (int32_t i : conn.jo_ce_idx) p_groom.push_back({i, 200.0f});
+    {
+        brain.reset_activity_only();
+        auto t0 = std::chrono::steady_clock::now();
+        for (int s = 0; s < 10000; ++s) brain.step(p_groom, false, false);
+        double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        float ghz = brain.cnt_groom_dn / std::max(1.0f, float(conn.groom_dn_idx.size()));
+        std::printf("  %-22s | wall=%6.3fs | %7.1f sim_ms/s (%.2fx RT) | DNx01/02 groom=%5.1f Hz\n",
+                    "JO-C/E 200Hz (1s)", wall, 1000.0 / std::max(1e-6, wall), 1.0 / std::max(1e-6, wall), ghz);
+    }
     float supp = (s_mn9 > 1e-3f) ? (1.0f - b_mn9 / s_mn9) * 100.0f : 0.0f;
     std::printf("  Bitter Suppression = %.1f%% | Gate 2 Parity: %s\n",
                 supp, (s_mn9 >= 50.0f && supp >= 85.0f) ? "PASS" : "CHECK");
@@ -907,20 +937,22 @@ int main(int argc, char** argv) {
             float c1_r = plume(rx, ry, snap.lh1_x, snap.lh1_y);
             float c2_l = plume(lx, ly, snap.lh2_x, snap.lh2_y);
             float c2_r = plume(rx, ry, snap.lh2_x, snap.lh2_y);
-            float dist1 = std::hypot(snap.x - snap.lh1_x, snap.y - snap.lh1_y);
-            float dist2 = std::hypot(snap.x - snap.lh2_x, snap.y - snap.lh2_y);
+            float mouth_x = snap.x + std::cos(snap.heading) * 3.8f;
+            float mouth_y = snap.y + std::sin(snap.heading) * 3.8f;
             float& rew_x = snap.swapped ? snap.lh2_x : snap.lh1_x;
             float& rew_y = snap.swapped ? snap.lh2_y : snap.lh1_y;
-            float dist_rew = std::hypot(snap.x - rew_x, snap.y - rew_y);
-            float dist_pun = snap.swapped ? dist1 : dist2;
+            float pun_x = snap.swapped ? snap.lh1_x : snap.lh2_x;
+            float pun_y = snap.swapped ? snap.lh1_y : snap.lh2_y;
+            float dist_rew = std::hypot(mouth_x - rew_x, mouth_y - rew_y);
+            float dist_pun = std::hypot(mouth_x - pun_x, mouth_y - pun_y);
 
             poi.clear();
             auto push_arr = [&](const std::vector<int32_t>& ids, float hz) {
                 if (hz > 0.5f) for (int32_t id : ids) poi.push_back({id, hz});
             };
             bool has_sugar_drop = snap.sugar_vol > 0.001f;
-            bool in_sugar_core = snap.alive && has_sugar_drop && !snap.flying && (dist_rew < 10.5f);
-            bool in_bitter_core = snap.alive && !snap.flying && (dist_pun < 11.5f);
+            bool in_sugar_core = snap.alive && has_sugar_drop && !snap.flying && (dist_rew < 5.6f);
+            bool in_bitter_core = snap.alive && !snap.flying && (dist_pun < 6.4f);
 
             if (snap.alive) {
                 float base_odor = 12.0f;
@@ -948,6 +980,16 @@ int main(int argc, char** argv) {
                     push_arr(conn.bitter_grn_idx, 200.0f);
                     push_arr(conn.ppl1_dan_idx, 115.0f);
                 }
+                // v2.1 Real ethology circuit stimulation inside the 138,639-neuron connectome!
+                if (snap.behavior == "groom_head" || snap.behavior == "groom_wings") {
+                    push_arr(conn.jo_ce_idx, 180.0f);
+                } else if (snap.behavior == "retreat") {
+                    push_arr(conn.mdn_idx, 180.0f);
+                } else if (snap.gf_burst_ms > 0.0f) {
+                    push_arr(conn.gf_idx, 220.0f);
+                } else if (snap.behavior == "walk") {
+                    push_arr(conn.p9_idx, 110.0f);
+                }
             }
             // When !alive: zero sensory drives so all 138,639 neurons decay to true 0.0 Hz flatline!
 
@@ -974,6 +1016,8 @@ int main(int argc, char** argv) {
             float drift = brain.compute_rel_drift();
             float mean_g = (brain.cnt_gate_samples > 0) ? (brain.sum_gate_mbon / brain.cnt_gate_samples) : 0.0f;
             float dw_val = brain.dw_accum;
+            float gr_hz = brain.cnt_groom_dn / (win_s * std::max(1.0f, float(conn.groom_dn_idx.size())));
+            float md_hz = brain.cnt_mdn / (win_s * std::max(1.0f, float(conn.mdn_idx.size())));
 
             // Update 2D/3D arena ecology & kinematics
             float bias_hz = 17.25f * std::max(c1_l, c1_r) + 7.88f * std::max(c2_l, c2_r);
@@ -1024,6 +1068,13 @@ int main(int argc, char** argv) {
                         state.wash_remaining_ms = 0.0f;
                     }
                 }
+                // Trigger dust-cleaning antennal groom right after a 5s wash ends!
+                if (state.prev_wash && !state.wash_active && state.alive && !state.flying) {
+                    state.behavior = "groom_head";
+                    state.groom_timer_ms = 2400.0f;
+                }
+                state.prev_wash = state.wash_active;
+                if (state.gf_burst_ms > 0.0f) state.gf_burst_ms = std::max(0.0f, state.gf_burst_ms - wall_ms);
                 if (state.reflex_mode != 0 && state.reflex_timer_ms > 0.0f) {
                     state.reflex_timer_ms -= wall_ms;
                     if (state.reflex_timer_ms <= 0.0f) {
@@ -1050,14 +1101,11 @@ int main(int argc, char** argv) {
                             // Tiny contact irritation only if repeatedly standing on poison
                             state.health = std::max(0.0f, state.health - 0.015f * sim_dt_s);
                         }
-                        if (state.bitter_cooldown_ms <= 0.0f && !state.flying) {
-                            // Startle escape flight away from Bitter patch!
-                            float bx = state.swapped ? state.lh1_x : state.lh2_x;
-                            float by = state.swapped ? state.lh1_y : state.lh2_y;
-                            float ax = state.x - bx, ay = state.y - by;
-                            float ad = std::max(1.0f, std::hypot(ax, ay));
-                            launch_flight(state, state.x + (ax / ad) * 34.0f, state.y + (ay / ad) * 34.0f, 1050.0f, 16.0f);
-                            state.bitter_cooldown_ms = 2400.0f;
+                        if (state.bitter_cooldown_ms <= 0.0f && !state.flying && state.behavior != "retreat") {
+                            // Real Drosophila escape sequence: Moonwalker backward retreat -> Giant Fiber flight!
+                            state.behavior = "retreat";
+                            state.retreat_timer_ms = 550.0f;
+                            state.bitter_cooldown_ms = 2600.0f;
                         }
                     } else if (state.energy > 0.25f) {
                         // Gentle natural recovery away from poison
@@ -1066,6 +1114,7 @@ int main(int argc, char** argv) {
 
                     if (state.flying) {
                         state.feeding = false;
+                        state.behavior = "flight";
                         state.flight_ms += win_ms;
                         float u = std::clamp(state.flight_ms / std::max(100.0f, state.flight_dur_ms), 0.0f, 1.0f);
                         state.z = state.flight_peak_mm * std::sin(kPi * u);
@@ -1077,10 +1126,37 @@ int main(int argc, char** argv) {
                             state.flying = false;
                             state.z = 0.0f;
                             state.flight_ms = 0.0f;
+                            state.behavior = "pause";
+                            state.bout_timer_ms = 650.0f;
+                        }
+                    } else if (state.behavior == "retreat") {
+                        state.feeding = false;
+                        state.retreat_timer_ms -= wall_ms;
+                        state.speed = -9.5f;
+                        state.x -= std::cos(state.heading) * 9.5f * sim_dt_s;
+                        state.y -= std::sin(state.heading) * 9.5f * sim_dt_s;
+                        if (state.retreat_timer_ms <= 0.0f) {
+                            // Fire Giant Fiber (DNp01) takeoff burst & leap away from Bitter!
+                            float bx = state.swapped ? state.lh1_x : state.lh2_x;
+                            float by = state.swapped ? state.lh1_y : state.lh2_y;
+                            float ax = state.x - bx, ay = state.y - by;
+                            float ad = std::max(1.0f, std::hypot(ax, ay));
+                            state.gf_burst_ms = 260.0f;
+                            launch_flight(state, state.x + (ax / ad) * 34.0f, state.y + (ay / ad) * 34.0f, 1050.0f, 16.0f);
+                            state.behavior = "flight";
+                        }
+                    } else if (state.behavior == "groom_head" || state.behavior == "groom_wings") {
+                        state.feeding = false;
+                        state.speed = 0.0f;
+                        state.groom_timer_ms -= wall_ms;
+                        if (state.groom_timer_ms <= 0.0f) {
+                            state.behavior = "walk";
+                            state.bout_timer_ms = 1100.0f + brain.rng.uniform01() * 800.0f;
                         }
                     } else if (in_sugar_core) {
                         // Realistic Drosophila feeding arrest: halt, extend proboscis, drink droplet down!
                         state.feeding = true;
+                        state.behavior = "feed";
                         state.speed = 0.0f;
                         state.sugar_vol = std::max(0.0f, state.sugar_vol - 0.56f * sim_dt_s);
                         state.energy = std::min(1.0f, state.energy + 0.24f * sim_dt_s);
@@ -1089,6 +1165,9 @@ int main(int argc, char** argv) {
                             state.energy = std::min(1.0f, state.energy + 0.22f);
                             state.feeding = false;
                             state.respawn_timer_ms = 900.0f;
+                            // Authentic post-meal grooming (55% face/antennae, 45% wings/abdomen)!
+                            state.behavior = (brain.rng.uniform01() < 0.55f) ? "groom_head" : "groom_wings";
+                            state.groom_timer_ms = 2300.0f;
                         }
                     } else {
                         state.feeding = false;
@@ -1097,16 +1176,42 @@ int main(int argc, char** argv) {
                         float ry_t = state.swapped ? state.lh2_y : state.lh1_y;
                         float d_sugar = std::hypot(rx_t - state.x, ry_t - state.y);
                         if (state.sugar_vol > 0.05f && state.energy < 0.45f && d_sugar > 36.0f && state.flight_cooldown_ms <= 0.0f) {
+                            state.gf_burst_ms = 260.0f;
                             launch_flight(state, rx_t, ry_t, 1200.0f, 14.5f);
+                            state.behavior = "flight";
                         } else {
-                            // Normal walking steered by real DNa02 (L-R)
-                            float fwd_speed = std::clamp(8.5f + sp_hz * 0.25f, 6.5f, 18.0f);
-                            // Gentle chemotactic assist only if DNa02 hasn't locked in yet
-                            state.heading += turn_rate * sim_dt_s;
-                            state.speed = fwd_speed;
-                            state.x += std::cos(state.heading) * fwd_speed * sim_dt_s;
-                            state.y += std::sin(state.heading) * fwd_speed * sim_dt_s;
-                            state.energy = std::max(0.0f, state.energy - 0.015f * sim_dt_s);
+                            // Bursty stop-and-go Drosophila walking (scurry bouts <-> alert pauses / grooming)
+                            state.bout_timer_ms -= wall_ms;
+                            if (state.bout_timer_ms <= 0.0f) {
+                                if (state.behavior == "walk") {
+                                    float r_pick = brain.rng.uniform01();
+                                    if (r_pick < 0.28f) {
+                                        state.behavior = "groom_head";
+                                        state.groom_timer_ms = 2000.0f;
+                                    } else if (r_pick < 0.44f) {
+                                        state.behavior = "groom_wings";
+                                        state.groom_timer_ms = 1900.0f;
+                                    } else {
+                                        state.behavior = "pause";
+                                        state.bout_timer_ms = 450.0f + brain.rng.uniform01() * 550.0f;
+                                    }
+                                } else {
+                                    state.behavior = "walk";
+                                    state.bout_timer_ms = 900.0f + brain.rng.uniform01() * 1100.0f;
+                                }
+                            }
+                            if (state.behavior == "pause") {
+                                state.speed = 0.0f;
+                                state.energy = std::max(0.0f, state.energy - 0.006f * sim_dt_s);
+                            } else {
+                                state.behavior = "walk";
+                                float fwd_speed = std::clamp(11.0f + sp_hz * 0.28f, 9.5f, 20.0f);
+                                state.heading += turn_rate * sim_dt_s;
+                                state.speed = fwd_speed;
+                                state.x += std::cos(state.heading) * fwd_speed * sim_dt_s;
+                                state.y += std::sin(state.heading) * fwd_speed * sim_dt_s;
+                                state.energy = std::max(0.0f, state.energy - 0.015f * sim_dt_s);
+                            }
                         }
                     }
 
@@ -1125,16 +1230,20 @@ int main(int argc, char** argv) {
 
                     // Death checks
                     if (state.health <= 0.0001f) {
-                        state.alive = false; state.death_cause = "poison";
+                        state.alive = false; state.death_cause = "poison"; state.behavior = "dead";
                         state.flying = false; state.feeding = false; state.z = 0.0f; state.speed = 0.0f;
                     } else if (state.energy <= 0.0001f) {
-                        state.alive = false; state.death_cause = "starvation";
+                        state.alive = false; state.death_cause = "starvation"; state.behavior = "dead";
                         state.flying = false; state.feeding = false; state.z = 0.0f; state.speed = 0.0f;
                     }
                 } else {
+                    state.behavior = "dead";
                     state.speed = 0.0f;
                     state.z = 0.0f;
                 }
+
+                state.groom_hz = gr_hz;
+                state.mdn_hz = md_hz;
 
                 state.proboscis = state.alive ? std::clamp(mn9 / 70.0f, 0.0f, 1.0f) : 0.0f;
                 state.mn9_rate_hz = mn9;
@@ -1167,6 +1276,9 @@ int main(int argc, char** argv) {
                    << ",\"meals\":" << state.meals_eaten
                    << ",\"feeding\":" << (state.feeding ? "true" : "false")
                    << ",\"flying\":" << (state.flying ? "true" : "false")
+                   << ",\"behavior\":\"" << state.behavior << "\""
+                   << ",\"groom_hz\":" << state.groom_hz
+                   << ",\"mdn_hz\":" << state.mdn_hz
                    << ",\"energy\":" << state.energy
                    << ",\"health\":" << state.health
                    << ",\"alive\":" << (state.alive ? "true" : "false")
@@ -1317,6 +1429,11 @@ int main(int argc, char** argv) {
                                 else               { state.lh1_x = float(px); state.lh1_y = float(py); }
                                 state.sugar_vol = 1.0f;
                                 state.respawn_timer_ms = 0.0f;
+                            } else if (cmd == "trigger_groom") {
+                                if (state.alive && !state.flying) {
+                                    state.behavior = (state.behavior == "groom_head") ? "groom_wings" : "groom_head";
+                                    state.groom_timer_ms = 3200.0f;
+                                }
                             } else if (cmd == "buzz_flight") {
                                 if (state.alive && !state.flying) {
                                     float ang = brain.rng.uniform01() * 2.0f * kPi;
@@ -1352,6 +1469,8 @@ int main(int argc, char** argv) {
                                 state.energy = 1.0f; state.health = 1.0f;
                                 state.alive = true; state.death_cause.clear(); state.survival_sec = 0.0f;
                                 state.flying = false; state.flight_ms = 0.0f;
+                                state.behavior = "walk"; state.groom_timer_ms = 0.0f; state.retreat_timer_ms = 0.0f;
+                                state.gf_burst_ms = 0.0f; state.bout_timer_ms = 1200.0f; state.prev_wash = false;
                             }
                         }
                     }
