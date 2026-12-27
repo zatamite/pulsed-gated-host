@@ -1,0 +1,166 @@
+{
+  "timestamp": "2026-12-27T14:31:45",
+  "connectome_version": "flywire_v783",
+  "atlas_path": "C:\\AI\\riverofconfruitfly\\results\\arc3\\cx_column_atlas_v783.json",
+  "wall_sec": 355.1586231000256,
+  "peak_vram_mb": 334.9501953125,
+  "n_rep": 4,
+  "goal_col": 2,
+  "probe_ms": 1000.0,
+  "drives": {
+    "80Hz": {
+      "peak_hz": 80.0,
+      "fit_real": {
+        "r2": 0.9290975988975223,
+        "amp_hz": 15.461779046169651,
+        "offset_hz": 13.093749999999998,
+        "phase_deg": 178.1420337614442
+      },
+      "fit_shuf": {
+        "r2": 0.9575754035375754,
+        "amp_hz": 4.705733864851095,
+        "offset_hz": 16.499999999999996,
+        "phase_deg": -48.71519803142776
+      },
+      "peak_angle_deg": -90.0,
+      "peak_diff_hz": 25.75,
+      "p_peak_vs_shuf": 0.002219649005888485,
+      "gate_G_A3_1": "FAIL",
+      "curve": [
+        {
+          "angle_deg": -180.0,
+          "real_dna02_diff_mean": 17.25,
+          "real_dna02_diff_sd": 1.707825127659933,
+          "shuf_dna02_diff_mean": 20.0,
+          "shuf_dna02_diff_sd": 5.477225575051661
+        },
+        {
+          "angle_deg": -135.0,
+          "real_dna02_diff_mean": 23.75,
+          "real_dna02_diff_sd": 4.193248541803041,
+          "shuf_dna02_diff_mean": 17.25,
+          "shuf_dna02_diff_sd": 1.2583057392117916
+        },
+        {
+          "angle_deg": -90.0,
+          "real_dna02_diff_mean": 25.75,
+          "real_dna02_diff_sd": 2.0615528128088303,
+          "shuf_dna02_diff_mean": 12.25,
+          "shuf_dna02_diff_sd": 3.8622100754188224
+        },
+        {
+          "angle_deg": -45.0,
+          "real_dna02_diff_mean": 23.0,
+          "real_dna02_diff_sd": 2.943920288775949,
+          "shuf_dna02_diff_mean": 13.0,
+          "shuf_dna02_diff_sd": 6.48074069840786
+        },
+        {
+          "angle_deg": 0.0,
+          "real_dna02_diff_mean": 16.25,
+          "real_dna02_diff_sd": 9.322910847297997,
+          "shuf_dna02_diff_mean": 12.75,
+          "shuf_dna02_diff_sd": 2.217355782608345
+        },
+        {
+          "angle_deg": 45.0,
+          "real_dna02_diff_mean": 5.5,
+          "real_dna02_diff_sd": 3.1091263510296048,
+          "shuf_dna02_diff_mean": 15.5,
+          "shuf_dna02_diff_sd": 5.446711546122731
+        },
+        {
+          "angle_deg": 90.0,
+          "real_dna02_diff_mean": -7.25,
+          "real_dna02_diff_sd": 2.753785273643051,
+          "shuf_dna02_diff_mean": 20.25,
+          "shuf_dna02_diff_sd": 2.753785273643051
+        },
+        {
+          "angle_deg": 135.0,
+          "real_dna02_diff_mean": 0.5,
+          "real_dna02_diff_sd": 3.696845502136472,
+          "shuf_dna02_diff_mean": 21.0,
+          "shuf_dna02_diff_sd": 2.943920288775949
+        }
+      ]
+    },
+    "140Hz": {
+      "peak_hz": 140.0,
+      "fit_real": {
+        "r2": 0.9803228535895258,
+        "amp_hz": 37.094963276148064,
+        "offset_hz": 23.87499999999999,
+        "phase_deg": 172.8414264170012
+      },
+      "fit_shuf": {
+        "r2": 0.9775049174569301,
+        "amp_hz": 14.782876685847215,
+        "offset_hz": 34.74999999999999,
+        "phase_deg": -52.54124199112151
+      },
+      "peak_angle_deg": -90.0,
+      "peak_diff_hz": 58.25,
+      "p_peak_vs_shuf": 0.00016854638766995532,
+      "gate_G_A3_1": "FAIL",
+      "curve": [
+        {
+          "angle_deg": -180.0,
+          "real_dna02_diff_mean": 25.25,
+          "real_dna02_diff_sd": 5.315072906367325,
+          "shuf_dna02_diff_mean": 45.75,
+          "shuf_dna02_diff_sd": 2.8722813232690143
+        },
+        {
+          "angle_deg": -135.0,
+          "real_dna02_diff_mean": 44.0,
+          "real_dna02_diff_sd": 5.354126134736337,
+          "shuf_dna02_diff_mean": 34.75,
+          "shuf_dna02_diff_sd": 3.774917217635375
+        },
+        {
+          "angle_deg": -90.0,
+          "real_dna02_diff_mean": 58.25,
+          "real_dna02_diff_sd": 4.716990566028302,
+          "shuf_dna02_diff_mean": 29.25,
+          "shuf_dna02_diff_sd": 5.123475382979799
+        },
+        {
+          "angle_deg": -45.0,
+          "real_dna02_diff_mean": 52.5,
+          "real_dna02_diff_sd": 5.259911279353167,
+          "shuf_dna02_diff_mean": 18.5,
+          "shuf_dna02_diff_sd": 4.123105625617661
+        },
+        {
+          "angle_deg": 0.0,
+          "real_dna02_diff_mean": 32.25,
+          "real_dna02_diff_sd": 4.856267428111155,
+          "shuf_dna02_diff_mean": 22.5,
+          "shuf_dna02_diff_sd": 4.654746681256314
+        },
+        {
+          "angle_deg": 45.0,
+          "real_dna02_diff_mean": 3.0,
+          "real_dna02_diff_sd": 3.366501646120693,
+          "shuf_dna02_diff_mean": 33.0,
+          "shuf_dna02_diff_sd": 3.7416573867739413
+        },
+        {
+          "angle_deg": 90.0,
+          "real_dna02_diff_mean": -19.5,
+          "real_dna02_diff_sd": 3.0,
+          "shuf_dna02_diff_mean": 44.0,
+          "shuf_dna02_diff_sd": 5.0990195135927845
+        },
+        {
+          "angle_deg": 135.0,
+          "real_dna02_diff_mean": -4.75,
+          "real_dna02_diff_sd": 3.4034296427770228,
+          "shuf_dna02_diff_mean": 50.25,
+          "shuf_dna02_diff_sd": 1.2583057392117916
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "project": "pulsed_gated_host",
+  "job": "Arc3AB_Job7ABC_FC2_MaleCNSPack_MBONtoDAN",
+  "artifacts": [
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/fc2_upstream_and_fb5ab_audit.json",
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/cx_malecns_colab_pack.json",
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/mbon_to_dan_compartment_matrix.json"
+  ],
+  "malecns_pack": {
+    "file": "cx_malecns_colab_pack.json",
+    "phase_sanity": {
+      "PFL3_L_deg": 75.38,
+      "PFL3_R_deg": -69.4,
+      "PFL2_deg": 179.95,
+      "gt_fc2_circ_corr": -0.9769
+    },
+    "counts": {
+      "fc2_ab": 45,
+      "fc2_c": 47,
+      "fb4o": 6,
+      "fb4x": 2,
+      "fb5ab": 2,
+      "fb4n": 2,
+      "route_b_edges_r2": 10,
+      "route_b_edges_ge1": 15
+    },
+    "fb4o_idx": [6325, 12928, 16491, 39992, 40996, 124797],
+    "fb4x_idx": [4097, 98216],
+    "fb5ab_idx": [2840, 2903],
+    "fb4n_idx": [12530, 128834],
+    "dna03_l": [128451],
+    "dna03_r": [902],
+    "dna02_l": [130124],
+    "dna02_r": [332],
+    "ablation_sets": {
+      "route_a_fb4ox": [4097, 6325, 12928, 16491, 39992, 40996, 98216, 124797],
+      "route_a_full4": [2840, 2903, 4097, 6325, 12530, 12928, 16491, 39992, 40996, 98216, 124797, 128834],
+      "route_b_mbon_to_dna03_edges_r2_floor5": [
+        [1086, 128451], [125732, 128451], [128165, 902], [130717, 902], [130717, 128451],
+        [757, 902], [757, 128451], [1358, 902], [1684, 902], [128167, 128451]
+      ]
+    },
+    "fc2_ab_col_sizes": [5, 6, 4, 4, 8, 4, 5, 9],
+    "fc2_c_col_sizes": [7, 6, 7, 3, 12, 2, 6, 4]
+  },
+  "job7a_note": "v783 col 0 has only 5 FC2 (1A,2B,2C) vs 12-13 in cols 1/2/3/5; direct MBON->FC2=0 both sexes; FB4N hits FC2A/B/C globally (CV 0.136/0.232); FB5AB hits FC2B heavily (+39.1/+40.1 per n).",
+  "job7c_summary": {
+    "cross_sex_15x15_r_net_ge1": 0.7232,
+    "cross_sex_15x15_r_abs_ge1": 0.7855,
+    "v783_g_to_ab_ge1": {"net": -92.2, "abs": 183.8},
+    "v783_ab_to_g_ge1": {"net": 4.8, "abs": 5.2},
+    "malecns_g_to_ab_ge1": {"net": -219.5, "abs": 332.0},
+    "malecns_ab_to_g_ge1": {"net": 2.0, "abs": 14.5},
+    "key_gate": "MBON11_MVP2_g1_GABA"
+  }
+}

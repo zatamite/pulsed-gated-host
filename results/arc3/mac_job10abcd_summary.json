@@ -1,0 +1,346 @@
+{
+  "project": "pulsed_gated_host",
+  "job": "Arc3A_Moonshots_10ABCD",
+  "artifacts": [
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/sleep_replay_and_memory_consolidator.json",
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/visual_landmark_compass_plasticity.json",
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/vector_memory_hdelta_goal_writer.json",
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/connectome_superhubs_and_valve_mbon_inputs.json"
+  ],
+  "m10a_sleep_replay": {
+    "fb6a_to_pam_ppl1_p101_fb5ab_raw": {
+      "v783": [
+        76,
+        38,
+        31,
+        17
+      ],
+      "malecns": [
+        177,
+        97,
+        84,
+        63
+      ]
+    },
+    "mbon11_to_dan_ab_signed": {
+      "v783": -146.0,
+      "malecns": -286.0
+    },
+    "mbon11_to_kc_ab_signed": {
+      "v783": -386.0,
+      "malecns": -886.0
+    },
+    "dpm_kc_g_ab_raw": {
+      "v783": [
+        3333,
+        3187
+      ],
+      "malecns": [
+        15113,
+        11341
+      ]
+    },
+    "dpm_apl_loop_raw": {
+      "v783": [
+        1738,
+        1937
+      ],
+      "malecns": [
+        3521,
+        1595
+      ]
+    }
+  },
+  "m10b_visual_compass": {
+    "er_to_epg_edges_ge1_ge3_ge5": {
+      "v783": [
+        8451,
+        5237,
+        3140
+      ],
+      "malecns": [
+        11599,
+        10262,
+        8836
+      ]
+    },
+    "exr2_to_er_epg_raw": {
+      "v783": [
+        408,
+        168
+      ],
+      "malecns": [
+        2226,
+        959
+      ]
+    },
+    "pen_a_LR_mean_deg_note": "PB-EB mixed ring gives +4.9/-2.2 deg (v783) and +4.7/-4.7 deg (MC), R>0.995 (not +/-45 deg without separate EB-only EPG phase)"
+  },
+  "m10c_vector_writer": {
+    "top_conserved_fb_dan": [
+      "FB1H",
+      "FB4M",
+      "FB5H",
+      "FB1C"
+    ],
+    "fb1h_to_pfn_hd_fc2ab_from_pamm_raw": {
+      "v783": [
+        210,
+        273,
+        191,
+        245
+      ],
+      "malecns": [
+        869,
+        1350,
+        560,
+        247
+      ]
+    },
+    "hdeltab_to_hdeltaJ_raw": {
+      "v783": 2556.0,
+      "malecns": 4232.0
+    }
+  },
+  "m10d_valve_mbons_v783": {
+    "MBON26": {
+      "idx": [
+        4306,
+        96339
+      ],
+      "pct_olf": 13.9,
+      "pct_vis": 86.1,
+      "top4_gloms": [
+        "VP2",
+        "VM6",
+        "VA6",
+        "DP1l"
+      ]
+    },
+    "MBON27": {
+      "idx": [
+        34314,
+        58018
+      ],
+      "pct_olf": 30.7,
+      "pct_vis": 69.3,
+      "top4_gloms": [
+        "DC1",
+        "DP1m",
+        "VM1",
+        "DL1"
+      ]
+    },
+    "MBON30": {
+      "idx": [
+        33178,
+        123655
+      ],
+      "pct_olf": 97.7,
+      "pct_vis": 2.3,
+      "top4_gloms": [
+        "DC1",
+        "DL1",
+        "DP1m",
+        "DA1"
+      ]
+    },
+    "MBON31": {
+      "idx": [
+        121531,
+        133323
+      ],
+      "pct_olf": 48.7,
+      "pct_vis": 51.3,
+      "top4_gloms": [
+        "VP2",
+        "VM6",
+        "DP1l",
+        "VA6"
+      ]
+    },
+    "MBON32": {
+      "idx": [
+        8333,
+        124996
+      ],
+      "pct_olf": 72.1,
+      "pct_vis": 27.9,
+      "top4_gloms": [
+        "DA1",
+        "DC1",
+        "VA3",
+        "DL1"
+      ]
+    },
+    "MBON35": {
+      "idx": [
+        110685,
+        123598
+      ],
+      "pct_olf": 73.8,
+      "pct_vis": 26.2,
+      "top4_gloms": [
+        "VA1d",
+        "DA1",
+        "DC3",
+        "DC1"
+      ]
+    },
+    "MBON12": {
+      "idx": [
+        51609,
+        58149,
+        63246,
+        96808
+      ],
+      "pct_olf": 79.7,
+      "pct_vis": 20.3,
+      "top4_gloms": [
+        "DP1m",
+        "DM1",
+        "DP1l",
+        "DC1"
+      ]
+    },
+    "MBON13": {
+      "idx": [
+        75865,
+        134139
+      ],
+      "pct_olf": 87.0,
+      "pct_vis": 13.0,
+      "top4_gloms": [
+        "DM1",
+        "DP1m",
+        "DP1l",
+        "DL2v"
+      ]
+    },
+    "MBON22": {
+      "idx": [
+        27377,
+        116755
+      ],
+      "pct_olf": 98.0,
+      "pct_vis": 2.0,
+      "top4_gloms": [
+        "DM1",
+        "DP1m",
+        "DM4",
+        "DM2"
+      ]
+    },
+    "MBON04": {
+      "idx": [
+        43601,
+        89881
+      ],
+      "pct_olf": 64.0,
+      "pct_vis": 36.0,
+      "top4_gloms": [
+        "DP1m",
+        "DP1l",
+        "DM1",
+        "DA1"
+      ]
+    }
+  },
+  "v783_alpn_indices_by_glom": {
+    "DP1m": [
+      27150,
+      34586,
+      56643,
+      70402,
+      115721,
+      138020
+    ],
+    "DM1": [
+      37714,
+      100454
+    ],
+    "DC1": [
+      49729,
+      121664
+    ],
+    "DP1l": [
+      64431,
+      103345,
+      119328,
+      136417
+    ],
+    "DA1": [
+      140,
+      629,
+      1312,
+      13835,
+      17063,
+      19950,
+      30086,
+      38870,
+      47797,
+      48074,
+      59951,
+      61394,
+      74543,
+      96775,
+      121970,
+      122565,
+      134936
+    ],
+    "DM4": [
+      23582,
+      56338,
+      61301,
+      87562
+    ],
+    "DM2": [
+      96558,
+      122951,
+      125212,
+      125235
+    ],
+    "DL1": [
+      26037,
+      54717,
+      79907,
+      107234
+    ],
+    "VA1d": [
+      3102,
+      39693,
+      42686,
+      55123,
+      57129,
+      72070,
+      99188,
+      130035
+    ],
+    "VP2": [
+      5794,
+      40881,
+      61685,
+      103559
+    ],
+    "VM6": [
+      64139,
+      109611
+    ],
+    "VA6": [
+      121250,
+      122856
+    ]
+  },
+  "m10d_top_conserved_superhubs": [
+    "AOTU019",
+    "LAL040",
+    "LAL018",
+    "LAL014",
+    "LAL073",
+    "VES005",
+    "LAL010",
+    "CRE013",
+    "CRE041",
+    "DNpe027"
+  ]
+}

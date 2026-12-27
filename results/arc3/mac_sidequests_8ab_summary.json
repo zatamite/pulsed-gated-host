@@ -1,0 +1,34 @@
+{
+  "project": "pulsed_gated_host",
+  "job": "Arc3B_SideQuests_8AB_Hunger_And_Vision",
+  "artifacts": [
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/hunger_state_circuit_audit.json",
+    "/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/visual_looming_and_ring_audit.json"
+  ],
+  "hunger_8a": {
+    "best_overall_tide_switch": "OA-VPM3",
+    "best_ionotropic_tide_switch": "FB6A_dFB",
+    "v783_indices": {
+      "OA-VPM3": [129190, 133498],
+      "OA-VPM4": [70608, 120609],
+      "FB6A_dFB": [5769, 42036, 65523, 88739, 129444, 136830],
+      "AstA1": [53457, 60699],
+      "MN9_CB0701": [34268, 138332],
+      "ISN": [17384, 32244, 40196, 64701]
+    },
+    "malecns_indices": {
+      "OA-VPM3": [168, 122323],
+      "OA-VPM4": [106, 1794],
+      "FB6A_dFB": [417, 477, 2102, 130033, 131989, 134371],
+      "MN9": [306, 6364]
+    },
+    "fb6_all_to_fb5ab_h1_raw": {"v783": 798.0, "malecns": 1640.0}
+  },
+  "vision_8b": {
+    "lc4_lplc2_direct_to_vis_kc": 0,
+    "lc4_lplc2_to_dnp01_h1": {"v783": [805.0, 1080.0], "malecns": [6362.0, 4862.0]},
+    "top_vis_kc_vpns_conserved": ["aMe12", "aMe26", "aMe20"],
+    "er_all_to_epg_per_epg_cv": {"v783": 0.146, "malecns": 0.093},
+    "er_all_to_epg_total": {"v783": -38087.0, "malecns": -123998.0}
+  }
+}
