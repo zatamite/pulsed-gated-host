@@ -22,3 +22,14 @@ __pycache__/
 *.parquet
 *.pickle
 *.pkl
+
+# Demo binaries & build artifacts (hosted on GitHub Releases / gh-pages)
+demo/assets/*.bin
+demo/assets/*.glb
+demo/dist_portable/
+demo/*.zip
+demo/web/node_modules/
+demo/web/dist/
+demo/engine/*.exe
+demo/engine/*.obj
+demo/engine/*.pdb

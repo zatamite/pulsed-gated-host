@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Window Into the Mind — Live 138,639-Neuron Drosophila Connectome Demo</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="arena-canvas-wrap"></div>
+
+  <!-- Top Observatory Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>WINDOW INTO THE MIND</h1>
+        <p class="subtitle">FlyWire v783 • 138,639 Neurons • 15.05M Synapses • Zero Backpropagation</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="mode-badge" class="badge badge-connecting">CONNECTING...</span>
+      <span id="rt-badge" class="badge badge-rt">0.00× RT</span>
+      <a id="download-btn" class="btn-download" href="https://github.com/zatamite/pulsed-gated-host/releases/latest" target="_blank" rel="noopener">
+        ⬇ Download Native 138k-Neuron Windows App
+      </a>
+    </div>
+  </header>
+
+  <!-- Docked 3D Holographic Whole-Brain Window -->
+  <aside class="brain-panel">
+    <div class="panel-header">
+      <span>LIVE 3D CONNECTOME <small>(138,625 real EM neurons)</small></span>
+      <span id="kc-pill" class="pill-mini">KCs: 0</span>
+    </div>
+    <div id="brain-canvas-wrap"></div>
+    <div class="brain-legend">
+      <span><i style="background:#38bdf8"></i>ALPN</span>
+      <span><i style="background:#34d399"></i>KC</span>
+      <span><i style="background:#fbbf24"></i>PAM</span>
+      <span><i style="background:#fb7185"></i>PPL1</span>
+      <span><i style="background:#a78bfa"></i>CX/PFL3</span>
+      <span><i style="background:#f97316"></i>DNa02</span>
+      <span><i style="background:#ffffff"></i>MN9_L</span>
+    </div>
+    <div class="telemetry-grid">
+      <div class="metric-card">
+        <div class="m-top"><span>MBON Valence</span><strong id="m-val">0.00</strong></div>
+        <canvas id="sp-val" width="160" height="32"></canvas>
+      </div>
+      <div class="metric-card">
+        <div class="m-top"><span>DNa02 (L − R)</span><strong id="m-dna">0.0 Hz</strong></div>
+        <canvas id="sp-dna" width="160" height="32"></canvas>
+      </div>
+      <div class="metric-card">
+        <div class="m-top"><span>MN9_L Tongue</span><strong id="m-mn9">0.0 Hz</strong></div>
+        <canvas id="sp-mn9" width="160" height="32"></canvas>
+      </div>
+      <div class="metric-card">
+        <div class="m-top"><span>Gate Open %</span><strong id="m-gate">0%</strong></div>
+        <canvas id="sp-gate" width="160" height="32"></canvas>
+      </div>
+      <div class="metric-card">
+        <div class="m-top"><span>Weight Drift ΔL2</span><strong id="m-drift">0.000</strong></div>
+        <canvas id="sp-drift" width="160" height="32"></canvas>
+      </div>
+      <div class="metric-card">
+        <div class="m-top"><span>Active KCs</span><strong id="m-kc">0</strong></div>
+        <canvas id="sp-kc" width="160" height="32"></canvas>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Left Scientific Control Deck -->
+  <section class="control-deck">
+    <div class="deck-group">
+      <label>PLASTICITY GATE</label>
+      <div class="seg-row" id="gate-row">
+        <button class="seg active" data-gate="local">Local Per-MBON</button>
+        <button class="seg" data-gate="global">Global V_live</button>
+        <button class="seg" data-gate="nogate">No Gate</button>
+        <button class="seg" data-gate="frozen">Frozen</button>
+      </div>
+    </div>
+
+    <div class="deck-group">
+      <label>EXPERIMENTS</label>
+      <div class="btn-grid">
+        <button id="btn-swap" class="ctrl-btn">⇄ Swap Rules</button>
+        <button id="btn-wash" class="ctrl-btn ctrl-warn">≈ 5s Wash (41%)</button>
+        <button id="btn-sugar" class="ctrl-btn ctrl-sugar">● Sugar (MN9_L)</button>
+        <button id="btn-both" class="ctrl-btn ctrl-bitter">● Sugar + Bitter</button>
+        <button id="btn-xray" class="ctrl-btn ctrl-xray">◎ X-Ray Head</button>
+        <button id="btn-pause" class="ctrl-btn">❚❚ Pause</button>
+        <button id="btn-reset" class="ctrl-btn">↺ Reset Brain</button>
+      </div>
+    </div>
+
+    <div class="deck-group">
+      <label>WIRING JITTER (15.05M EDGES)</label>
+      <div class="seg-row" id="jitter-row">
+        <button class="seg active" data-jitter="0">0%</button>
+        <button class="seg" data-jitter="0.2">±20%</button>
+        <button class="seg" data-jitter="0.3">±30% Cliff</button>
+      </div>
+    </div>
+
+    <div class="deck-note">
+      <strong>Drag plumes directly</strong> on the arena floor.
+      <span id="plume-legend">Green-gold = Sugar (LH_Odor1) · Coral = Bitter (LH_Odor2).</span>
+    </div>
+  </section>
+
+  <!-- Bottom Plain-English Status Strip -->
+  <footer id="status-strip" class="status-strip">
+    <span id="status-text">Initializing 3D NeuroMechFly v2 and real 138,625-neuron FlyWire v783 map...</span>
+    <span id="sim-clock" class="sim-clock">t = 0.00 s</span>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
