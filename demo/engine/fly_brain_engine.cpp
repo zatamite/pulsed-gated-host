@@ -1122,11 +1122,12 @@ int main(int argc, char** argv) {
             if (path == "/") path = "/index.html";
             if (path.find("..") != std::string::npos) { closesocket(client); return; }
 
-            std::string disk = (path.rfind("/assets/", 0) == 0)
-                ? (assets_root + path.substr(7))
-                : (web_root + path);
-
+            std::string disk = web_root + path;
             std::ifstream f(disk, std::ios::binary);
+            if (!f && path.rfind("/assets/", 0) == 0) {
+                disk = assets_root + path.substr(7);
+                f.open(disk, std::ios::binary);
+            }
             if (!f) {
                 std::string nf = "HTTP/1.1 404 Not Found\r\nContent-Length: 9\r\nConnection: close\r\n\r\nNot Found";
                 send_all(client, nf.data(), nf.size());
