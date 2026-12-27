@@ -833,7 +833,7 @@ int main(int argc, char** argv) {
     std::thread sim_thread([&]() {
         std::vector<PoiInput> poi;
         poi.reserve(128);
-        const int win_steps = 500; // 50 ms telemetry chunk
+        const int win_steps = 250; // 25 ms telemetry chunk (twice as smooth!)
         auto last_wall = std::chrono::steady_clock::now();
         while (running) {
             bool paused;
@@ -874,8 +874,8 @@ int main(int argc, char** argv) {
             auto push_arr = [&](const std::vector<int32_t>& ids, float hz) {
                 if (hz > 0.5f) for (int32_t id : ids) poi.push_back({id, hz});
             };
-            float base_odor = 45.0f;
-            float gain_odor = 155.0f;
+            float base_odor = 12.0f;
+            float gain_odor = 165.0f;
             push_arr(conn.lh1_l_idx, base_odor + gain_odor * c1_l);
             push_arr(conn.lh1_r_idx, base_odor + gain_odor * c1_r);
             push_arr(conn.lh2_l_idx, base_odor + gain_odor * c2_l);
@@ -922,8 +922,11 @@ int main(int argc, char** argv) {
 
             // Update 2D arena fly kinematics using real DNa02 (L-R) with measured v783 left-bias calibration
             float bias_hz = 17.25f * std::max(c1_l, c1_r) + 7.88f * std::max(c2_l, c2_r);
-            float turn_cmd = std::clamp(((dl - dr) - bias_hz) / 40.0f, -1.5f, 1.5f);
-            float fwd_speed = std::clamp(8.0f + sp_hz * 0.28f, 6.0f, 22.0f);
+            float turn_rate = std::clamp(((dl - dr) - bias_hz) / 40.0f * 1.4f, -1.6f, 1.6f);
+            float rewarded_dist = snap.swapped ? dist2 : dist1;
+            bool feeding_slow = (mn9 > 40.0f) || (rewarded_dist < 9.0f);
+            float fwd_speed = feeding_slow ? 2.5f : std::clamp(7.5f + sp_hz * 0.25f, 5.5f, 18.0f);
+            if (feeding_slow) turn_rate = std::clamp(turn_rate * 0.35f, -0.55f, 0.55f);
             float sim_dt_s = win_s;
 
             std::string json_msg;
@@ -936,7 +939,7 @@ int main(int argc, char** argv) {
                         state.wash_remaining_ms = 0.0f;
                     }
                 }
-                state.heading += turn_cmd * 2.2f * sim_dt_s;
+                state.heading += turn_rate * sim_dt_s;
                 state.speed = fwd_speed;
                 state.x += std::cos(state.heading) * fwd_speed * sim_dt_s;
                 state.y += std::sin(state.heading) * fwd_speed * sim_dt_s;

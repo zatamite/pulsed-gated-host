@@ -286,7 +286,7 @@ gltfLoader.load('./assets/neuromechfly_rigged.glb', (gltf) => {
 const brainWrap = document.getElementById('brain-canvas-wrap');
 const brainScene = new THREE.Scene();
 const brainCam = new THREE.PerspectiveCamera(42, brainWrap.clientWidth / Math.max(1, brainWrap.clientHeight), 0.1, 30);
-brainCam.position.set(0, 0.25, 2.85);
+brainCam.position.set(0, 0.15, 1.85);
 
 const brainRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 brainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -364,7 +364,7 @@ fetch('./assets/v783_brain_3d.bin')
       colors[i * 3] = col[0];
       colors[i * 3 + 1] = col[1];
       colors[i * 3 + 2] = col[2];
-      alphas[i] = g === 0 ? 0.055 : (g >= 9 ? 0.92 : (g >= 3 ? 0.62 : 0.28));
+      alphas[i] = g === 0 ? 0.11 : (g >= 9 ? 0.98 : (g >= 3 ? 0.78 : 0.48));
     }
 
     const geo = new THREE.BufferGeometry();
@@ -374,7 +374,7 @@ fetch('./assets/v783_brain_3d.bin')
     brainGlowAttr = new THREE.BufferAttribute(brainGlowArr, 1);
     geo.setAttribute('aGlow', brainGlowAttr);
 
-    brainPoints = new THREE.Points(geo, createBrainShaderMaterial(4.8));
+    brainPoints = new THREE.Points(geo, createBrainShaderMaterial(7.4));
     brainScene.add(brainPoints);
 
     // Synced miniature X-Ray brain inside the fly's head capsule!
@@ -544,15 +544,28 @@ function stepWebFallback(dt) {
   const ds = Math.hypot(live.x - sPlume[0], live.y - sPlume[1]);
   const db = Math.hypot(live.x - bPlume[0], live.y - bPlume[1]);
 
-  const toSug = Math.atan2(sPlume[1] - live.y, sPlume[0] - live.x);
-  const diff = Math.atan2(Math.sin(toSug - live.heading), Math.cos(toSug - live.heading));
-  const noise = (Math.random() - 0.5) * (0.35 + live.jitter * 1.4);
-  live.heading += (diff * 0.14 + noise);
-  live.speed = 11.5 + Math.sin(live.sim_ms * 0.004) * 2.2;
+  let turnRate = 0;
+  if (ds < 9.0) {
+    // Calmly sip nectar inside Sugar core — no center-point ±180° flip!
+    live.speed = 2.0;
+    turnRate = (Math.random() - 0.5) * 0.6;
+  } else {
+    const toSug = Math.atan2(sPlume[1] - live.y, sPlume[0] - live.x);
+    const diff = Math.atan2(Math.sin(toSug - live.heading), Math.cos(toSug - live.heading));
+    const noise = (Math.random() - 0.5) * (0.45 + live.jitter * 1.2);
+    turnRate = Math.max(-1.5, Math.min(1.5, diff * 1.4 + noise));
+    live.speed = 10.5 + Math.sin(live.sim_ms * 0.003) * 1.8;
+  }
+  live.heading += turnRate * 0.05;
   live.x += Math.cos(live.heading) * live.speed * 0.05;
   live.y += Math.sin(live.heading) * live.speed * 0.05;
   const rad = Math.hypot(live.x, live.y);
-  if (rad > 60) { live.x *= 59 / rad; live.y *= 59 / rad; live.heading += Math.PI * 0.7; }
+  if (rad > 60) {
+    const nx = live.x / rad, ny = live.y / rad;
+    live.x = nx * 59.0;
+    live.y = ny * 59.0;
+    live.heading = Math.atan2(-ny, -nx) + (Math.random() - 0.5) * 0.5;
+  }
 
   const sugOn = live.reflexMode === 1 || live.reflexMode === 3 || ds < 14;
   const bitOn = live.reflexMode === 2 || live.reflexMode === 3 || db < 14;
@@ -700,6 +713,7 @@ const qTmp = new THREE.Quaternion();
 const eTmp = new THREE.Euler();
 const clock = new THREE.Clock();
 let walkPhase = 0;
+let visX = 0, visY = 0, visHeading = 0;
 const tmpCamTarget = new THREE.Vector3();
 const tmpCamPos = new THREE.Vector3();
 
@@ -718,20 +732,27 @@ function animate() {
 
   if (live.mode === 'web') stepWebFallback(dt);
 
-  // Move fly root in arena
-  flyRoot.position.set(live.x, 0, live.y);
-  flyRoot.rotation.y = -live.heading;
+  // Smooth visual interpolation (eliminates discrete tick jumps & spin blur)
+  const lerpK = 1 - Math.exp(-8.0 * dt);
+  visX += (live.x - visX) * lerpK;
+  visY += (live.y - visY) * lerpK;
+  const dh = Math.atan2(Math.sin(live.heading - visHeading), Math.cos(live.heading - visHeading));
+  visHeading += dh * lerpK;
 
-  // Smooth X-Ray camera zoom or free OrbitControls
+  flyRoot.position.set(visX, 0, visY);
+  flyRoot.rotation.y = -visHeading;
+
+  // Rock-steady X-Ray camera: fixed world azimuth so the room NEVER spins when the fly turns!
   if (live.xray) {
-    tmpCamTarget.set(live.x + Math.cos(live.heading) * 3.0, 4.2, live.y + Math.sin(live.heading) * 3.0);
+    const camAz = 0.65;
+    tmpCamTarget.set(visX, 4.1, visY);
     tmpCamPos.set(
-      live.x + Math.cos(live.heading + 0.55) * 14.5,
-      7.2,
-      live.y + Math.sin(live.heading + 0.55) * 14.5
+      visX + Math.cos(camAz) * 15.0,
+      7.5,
+      visY + Math.sin(camAz) * 15.0
     );
-    controls.target.lerp(tmpCamTarget, 0.09);
-    arenaCam.position.lerp(tmpCamPos, 0.09);
+    controls.target.lerp(tmpCamTarget, 0.08);
+    arenaCam.position.lerp(tmpCamPos, 0.08);
   }
   controls.update();
 
