@@ -937,8 +937,8 @@ int main(int argc, char** argv) {
             float c1_r = plume(rx, ry, snap.lh1_x, snap.lh1_y);
             float c2_l = plume(lx, ly, snap.lh2_x, snap.lh2_y);
             float c2_r = plume(rx, ry, snap.lh2_x, snap.lh2_y);
-            float mouth_x = snap.x + std::cos(snap.heading) * 3.8f;
-            float mouth_y = snap.y + std::sin(snap.heading) * 3.8f;
+            float mouth_x = snap.x + std::cos(snap.heading) * 3.0f;
+            float mouth_y = snap.y + std::sin(snap.heading) * 3.0f;
             float& rew_x = snap.swapped ? snap.lh2_x : snap.lh1_x;
             float& rew_y = snap.swapped ? snap.lh2_y : snap.lh1_y;
             float pun_x = snap.swapped ? snap.lh1_x : snap.lh2_x;
@@ -951,8 +951,8 @@ int main(int argc, char** argv) {
                 if (hz > 0.5f) for (int32_t id : ids) poi.push_back({id, hz});
             };
             bool has_sugar_drop = snap.sugar_vol > 0.001f;
-            bool in_sugar_core = snap.alive && has_sugar_drop && !snap.flying && (dist_rew < 5.6f);
-            bool in_bitter_core = snap.alive && !snap.flying && (dist_pun < 6.4f);
+            bool in_sugar_core = snap.alive && has_sugar_drop && !snap.flying && (dist_rew < 5.0f);
+            bool in_bitter_core = snap.alive && !snap.flying && (dist_pun < 5.8f);
 
             if (snap.alive) {
                 float base_odor = 12.0f;
@@ -1086,6 +1086,18 @@ int main(int argc, char** argv) {
                 state.bitter_cooldown_ms = std::max(0.0f, state.bitter_cooldown_ms - win_ms);
 
                 if (state.alive) {
+                    // Recompute contact from live locked state so moved/respawned/swapped drops can never be eaten remotely!
+                    float cur_mx = state.x + std::cos(state.heading) * 3.0f;
+                    float cur_my = state.y + std::sin(state.heading) * 3.0f;
+                    float cur_rx = state.swapped ? state.lh2_x : state.lh1_x;
+                    float cur_ry = state.swapped ? state.lh2_y : state.lh1_y;
+                    float cur_px = state.swapped ? state.lh1_x : state.lh2_x;
+                    float cur_py = state.swapped ? state.lh1_y : state.lh2_y;
+                    bool cur_in_sugar = (state.sugar_vol > 0.001f) && !state.flying &&
+                                        (std::hypot(cur_mx - cur_rx, cur_my - cur_ry) < 5.0f);
+                    bool cur_in_bitter = !state.flying &&
+                                         (std::hypot(cur_mx - cur_px, cur_my - cur_py) < 5.8f);
+
                     state.survival_sec += sim_dt_s;
                     // Droplet respawn countdown after being eaten
                     if (state.sugar_vol <= 0.001f) {
@@ -1094,7 +1106,7 @@ int main(int argc, char** argv) {
                     }
 
                     // Poison damage when touching Bitter AND MN9_L fails to suppress (e.g. ±30% jitter cliff!)
-                    if (in_bitter_core) {
+                    if (cur_in_bitter) {
                         if (mn9 > 25.0f) {
                             state.health = std::max(0.0f, state.health - 0.16f * sim_dt_s);
                         } else {
@@ -1153,7 +1165,7 @@ int main(int argc, char** argv) {
                             state.behavior = "walk";
                             state.bout_timer_ms = 1100.0f + brain.rng.uniform01() * 800.0f;
                         }
-                    } else if (in_sugar_core) {
+                    } else if (cur_in_sugar) {
                         // Realistic Drosophila feeding arrest: halt, extend proboscis, drink droplet down!
                         state.feeding = true;
                         state.behavior = "feed";

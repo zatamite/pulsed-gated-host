@@ -854,6 +854,8 @@ function spawnWebSugar() {
     }
   }
   live.sugar_vol = 1.0;
+  plume1.position.set(live.lh1[0], 0, live.lh1[1]);
+  plume2.position.set(live.lh2[0], 0, live.lh2[1]);
 }
 function launchWebFlight(tx, ty) {
   if (!live.alive || live.flying) return;
@@ -882,13 +884,13 @@ function stepWebFallback(dt) {
 
   const sPlume = live.swapped ? live.lh2 : live.lh1;
   const bPlume = live.swapped ? live.lh1 : live.lh2;
-  const mouthX = live.x + Math.cos(live.heading) * 3.8;
-  const mouthY = live.y + Math.sin(live.heading) * 3.8;
+  const mouthX = live.x + Math.cos(live.heading) * 3.0;
+  const mouthY = live.y + Math.sin(live.heading) * 3.0;
   const ds = Math.hypot(mouthX - sPlume[0], mouthY - sPlume[1]);
   const db = Math.hypot(mouthX - bPlume[0], mouthY - bPlume[1]);
   const dsBody = Math.hypot(live.x - sPlume[0], live.y - sPlume[1]);
-  const inSug = live.sugar_vol > 0.001 && !live.flying && ds < 5.6;
-  const inBit = !live.flying && db < 6.4;
+  const inSug = live.sugar_vol > 0.001 && !live.flying && ds < 5.0;
+  const inBit = !live.flying && db < 5.8;
 
   const sugOn = live.reflexMode === 1 || live.reflexMode === 3 || inSug;
   const bitOn = live.reflexMode === 2 || live.reflexMode === 3 || inBit;
@@ -1258,6 +1260,12 @@ function animate() {
   const targetPitch = !live.alive ? 0.25 : (live.behavior === 'groom_head' ? 0.14 : (live.behavior === 'groom_wings' ? -0.14 : 0.0));
   flyRoot.position.set(visX, visZ + bob + deathBlend * 2.2, visY);
   flyRoot.rotation.set(deathBlend * 0.25, -visHeading, deathBlend * 2.25 + targetPitch);
+
+  // Always sync visible droplet meshes to live coordinates (fixes stranded drop in Web Demo Mode!)
+  if (!dragging) {
+    plume1.position.set(live.lh1[0], 0, live.lh1[1]);
+    plume2.position.set(live.lh2[0], 0, live.lh2[1]);
+  }
 
   // Consumable Sugar droplet smoothly shrinks as fly drinks!
   const sugPlume = live.swapped ? plume2 : plume1;
