@@ -1183,13 +1183,14 @@ int main(int argc, char** argv) {
                         }
                     } else {
                         state.feeding = false;
-                        // Hungry leap toward distant Sugar drop!
-                        float rx_t = state.swapped ? state.lh2_x : state.lh1_x;
-                        float ry_t = state.swapped ? state.lh2_y : state.lh1_y;
-                        float d_sugar = std::hypot(rx_t - state.x, ry_t - state.y);
-                        if (state.sugar_vol > 0.05f && state.energy < 0.45f && d_sugar > 36.0f && state.flight_cooldown_ms <= 0.0f) {
+                        // Hungry exploratory search hop when odor is weak (zero GPS targeting!)
+                        float odor_peak = std::max(std::max(c1_l, c1_r), std::max(c2_l, c2_r));
+                        if (state.energy < 0.45f && odor_peak < 0.22f && state.flight_cooldown_ms <= 0.0f) {
+                            float wall_rad = std::hypot(state.x, state.y);
+                            float base_ang = (wall_rad > 42.0f) ? std::atan2(-state.y, -state.x) : state.heading;
+                            float hop_ang = base_ang + brain.rng.uniform_sym() * 0.45f;
                             state.gf_burst_ms = 260.0f;
-                            launch_flight(state, rx_t, ry_t, 1200.0f, 14.5f);
+                            launch_flight(state, state.x + std::cos(hop_ang) * 26.0f, state.y + std::sin(hop_ang) * 26.0f, 1200.0f, 14.5f);
                             state.behavior = "flight";
                         } else {
                             // Bursty stop-and-go Drosophila walking (scurry bouts <-> alert pauses / grooming)

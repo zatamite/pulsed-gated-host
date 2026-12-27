@@ -840,9 +840,11 @@ function tryConnectWS() {
 }
 tryConnectWS();
 
-// Full v2.0 Web Demo Mode (mirrored ecology + real KC->MBON rewiring beams!)
+// Full v2.1 Web Demo Mode (bilateral antenna DNa02 chemotaxis + gated KC->MBON learning!)
 let webAccum = 0, webFlightMs = 0, webFlightVx = 0, webFlightVy = 0, webRespawnMs = 0;
-let webBoutMs = 1200, webGroomMs = 0, webRetreatMs = 0;
+let webBoutMs = 1200, webGroomMs = 0, webRetreatMs = 0, webFlightCooldownMs = 0;
+let webVal1 = 0.35, webVal2 = -0.15; // learned KC->MBON valence for LH_Odor1 & LH_Odor2
+let webCastPhase = 0;
 function spawnWebSugar() {
   for (let i = 0; i < 20; i++) {
     const a = Math.random() * Math.PI * 2, r = 18 + Math.random() * 32;
@@ -864,6 +866,7 @@ function launchWebFlight(tx, ty) {
   const travel = Math.max(20, Math.min(44, d));
   webFlightVx = (dx / d) * travel / 1.1; webFlightVy = (dy / d) * travel / 1.1;
   live.heading = Math.atan2(dy, dx);
+  webFlightCooldownMs = 4200;
 }
 
 function stepWebFallback(dt) {
@@ -881,6 +884,27 @@ function stepWebFallback(dt) {
   if (live.wash) { live.wash_ms -= 50; if (live.wash_ms <= 0) { live.wash = false; live.wash_ms = 0; } }
   if (live.reflexMode && live.reflexTimer > 0) { live.reflexTimer -= 50; if (live.reflexTimer <= 0) { live.reflexMode = 0; updateReflexButtons(); } }
   if (live.sugar_vol <= 0.001) { webRespawnMs -= 50; if (webRespawnMs <= 0) spawnWebSugar(); }
+  webFlightCooldownMs = Math.max(0, webFlightCooldownMs - 50);
+
+  // Exact bilateral antennae matching fly_brain_engine.cpp (2.5 mm forward, ±1.5 mm lateral)
+  const antDx = Math.cos(live.heading) * 2.5, antDy = Math.sin(live.heading) * 2.5;
+  const latX = -Math.sin(live.heading) * 1.5, latY = Math.cos(live.heading) * 1.5;
+  const lx = live.x + antDx + latX, ly = live.y + antDy + latY;
+  const rx = live.x + antDx - latX, ry = live.y + antDy - latY;
+  const plume = (px, py, ox, oy) => {
+    const dx = px - ox, dy = py - oy;
+    return Math.exp(-(dx * dx + dy * dy) / (2 * 22.0 * 22.0));
+  };
+  const hasSug = live.sugar_vol > 0.001;
+  const s1Scale = (!live.swapped && !hasSug) ? 0.05 : 1.0;
+  const s2Scale = (live.swapped && !hasSug) ? 0.05 : 1.0;
+  const c1L = plume(lx, ly, live.lh1[0], live.lh1[1]) * s1Scale;
+  const c1R = plume(rx, ry, live.lh1[0], live.lh1[1]) * s1Scale;
+  const c2L = plume(lx, ly, live.lh2[0], live.lh2[1]) * s2Scale;
+  const c2R = plume(rx, ry, live.lh2[0], live.lh2[1]) * s2Scale;
+  const c1Mean = 0.5 * (c1L + c1R);
+  const c2Mean = 0.5 * (c2L + c2R);
+  const odorPeak = Math.max(c1Mean, c2Mean);
 
   const sPlume = live.swapped ? live.lh2 : live.lh1;
   const bPlume = live.swapped ? live.lh1 : live.lh2;
@@ -888,8 +912,7 @@ function stepWebFallback(dt) {
   const mouthY = live.y + Math.sin(live.heading) * 3.0;
   const ds = Math.hypot(mouthX - sPlume[0], mouthY - sPlume[1]);
   const db = Math.hypot(mouthX - bPlume[0], mouthY - bPlume[1]);
-  const dsBody = Math.hypot(live.x - sPlume[0], live.y - sPlume[1]);
-  const inSug = live.sugar_vol > 0.001 && !live.flying && ds < 5.0;
+  const inSug = hasSug && !live.flying && ds < 5.0;
   const inBit = !live.flying && db < 5.8;
 
   const sugOn = live.reflexMode === 1 || live.reflexMode === 3 || inSug;
@@ -899,6 +922,38 @@ function stepWebFallback(dt) {
   const bitSupp = cliff ? 0.634 : (live.jitter >= 0.19 ? 0.961 : 0.984);
   live.mn9 = sugOn ? (bitOn ? sugRate * (1 - bitSupp) : sugRate) : (Math.random() * 1.2);
   live.proboscis = Math.min(1, live.mn9 / 75);
+
+  // Gated KC->MBON valence learning & wash retention (identical ordering to local C++ engine)
+  const gT = live.gateMode === 'frozen' ? 0
+    : live.gateMode === 'nogate' ? 0.95
+    : live.gateMode === 'global' ? (live.wash ? 0.28 : 0.65)
+    : (live.wash ? 0.04 : (sugOn || bitOn ? 0.78 : 0.06));
+  live.gate = live.gate * 0.78 + gT * 0.22;
+  const gateNow = live.gateMode === 'frozen' ? 0 : gT;
+  if (inSug) {
+    if (c1Mean >= c2Mean) webVal1 += (0.75 - webVal1) * gateNow * s * 0.9;
+    else webVal2 += (0.75 - webVal2) * gateNow * s * 0.9;
+  }
+  if (inBit) {
+    if (c1Mean >= c2Mean) webVal1 += (-0.75 - webVal1) * gateNow * s * 1.1;
+    else webVal2 += (-0.75 - webVal2) * gateNow * s * 1.1;
+  }
+  if (live.wash) {
+    const decay = gateNow * s * 0.45;
+    webVal1 *= Math.max(0, 1 - decay);
+    webVal2 *= Math.max(0, 1 - decay);
+  }
+  live.val = (c1Mean * webVal1 + c2Mean * webVal2) / Math.max(0.15, c1Mean + c2Mean);
+
+  // Bilateral DNa02 L/R firing rates from antenna contrast + weak-odor casting (ZERO GPS!)
+  webCastPhase += s * 1.9;
+  const eff1 = 0.45 + webVal1; // innate LHPV10b1 + learned MBON valence
+  const eff2 = 0.15 + webVal2;
+  const castDrive = (1.0 - Math.min(1.0, odorPeak * 2.2)) * Math.sin(webCastPhase) * 18.0;
+  const steerHz = (eff1 * (c1L - c1R) + eff2 * (c2L - c2R)) * 520.0 + castDrive + (Math.random() - 0.5) * 14.0;
+  const baseDna = 26.0 + odorPeak * 22.0;
+  live.dnaL = Math.max(0, baseDna + steerHz * 0.5);
+  live.dnaR = Math.max(0, baseDna - steerHz * 0.5);
 
   if (inBit) {
     live.health = Math.max(0, live.health - (live.mn9 > 25 ? 0.16 : 0.015) * s);
@@ -936,8 +991,13 @@ function stepWebFallback(dt) {
     }
   } else {
     live.feeding = false;
-    if (live.sugar_vol > 0.05 && live.energy < 0.45 && dsBody > 36) {
-      launchWebFlight(sPlume[0], sPlume[1]); live.behavior = 'flight';
+    if (live.energy < 0.45 && odorPeak < 0.22 && webFlightCooldownMs <= 0) {
+      // Non-GPS hungry exploratory search hop along heading (biased inward near wall)
+      const wallRad = Math.hypot(live.x, live.y);
+      const baseAng = wallRad > 42 ? Math.atan2(-live.y, -live.x) : live.heading;
+      const hopAng = baseAng + (Math.random() - 0.5) * 0.8;
+      launchWebFlight(live.x + Math.cos(hopAng) * 26, live.y + Math.sin(hopAng) * 26);
+      live.behavior = 'flight';
     } else {
       webBoutMs -= 50;
       if (webBoutMs <= 0) {
@@ -952,11 +1012,9 @@ function stepWebFallback(dt) {
         live.speed = 0; live.energy = Math.max(0, live.energy - 0.006 * s);
       } else {
         live.behavior = 'walk';
-        const toSug = Math.atan2(sPlume[1] - live.y, sPlume[0] - live.x);
-        const diff = Math.atan2(Math.sin(toSug - live.heading), Math.cos(toSug - live.heading));
-        const tr = Math.max(-1.6, Math.min(1.6, diff * 1.5 + (Math.random() - 0.5) * 0.55));
+        const tr = Math.max(-1.6, Math.min(1.6, ((live.dnaL - live.dnaR) / 40.0) * 1.4));
         live.heading += tr * s;
-        live.speed = 13.5;
+        live.speed = Math.max(9.5, Math.min(18.0, 11.5 + odorPeak * 5.0));
         live.x += Math.cos(live.heading) * live.speed * s;
         live.y += Math.sin(live.heading) * live.speed * s;
         live.energy = Math.max(0, live.energy - 0.015 * s);
@@ -969,14 +1027,9 @@ function stepWebFallback(dt) {
   if (live.health <= 0.0001) { live.alive = false; live.cause = 'poison'; }
   else if (live.energy <= 0.0001) { live.alive = false; live.cause = 'starvation'; }
 
-  live.dnaL = 28 + Math.random() * 14; live.dnaR = 24 + Math.random() * 14;
-  const gT = live.gateMode === 'frozen' ? 0 : live.gateMode === 'nogate' ? (live.wash ? 1 : 0.9)
-    : live.gateMode === 'global' ? (live.wash ? 0.28 : 0.22) : (live.wash ? 0.04 : (sugOn || bitOn ? 0.72 : 0.10));
-  live.gate = live.gate * 0.78 + gT * 0.22;
   const learningNow = live.gateMode !== 'frozen' && (sugOn || bitOn || (live.wash && live.gateMode !== 'local'));
   live.dw = learningNow ? (sugOn || bitOn ? 0.48 + Math.random() * 0.2 : 0.14) : 0.0;
   if (learningNow) live.drift = Math.min(0.45, live.drift + live.dw * 0.003);
-  live.val = (sugOn ? 0.22 : 0) - (bitOn ? 0.24 : 0) + Math.sin(live.sim_ms * 0.001) * 0.05;
   live.kc = live.wash ? 194 : Math.round(110 + Math.random() * 25);
   live.sim_ms += 50; live.rt = 1.0;
 
@@ -1211,6 +1264,7 @@ function doRevive() {
   document.getElementById('death-overlay').classList.add('hidden');
   Object.assign(live, { x: 0, y: 0, z: 0, heading: 0, drift: 0, sim_ms: 0, sugar_vol: 1, meals: 0, energy: 1, health: 1, alive: true, cause: '', surv_s: 0, flying: false, feeding: false, swapped: false, wash: false, reflexMode: 0 });
   prevAlive = true; prevMeals = 0; trailCount = 0; trailGeo.setDrawRange(0, 0);
+  webVal1 = 0.35; webVal2 = -0.15; webFlightCooldownMs = 0; webCastPhase = 0;
   updatePlumeColors(); sendCmd({ cmd: 'revive' });
   setStatus('New fly spawned with fresh FlyWire v783 weights!');
 }
