@@ -890,8 +890,13 @@ function syncSleepPauseButtons() {
   const msb = document.getElementById('mob-btn-sleep');
   if (pb) pb.classList.toggle('active', !!live.paused);
   if (sb) {
-    sb.classList.toggle('active', !!live.paused);
-    sb.textContent = live.paused ? '☀ Wake Fly' : '☾ Sleep & Save Fly';
+    if (!live.alive) {
+      sb.classList.remove('active');
+      sb.textContent = '↺ Revive Fly First';
+    } else {
+      sb.classList.toggle('active', !!live.paused);
+      sb.textContent = live.paused ? '☀ Wake Fly' : '☾ Sleep & Save Fly';
+    }
   }
   if (msb) {
     msb.classList.toggle('active', !!live.paused);
@@ -925,6 +930,9 @@ document.querySelectorAll('#mobile-nav .mob-tab').forEach((btn) => {
   });
 });
 
+document.getElementById('mob-btn-revive')?.addEventListener('click', () => {
+  showDeathCard();
+});
 document.getElementById('mob-btn-drop')?.addEventListener('click', () => {
   document.getElementById('btn-drop')?.click();
 });
@@ -947,16 +955,30 @@ function bootBrowserWorker() {
         live.gateMode = m.gateMode || live.gateMode;
         live.jitter = Number.isFinite(m.jitterFrac) ? m.jitterFrac : live.jitter;
         live.alive = m.alive !== false;
+        live.cause = m.cause || '';
+        live.surv_s = Number.isFinite(m.surv_s) ? m.surv_s : live.surv_s;
+        live.meals = m.meals ?? 0;
+        if (Number.isFinite(m.energy)) live.energy = m.energy;
+        if (Number.isFinite(m.health)) live.health = m.health;
         prevAlive = live.alive;
-        prevMeals = m.meals ?? 0;
+        prevMeals = live.meals;
+        document.body.classList.toggle('fly-dead', !live.alive);
         syncGateAndJitterButtons();
-        if (live.alive) document.getElementById('death-overlay').classList.add('hidden');
-        const m1 = (m.mem1 ?? 0) >= 0 ? `+${(m.mem1 ?? 0).toFixed(2)}` : (m.mem1 ?? 0).toFixed(2);
-        const m2 = (m.mem2 ?? 0) >= 0 ? `+${(m.mem2 ?? 0).toFixed(2)}` : (m.mem2 ?? 0).toFixed(2);
-        setStatus(
-          `☀ Woke your saved fly after ${formatDuration(m.sleptSec)} asleep — restored 62,261 KC→MBON weights ` +
-          `(ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals, Odor1 ${m1}, Odor2 ${m2})!`
-        );
+        syncSleepPauseButtons();
+        if (live.alive) {
+          document.getElementById('death-overlay').classList.add('hidden');
+          const m1 = (m.mem1 ?? 0) >= 0 ? `+${(m.mem1 ?? 0).toFixed(2)}` : (m.mem1 ?? 0).toFixed(2);
+          const m2 = (m.mem2 ?? 0) >= 0 ? `+${(m.mem2 ?? 0).toFixed(2)}` : (m.mem2 ?? 0).toFixed(2);
+          setStatus(
+            `☀ Woke your saved fly after ${formatDuration(m.sleptSec)} asleep — restored 62,261 KC→MBON weights ` +
+            `(ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals, Odor1 ${m1}, Odor2 ${m2})!`
+          );
+        } else {
+          showDeathCard();
+          setStatus(
+            `Saved fly was deceased (${live.cause || 'starvation'}) — tap Revive (Keep Brain) or Spawn New Fly!`
+          );
+        }
       } else {
         setStatus(`Live FlyWire v783 ${m.cxReady ? 'v3.0 CX+MB+Sleep' : 'v2.2'} spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} real plastic KC→MBON edges, zero backprop)!`);
         // Sync current UI gate/jitter toggles into freshly booted worker
@@ -998,14 +1020,25 @@ function bootBrowserWorker() {
       live.gateMode = m.gateMode || live.gateMode;
       live.jitter = Number.isFinite(m.jitterFrac) ? m.jitterFrac : live.jitter;
       live.alive = m.alive !== false;
+      live.cause = m.cause || '';
+      live.surv_s = Number.isFinite(m.surv_s) ? m.surv_s : live.surv_s;
+      live.meals = m.meals ?? 0;
+      if (Number.isFinite(m.energy)) live.energy = m.energy;
+      if (Number.isFinite(m.health)) live.health = m.health;
       live.paused = false;
       prevAlive = live.alive;
-      prevMeals = m.meals ?? 0;
+      prevMeals = live.meals;
       trailCount = 0; trailGeo.setDrawRange(0, 0);
+      document.body.classList.toggle('fly-dead', !live.alive);
       syncGateAndJitterButtons();
       syncSleepPauseButtons();
-      if (live.alive) document.getElementById('death-overlay').classList.add('hidden');
-      setStatus(`⬆ Loaded .fly brain (62,261 KC→MBON weights, ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals)!`);
+      if (live.alive) {
+        document.getElementById('death-overlay').classList.add('hidden');
+        setStatus(`⬆ Loaded .fly brain (62,261 KC→MBON weights, ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals)!`);
+      } else {
+        showDeathCard();
+        setStatus(`⬆ Loaded deceased .fly snapshot — tap Revive (Keep Brain) or Spawn New Fly!`);
+      }
     } else if (m.type === 'import_error') {
       setStatus('⚠ ' + m.message);
     } else if (m.type === 'error') {
@@ -1042,8 +1075,10 @@ function onTelemetryTick() {
   if (live.flying && !prevFlying) playTone(180, 0.08, 0.03, 'triangle', 260);
   prevFlying = live.flying;
   if (buzzGain && audioCtx) buzzGain.gain.setTargetAtTime((soundOn && live.flying && live.alive) ? 0.025 : 0.0, audioCtx.currentTime, 0.04);
+  document.body.classList.toggle('fly-dead', !live.alive);
   if (!live.alive && prevAlive) {
     playTone(440, 0.9, 0.07, 'sine', 220);
+    syncSleepPauseButtons();
     showDeathCard();
   }
   prevAlive = live.alive;
@@ -1317,6 +1352,10 @@ document.getElementById('btn-pause').addEventListener('click', () => {
 });
 
 document.getElementById('btn-sleep-save').addEventListener('click', () => {
+  if (!live.alive) {
+    showDeathCard();
+    return;
+  }
   if (live.mode !== 'worker' || !brainWorker) {
     setStatus('Browser auto-save & .fly files run in Browser Worker mode (GitHub Pages).');
     return;
@@ -1375,14 +1414,28 @@ window.addEventListener('pagehide', () => {
 
 function doRevive() {
   document.getElementById('death-overlay').classList.add('hidden');
+  document.body.classList.remove('fly-dead');
   Object.assign(live, { x: 0, y: 0, z: 0, heading: 0, drift: 0, mem1: 0, mem2: 0, sim_ms: 0, sugar_vol: 1, meals: 0, energy: 1, health: 1, alive: true, cause: '', surv_s: 0, flying: false, feeding: false, swapped: false, wash: false, reflexMode: 0, paused: false });
   prevAlive = true; prevMeals = 0; trailCount = 0; trailGeo.setDrawRange(0, 0);
   syncSleepPauseButtons();
   updatePlumeColors(); sendCmd({ cmd: 'revive' });
   setStatus('New fly spawned with fresh FlyWire v783 weights!');
 }
+function doReviveKeep() {
+  document.getElementById('death-overlay').classList.add('hidden');
+  document.body.classList.remove('fly-dead');
+  Object.assign(live, { x: 0, y: 0, z: 0, heading: 0, sugar_vol: 1, energy: 1, health: 1, alive: true, cause: '', flying: false, feeding: false, wash: false, reflexMode: 0, paused: false });
+  prevAlive = true; trailCount = 0; trailGeo.setDrawRange(0, 0);
+  syncSleepPauseButtons();
+  sendCmd({ cmd: 'revive_keep_brain' });
+  setStatus(`Fly revived with its learned brain intact (ΔL2=${live.drift.toFixed(3)}, ${live.meals} meals)!`);
+}
 document.getElementById('btn-reset').addEventListener('click', doRevive);
 document.getElementById('btn-revive').addEventListener('click', doRevive);
+document.getElementById('btn-revive-keep')?.addEventListener('click', doReviveKeep);
+document.getElementById('btn-death-dismiss')?.addEventListener('click', () => {
+  document.getElementById('death-overlay').classList.add('hidden');
+});
 
 // ============================================================================
 // 6. PROCEDURAL ANIMATION (Tripod Gait, Feeding, Buzz Flight, Death Curl!)

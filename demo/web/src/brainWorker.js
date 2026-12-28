@@ -104,6 +104,24 @@ function resetAll() {
     boutTimerMs: 1200, prevWash: false,
     bitterBurstMs: 0, bitterOdorId: 0, sugarBurstMs: 0, sugarOdorId: 0, castPhase: 0,
     compassOffsetDeg: 0, fc2GoalDeg: null, fc2GoalStrength: 0,
+    paused: false,
+  });
+}
+
+function reviveKeepBrain() {
+  brain.resetActivityOnly();
+  Object.assign(state, {
+    x: 0, y: 0, z: 0, heading: 0, speed: 0, proboscis: 0,
+    washActive: false, washRemainingMs: 0,
+    reflexMode: 0, reflexTimerMs: 0,
+    sugarVol: 1.0, respawnTimerMs: 0, feeding: false,
+    energy: 1.0, health: 1.0, alive: true, deathCause: '',
+    flying: false, flightMs: 0, flightVx: 0, flightVy: 0,
+    flightCooldownMs: 0, bitterCooldownMs: 0,
+    behavior: 'walk', groomTimerMs: 0, retreatTimerMs: 0, gfBurstMs: 0,
+    boutTimerMs: 1200, prevWash: false,
+    bitterBurstMs: 0, bitterOdorId: 0, sugarBurstMs: 0, sugarOdorId: 0,
+    paused: false,
   });
 }
 
@@ -221,11 +239,15 @@ function applySnapshotBuffer(buf) {
     gateMode: brain.gateMode,
     jitterFrac: brain.jitterFrac,
     alive: state.alive,
+    cause: state.deathCause,
+    surv_s: state.survivalSec,
+    energy: state.energy,
+    health: state.health,
   };
 }
 
 function fireAutoSave() {
-  if (!brain || !conn) return;
+  if (!brain || !conn || !state.alive) return;
   try {
     const buf = buildSnapshotBuffer();
     idbSaveFlyBrain(buf).catch(() => {});
@@ -607,6 +629,15 @@ self.onmessage = async (ev) => {
       fireAutoSave();
       break;
     case 'save_now': {
+      if (!state.alive) {
+        if (!m.silent) {
+          self.postMessage({
+            type: 'save_error',
+            message: 'Fly is deceased — tap New Fly or Revive first (Export .fly still saves its brain).',
+          });
+        }
+        break;
+      }
       const sleepPause = !!m.sleepPause;
       if (sleepPause) state.paused = true;
       try {
@@ -654,8 +685,10 @@ self.onmessage = async (ev) => {
       try {
         const info = applySnapshotBuffer(m.buffer);
         state.paused = false;
-        const persistBuf = buildSnapshotBuffer();
-        await idbSaveFlyBrain(persistBuf).catch(() => {});
+        if (state.alive) {
+          const persistBuf = buildSnapshotBuffer();
+          await idbSaveFlyBrain(persistBuf).catch(() => {});
+        }
         lastAutoSaveWallMs = performance.now();
         self.postMessage({ type: 'imported', ...info });
       } catch (err) {
@@ -706,7 +739,13 @@ self.onmessage = async (ev) => {
     case 'reset':
     case 'revive':
       resetAll();
-      idbClearFlyBrain().catch(() => {});
+      lastAutoSaveWallMs = performance.now();
+      await idbClearFlyBrain().catch(() => {});
+      break;
+    case 'revive_keep_brain':
+      reviveKeepBrain();
+      lastAutoSaveWallMs = performance.now();
+      fireAutoSave();
       break;
   }
 };

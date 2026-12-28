@@ -212,7 +212,11 @@
         <div><span>Meals Eaten</span><strong id="dc-meals">0</strong></div>
         <div><span>Gate Mode</span><strong id="dc-gate">Local Per-MBON</strong></div>
       </div>
-      <button id="btn-revive" class="btn-revive">↻ Revive / Spawn New Fly</button>
+      <div class="death-actions">
+        <button id="btn-revive-keep" class="btn-revive-keep">↻ Revive Fly (Keep Learned Brain)</button>
+        <button id="btn-revive" class="btn-revive">↺ Spawn New Fly (Fresh Brain)</button>
+        <button id="btn-death-dismiss" class="btn-death-dismiss">Inspect Deceased Fly</button>
+      </div>
     </div>
   </div>
 
@@ -231,6 +235,7 @@
 
   <!-- Mobile Quick Pills & Bottom Navigation (hidden on desktop > 900px) -->
   <div id="mobile-fab" class="mobile-fab">
+    <button id="mob-btn-revive" class="mob-pill mob-pill-revive">↺ New Fly</button>
     <button id="mob-btn-drop" class="mob-pill mob-pill-sugar">＋ Sugar</button>
     <button id="mob-btn-sleep" class="mob-pill mob-pill-sleep">☾ Sleep</button>
   </div>
