@@ -461,3 +461,44 @@ BITTER_MC_CLEAN = [
   - `dz075`: `M_ab Δ=+0.7905, d=+1.16, r p=2.74e-3 (loo=5.81e-3), c p=9.61e-4 (loo=2.07e-3)`; `dVal Δ=+0.7809, d=+0.95, r p=1.13e-2, c p=3.31e-2 (C1=−0.324)`; `drate Δ=+15.92, d=+0.95, r p=1.21e-2, c p=9.67e-3`.
   - `dz100`: `M_ab Δ=+0.6317, d=+0.93, r p=1.34e-2, c p=2.36e-4 (loo=5.44e-4, C0=+0.905/C1=+0.358)`; `dVal Δ=+0.6485, d=+0.87, r p=1.95e-2, c p=9.17e-3 (C0=+1.033/C1=+0.264)`; `drate Δ=+11.66, r p=8.58e-2, c p=1.04e-2 (C0=+10.90/C1=+12.43)`.
 - **Mechanistic Takeaway for `exp_a4_02c`:** Massive leap over `exp_a4_02b` (`M_ab +0.38→+0.73..+0.98`, `dVal +0.60→+0.90..+1.10`, `drate +1.84→+11.3..+15.0 Hz`), with `250 ms` odor-off washes introducing `PPL1` dip transients that inflated `Frozen |Δw|` (`0.39–0.46`). Full `exp_a4_02c` removes wash dips (`wash=0 ms`), extends `tau_fast=750 ms` on `bout=1500 ms` (`ABBA×2 = 12.0 s`), uses midpoint `ppl1_deadzone_hz=0.85 Hz` (preserving `16/16` active `Intact` + `C1` symmetry), and scales `eta_ab_sleep=0.03` / `eta_ab_wake=0.0012` (`25×` separation).
+
+---
+
+## 2026-12-28 — `exp_a4_02c_phasic_dan_consolidation.py` — Clean Riverbed **`G_4_2`** v2 (`FlyWire v783`)
+
+**Verdict: `G_4_2 = FAIL` on strict raw-`drate` gate (`G_4_2a = False`, `G_4_2b = False`, `3156.1 s` wall on RTX 5070 Ti) — AND unanimous `PASS` (`p < 0.01`) vs ALL 4 controls on `M_ab` (raw & cc), `dVal` (raw & cc), and clone-centered `drate` (`12/12` `clone_same_sign = True`) after exact `E_γ` wipe!**
+
+- **Code & Outputs:** [exp_a4_02c_phasic_dan_consolidation.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_02c_phasic_dan_consolidation.py), [exp_a4_02c_phasic_dan_consolidation.json](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_02c_phasic_dan_consolidation.json), [exp_a4_02c_phasic_dan_consolidation.png](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_02c_phasic_dan_consolidation.png).
+- **Config:** `F1_APL0003`, `tf=750ms, bout=1500ms, wash=0ms, ABBA×2=12.0s, ts=4000ms, dz=0.85, eta_ab_sleep=0.03, eta_ab_wake=0.0012 (25×)`. Stage 1: `dW_g Fr_max=0.000000, Tr_mean=0.415716, dW_ab=0.000000` (`323.9 s`).
+
+### `G_4_2a` — Post-Sleep Exact `E_γ` Wipe (`N=16/arm`, `max|ΔE_γ| == 0.0`)
+
+| Arm | `M_ab` (`C0 / C1` \| `all ± sd`) | `\|Δw\|` | `dVal` (`C0 / C1` \| `all ± sd`) | `drate` Hz (`C0 / C1` \| `all ± sd`) | `upd` |
+|---|---:|---:|---:|---:|---:|
+| `WakeOnly_NoSleep` | `−0.000 / +0.000` \| `+0.0000±0.0000` | `0.0000` | `−0.362 / +0.304` \| `−0.0286±0.3518` | `+1.47 / −2.07` \| `−0.30±1.99` | `0/16` |
+| `Sleep_Intact` | **`+1.484 / +0.002`** \| **`+0.7428±0.7733`** | `0.2431` | **`+1.614 / +0.373`** \| **`+0.9935±0.6587`** | `+30.26 / −1.56` \| **`+14.35±16.90`** | `9/16` (`C0 8/8, C1 1/8`) |
+| `Sleep_Frozen_Naive_g` | `+0.546 / −0.395` \| `+0.0755±0.5737` | `0.2620` | `+0.618 / −0.646` \| `−0.0138±0.8704` | `+17.81 / −15.14` \| `+1.34±20.03` | `16/16` |
+| `Sleep_NoMBONgOut` | `+0.280 / −0.548` \| `−0.1338±0.5793` | `0.3440` | `+0.286 / −0.588` \| `−0.1509±0.8667` | `+8.55 / −12.50` \| `−1.97±15.01` | `16/16` |
+| `Sleep_Shuffled_Locks` | `+0.284 / +0.000` \| `+0.1421±0.1513` | `0.2163` | `+0.592 / +0.278` \| `+0.4353±0.2414` | `+6.51 / −2.29` \| `+2.11±5.05` | `9/16` |
+
+- **`G_4_2a` Comparisons (`clone_same_sign = True` on `12/12` metric×control pairs):**
+  - `vs WakeOnly_NoSleep` (**PASS**): `M_ab r=1.60e-3 (loo=3.75e-3)` | `dVal Δ=+1.022, d=+1.94, r=1.47e-5 (loo=4.70e-5), c=9.44e-4` | `drate Δ=+14.65, r=3.49e-3, c=1.50e-3`.
+  - `vs Sleep_NoMBONgOut` (**PASS**): `M_ab r=1.13e-3, c=2.48e-7` | `dVal Δ=+1.144, d=+1.49, r=2.42e-4 (loo=5.71e-4), c=1.39e-5` | `drate Δ=+16.33, r=7.15e-3, c=1.65e-5`.
+  - `vs Sleep_Frozen_Naive_g` (**FAIL raw drate only**): `M_ab r=9.85e-3, c=7.48e-7` | `dVal Δ=+1.007, d=+1.31, r=9.58e-4 (loo=2.06e-3), c=3.24e-6` | `drate Δ=+13.02, r=5.64e-2, c=1.88e-4 (loo=4.95e-4)`.
+  - `vs Sleep_Shuffled_Locks` (**FAIL raw drate only**): `M_ab r=7.59e-3, c=1.68e-3` | `dVal Δ=+0.558, d=+1.13, r=4.91e-3, c=5.10e-4` | `drate Δ=+12.24, r=1.26e-2, c=1.42e-3 (loo=3.38e-3)`.
+
+### `G_4_2b` — Unlocked Wake-2 (`eta_ab_wake=0.0012` [`25×`], `I_TON=0.18` Left ON)
+
+| Arm | `M_ab` (`C0 / C1` \| `all`) | `ab_dVal` | `ab_drate` Hz | `γ(A/B)` Hz | `γ(C/D)` Hz | `\|Δw2\|` |
+|---|---:|---:|---:|---:|---:|---:|
+| `Consol_NoInterference` | `+1.484 / +0.002` \| `+0.7428` | `+0.7975` | `+14.02` | `+14.69` | `−0.26` | `0.0000` |
+| `Consol_Wake2_CD_Unlocked` | `+1.435 / −0.020` \| `+0.7077` | `+0.6919` | `+14.00` | `+8.80` | `+6.07` | `0.1199` |
+| `Consol_Wake2_AB_Rev_Unlocked` | `+0.599 / +0.133` \| `+0.3658` | `+0.1389` | `+3.94` | `−11.70` | `n/a` | `0.4372` |
+| `NoSleep_Wake2_AB_Rev_Unlocked` | `−0.229 / +0.144` \| `−0.0425` | `−0.0321` | `+0.40` | `−11.66` | `n/a` | `0.3961` |
+
+- **Endpoints:** (1) `CD retains α/β`: **FAIL** (`dVal r=1.95e-2, d=+0.92 / c=2.63e-2`, `drate r=8.40e-3 / c=5.67e-2`); (2) `CD learns γ(CD)`: **PASS** (`+6.33 Hz, d=+4.76, p=3.08e-14`); (3) `ABRev retains α/β`: **FAIL** (`dVal r=5.05e-4, d=+1.44 / c=4.51e-3`, `drate r=0.285 / c=4.88e-3`); (4) `ABRev flips γ(AB)`: **PASS** (`−26.38 Hz, d=−13.67, p=4.22e-24`).
+
+### Root-Cause & Code Diagnosis
+1. **Strict raw-`drate` miss (`G_4_2a`):** `Frozen` raw `drate` (`r=5.64e-2` vs `c=1.88e-4`) is purely the `±16.5 Hz` opposite-sign innate `Odor_B > Odor_A` `C0/C1` offset (`C0=+17.81 / C1=−15.14`).
+2. **`SoftEINormBank` Wake-2 bug (`G_4_2b`):** `norm_a2.apply(sg)` runs unscaled (`alpha_norm=0.5` every `10 ms`) once `ever_updated` flips `True`, NOT scaled by `eta_ab_wake`! That alone drove `|Δw2|=0.437` (`ABRev`, `NoSleep=0.396`) and `0.120` (`CD`) despite `25×` smaller `eta_ab_wake=0.0012`.
+3. **Clone-1 sparsity note (`RT-H1`):** In `Sleep_Intact`, `upd=9/16` (`C0=8/8, C1=1/8`, `M_ab C1=+0.002`), while `Intact vs Frozen` stayed positive in both clones (`M_ab C0=+0.938/C1=+0.397, dVal C0=+0.996/C1=+1.018`) because `Frozen C1` drifted negative (`−0.395`).
