@@ -1,9 +1,10 @@
 # pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–4 Complete)
 
-Computational neuroscience falsification lab testing zero-backpropagation learning, surprise gating, compass steering, and multi-timescale consolidation on real published adult *Drosophila* connectomes (**FlyWire `v630` / `v783`** and **MaleCNS `v1.0 r2_floor5`**) using pure PyTorch CUDA sparse matrix-matrix (`SpMM`) simulation.
+Computational neuroscience falsification lab testing zero-backpropagation learning, surprise gating, Central Complex compass steering, continuous spatial goal reversal, and zero-bypass sleep consolidation on real published adult *Drosophila* connectomes (**FlyWire `v630` / `v783`**, **Hemibrain `v1.2`**, and **MaleCNS `v1.0 r2_floor5 / W5_mod`**) using pure PyTorch CUDA sparse matrix-matrix (`SpMM`) simulation.
 
 - **GitHub Repository (Public):** `https://github.com/zatamite/pulsed-gated-host`
-- **Zenodo Preprint:** `https://zenodo.org/records/25674035`
+- **Preprint v2.0 (Arcs 1–4 Complete):** [paper/River_in_the_Riverbed_Zenodo_Preprint.md](paper/River_in_the_Riverbed_Zenodo_Preprint.md) · [Release `v4.0` PDF Download](https://github.com/zatamite/pulsed-gated-host/releases/tag/v4.0)
+- **Zenodo Preprint Record:** `https://zenodo.org/records/25674035`
 - **Live Browser Observatory (`v4.0`, Zero-Backend):** `https://zatamite.github.io/pulsed-gated-host/`
 - **NotebookLM Workspace:** [Pulsed Gated-Host Connectome Research (PGHH v2.0)](https://notebook.google.com/notebook/b011a16d-eb46-4282-a3a0-4eab50f92b7e)
 - **Arc Documents:**
@@ -33,94 +34,81 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
 
 ---
 
-## Arc 1 Archive — `PGHH` Phases 0–4 (Sealed)
+## Plain-English Summary — What Held Up Across Arcs 1–4
 
-## FlyWire Connectome Lineages
+1. **Whole-brain speed on a laptop GPU:** Running `32` parallel adult `FlyWire v783` brains (`138,639` neurons, `~15.05M` active edges) takes just **`634–736 MB` of VRAM** on an RTX 5070 Ti with `@torch.no_grad()` and zero backpropagation.
+2. **The surviving 4-layer local rule (`keyed_local_mbon_pe`):** Freezing the innate sensorimotor scaffold (`Layer 0`), adding soft separate E/I normalization (`Layer 1`), keyed `PAM`/`PPL1` bidirectional plasticity (`Layer 2a`), and a **strictly local per-MBON outcome-mismatch gate** (`Layer 2b`, zero global pooling) cleared `5/5` Phase 4 gates:
+   - **`2.5×` lower wash drift** than Arc 1's global `V_live` supervisor (`0.0278 vs 0.0700, p = 1.50e-7, d = -6.06`) and **`5.0×` below ungated plasticity** (`p = 2.52e-6`).
+   - **`96.6%` retention at `41%` live KC overlap** (`Suite 2A`, `Blended 2D+2E`, `p = 1.92e-13, d = -14.88` vs global `V_live`) — the only intact arm.
+   - **Structural robustness across `192` perturbed whole brains (`Suite 2B`):** learning and the innate `MN9_L` Sugar/Bitter feeding reflex stayed intact through **`±20%` global weight jitter** across all `15.05M` edges (`96.1%` Bitter suppression).
+3. **3-fly audit & cross-sex replication:** Comparing `FlyWire v783` (F, TEM), `Hemibrain v1.2` (F, FIB-SEM), and `MaleCNS v1.0` (M, FIB-SEM) proved the `~1.7–1.9×` synapse density gap is a **microscope-pipeline effect, not sex**. Named `MBON` receptor locks agree **`97.1%` (`r = 0.998`)**, `369` shared bilateral descending neurons correlate at **`r = 0.923–0.994`**, and Central Complex opponent steering valves (`FB4O/FB4X → PFL3 → contra DNa02`) are **`100%` conserved**. On male `MaleCNS v1.0 W5_mod` (`G_4_3 / G_4_3b PASS`), clean `34+32` ACh GRNs revived `FB1H` Sugar-pause/Bitter-burst gating from `0.00 Hz` to **`+109.25 Hz` (`p = 1.12e-19`)**, and apples-to-apples inhibitory `DPM = −1` cleared **`7/8` `DAN_ab` replay pools**.
+4. **Zero-bridge continuous 180° spatial goal reversal (`G_4_4 PASS`, `strict_all3_cs_loo`):** Clean `20+20` 100%-ACh GRNs (`RT-H2`, boosting `BITTER → FB1H` 3-hop drive **`2.71×`**) paired with `FullConnectomeGradedAPL(0.0008)` (`RT-H3`) cleared Stage-1 homing (`HCos1 = +0.524, PI_ds1 = +0.280, FC_c1 = +0.927`) and continuous 180° Stage-2 reversal (`HCos2 = +0.478, PI_ds2 = +0.226, FC_c2 = +0.834`, `p < 6e-04` vs all 3 controls, `max_loo_p < 1.3e-03`). *Caveat: driven primarily by the Bitter-burst anti-goal gate (`dgP = 0.993–0.999`) because `APL = 0.0008` suppressed Col 1 `FB1H` baseline to `1.25/0.94 Hz`.*
+5. **Zero-bypass `γ → α/β` sleep consolidation (`G_4_2c`, `v783`, `DPM = +1`):** Turning off food/taste inputs, loosening `APL`, and replaying learned odors drives real `DAN_αβ` neurons through actual connectome wires to stamp a lasting copy into `α/β` that survives **exact `E_γ` wipe (`max|ΔE_γ| == 0.0`)** — clearing all 4 controls (`p < 0.01`, `12/12` `clone_same_sign = True`) on `M_ab`, `dVal`, and clone-centered `drate`.
+6. **Independent cross-machine audit (`Mac Job 27 #557 PASS`):** Across all `12` scripts in `experiments/arc4/*.py`: `12/12` compile cleanly, **`0` hidden backprop / proxy bypasses / direct `FB1H` or `FC2AB` Poisson writes**, **`0` numerical discrepancies `> 1e-4`**, and **`31/31` lab-log spot-checks matched**.
 
-- **`v630` (127,400 neurons, 14,687,178 CSR edges):** Used strictly for the Sugar/Bitter proboscis extension reflex lineage (**Phases 0–2.1**), matching Shiu et al. (2024).
-- **Repaired `v783` (138,639 neurons, 62,261 `KC → MBON` plastic edges):** Used for the Mushroom Body learning, cross-modal binding, and Phase 4 stress-test lineage (**Phases 3.0–4.0**), with two explicitly documented biophysical calibrations:
-  1. Hemispheric graded non-spiking `APL_L` / `APL_R` inhibition (`apl_gain = 0.002`, `tau_apl = 5.0 ms`; spiking APL out-edges zeroed in `W_csr`).
-  2. Antennal Lobe neurotransmitter-sign repair (`repair_al_nt_signs=True`: `112,609` mislabeled GABA/Glutamate edges flipped to `-1`; `32,756` non-ionotropic ALLN `5-HT/DA/OA` edges muted to `0`; `KC→KC` untouched at `1.0×`).
+## What Got Falsified (Honest Cuts Across Arcs 1–4)
 
-## Repository Layout
+1. **`6/40 Hz` rhythmic pulsing clock (`H1`) & `40 Hz` gamma phase binding (`Arc 1`):** Zero significant gain over unpulsed `keyed_valence_pe` across all 8 metrics (`p = 0.14–0.88`), and anti-phase trough bursts beat in-phase bursts (`τe = 80 ms` sets binding, not gamma phase).
+2. **Global homeostasis alone (`Arc 1`) & uncorrelated Gaussian "wet-brain" noise (`Arc 2`):** Homeostasis alone eroded Bitter suppression to `8–15%`; adding random membrane noise wiped out FDR-significant downstream steering from **`22 → 0` neurons**.
+3. **`KC→KC` recurrence as cross-sex culprit & unverified `Odor D/E` steering (`Arc 2`):** Zeroing `KC→KC` still gave `maxJ = 0.637` (the real culprits were `ALLN` neurotransmitter sign inversions and FIB-SEM density). `Odor D/E` bypassed `LHPV10b1` (`0.00 Hz` on `DNa02`), fixed by `LH_Odor1/2` (`G_C1 PASS: p_dist = 1.42e-4`).
+4. **`MaleCNS` `G_M2` hard female-calibrated `0.08` cutoff & `±30%` jitter cliff (`Arc 2`):** `keyed_local_mbon_pe` cut male wash drift dramatically (`0.1240` vs `0.2191 nogate`, `p = 1.99e-10, d = -8.17`) without retuning, yet missed the female `0.08` cutoff under `54.84 Hz` male `PPL1` wash. In `Suite 2B`, `MN9_L` Bitter suppression hit a cliff at `±30%` global jitter (`96.1% → 63.4%`).
+5. **Arc 3B Python proxy sleep bridge (`SleepDPMMBON11Plasticity`) & Wake-2 `DPM` gating:** Demonstrated disjoint `γ`/`α/β` readout coexistence when `η_αβ = 0` (`exp_b3_03b`), **then failed unlocked Wake-2 (`exp_b3_05`)**: `DPM = 111.4–113.3 Hz` breached both `dpm_lo = 60` and `110` (`dpm110_protected = False`). *Formally retired.*
+6. **`G_4_2c` raw-`drate` miss, `SoftEINormBank` Wake-2 bug, & `G_4_2d` (`v783 DPM = −1`):** Strict un-centered raw `drate` missed in `G_4_2c` due to an innate `±16.5 Hz` `B > A` offset, and `SoftEINormBank` (`alpha_norm = 0.5` every `10 ms`, `416.7×` larger than `eta_ab_wake = 0.0012`, `τ = 14.43 ms`) erased post-sleep Wake-2 weights (fixed in Web `v4.0` via per-lane `S_excAbAnchor` at `alpha = 0.02`). Flipping `DPM = −1` in `v783` (`exp_a4_02d`) pushed `DPM` to `108–146 Hz`, over-suppressed `MBON11`/`MBON_g_PAM`, and abolished replay/consolidation (`dVal r = 0.70–0.97`).
+
+## Live Browser Observatory (`v4.0` — "Window Into the Mind", `FLYSUB03`)
+
+Run the surviving zero-bypass `v783` subconnectome live in any desktop or mobile browser with **zero backend**:
+
+- **Live App:** `https://zatamite.github.io/pulsed-gated-host/`
+- **`FLYSUB03` Binary Subconnectome (`4.736 MB`):** `9,385` real `FlyWire v783` neurons, `811,786` static synapses, `62,261` plastic `KC → MBON` synapses, **`839` real excitatory `hDelta_ab → FC2AB` Central Complex goal synapses**, `FullConnectomeGradedAPL`, verified clean `20+20` ACh GRNs, and explicit axonal/dendritic `st_dan_role` tags.
+- **Interactive Features:** Real zero-bypass `DAN_αβ` Sleep consolidation (`g_ax = 0.15, g_de = 3.0, i_ton = 0.18, APL = 0.0003, etaAbSleep = 0.001`), `25×` Wake timescale separation with post-sleep `S_excAbAnchor` (`alpha = 0.02`), one-click **`⚡ Wipe Short-Term (γ) Memory`** (`26,386` synapses — visually proves `α/β LT` stays intact), portable `.fly` snapshot export/import, and **`9/9 PASS`** automated engine verification (`demo/scripts/test_browser_engine_v4.mjs`).
+
+## Current Open Frontiers (Post-Arc-4)
+
+1. **Unsupervised per-specimen baseline adaptation:** Replace fixed female-calibrated `Hz` constants so cross-specimen wash gates (`G_M2` on `MaleCNS v1.0`) adapt automatically to each connectome's tonic baseline.
+2. **Balanced bidirectional `FB1H` teaching in `G_4_4`:** Lift Col 1 `FB1H` baseline above `1 Hz` without losing `KC` sparsity so Stage-2 goal reversal uses both Sugar-pause *and* Bitter-burst signals equally.
+3. **Cross-connectome `DPM` sign & raw-`drate` asymmetry:** Resolve why inhibitory `DPM = −1` rescues `MaleCNS W5_mod` yet collapses `v783`, and characterize the innate `B > A` `MBON_αβ_PAM` baseline offset.
+4. **Full articulated 3D `NeuroMechFly v2` closed-loop control:** Expand the browser observatory's embodied kinematics toward full multi-leg micro-CT articulation driven by live descending neurons.
+
+## Repository Layout (Arcs 1–4)
 
 ```text
 pulsed-gated-host/
 ├── README.md
-├── THEORY.md
-├── PGHH_Master_Lab_Log.md
+├── THEORY.md · PGHH_Master_Lab_Log.md            # Arc 1 (SEALED)
+├── THEORY_EGHH.md · EGHH_Master_Lab_Log.md       # Arc 2
+├── THEORY_ARC3.md · ARC3_Master_Lab_Log.md       # Arc 3A
+├── THEORY_ARC3B.md · ARC3B_Master_Lab_Log.md     # Arc 3B
+├── ARC3_Summary.md                               # Arc 3A & 3B honest summary
+├── THEORY_ARC4.md · ARC4_Master_Lab_Log.md       # Arc 4 (zero-bypass riverbed)
+├── ARC4_Summary.md                               # Arc 4 headline gate summary
 ├── requirements.txt
-├── .gitignore
 ├── configs/
-│   └── master_log_drive.json
-├── data/
-│   └── .gitkeep
-├── scripts/
-│   ├── download_flywire.py
-│   ├── fetch_flywire_annotations.py
-│   ├── build_mb_circuit_v630.py
-│   └── sync_master_log.py
-├── src/
-│   ├── __init__.py
-│   ├── connectome.py
-│   ├── neurons.py
-│   ├── plasticity.py
-│   ├── homeostasis.py
-│   ├── gating.py
-│   └── mb_plasticity.py
+├── scripts/                                      # Connectome download & annotation tools
+├── src/                                          # Shared CUDA LIF / SpMM / plasticity modules
 ├── experiments/
-│   ├── exp00_dry_riverbed.py
-│   ├── exp01_erosion.py
-│   ├── exp02_homeostasis.py
-│   ├── exp02b_surprise_rescue.py
-│   ├── exp03_mb_cue_reversal.py
-│   ├── exp03_1_cross_modal_binding.py
-│   ├── exp04_stress_falsification.py
-│   └── sandbox/
-│       └── README.md
-└── results/
-    ├── .gitkeep
-    └── exp*_metrics*.json
+│   ├── exp00..exp04*.py                          # Arc 1 (PGHH Phases 0–4)
+│   ├── eghh01..eghh04*.py                        # Arc 2 (EGHH v1.0)
+│   ├── arc3/                                     # Arc 3A (CX compass & FB1H homing)
+│   ├── arc3b/                                    # Arc 3B (sleep replay & proxy retirement)
+│   ├── arc4/                                     # Arc 4 (12 audited zero-bypass scripts)
+│   └── sandbox/                                  # Scratch audits (unlogged)
+├── results/                                      # Verified JSON metrics & Arc 4 figures
+├── paper/
+│   ├── River_in_the_Riverbed_Zenodo_Preprint.md  # Preprint v2.0 (Arcs 1–4 Complete)
+│   ├── River_in_the_Riverbed_Zenodo_Preprint.pdf # Rebuilt 21-page PDF (Release v4.0)
+│   ├── build_pdf.py                              # Markdown -> HTML -> Edge headless PDF
+│   ├── generate_figures.py
+│   └── figures/fig1..fig9*.png
+└── demo/
+    ├── assets/                                   # Exported FLYSUB subconnectomes
+    ├── scripts/
+    │   ├── export_v783_subconnectome_v4.py       # Builds FLYSUB03 (v4.0)
+    │   └── test_browser_engine_v4.mjs            # 9/9 automated engine tests
+    └── web/                                      # Vite + Three.js + WebWorker app
 ```
 
-## 5-Phase Falsification Roadmap & Verdicts
-
-| Phase | Lineage | Purpose | Executed Verdict & Headline Result |
-|---|---|---|---|
-| **Phase 0 (`v0.0`)** | `v630` | **The Dry Riverbed:** Verify static FlyWire LIF connectome reproduces Shiu et al. (2024) sugar-evoked MN9 extension & bitter suppression on CUDA (`SpMM`). | **`PASS`** — `MN9_L = 77.0 → 2.0 Hz` (`97.4%` Bitter suppression); `B=16` VRAM `0.281 GB`. |
-| **Phase 1 (`v1.0`)** | `v630` | **Controlled Erosion:** Unfreeze 200k recurrent edges under ungated 3-factor STDP (`M(t) = 1.0`, no homeostasis). | **`PASS` (destabilization confirmed)** — `eta=1e-2` epileptic avalanche at `~1.65 s` (`91.05 Hz`, `drift = 57.87`, `max \|w\| = 5,533 mV`). |
-| **Phase 2 (`v2.0`)** | `v630` | **Homeostatic Banks:** Test rate scaling & soft E/I normalization against ungated `M(t) = 1.0` wash. | **`FAIL`** — Weight blowup tamed (`max \|w\| = 340.6 mV`), but continuous `M(t)=1.0` eroded Bitter suppression (`8–15%`). |
-| **Phase 2.1 (`v2.1`)** | `v630` | **Surprise-Gate Rescue:** Add local `SplitPEGate` (`PE+/PE-`) + soft bounds. | **`PASS` (`6/6` gates)** — Calibrated `pe_gate` held `Supp = 86.4%` (`1e-2`) / `100%` (`1e-3`), `+87.3 pp` vs `continuous` at matched drift. |
-| **Phase 3.0 (`v3.0–v3.0d`)** | `v783` | **Keyed-Channel MB Cue Reversal:** `8 arms × 2 twins` (`B=16`) learning, neutral wash, and reversal on `62,261` `KC→MBON` edges. | **`v3.0/b/c FAIL → v3.0d PASS`** — AL NT-sign repair dropped `max J` to `0.108`. `keyed_pulsed_norm` passed all gates (`Acq +0.183`, `Ret +0.187 [102%]`, `Rev +0.219`); `keyed_local_pe` reproduced rigidity trap (`Rev +0.126` vs `val_pe +0.189`); `unkeyed_global` & `ltd_norm` failed. |
-| **Phase 3.1 (`v3.1`)** | `v783` | **Cross-Modal Binding (`H0` vs `H0b` vs `H1`):** Compound odor+light training, zero-shot unimodal transfer, in-phase vs anti-phase gamma test. | **`5/6 PASS` (`FAIL` Gate 6: gamma phase falsified)** — Both `H0b_coinc_val_pe` & `H1_pulsed_inphase` passed compound binding, zero-shot transfer, wash, and reversal; `H1_pulsed_antiphase` beat `inphase` (`Vis +0.265/+0.291` vs `+0.225/+0.227`), showing `tau_e = 80 ms` sets binding, not `40 Hz` gamma phase. |
-| **Phase 4 (`v4.0`)** | `v783` | **`B=32` Held-Out Stress & Final Falsification:** Zero retuning from `v3.0d`, `N=8` flies/arm, brand-new `Odor D/E/F`, 4 consecutive flips (`Acq→Rev1→Rev2→Rev3`), 5 s un-baselined noisy wash, final innate `MN9_L` reflex check. | **`ALL GATES PASS` (`H1` vs `H0b` closed)** — `633.6 MB` VRAM, `1,299.2` fly-seconds. `valence_pe` cut wash drift (`0.0700 vs 0.1380`, `p = 4.88e-5, d = -3.69`) & false distractor carving (`0.0392 vs 0.0739`, `p = 2.64e-4, d = -2.42`) in half vs `nogate`. `H1` vs `H0b` showed **zero significant difference across all 8 metrics (`p = 0.14–0.88`)**. Final `MN9_L` preserved (`68–72 Hz`, `96–99.5%` Bitter supp). |
-
-## Human-Readable Conclusions
-
-### What Held Up
-1. **A real whole-brain fly connectome runs fast on a single laptop GPU:** The full 138,639-neuron FlyWire `v783` brain runs 32 flies in parallel in just **`633.6 MB` of VRAM** (~`1,299` simulated fly-seconds per `47.6 min` run) with zero backpropagation.
-2. **Innately wired behavior is rock-solid and separable from learning:** Even after learning new smells, enduring 5 seconds of noisy chatter, and flipping rules 4 times in a row, the fly's Sugar/Bitter feeding reflex stayed virtually identical (`68–72 Hz`, `96–99.5%` Bitter suppression).
-3. **Four local ingredients are genuinely required for flexible, durable, zero-backprop memory:**
-   - **Keyed compartment locks** (`PAM` reward vs `PPL1` punishment channels — a single global chemical wash failed every test).
-   - **Bidirectional plasticity** (LTD + opposing-valence recovery LTP — homeostasis alone could not reverse learned rules).
-   - **Valence-mismatch surprise gating** (local neuron-level PE gating got trapped in reversal rigidity; adding compartment valence mismatch broke out cleanly and cut unnecessary wash drift and false distractor carving in half during un-baselined chatter, `p < 0.0003`).
-   - **Soft separate E/I normalization** (kept `max |w| <= 28.2 mV` and drift flat across 4 consecutive rule epochs with zero runaway saturation).
-4. **Zero-retuning generalization works:** The exact rule tuned on `Odor A/B/C` passed every gate out of the box on three unseen held-out glomerulus bundles (`Odor D/E/F`).
-
-### What Got Falsified (Honest Cuts)
-1. **The `6/40 Hz` rhythmic pulsing clock (`H1`) is NOT needed:** Across `v3.1` and `v4.0` (`N = 8` flies/arm), adding nested theta/gamma pulsing produced **no measurable gain** over unpulsed `keyed_valence_pe` (`H0b`) across all 8 metrics (`p = 0.14–0.88`, matched drift `0.2210 vs 0.2215`). The apparent small edge in `v3.0b/c/d` (`N = 2` twins/arm) was small-sample noise.
-2. **Millisecond `40 Hz` gamma phase alignment does NOT gate cross-modal binding (`v3.1`):** Anti-phase trough bursts outperformed in-phase visual bursts because the `tau_e = 80 ms` eligibility trace bridges `~15–20 ms` gamma gaps; temporal binding is governed by `tau_e`, not gamma phase.
-3. **Specificity lives at the motor readout, not inside the MB partition (`v3.0b–d`):** A randomly permuted `38/53` MBON lock partition (`shuffled_locks`, measured on its own `V_own` axis) learned and reversed just as well as real FlyWire locks. Real anatomy matters for hooking those MBONs into downstream approach/avoidance motor circuits, not for making the learning math special.
-4. **Data hygiene beats ad-hoc tuning:** The single biggest modeling bug was not `KC→KC` recurrence—it was inverted inhibitory/modulatory signs on `ALLN` neurons in `Connectivity_783.parquet` (`145k+` edges). Auditing real connectivity caught it cleanly.
-
-## Next Steps
-
-1. **Test Beyond One Fly (Connectome Generalization):** FlyWire `v783` is a single adult female *Drosophila* brain. Validate the surviving Layer `0+1+2` rule (`keyed_valence_pe` + soft E/I norm, **no** pulsing clock) on independent connectomes (e.g., Janelia *hemibrain* or upcoming male *Drosophila* / second-individual EM datasets) and under controlled structural perturbations (edge dropout / weight jitter) to confirm results aren't fragile artifacts of one specimen.
-2. **Close the Loop (`MBON → Downstream Motor`):** Replace our direct MBON valence readout (`V = (R_ppl1 - R_pam) / (R_ppl1 + R_pam + 1)`) with actual downstream fly locomotion / steering / proboscis-extension motor neurons inside the full connectome.
-3. **Model Endogenous `MBON → DAN` Feedback Carefully:** An isolated sandbox audit indicated native `v783` `MBON → DAN` pathways are strong and skewed toward *same-pool disinhibitory positive feedback* (consolidation/lockup) rather than opposite-pool extinction. Any future closed-loop neuromodulation work should test how real feedback balances memory locking vs flexibility without breaking reversal.
-4. **Explore Multi-Timescale Eligibility & Harder Distractors:** Test `Odor F` distractors with *higher* KC overlap against `D/E` (`J = 0.20–0.35`) and multi-timescale eligibility traces (fast `80 ms` vs slower `1–5 s` trace conditioning) to probe where `keyed_valence_pe` itself hits its limits.
-
-## Quick Start (Windows / RTX 5070 Ti 12 GB)
+## Quick Start (Windows PowerShell / RTX 5070 Ti 12 GB)
 
 ```powershell
 # 1. Create virtual environment with CUDA 12.8 PyTorch (Blackwell sm_120)
@@ -128,23 +116,60 @@ uv venv .venv --python 3.12
 uv pip install --python .venv\Scripts\python.exe --index-url https://download.pytorch.org/whl/cu128 torch
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
-# 2. Fetch real FlyWire connectome tables and verify neuron IDs
+# 2. Fetch real FlyWire connectome tables
 .\.venv\Scripts\python.exe scripts\download_flywire.py
 
-# 3. Phases 0–2.1 (v630 Sugar/Bitter reflex lineage)
+# 3. Run Arc 4 headline zero-bypass experiments
+.\.venv\Scripts\python.exe experiments\arc4\exp_a4_02c_phasic_dan_consolidation.py
+.\.venv\Scripts\python.exe experiments\arc4\exp_a4_03b_malecns_dpm_minus1_replay.py
+.\.venv\Scripts\python.exe experiments\arc4\exp_a4_04a_stage2_reversal_arena.py
+
+# 4. Browser Observatory v4.0 — run engine tests & local dev server
+node demo\scripts\test_browser_engine_v4.mjs
+cd demo\web; npm run dev
+
+# 5. Rebuild Preprint v2.0 PDF (requires Edge headless on Windows)
+.\.venv\Scripts\python.exe paper\build_pdf.py
+```
+
+---
+
+<details>
+<summary><strong>Arc 1 Archive — PGHH Phases 0–4 (Sealed Record)</strong></summary>
+
+### FlyWire Connectome Lineages
+
+- **`v630` (127,400 neurons, 14,687,178 CSR edges):** Sugar/Bitter proboscis extension reflex lineage (**Phases 0–2.1**), matching Shiu et al. (2024).
+- **Repaired `v783` (138,639 neurons, 62,261 `KC → MBON` plastic edges):** Mushroom Body learning, cross-modal binding, and Phase 4 stress-test lineage (**Phases 3.0–4.0**), with hemispheric graded non-spiking `APL_L`/`APL_R` (`apl_gain = 0.002`, `tau_apl = 5.0 ms`) and Antennal Lobe NT-sign repair (`112,609` mislabeled GABA/Glutamate edges flipped to `-1`; `32,756` non-ionotropic ALLN `5-HT/DA/OA` edges muted to `0`).
+
+### 5-Phase Falsification Roadmap & Verdicts
+
+| Phase | Lineage | Purpose | Executed Verdict & Headline Result |
+|---|---|---|---|
+| **Phase 0 (`v0.0`)** | `v630` | **The Dry Riverbed:** Reproduce Shiu et al. (2024) sugar-evoked MN9 extension & bitter suppression on CUDA (`SpMM`). | **`PASS`** — `MN9_L = 77.0 → 2.0 Hz` (`97.4%` Bitter supp); `B=16` VRAM `0.281 GB`. |
+| **Phase 1 (`v1.0`)** | `v630` | **Controlled Erosion:** Unfreeze 200k recurrent edges under ungated 3-factor STDP (`M(t) = 1.0`, no homeostasis). | **`PASS` (destabilization confirmed)** — `eta=1e-2` avalanche at `~1.65 s` (`91.05 Hz`, `max \|w\| = 5,533 mV`). |
+| **Phase 2 (`v2.0`)** | `v630` | **Homeostatic Banks:** Rate scaling & soft E/I normalization vs ungated `M(t) = 1.0` wash. | **`FAIL`** — Blowup tamed (`340.6 mV`), but Bitter supp eroded to `8–15%`. |
+| **Phase 2.1 (`v2.1`)** | `v630` | **Surprise-Gate Rescue:** Local `SplitPEGate` (`PE+/PE-`) + soft bounds. | **`PASS` (`6/6` gates)** — `Supp = 86.4%` (`1e-2`) / `100%` (`1e-3`), `+87.3 pp` vs `continuous`. |
+| **Phase 3.0 (`v3.0–v3.0d`)** | `v783` | **Keyed-Channel MB Cue Reversal:** `8 arms × 2 twins` (`B=16`) on `62,261` `KC→MBON` edges. | **`v3.0/b/c FAIL → v3.0d PASS`** — AL NT-sign repair dropped `max J` to `0.108`; `Acq +0.183`, `Ret +0.187 [102%]`, `Rev +0.219`. |
+| **Phase 3.1 (`v3.1`)** | `v783` | **Cross-Modal Binding (`H0` vs `H0b` vs `H1`):** Compound training, zero-shot transfer, gamma phase test. | **`5/6 PASS` (`FAIL` gamma phase)** — Anti-phase beat in-phase (`+0.265/+0.291` vs `+0.225/+0.227`). |
+| **Phase 4 (`v4.0`)** | `v783` | **`B=32` Held-Out Stress & Final Falsification:** Zero retuning, `Odor D/E/F`, 4 flips, 5 s noisy wash, `MN9_L` check. | **`ALL GATES PASS` (`H1` retired)** — `633.6 MB` VRAM; `valence_pe` halved wash drift (`p = 4.88e-5`); `H1` vs `H0b` `p = 0.14–0.88`; `MN9_L 68–72 Hz (96–99.5% supp)`. |
+
+### Sealed Arc 1 Commands
+
+```powershell
+# Phases 0–2.1 (v630 Sugar/Bitter reflex lineage)
 .\.venv\Scripts\python.exe experiments\exp00_dry_riverbed.py
 .\.venv\Scripts\python.exe experiments\exp01_erosion.py
 .\.venv\Scripts\python.exe experiments\exp02_homeostasis.py --device cuda
 .\.venv\Scripts\python.exe experiments\exp02b_surprise_rescue.py --device cuda --tau-fast 150 --tau-pred 600 --pe-thresh 0.55 --k-pe 10 --tag calibrated
 
-# 4. Phases 3.0–4.0 (repaired v783 Mushroom Body lineage)
+# Phases 3.0–4.0 (repaired v783 Mushroom Body lineage)
 .\.venv\Scripts\python.exe experiments\exp03_mb_cue_reversal.py --version v783 --repair-al-nt-signs --apl-gain 0.002 --eta 0.045 --tau-e 80 --iti-ms 500 --n-cycles 3 --device cuda --tag v783
 .\.venv\Scripts\python.exe experiments\exp03_1_cross_modal_binding.py --device cuda
 .\.venv\Scripts\python.exe experiments\exp04_stress_falsification.py --device cuda
-```
 
-Smoke test (synthetic graph strictly for shape verification, never logged as FlyWire):
-
-```powershell
+# Synthetic shape-only smoke test (never logged as FlyWire)
 .\.venv\Scripts\python.exe experiments\exp00_dry_riverbed.py --synthetic-smoke-test
 ```
+
+</details>
