@@ -32,8 +32,11 @@
 | **`G_10C` (Moonshot `10C`, run 1)** | `FB1H`-Gated `hDelta→FC2AB` Goal Writer (`839e`, `B=32`, `col 1` vs `col 5`) | PC RTX 5070 Ti | `FAIL` (Rule bug) | `Col1=−177.1°`, `Col5=+128.9°`, `ΔDNa02=+0.88 Hz` (`p=0.694`) — double-negative `pre_n*post_c` strengthened silent→silent + `No_FB1H dW=0.287` |
 | **`G_10C` (Moonshot `10C`, run 2)** | Fixed `pre_pos*post_c` + global L1 + `da_th=50Hz` + `tonic_g=0.85` | PC RTX 5070 Ti | `FAIL` (Write PASS / PFL3 low) | **`Col1=+21.8° (err=23.2°, R=0.53)`, `Col5=−101.4° (err=33.6°, R=0.62)`, `Sep=123.2°`, `No_FB1H dW=0.000`**; `FC2AB=22Hz` left `PFL3<1Hz` (`ΔDNa02=+1.75Hz`) |
 | **`G_10C` (Moonshot `10C`, run 3)** | Readout boost (`tonic_g=2.2`, `FC2AB~51Hz`, `EPG@col3`) | PC RTX 5070 Ti | `FAIL` (Near-miss / **Live Flip!**) | **`ΔDNa02=−10.38 Hz` (`d=−1.62, p=7.71e-3`)**, **`PFL3` inverted (`2.5/0.2` vs `1.3/2.5`)**, `No_FB1H dW=0.000 (p=0.833)`; missed `p<1e-3`, `err_5=44.9°`, `Sep=106.8°` |
-| **`G_A3_4`** | Closed-Loop 2D Embodied Arena (`B = 64`, pure native `DNa02`, fixes `G_C3`) | Colab GPU | `PENDING` | — |
-| **`G_A3_5`** | Cross-Sex Replication on `MaleCNS v1.0` (`B = 32`) | Colab GPU | `PENDING` | — |
+| **`G_A3_4`** | Closed-Loop 2D Embodied Arena (`B = 64`, `N = 16/arm`, balanced `3s` cond + `10s` free choice, `steer_mbon=0`) | PC RTX 5070 Ti | **`FAIL`** | **MBON Acq/Rev nailed (`+0.097/+0.092` to `+0.121/+0.129`, `p=6.2e-7..2.2e-10`)**; behavioral `PI_dwell/PI_dist` flat (`p=0.38–0.99`) — `1–2 Hz` valence swamped by `+14.5/+19.4 Hz` `DNa02` bias |
+| **`G_A3_5` (A1 Male, unrot)** | `MaleCNS v1.0 r2_floor5` Compass Sweep (`col 2`, `140 Hz`, `n_rep=8`, `shift=0` per 14D) | PC RTX 5070 Ti | `FAIL` (near-miss) | **Polarity restored to `v783`! `peak=+15.25 Hz @ −90°`, `R²=0.975`, `phase=−170.8°`, `p=1.81e-6`** (missed `|peak|>=20 Hz` by `4.75 Hz`) |
+| **`G_A3_5` (A2 Male)** | `MaleCNS v1.0 r2_floor5` Multimodal 3-Route Valve + Bypass Lesion (`exp_a3_05`) | PC RTX 5070 Ti | **`PASS` (leak solved!)** | **`Intact=+11.62 Hz` (`p=1.82e-5`)** → `ABC=+6.75 Hz` (`p=4.59e-4`) → `+Direct_DNa02=+4.12 Hz` (`p=0.0604`) → **`+LAL171/172+FB4P/4Q/FB5A=−3.12 Hz` (`p=0.254`, `ZERO_LEAK`)** |
+| **`G_10B` (Phase 3 cross-sex)** | `ExR2`-Gated `ER→EPG` 2-Landmark Compass (`0°` vs `−180°`, `v783` / `MaleCNS unrot`) | PC RTX 5070 Ti | `FAIL` (near-miss / **cross-sex!**) | `v783`: `A=+12.9° (err=12.9°), B=+146.8° (err=33.2°), Sep=133.8°`; **`MC unrot`: `A=−33.9° (R=0.78), B=+166.0° (err=14.0°!, R=0.81, p=4.49e-5), Sep=160.1°`**; **`No_ExR2=0.000`** |
+| **`G_10C` (Phase 3 cross-sex)** | `FB1H`-Gated `hDelta→FC2AB` Goal Writer (`+45°` vs `−135°`, `v783 tg=2.2` / `MC tg=3.8`) | PC RTX 5070 Ti | `FAIL` (**Live flip BOTH sexes!**) | **`v783`: `ΔDNa02=−10.12 Hz (d=−1.57, p=0.0091)`**; **`MaleCNS tg=3.8`: `ΔDNa02=−14.88 Hz (d=−1.74, p=0.00386)`**; **`No_FB1H=0.000`** both |
 
 ---
 
@@ -316,3 +319,92 @@
   - **`ER2+ER4d+ER4m → EPG`:** `3,501 / 3,501` neg (`100%`, `−61,834` syn).
   - **`hDelta_ab → FC2AB`:** `549 / 549` pos (`100%`, `+12,017` syn; 8-col sizes `[6,12,7,5,10,5,8,14]`).
   - `FB1H` (`2 DA`) spontaneous balance: `MaleCNS r2_floor5` `exc=+4,957 / inh=−3,485 / net=+1,472 (E/I=1.422)`; `v783 ge3` `exc=+4,131 / inh=−2,445 / net=+1,686 (E/I=1.690)`.
+
+---
+
+## Verified Local RTX Phase 3 Suite (`task-2638` + `task-2653`, 2026-12-27)
+
+Executed locally on **RTX 5070 Ti (11.9 GB VRAM)** via `experiments/arc3/run_phase3_rtx.py` (`53.1 min` total, `<535 MB` peak VRAM, zero downloads, zero Colab credits, `@torch.no_grad()` everywhere, `steer_mbon=0.0` in Suite B, `0.0 Hz` direct `FC2` Poisson in A2 & B).
+
+**Pre-launch bug catches & 1-line runtime fix:**
+1. `MaleCNS` `EPG` column mapping: `_derive_epg_pfl3_cols_malecns` dumped `8` unassigned EPGs into col 0 and left `PFL3_R` empty in cols 2 & 7; replaced with verified Mac 12A `epg_eb_cols` rotated `+4 mod 8` (`46/46` real EPGs, `[6,6,5,7,4,7,5,6]`, aligned to `fc2ab_mc_cols`). Verified `hDeltaJ`, `hDeltaH/C/G`, and `PFL3_L→DNa02_R=380 / PFL3_R→DNa02_L=356`.
+2. Suite B fixed-North-wall bug: drove `hDelta_HCG/hDeltaJ` co-aligned with `EPG(θ)` (`0°` offset) instead of a fixed `90°` wall angle; added Clone-0/Clone-1 counterbalancing and clean `us_on=False` Choice Tests + `MBON` Probes.
+3. PyTorch `clamp(min=0.0, max=self._w_max)` mixed float/Tensor `TypeError` in `MBKeyedPlasticity.update()` fixed to `torch.minimum((...).clamp(min=0.0), self._w_max)` in both `run_phase3_rtx.py` and `scripts/build_arc3_colab_notebook.py`.
+
+### 1. Suite A — `MaleCNS v1.0 r2_floor5` (`results/arc3/phase3_rtx/suite_a_malecns_arc3a_replication.json`, `542.5 s`, `429.8 MB` VRAM)
+- **A1 Compass (`G_A3_1` Male, `col 2`, `140 Hz`, `n_rep=8`):**
+  - `peak = −16.38 ± 3.11 Hz @ −90°` (shuf `+6.25 Hz`), `+14.12 Hz @ +45°` (`30.5 Hz` swing), **`R² = 0.943`** (shuf `0.605`), `amp = 15.89 Hz`, `phase = +12.4°`, **`p = 3.26e-9` (`d = −6.66`)**.
+  - **Formal verdict: `FAIL`** (missed `|peak| >= 20.0 Hz` by `3.6 Hz` due to `min_weight=5.0` keeping `6.09M` edges vs `15.05M` in `v783`; polarity is inverted relative to `v783`'s `+56.63 Hz @ −90°`).
+- **A2 Multimodal Bilateral 3-Route Valve (`G_A3_5` Male, `B=32`, `N=8/arm`, `0.0 Hz` direct `FC2`):**
+
+| Regime | `Rew − Shk` (`d`, `p`) | `Rew − Ortho` (`d`, `p`) | `FC2_ab` (`S/R`) | Gate |
+|---|---|---|---|---|
+| **`Intact`** | **`+11.62 Hz` (`+3.46`, `1.82e-5`)** | **`+6.25 Hz` (`+1.69`, `0.0047`)** | `13.1 / 12.9` | **`PASS`** |
+| `Route_A_CX_Only` | **`+10.88 Hz` (`+2.11`, `0.0019`)** | `+9.00 Hz` (`+1.82`, `0.0060`) | `12.8 / 12.9` | **`PASS`** |
+| `Route_B_Direct_DNa03_Only` | **`+10.25 Hz` (`+2.23`, `0.00099`)** | `+9.25 Hz` (`+1.89`, `0.0025`) | `13.0 / 12.9` | **`PASS`** |
+| `Route_C_Hubs_Only` | **`+13.62 Hz` (`+4.79`, `2.20e-7`)** | `+4.00 Hz` (`+1.39`, `0.0150`) | `13.3 / 12.9` | **`PASS`** |
+| **`All_Valves_Ablated`** | **`+6.75 Hz` (`+2.27`, `4.59e-4`)** | `+4.75 Hz` (`+1.63`, `0.0058`) | `13.1 / 12.8` | **`PASS` (leak!)** |
+
+- **Critical finding:** `MaleCNS` produces a **2.3× stronger** intact valve contrast than `v783` (`+11.62` vs `+5.12 Hz`), and ablating Routes A+B+C cuts it by **42%** (`+11.62 → +6.75 Hz`), **but unlike `v783` (`−0.25 Hz, p=0.929`), an unablated 4th bypass pathway carries `+6.75 Hz` in `MaleCNS`.**
+
+### 2. Suite B — `FlyWire v783` Pure Zero-Bridge 2D Arena (`results/arc3/phase3_rtx/suite_b_v783_zero_bridge_arena.json`, `2,128.7 s`, `534.9 MB` VRAM, `B=32`, `N=8/arm`)
+- `bias_oA = +14.30 Hz`, `bias_oB = +18.59 Hz` (measured with co-aligned `EPG(0)+hDelta(0)` at `110L/110R + vis100`).
+
+| Arm (`N=8`, `steer_mbon=0.0`) | `PI_Test1` (US OFF) | `PI_Test2` (US OFF) | `PI_F1` | `PI_F2` | `MBON_Acq` (`CS− − CS+`*) | `MBON_Rev` (`CS− − CS+`*) |
+|---|---:|---:|---:|---:|---:|---:|
+| `frozen` | `+0.000` | `+0.047` | `+0.226` | `+0.453` | `−0.005` | `−0.004` |
+| `keyed_bidir_nogate` | `+0.140` | `+0.375` | `+0.375` | `−0.054` | `−0.036` | `−0.038` |
+| `keyed_valence_pe` | `+0.260` | `+0.248` | `+0.258` | `−0.040` | `−0.076` | `−0.078` |
+| `keyed_local_mbon_pe` | `−0.471` | `−0.238` | `+0.120` | `+0.096` | `−0.062` | `−0.051` |
+
+- **Welch (`keyed_local_mbon_pe` vs `frozen`):** `T1 ΔPI = −0.471 (d=−0.55, p=0.291)`, `T2 ΔPI = −0.284 (d=−0.36, p=0.487)`, `MBON_Acq Δ = −0.057 (d=−1.17, p=0.035)`, `MBON_Rev Δ = −0.047 (d=−0.98, p=0.078)`. **`G_A3_4 = FAIL`.**
+- **\*Sign note:** `MBKeyedPlasticity` matches `exp_a3_04`'s `Real_Reward` direction (`PAM_dom` down, `PPL1_dom` up), so `score(CS+) > score(CS−)` (`(r_ppl1 − r_pam)/(r_ppl1 + r_pam + 1)`). Thus `MBON_Acq = −0.062/−0.076` and `MBON_Rev = −0.051/−0.078` confirm **real, sign-reversing acquisition and reversal plasticity** in all 3 plastic arms — just with weak magnitude (`6 s` sparse foraging) and **extreme binary `±1.0` single-plume capture variance (`sd=0.72–0.93`)** at `N=8/arm`.
+
+### 3. Suite C — Cross-Sex Moonshots `10B` & `10C` (`results/arc3/phase3_rtx/suite_c_cross_sex_moonshots_10b_10c.json`, `506.1 s`, `491.7 MB` VRAM)
+
+| Experiment | Species | Edges | `dW` (`No-Gate`) | Target 1 Result | Target 2 Result | `Sep` | Gate / Key Stat |
+|---|---|---:|---|---|---|---|---|
+| **`10B`** (`0°` vs `−180°`) | `FlyWire v783` | `3,066` | `0.441` (`0.000`) | `+12.9°` (`err=12.9°, R=0.21, p=1.01e-19`) | **`+146.8°`** (`err=33.2°, R=0.51, p=3.70e-10`) | `133.8°` | **`FAIL`** (`err_B +3.2°`) |
+| **`10B`** (`0°` vs `−180°`) | **`MaleCNS v1.0`** | `3,501` | `0.572` (`0.000`) | `−21.0°` (`err=21.0°, R=0.77, p=1.05e-3`) | **`+146.3°`** (`err=33.7°, R=0.85, p=9.65e-24`) | **`167.3°`** | **`FAIL`** (`err_B +3.7°`, `p_A=1.05e-3`) |
+| **`10C`** (`+45°` vs `−135°`) | `FlyWire v783` | `839` | `0.85/0.83` (`0.000`) | `+16.7°` (`err=28.3°, R=0.35`) | `−90.1°` (`err=44.9°, R=0.45`) | `106.8°` | **`FAIL`** (`ΔDNa02=−10.12 Hz, d=−1.57, p=0.0091`) |
+| **`10C`** (`+45°` vs `−135°`) | **`MaleCNS v1.0`** | `549` | `0.43/0.52` (`0.000`) | `+91.3°` (`err=46.3°, R=0.24`) | **`−134.5°` (`err=0.5°!`, `R=0.35`)** | **`134.2°`** | **`FAIL`** (`ΔDNa02=+0.88 Hz, p=0.797`) |
+
+- **Headline cross-sex finding (`10B`):** Two independent connectomes from different sexes and labs converged on Landmark B to within **`0.5°` (`+146.8°` `v783` vs `+146.3°` `MaleCNS`)** with **`No_ExR2_Gate dW = 0.000`** in both, and `MaleCNS` showed **`3.7×` sharper `R` (`0.77/0.85` vs `0.21/0.51`)**.
+- **Headline cross-sex finding (`10C`):** `FB1H` gating was leak-free (`No_FB1H dW = 0.000`) in both sexes. `v783` cleanly replicated Run 3's downstream `DNa02` flip (`−10.12 Hz, p=0.0091`); `MaleCNS` separated both written vectors (`Sep = 134.2°`, `Col5 err = 0.5°`), but `FC2` ran at only `~26 Hz` (vs `52 Hz` in `v783`), too low to flip `PFL3 → DNa02` (`+0.88 Hz`).
+
+---
+
+## Verified Follow-Up Battery — `exp_a3_05`, Mac Jobs `14A–14D`, `exp_a3_06` & `exp_a3_07` (2026-12-27)
+
+### 1. `exp_a3_05_malecns_bypass_lesion.json` (`216.3 s`, `MaleCNS r2_floor5`, `B=32`, Surgical Bypass Closure)
+| Lesion Regime | `Rew − Shk` | `d` | `p` | `Rew − Ortho` | Verdict |
+|---|---:|---:|---:|---:|---|
+| `Intact` (Suite A2) | `+11.62 Hz` | `+3.46` | `1.82e-5` | `+6.25 Hz` | Full valve |
+| `LAL171_172_Only_Lesion` (`4n` alone) | `+14.38 Hz` | `+3.17` | `1.85e-5` | `+7.38 Hz` | Not the driver (mild damper) |
+| `All_Valves_Ablated` (`A + B + C`, Suite A2) | `+6.75 Hz` | `+2.27` | `4.59e-4` | `+4.75 Hz` | 42% drop (still leaks) |
+| `ABC + Direct MBON→DNa02` (`6` edges) | `+4.12 Hz` | `+1.02` | `0.0604` | `+5.38 Hz` | **65% drop — `ZERO_LEAK`** |
+| `ABC + DNa02 + LAL171/172` | `+3.50 Hz` | `+0.98` | `0.0750` | `+4.00 Hz` | **70% drop — `ZERO_LEAK`** |
+| **`ABC + DNa02 + LAL171/172 + CXBypass` (`FB4P/4Q`, `FB4P_b`, `CB.FB5F1`, `9n`)** | **`−3.12 Hz`** | `−0.60` | **`0.254`** | `−1.88 Hz` | **100% collapsed — `ZERO_LEAK`** |
+
+### 2. Mac Jobs `14A–14D` (`#529`, CPU-only cross-sex audits — 100% confirmed!)
+- **14A (Bypass Homologs):** Not a `min_weight=5` edge-floor artifact (`ge1` vs `r2_floor5`: direct `MBON→DNa02 L−R = +78 vs +77`). Mixed naming mismatch + real `MaleCNS` EM-density/individual asymmetry: `CB.FB5F1 = FB5A` (`GABA`, `4n` both; 2-hop onto `FC2` `4.3×`), `FB4P/FB4Q/FB4P_b` (`Glut`, `15n/16n`; 2-hop onto `PFL3` `8.1×`), direct `MBON31 (GABA)→DNa02` **`12.8×`** stronger `L−R` asymmetry (`+24.64` vs `+1.93 ws`).
+- **14B (`10B +146°` Convergence):** `MaleCNS` `+4` rotation analytically predicted `+151.6°/+150.0°` (unrotated `shift=0` → `−168.5°`, `err=11.5°`). In `v783`, `EPG` self-excitation/cell-count asymmetry around `col 3 (+135°)` vs `col 5 (−135°)` pulls `col 4` toward `+155.5°–163.8°`.
+- **14C (`10C` `MaleCNS` Gain & `Col1` Offset):** `hDelta_ab→FC2AB` (`85.45 vs 74.60 ws`), `FC2AB→PFL3` (`3.6×`), and `PFL3→DNa02` (`1.7×`) are all *stronger* in `MaleCNS`. **`FC2AB` whole-brain net inhibition is `7.5×` deeper (`−88.77` vs `−11.78 ws/cell`)**, and `Col 1` is the deepest sink (`−332.5/cell`) while `Col 5` is the shallowest (`−234.0/cell`). Recommended `MaleCNS tonic_g = 3.8`.
+- **14D (`A1` Polarity Flip):** **`v783` and `MaleCNS` have identical chirality (`DNa02 L/R` NOT swapped).** Unrotated `epg_eb_cols (shift=0)` aligns `0°` (`PFL3_L FC2−EPG = −85.65°`, `PFL3_R = +70.58°`, `PFL2 = +174.88°`, peak `−90°`). Fixed (`shift=0`) in `run_phase3_rtx.py`, `build_arc3_colab_notebook.py`, and regenerated `notebooks/Arc3_Phase3_Colab_Suite.ipynb`.
+
+### 3. `exp_a3_06_zero_bridge_arena_powered.json` (`3,360.8 s`, `888.2 MB` VRAM, `FlyWire v783`, `B=64`, `N=16/arm`, `steer_mbon=0.0`)
+- Balanced Tully-Quinn conditioning (`3 s Odor_A + 3 s Odor_B`, counterbalanced Clone-0/Clone-1) → `500 ms` `MBON` probes → `10 s` clean `us_on=False` free-choice tests (`bias_oA=+14.53 Hz, bias_oB=+19.38 Hz`).
+
+| Arm (`N=16`) | `PI_dwell 1 / 2` | `PI_dist 1 / 2` | `FE 1 / 2` | `MBON Acq / Rev` (`CS+ − CS−`, `p` vs frozen) |
+|---|---|---|---|---|
+| `frozen` | `−0.028 / +0.045` | `−0.031 / +0.037` | `−0.25 / +0.25` | `+0.003 / −0.004` |
+| `keyed_bidir_nogate` | `−0.234 / +0.100` | `−0.102 / −0.009` | `−0.19 / +0.38` | **`+0.121 / +0.120`** (`2.49e-9 / 8.23e-10`) |
+| `keyed_valence_pe` | `−0.127 / +0.135` | `−0.040 / +0.036` | `−0.31 / +0.38` | **`+0.119 / +0.129`** (`6.48e-9 / 2.23e-10`) |
+| `keyed_local_mbon_pe` | `+0.028 / −0.034` | `+0.060 / −0.034` | `−0.06 / +0.31` | **`+0.097 / +0.092`** (`6.16e-7 / 1.31e-7`) |
+
+- **`G_A3_4_dwell = FAIL` / `G_A3_4_dist = FAIL`:** `keyed_local_mbon_pe` vs `frozen`: `dw1=+0.056 (p=0.851)`, `dw2=−0.079 (p=0.795)`, `ds1=+0.091 (p=0.377)`, `ds2=−0.072 (p=0.507)`. Clean negative result: **physiological `MBON` learning & reversal succeeded unambiguously (`p = 6.2e-7..2.2e-10`)**, yet the resulting ~`1–2 Hz` valence bias across a `±10 mm` antenna gap in overlapping plumes remained swamped by intrinsic `+14.5/+19.4 Hz` `DNa02` asymmetry and looping.
+
+### 4. `exp_a3_07_malecns_unrot_verify.json` (`491.8 s`, `470.2 MB` VRAM, `MaleCNS r2_floor5`, `shift=0` unrotated)
+- **`A1 MC unrot` (`14D` confirmed!):** **`peak = +15.25 Hz @ −90°`**, **`R² = 0.975`** (shuf `0.948`), **`phase = −170.8°`** (matching `v783`'s `173.3°` polarity!), **`p = 1.81e-6`** (`d = +5.34`). Formal `FAIL` strictly on `|peak| >= 20 Hz` (`4.75 Hz` short).
+- **`10B MC unrot` (`14B` confirmed!):** `A = −33.9° (err=33.9°, R=0.78, p=1.18e-2)`, **`B = +166.0° (err=14.0°!, R=0.81, p=4.49e-5)`**, **`Sep = 160.1°`**, **`No_ExR2 dW = 0.000`**. Formal `FAIL` (`err_A +3.9°`, `p_A`).
+- **`10C MC_tg38` (`14C` confirmed — live male steering flip!):** **`ΔDNa02 = −14.88 Hz (d = −1.74, p = 3.86e-3)`** (even stronger than `v783`'s `−10.12 Hz, p = 0.0091`, exact same sign!), `Col1 = +113.3° (R=0.24)`, `Col5 = −166.2° (R=0.29)`, `Sep = 80.5°`, **`No_FB1H dW = 0.000`**. Formal `FAIL` on `err`/`Sep`/`p < 1e-3`, confirming **live `FB1H`-gated goal-vector → `DNa02` steering flip in both sexes.**

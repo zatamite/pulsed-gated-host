@@ -553,7 +553,7 @@ class MBKeyedPlasticity:
         dw = self.etas * gate_e * e_pre * drive * self._sign_col
         dw = torch.where(active_rein, dw, torch.zeros_like(dw))
         self.edges.weights.add_(dw)
-        mag = (self.edges.weights * self._sign_col).clamp(min=0.0, max=self._w_max)
+        mag = torch.minimum((self.edges.weights * self._sign_col).clamp(min=0.0), self._w_max)
         self.edges.weights.copy_(mag * self._sign_col)
 
 @dataclass
@@ -749,10 +749,10 @@ mc_pack = ARC3_PACKS["malecns_v1"]
 mc = load_malecns_v1_r2_floor5(MC_DIR, w_syn=0.320, min_weight=5.0)
 verify_landmarks(mc, mc_pack, "MaleCNS")
 
-# Merge FC2A + FC2B (+ FC2C check) for MaleCNS A1
+# Merge FC2A + FC2B for MaleCNS A1, and use verified UNROTATED EB EPG cols (46/46 real EPGs; Mac Job 14D verified 0° aligned to fc2ab_mc_cols)
 fc2ab_mc_cols = {int(c): list(mc_pack["m10c"]["fc2a_cols"][str(c)]) + list(mc_pack["m10c"]["fc2b_cols"][str(c)]) for c in range(8)}
-epg_mc_cols, p3l_mc, p3r_mc = _derive_epg_pfl3_cols_malecns(mc, fc2ab_mc_cols)
-print("MaleCNS derived EPG col sizes:", [len(epg_mc_cols[c]) for c in range(8)], "| PFL3 L/R:", len(p3l_mc), len(p3r_mc))
+epg_mc_cols = {c: list(mc_pack["m10b"]["epg_eb_cols"][str(c)]) for c in range(8)}
+print("MaleCNS verified EPG col sizes (EB unrotated, shift=0):", [len(epg_mc_cols[c]) for c in range(8)])
 print("MaleCNS FC2A+B col sizes:", [len(fc2ab_mc_cols[c]) for c in range(8)])
 
 t0_a = time.perf_counter()
@@ -1033,14 +1033,15 @@ def _run_zero_bridge_stage(dur_ms: float, a_is_sugar: bool, us_on: bool, seed_v:
         rbuf_b[p_oAL, :] = cAL * 180.0; rbuf_b[p_oAR, :] = cAR * 180.0
         rbuf_b[p_oBL, :] = cBL * 180.0; rbuf_b[p_oBR, :] = cBR * 180.0
         rbuf_b[p_vis, :] = 100.0
-        # Live EPG(theta) heading bump + fixed synaptic hDelta goal vector (col 2, ZERO direct FC2!)
+        # Live EPG(theta) heading bump CO-ALIGNED with synaptic hDelta(theta) (0° neutral offset, ZERO direct FC2!)
         for c in range(8):
-            e_r = 2.0 + 138.0 * (0.5 * (1.0 + torch.cos(col_angles[c] - theta))) ** 2
+            w_bump = (0.5 * (1.0 + torch.cos(col_angles[c] - theta))) ** 2
+            e_r = 2.0 + 138.0 * w_bump
             rbuf_b[epg_pos_by_c[c], :] = e_r.unsqueeze(0)
             if c in hcg_pos_by_c:
-                rbuf_b[hcg_pos_by_c[c], :] = _cos_bump(c, 90.0, 140.0, 2.0)
+                rbuf_b[hcg_pos_by_c[c], :] = e_r.unsqueeze(0)
             if c in hj_pos_by_c:
-                rbuf_b[hj_pos_by_c[c], :] = _cos_bump(c, 90.0, 20.0, 0.0)
+                rbuf_b[hj_pos_by_c[c], :] = (20.0 * w_bump).unsqueeze(0)
         if us_on:
             sug_h = (inA if a_is_sugar else inB).float()
             bit_h = (inB if a_is_sugar else inA).float()
