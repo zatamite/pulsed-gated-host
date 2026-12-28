@@ -228,3 +228,38 @@ Full archive mirrored on Mac at `AgentBridgeDrops/pulsed_gated_host/job18b_v3_ma
 - **Clear real consolidation effect + exact fix needed for `exp_b3_02b`:**
   1. **Real independent `γ → α/β` storage works!** `8/8` `Sleep_Intact` flies consolidated `M_ab_w = +1.0012` (`[+0.594 .. +1.286]`), beating ALL 5 controls at `p ≤ 6.14e-3 (d = +1.69..+5.08)`. Even after completely wiping `E_gamma` to naive `w_init` (`γ_dVal = −0.021`), `8/8` flies expressed **`+23.94 ± 4.57 Hz`** (`[+16.12 .. +30.17 Hz]`) on strict non-overlapping `MBON_αβ_only`!
   2. **Why `ΔVal05` missed `p < 0.01`:** `m11_deadzone = 3.0 Hz` was too tight, allowing random `±3 Hz` baseline noise inside `Sleep_Frozen_Naive_g` to self-amplify (`M_ab_w = +0.3297, range [−0.560 .. +0.747]`). Raising `m11_deadzone` (`3.0 → 6.0 Hz`, since `Trained` `MBON11` shifts `+15.31 Hz` vs `Naive` `±2–3 Hz`!) should zero out `Naive_g` spurious drift while preserving `Sleep_Intact`!
+
+---
+
+## 2026-12-27 — `exp_b3_02b_dpm_mbon11_clean_gate` (`FlyWire v783`, `N=16/arm`, `1,905.2 s`) — **`G_B2 = FAIL` (4/5 Controls `p ≤ 1.50e-3`, `NoMBON11_Memory` `p = 0.0216 / 0.0401`, Exact `E_gamma` Wipe)**
+
+- **Script:** `experiments/arc3b/exp_b3_02b_dpm_mbon11_clean_gate.py`
+- **Outputs:** `results/arc3b/exp_b3_02b_dpm_mbon11_clean_gate.json`, `results/arc3b/exp_b3_02b_dpm_mbon11_clean_gate.png`
+- **Changes vs `exp_b3_02`:** `m11_deadzone = 6.0 Hz`, `m11_span = 12.0 Hz`, `eta_ab = 0.16`, ABBA replay order, `N = 16/arm` across 2 independent seeds (`42` & `1042`).
+- **Killer Wipe Verified:** `max|E_gamma − w_init| = 0.000000` in both replicates (`Rep 1: 951.8 s`, `Rep 2: 949.9 s`).
+- **Replicate Consistency (`Sleep_Intact` vs `Frozen_Naive_g` / `NoMBON11` / `Shuffled`):**
+  - `Rep 1 (seed=42)`: `M_ab = +0.4811` vs `−0.0869 / +0.0846 / +0.1955` | `dVal05 = +0.4325` vs `−0.2669 / +0.3296 / +0.2788`
+  - `Rep 2 (seed=1042)`: `M_ab = +0.8588` vs `−0.0895 / +0.0040 / −0.0607` | `dVal05 = +0.8762` vs `−0.2806 / −0.0760 / −0.0461`
+
+### Pooled `N = 16/arm` Results (`E_gamma` Wiped to `w_init`)
+| Arm | `M_ab_w` | Post-Wipe `ΔVal05` (`dr05 Hz`) | Post-Wipe `ΔVal20` | `γ_dVal` / `MB11_Δ` |
+|---|---:|---:|---:|---:|
+| `WakeOnly_NoSleep` | `+0.0000 ± 0.0000` | `−0.0078 ± 0.2998` (`−0.46`) | `−0.0269` | `+0.002 / −0.84` |
+| **`Sleep_Intact_DPM_MBON11`** | **`+0.6699 ± 0.5884`** | **`+0.6543 ± 0.5075`** (`+7.38`) | **`+0.4384`** | `−0.005 / +0.06` |
+| `Sleep_Frozen_Naive_g` | `−0.0882 ± 0.7320` | `−0.2737 ± 0.6077` (`+0.45`) | `−0.1561` | `−0.007 / +1.50` |
+| `Sleep_NoDPM_Lesion` | `+0.0000 ± 0.0000` | `+0.0127 ± 0.2887` (`−0.08`) | `+0.0100` | `−0.002 / −0.97` |
+| `Sleep_NoMBON11_Memory` | `+0.0443 ± 0.8402` | `+0.1268 ± 0.8313` (`+0.51`) | `+0.0838` | `−0.000 / −1.41` |
+| `Sleep_Shuffled_Locks` | `+0.0674 ± 0.2297` | `+0.1164 ± 0.3310` (`−0.61`) | `+0.1828` | `−0.002 / −0.91` |
+
+### Welch t-tests (`N=16/arm`): `Sleep_Intact_DPM_MBON11` vs ALL 5 Controls
+| Control | `M_ab_w` (`d`, `p`) | `ΔVal05` raw (`d`, `p`) | `ΔVal05` cc `p` | `dr05` (`Δ Hz`, `p`) | `ΔVal20 p` |
+|---|---|---|---|---|---|
+| `WakeOnly_NoSleep` | `d=+1.61`, **`p=3.80e-4`** | `d=+1.59`, **`p=1.47e-4`** | **`2.40e-4`** | `+7.84`, `5.36e-2` | `1.24e-2` |
+| `Sleep_Frozen_Naive_g` | `d=+1.14`, **`p=3.11e-3`** | `d=+1.66`, **`p=5.98e-5`** | **`3.72e-5`** | `+6.93`, `1.86e-1` | `2.02e-2` |
+| `Sleep_NoDPM_Lesion` | `d=+1.61`, **`p=3.80e-4`** | `d=+1.55`, **`p=1.96e-4`** | **`3.02e-4`** | `+7.47`, `6.45e-2` | `2.03e-2` |
+| `Sleep_NoMBON11_Memory` | `d=+0.86`, `p=2.16e-2` | `d=+0.77`, `p=4.01e-2` | `3.16e-2` | `+6.87`, `2.02e-1` | `2.10e-1` |
+| `Sleep_Shuffled_Locks` | `d=+1.35`, **`p=1.13e-3`** | `d=+1.26`, **`p=1.50e-3`** | **`1.29e-3`** | `+7.99`, `8.70e-2` | `1.66e-1` |
+
+### Honest Assessment
+- Raising `m11_deadzone` (`3.0 → 6.0 Hz`) + ABBA ordering **completely killed** spurious drift in BOTH `Sleep_Frozen_Naive_g` (`+0.330 → −0.088`, `dVal05 p = 5.98e-5`) and `Sleep_Shuffled_Locks` (`+0.371 → +0.067`, `dVal05 p = 1.50e-3`), and crushed `WakeOnly` (`1.47e-4`) and `NoDPM` (`1.96e-4`).
+- Formally **`G_B2 = FAIL`** strictly because `Sleep_NoMBON11_Memory` had high bimodal spread (`SD = 0.840`, centered at `+0.044`), giving `p = 0.0216` (`M_ab`) / `p = 0.0401` (`dVal05`) instead of `< 0.01` — consistent with `MBON_g_only` still retaining Wake memory in Arm 4 and sending secondary indirect drive to `MBON11`.

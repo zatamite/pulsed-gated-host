@@ -842,6 +842,7 @@ function handleTick(m) {
     pam: m.pam, ppl1: m.ppl1, mbonP: m.mbonP, mbonL: m.mbonL,
     val: m.val, gate: m.gate, drift: m.drift,
     kc: m.kc, sim_ms: m.sim_ms, rt: m.rt,
+    cx: m.cx || null,
   });
   if (m.reflex !== undefined && m.reflex !== live.reflexMode) {
     live.reflexMode = m.reflex;
@@ -957,10 +958,14 @@ function bootBrowserWorker() {
           `(ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals, Odor1 ${m1}, Odor2 ${m2})!`
         );
       } else {
-        setStatus(`Live FlyWire v783 spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} real plastic KC→MBON edges, zero backprop)!`);
+        setStatus(`Live FlyWire v783 ${m.cxReady ? 'v3.0 CX+MB+Sleep' : 'v2.2'} spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} real plastic KC→MBON edges, zero backprop)!`);
         // Sync current UI gate/jitter toggles into freshly booted worker
         brainWorker.postMessage({ cmd: 'set_gate', mode: live.gateMode });
         brainWorker.postMessage({ cmd: 'set_jitter', value: live.jitter });
+      }
+      if (m.cxReady) {
+        const mb = document.getElementById('mode-badge');
+        if (mb) mb.textContent = `● LIVE v783 v3.0 (${(m.nNeurons / 1000).toFixed(1)}K N • CX+MB)`;
       }
     } else if (m.type === 'tick') {
       handleTick(m);
@@ -1008,8 +1013,9 @@ function bootBrowserWorker() {
       setStatus('Failed to load v783 sub-connectome: ' + m.message);
     }
   };
-  const subUrl = new URL('./assets/v783_subconnectome.bin', window.location.href).href;
-  brainWorker.postMessage({ cmd: 'init', url: subUrl });
+  const subUrl = new URL('./assets/v783_subconnectome_v3.bin', window.location.href).href;
+  const fallbackUrl = new URL('./assets/v783_subconnectome.bin', window.location.href).href;
+  brainWorker.postMessage({ cmd: 'init', url: subUrl, fallbackUrl });
 }
 
 function tryConnectWS() {
@@ -1114,6 +1120,25 @@ function onTelemetryTick() {
   };
   updateMemBar('mem1', live.mem1);
   updateMemBar('mem2', live.mem2);
+  if (live.cx) {
+    drawCxCompass(live.cx);
+    const fbEl = document.getElementById('cx-fb1h');
+    const dpEl = document.getElementById('cx-dpm');
+    const m11El = document.getElementById('cx-m11');
+    const cueEl = document.getElementById('cx-cue');
+    if (fbEl) fbEl.textContent = `${live.cx.fb1hHz.toFixed(0)} Hz`;
+    if (dpEl) dpEl.textContent = `${live.cx.dpmHz.toFixed(0)} Hz`;
+    if (m11El) m11El.textContent = `${live.cx.mbon11Hz.toFixed(0)} Hz`;
+    if (cueEl) cueEl.textContent = `CUE ${Math.round(live.cx.compassOffsetDeg || 0)}°`;
+    if (live.cx.lobeMem) {
+      const lm = live.cx.lobeMem;
+      const lg = document.getElementById('lobe-g');
+      const la = document.getElementById('lobe-ab');
+      const f = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
+      if (lg) lg.textContent = `${f(lm.g1)} / ${f(lm.g2)}`;
+      if (la) la.textContent = `${f(lm.ab1)} / ${f(lm.ab2)}`;
+    }
+  }
 
   const wb = document.getElementById('btn-wash');
   if (wb) {
@@ -1126,6 +1151,46 @@ function onTelemetryTick() {
   drawSpark('sp-gate', hist.gate, '#38bdf8', 0, 100);
   drawSpark('sp-drift', hist.drift, '#fb7185', 0, 0.35);
   drawSpark('sp-dw', hist.dw, '#fde047', 0, 1.0);
+}
+
+function drawCxCompass(cx) {
+  const c = document.getElementById('cx-compass');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height, ox = w / 2, oy = h / 2, R = w * 0.40;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2); ctx.stroke();
+
+  const maxE = Math.max(20, ...(cx.epgHz || [0]));
+  const maxF = Math.max(20, ...(cx.fc2Hz || [0]));
+  for (let col = 0; col < 8; col++) {
+    const a = (col * 45 - 90) * Math.PI / 180;
+    const ex = ox + Math.cos(a) * R;
+    const ey = oy + Math.sin(a) * R;
+    const ev = (cx.epgHz?.[col] || 0) / maxE;
+    const fv = (cx.fc2Hz?.[col] || 0) / maxF;
+    ctx.fillStyle = `rgba(56,189,248,${0.18 + ev * 0.82})`;
+    ctx.beginPath(); ctx.arc(ex, ey, 3.0 + ev * 3.8, 0, Math.PI * 2); ctx.fill();
+    if (fv > 0.08) {
+      ctx.strokeStyle = `rgba(251,191,36,${0.25 + fv * 0.75})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ex, ey, 5.2 + fv * 3.5, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  if (cx.epgR > 0.08) {
+    const ea = ((cx.epgDeg || 0) - 90) * Math.PI / 180;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(ox, oy);
+    ctx.lineTo(ox + Math.cos(ea) * (R * 0.82), oy + Math.sin(ea) * (R * 0.82)); ctx.stroke();
+  }
+  if ((cx.goalStrength || 0) > 0.05 && cx.fc2R > 0.08) {
+    const fa = ((cx.fc2Deg || 0) - 90) * Math.PI / 180;
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(ox, oy);
+    ctx.lineTo(ox + Math.cos(fa) * (R * 0.72), oy + Math.sin(fa) * (R * 0.72)); ctx.stroke();
+  }
 }
 
 function showDeathCard() {
@@ -1183,6 +1248,11 @@ document.getElementById('btn-flight').addEventListener('click', () => {
 document.getElementById('btn-swap').addEventListener('click', () => {
   live.swapped = !live.swapped; updatePlumeColors(); sendCmd({ cmd: 'swap_rules' });
   setStatus(live.swapped ? 'Rules SWAPPED! Emerald & Coral swapped roles — watch rewiring beams flare!' : 'Rules restored.');
+});
+
+document.getElementById('btn-rotate-cue')?.addEventListener('click', () => {
+  sendCmd({ cmd: 'rotate_cue' });
+  setStatus('Visual landmark cue rotated 180° — watch the live EPG heading & FC2 goal compass swing!');
 });
 
 document.getElementById('btn-wash').addEventListener('click', () => {

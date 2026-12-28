@@ -1,0 +1,29 @@
+{
+  "n_neurons": 9379,
+  "n_v2_neurons": 8874,
+  "n_added_neurons": 505,
+  "n_static_edges": 811795,
+  "n_plastic_edges": 62261,
+  "plastic_lobe_counts": {
+    "e_gamma": 26003,
+    "e_ab": 14617,
+    "e_other": 21641
+  },
+  "size_mb": 3.909,
+  "n_groups": 117,
+  "chain_checks": {
+    "epg_to_delta7": 3698.0,
+    "delta7_to_epg": -1542.0,
+    "epg_to_pfl3_l": 347.0,
+    "epg_to_pfl3_r": 324.0,
+    "fc2_to_pfl3_l": 805.0,
+    "fc2_to_pfl3_r": 864.0,
+    "pfl3_l_to_dna02": 258.0,
+    "pfl3_r_to_dna02": 238.0,
+    "mbon11_to_dpm": -48.0,
+    "dpm_to_apl": 1738.0,
+    "fb6a_to_mbon11": 0.0,
+    "apl_to_dpm": 0.0
+  },
+  "wall_sec": 0.73
+}

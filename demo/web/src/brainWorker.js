@@ -31,13 +31,22 @@ const state = {
   bitterBurstMs: 0, bitterOdorId: 0,
   sugarBurstMs: 0, sugarOdorId: 0,
   castPhase: 0,
+  // v3.0 Arc 3A Compass / Goal-Memory (EPG + FC2 + FB1H) & Visual Cue Offset (10B)
+  compassOffsetDeg: 0,
+  fc2GoalDeg: null,
+  fc2GoalStrength: 0,
   simMs: 0, paused: false,
 };
 
 // Reusable POI buffers (zero per-step allocations)
-const poiIdx = new Int32Array(1024);
-const poiRate = new Float32Array(1024);
+const poiIdx = new Int32Array(2048);
+const poiRate = new Float32Array(2048);
 let poiLen = 0;
+
+function cosBump(col, centerDeg, peakHz, baseHz = 2.0) {
+  const rad = ((col * 45 - centerDeg) * Math.PI) / 180;
+  return baseHz + (peakHz - baseHz) * Math.pow(0.5 * (1 + Math.cos(rad)), 2);
+}
 
 function pushPoiArr(arr, hz) {
   if (hz <= 0.5) return;
@@ -94,6 +103,7 @@ function resetAll() {
     behavior: 'walk', groomTimerMs: 0, retreatTimerMs: 0, gfBurstMs: 0,
     boutTimerMs: 1200, prevWash: false,
     bitterBurstMs: 0, bitterOdorId: 0, sugarBurstMs: 0, sugarOdorId: 0, castPhase: 0,
+    compassOffsetDeg: 0, fc2GoalDeg: null, fc2GoalStrength: 0,
   });
 }
 
@@ -305,6 +315,17 @@ function stepLoop() {
     else if (state.behavior === 'retreat') pushPoiArr(G.mdn, 180.0);
     else if (state.gfBurstMs > 0) pushPoiArr(G.gf, 220.0);
     else if (state.behavior === 'walk') pushPoiArr(G.p9, 110.0);
+
+    // v3.0 Arc 3A Live Central Complex: EPG(heading + visual cue offset) + endogenous FC2 goal vector
+    if (conn.cxReady) {
+      const hDeg = (state.heading * 180) / Math.PI + state.compassOffsetDeg;
+      for (let col = 0; col < 8; col++) {
+        pushPoiArr(G[`epg_c${col}`], cosBump(col, hDeg, 120.0, 2.0));
+        if (state.fc2GoalDeg !== null && state.fc2GoalStrength > 0.05) {
+          pushPoiArr(G[`fc2ab_c${col}`], cosBump(col, state.fc2GoalDeg + state.compassOffsetDeg, 115.0 * state.fc2GoalStrength, 2.0));
+        }
+      }
+    }
   }
 
   for (let s = 0; s < WIN_STEPS; s++) {
@@ -334,6 +355,25 @@ function stepLoop() {
   const grHz = brain.cntGroomDn / (winS * Math.max(1, G.groom_dn.length));
   const mdHz = brain.cntMdn / (winS * Math.max(1, G.mdn.length));
   const mem = brain.computeOdorMemory();
+  const cxData = conn.cxReady ? brain.decodeCompass(winS) : null;
+  const lobeMem = conn.plLobe ? brain.computeOdorMemoryByLobe() : null;
+
+  // Endogenous Arc 3A FB1H goal-vector update (Sugar pause writes goal heading; Bitter burst clears/flips!)
+  if (conn.cxReady && cxData && state.alive) {
+    if (inSugar || state.sugarBurstMs > 0) {
+      if (cxData.fb1hHz < 18.0 || inSugar) {
+        state.fc2GoalDeg = (Math.atan2(rewY - state.y, rewX - state.x) * 180) / Math.PI;
+        state.fc2GoalStrength = Math.min(1.0, state.fc2GoalStrength + winS * 1.4);
+      }
+    } else if (inBitter || state.bitterBurstMs > 0) {
+      if (cxData.fb1hHz > 25.0 || inBitter) {
+        state.fc2GoalDeg = (Math.atan2(state.y - punY, state.x - punX) * 180) / Math.PI;
+        state.fc2GoalStrength = Math.min(1.0, Math.max(state.fc2GoalStrength, 0.7));
+      }
+    } else if (state.fc2GoalStrength > 0) {
+      state.fc2GoalStrength = Math.max(0.0, state.fc2GoalStrength - winS * 0.015);
+    }
+  }
 
   // Closed-loop steering: innate LHPV10b1->DNa02 + LEARNED MBON opponent steering + weak-odor casting
   const biasHz = 17.25 * Math.max(c1L, c1R) + 7.88 * Math.max(c2L, c2R);
@@ -494,6 +534,7 @@ function stepLoop() {
     mn9, dnaL: dl, dnaR: dr, pam: pamHz, ppl1: ppl1Hz, mbonP: mpHz, mbonL: mlHz,
     val: (mlHz - mpHz) / (mlHz + mpHz + 1.0), gate: meanG, drift, kc: kcAct,
     sim_ms: state.simMs, rt: winS / dtWallS, jitter: brain.jitterFrac,
+    cx: cxData ? { ...cxData, compassOffsetDeg: state.compassOffsetDeg, goalStrength: state.fc2GoalStrength, lobeMem } : null,
     rewired, spikes,
   });
 
@@ -505,8 +546,16 @@ self.onmessage = async (ev) => {
   if (m.cmd === 'init') {
     try {
       const resp = await fetch(m.url);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${m.url}`);
-      const buf = await resp.arrayBuffer();
+      let buf;
+      if (!resp.ok && m.fallbackUrl) {
+        const fb = await fetch(m.fallbackUrl);
+        if (!fb.ok) throw new Error(`HTTP ${resp.status} loading ${m.url} (fallback HTTP ${fb.status})`);
+        buf = await fb.arrayBuffer();
+      } else if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} loading ${m.url}`);
+      } else {
+        buf = await resp.arrayBuffer();
+      }
       conn = SubConnectome.fromArrayBuffer(buf);
       brain = new EventDrivenSubBrain(conn);
       let restoredInfo = null;
@@ -521,6 +570,8 @@ self.onmessage = async (ev) => {
       lastAutoSaveWallMs = lastWallMs;
       self.postMessage({
         type: 'ready',
+        format: conn.format,
+        cxReady: conn.cxReady,
         nNeurons: conn.nNeurons,
         nStatic: conn.nStaticEdges,
         nPlastic: conn.nPlasticEdges,
@@ -549,6 +600,10 @@ self.onmessage = async (ev) => {
       break;
     case 'swap_rules':
       state.swapped = !state.swapped;
+      fireAutoSave();
+      break;
+    case 'rotate_cue':
+      state.compassOffsetDeg = (state.compassOffsetDeg + 180) % 360;
       fireAutoSave();
       break;
     case 'save_now': {

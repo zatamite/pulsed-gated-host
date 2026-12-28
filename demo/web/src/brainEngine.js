@@ -52,6 +52,9 @@ export class SubConnectome {
     const c = new SubConnectome();
     const u8 = new Uint8Array(buf);
     const magic = String.fromCharCode(...u8.subarray(0, 8));
+    if (magic === 'FLYSUB02') {
+      return SubConnectome.fromV3ArrayBuffer(buf, u8);
+    }
     if (magic !== 'FLYSUB01') {
       throw new Error(`Invalid sub-connectome magic: ${magic}`);
     }
@@ -104,6 +107,69 @@ export class SubConnectome {
       const cnt = readU32();
       c.groups[nm] = readArr(Uint16Array, cnt);
     }
+    c.format = 'FLYSUB01';
+    c.plLobe = null;
+    c.cxReady = false;
+    return c;
+  }
+
+  static fromV3ArrayBuffer(buf, u8) {
+    const c = new SubConnectome();
+    const dv = new DataView(buf);
+    let pos = 8;
+    const jsonLen = dv.getUint32(pos, true); pos += 4;
+    const padLen = (-jsonLen) % 4;
+    const meta = JSON.parse(new TextDecoder().decode(u8.subarray(pos, pos + jsonLen)));
+    pos += jsonLen + padLen;
+
+    const readArr = (Ctor, count) => {
+      const bytes = count * Ctor.BYTES_PER_ELEMENT;
+      const out = (pos % Ctor.BYTES_PER_ELEMENT === 0)
+        ? new Ctor(buf, pos, count)
+        : new Ctor(buf.slice(pos, pos + bytes));
+      pos += bytes;
+      return out;
+    };
+    const readU32 = () => { const v = dv.getUint32(pos, true); pos += 4; return v; };
+
+    c.format = 'FLYSUB02';
+    c.nNeurons = meta.n_neurons;
+    c.nStaticEdges = meta.n_static;
+    c.nPlasticEdges = meta.n_plastic;
+    c.wSyn = meta.w_syn;
+    c.fPoi = meta.f_poi;
+    c.aplL = meta.apl_l;
+    c.aplR = meta.apl_r;
+    c.plasticLobeCounts = meta.plastic_lobe_counts || { e_gamma: 0, e_ab: 0, e_other: 0 };
+
+    c.subToFull = readArr(Int32Array, c.nNeurons);
+    c.preIndptr = readArr(Uint32Array, c.nNeurons + 1);
+    c.stPost = readArr(Uint16Array, c.nStaticEdges);
+    c.stCnt = readArr(Int16Array, c.nStaticEdges);
+
+    c.plPreIndptr = readArr(Uint32Array, c.nNeurons + 1);
+    c.plPre = readArr(Uint16Array, c.nPlasticEdges);
+    c.plPost = readArr(Uint16Array, c.nPlasticEdges);
+    c.plWInit = readArr(Float32Array, c.nPlasticEdges);
+    c.plLock = readArr(Uint8Array, c.nPlasticEdges);
+    c.plLobe = readArr(Uint8Array, c.nPlasticEdges); // 1=gamma, 2=ab, 0=other
+
+    c.aplInIdx = []; c.aplInW = [];
+    c.aplOutIdx = []; c.aplOutW = [];
+    for (let s = 0; s < 2; s++) {
+      const nin = readU32();
+      const nout = readU32();
+      c.aplInIdx.push(readArr(Uint16Array, nin));
+      c.aplInW.push(readArr(Float32Array, nin));
+      c.aplOutIdx.push(readArr(Uint16Array, nout));
+      c.aplOutW.push(readArr(Float32Array, nout));
+    }
+
+    c.groups = {};
+    for (const [k, arr] of Object.entries(meta.groups || {})) {
+      c.groups[k] = Uint16Array.from(arr);
+    }
+    c.cxReady = !!(c.groups.epg_c0 && c.groups.fc2ab_c0 && c.groups.pfl3_l_c0 && c.groups.fb1h);
     return c;
   }
 }
@@ -282,6 +348,41 @@ export class EventDrivenSubBrain {
     this.dna02LId = G.dna02.length >= 2 ? G.dna02[0] : -1;
     this.dna02RId = G.dna02.length >= 2 ? G.dna02[1] : -1;
 
+    // Optional v3.0 CX/compass + Arc 3B sleep/lobe lookups (FLYSUB02 only)
+    this.epgColOf = new Int8Array(N).fill(-1);
+    this.fc2ColOf = new Int8Array(N).fill(-1);
+    this.isFb1h = new Uint8Array(N);
+    this.isDpm = new Uint8Array(N);
+    this.isMbon11 = new Uint8Array(N);
+    this.isMbonGPam = new Uint8Array(N);
+    this.isMbonGPpl1 = new Uint8Array(N);
+    this.isMbonAbPam = new Uint8Array(N);
+    this.isMbonAbPpl1 = new Uint8Array(N);
+    if (conn.cxReady) {
+      for (let col = 0; col < 8; col++) {
+        const ec = G[`epg_c${col}`];
+        const fc = G[`fc2ab_c${col}`];
+        if (ec) for (let i = 0; i < ec.length; i++) this.epgColOf[ec[i]] = col;
+        if (fc) for (let i = 0; i < fc.length; i++) this.fc2ColOf[fc[i]] = col;
+      }
+      if (G.fb1h) for (let i = 0; i < G.fb1h.length; i++) this.isFb1h[G.fb1h[i]] = 1;
+      if (G.dpm) for (let i = 0; i < G.dpm.length; i++) this.isDpm[G.dpm[i]] = 1;
+      if (G.mbon11) for (let i = 0; i < G.mbon11.length; i++) this.isMbon11[G.mbon11[i]] = 1;
+      if (G.mbon_g_pam) for (let i = 0; i < G.mbon_g_pam.length; i++) this.isMbonGPam[G.mbon_g_pam[i]] = 1;
+      if (G.mbon_g_ppl1) for (let i = 0; i < G.mbon_g_ppl1.length; i++) this.isMbonGPpl1[G.mbon_g_ppl1[i]] = 1;
+      if (G.mbon_ab_pam) for (let i = 0; i < G.mbon_ab_pam.length; i++) this.isMbonAbPam[G.mbon_ab_pam[i]] = 1;
+      if (G.mbon_ab_ppl1) for (let i = 0; i < G.mbon_ab_ppl1.length; i++) this.isMbonAbPpl1[G.mbon_ab_ppl1[i]] = 1;
+    }
+    this.cntEpgCol = new Int32Array(8);
+    this.cntFc2Col = new Int32Array(8);
+    this.cntFb1h = 0;
+    this.cntDpm = 0;
+    this.cntMbon11 = 0;
+    this.cntMbonGPam = 0;
+    this.cntMbonGPpl1 = 0;
+    this.cntMbonAbPam = 0;
+    this.cntMbonAbPpl1 = 0;
+
     this.rPamDan = 0; this.rPpl1Dan = 0;
     this.dPamSlow = 0; this.dPpl1Slow = 0;
     this.jitterFrac = 0;
@@ -307,6 +408,10 @@ export class EventDrivenSubBrain {
     this.cntPamDan = 0; this.cntPpl1Dan = 0;
     this.cntMbonPam = 0; this.cntMbonPpl1 = 0;
     this.cntSpeedDn = 0; this.cntGroomDn = 0; this.cntMdn = 0;
+    this.cntEpgCol.fill(0); this.cntFc2Col.fill(0);
+    this.cntFb1h = 0; this.cntDpm = 0; this.cntMbon11 = 0;
+    this.cntMbonGPam = 0; this.cntMbonGPpl1 = 0;
+    this.cntMbonAbPam = 0; this.cntMbonAbPpl1 = 0;
     this.sumGateMbon = 0; this.cntGateSamples = 0;
     const kcs = this.c.groups.kc;
     for (let i = 0; i < kcs.length; i++) this.kcFiredWin[kcs[i]] = 0;
@@ -382,6 +487,69 @@ export class EventDrivenSubBrain {
       mem2: clamp((rL2 - rP2) * 4.5),
       raw1: rL1 - rP1,
       raw2: rL2 - rP2,
+    };
+  }
+
+  computeOdorMemoryByLobe() {
+    if (!this.c.plLobe) return { g1: 0, g2: 0, ab1: 0, ab2: 0 };
+    const wp = this.wPlastic, wi = this.c.plWInit;
+    const pre = this.c.plPre, tag = this.kcOdorTag, lobe = this.c.plLobe;
+    const mbon = this.mbonAllIdx;
+    let p1g = 0, l1g = 0, p1g0 = 0, l1g0 = 0, p2g = 0, l2g = 0, p2g0 = 0, l2g0 = 0;
+    let p1a = 0, l1a = 0, p1a0 = 0, l1a0 = 0, p2a = 0, l2a = 0, p2a0 = 0, l2a0 = 0;
+    for (let i = 0; i < mbon.length; i++) {
+      const m = mbon[i];
+      const isP = this.isKeyedMbon[m] === 1;
+      const edges = this.mbonInEdges[m];
+      for (let j = 0; j < edges.length; j++) {
+        const e = edges[j];
+        const lb = lobe[e];
+        if (lb !== 1 && lb !== 2) continue;
+        const t = tag[pre[e]];
+        if (t !== 1 && t !== 2) continue;
+        const wa = Math.abs(wp[e]), w0 = Math.abs(wi[e]);
+        if (lb === 1) {
+          if (t === 1) { if (isP) { p1g += wa; p1g0 += w0; } else { l1g += wa; l1g0 += w0; } }
+          else { if (isP) { p2g += wa; p2g0 += w0; } else { l2g += wa; l2g0 += w0; } }
+        } else {
+          if (t === 1) { if (isP) { p1a += wa; p1a0 += w0; } else { l1a += wa; l1a0 += w0; } }
+          else { if (isP) { p2a += wa; p2a0 += w0; } else { l2a += wa; l2a0 += w0; } }
+        }
+      }
+    }
+    const clamp = (x) => (x < -1 ? -1 : x > 1 ? 1 : x);
+    const ratio = (v, v0) => (v0 > 1e-6 ? v / v0 : 1);
+    return {
+      g1: clamp((ratio(l1g, l1g0) - ratio(p1g, p1g0)) * 4.5),
+      g2: clamp((ratio(l2g, l2g0) - ratio(p2g, p2g0)) * 4.5),
+      ab1: clamp((ratio(l1a, l1a0) - ratio(p1a, p1a0)) * 4.5),
+      ab2: clamp((ratio(l2a, l2a0) - ratio(p2a, p2a0)) * 4.5),
+    };
+  }
+
+  decodeCompass(winS) {
+    if (!this.c.cxReady || winS <= 0) return null;
+    const G = this.c.groups;
+    const epgHz = new Array(8);
+    const fc2Hz = new Array(8);
+    let es = 0, ec = 0, et = 0, fs = 0, fc = 0, ft = 0;
+    for (let col = 0; col < 8; col++) {
+      const ang = col * 45 * Math.PI / 180;
+      const eh = this.cntEpgCol[col] / (winS * Math.max(1, G[`epg_c${col}`]?.length || 1));
+      const fh = this.cntFc2Col[col] / (winS * Math.max(1, G[`fc2ab_c${col}`]?.length || 1));
+      epgHz[col] = eh; fc2Hz[col] = fh;
+      es += eh * Math.sin(ang); ec += eh * Math.cos(ang); et += eh;
+      fs += fh * Math.sin(ang); fc += fh * Math.cos(ang); ft += fh;
+    }
+    return {
+      epgHz, fc2Hz,
+      epgDeg: et > 1e-6 ? Math.atan2(es, ec) * 180 / Math.PI : 0,
+      epgR: et > 1e-6 ? Math.hypot(es, ec) / et : 0,
+      fc2Deg: ft > 1e-6 ? Math.atan2(fs, fc) * 180 / Math.PI : 0,
+      fc2R: ft > 1e-6 ? Math.hypot(fs, fc) / ft : 0,
+      fb1hHz: this.cntFb1h / (winS * Math.max(1, G.fb1h?.length || 1)),
+      dpmHz: this.cntDpm / (winS * Math.max(1, G.dpm?.length || 1)),
+      mbon11Hz: this.cntMbon11 / (winS * Math.max(1, G.mbon11?.length || 1)),
     };
   }
 
@@ -521,6 +689,17 @@ export class EventDrivenSubBrain {
         if (this.isSpeedDn[id]) this.cntSpeedDn++;
         if (this.isGroomDn[id]) this.cntGroomDn++;
         if (this.isMdn[id]) this.cntMdn++;
+        if (this.c.cxReady) {
+          const ec = this.epgColOf[id]; if (ec >= 0) this.cntEpgCol[ec]++;
+          const fc = this.fc2ColOf[id]; if (fc >= 0) this.cntFc2Col[fc]++;
+          if (this.isFb1h[id]) this.cntFb1h++;
+          if (this.isDpm[id]) this.cntDpm++;
+          if (this.isMbon11[id]) this.cntMbon11++;
+          if (this.isMbonGPam[id]) this.cntMbonGPam++;
+          if (this.isMbonGPpl1[id]) this.cntMbonGPpl1++;
+          if (this.isMbonAbPam[id]) this.cntMbonAbPam++;
+          if (this.isMbonAbPpl1[id]) this.cntMbonAbPpl1++;
+        }
       } else {
         v[id] = vi;
         g[id] = gi;
