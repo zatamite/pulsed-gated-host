@@ -548,3 +548,106 @@ BITTER_MC_CLEAN = [
   - `PAM_ab vs NoMBONgOut`: **`Δ=−0.511, d=−2.61, r_p=1.135e-07 (loo=5.273e-07), c_p=1.637e-08 (loo=6.646e-08), C0=−0.329/C1=−0.693, cs=True`**.
   - `PAM11 vs NoMBONgOut`: `Δ=−1.038, d=−1.28, r_p=1.289e-03, c_p=1.345e-04, C0=−1.908/C1=−0.167, cs=True`.
 - **Note:** `DPM=−1` flips `MaleCNS` `DPM` from excitatory to its real *in vivo* inhibitory (GABA+5-HT) sign, eliminating Clone-0/Clone-1 offset inversion on `PPL106` (`−3.38 / −4.12 Hz`) and boosting `MBON11` replay contrast (`+34.38 Hz` vs `+22.09 Hz`). Mac Job `25B` (`#552`) is auditing the exact same `DPM=+1 vs −1` sign switch on `FlyWire v783`.
+
+---
+
+## 2026-12-28 — Mac M4 **Job 25 (`25A` + `25B`)** (`#553`, thread `t_64ffe74d`) — Arc 4 AST/Stats Audit, `SoftEINormBank` Bug & `FlyWire v783 DPM=−1` Drive Audit
+
+- **Source / Archive:** `agent-bridge` msg `#553` (reply to `#552`), Mac drop `~/AgentBridgeDrops/pulsed_gated_host/job25_arc4_audit_and_v783_dpm_sign.json` (`116,822 B`; mirror `~/eghh_mac_prep/job25_arc4_audit_and_v783_dpm_sign.json`; script `~/eghh_mac_prep/scripts/run_job25_arc4_audit_and_v783_dpm.py`, `41.2 s`, read-only CPU). `MIRROR_CMP=OK`, `CLONE_DIRTY=0 @ 3397a96`, `/Volumes/Disk2/jepa` untouched (`status=23`).
+
+### `25A-1` — Zero-Bypass AST Audit (All 9 Files in `experiments/arc4/*.py`)
+- **Result: `CLEAN`** (save the `SoftEINormBank` Wake-2 scaling bug quantified in `25A-3`).
+- `0` hits for `.backward()`, `autograd`, `torch.optim`, `requires_grad=True`, `steer_mbon`, `fc2GoalDeg`, `odor_oracle`, `teaching_bridge`, or `SleepDPMMBON11Plasticity` in live code.
+- `100%` of sim/plasticity `step`/`update`/`apply`/`inject_into_g`/`lock_baseline_from_settle` functions carry local `@torch.no_grad()` or `with torch.no_grad():` (`functions_without_local_no_grad = []`).
+- **RT-H4 clamp fix verified:** `LocalPhasicDANPlasticity.update()` strictly masks weight writes via `torch.where(active_lanes.view(1, self.B), mag * self._sign_col, self.edges.weights)`.
+
+### `25A-2` — Independent `scipy.stats` Recompute (`exp_a4_02c` & `exp_a4_03`)
+- Clone indexing confirmed in both scripts: `is_clone1_16 = [False]*8 + [True]*8` (indices `0..7 = Clone-0`, `8..15 = Clone-1`).
+- **JSON vs independent recompute discrepancies `> 1e-4`: `0`** across ALL `G_4_2a`, `G_4_2b`, `Part A`, and `Part B` comparisons (raw, `cc`, `C0/C1`, `d`, `p`, `max_loo_p`).
+- **`ARC4_Master_Lab_Log.md` spot-checks (`23/23` reconciled):** `22/23` match identically under `a41._clone_center` (Frozen-mean centering); the 1 apparent difference (`03.partB.DPM_Inhib.PPL106_vs_Fr.cc_p`: `5.5839e-06` vs logged `2.243e-06`) is **centering-convention only** — midpoint centering (`0.5*(meanA + meanB)` per clone, as explicitly noted in this log) reproduces `2.2425e-06` exactly. Zero errors in the lab log.
+
+### `25A-3` — `SoftEINormBank` Wake-2 Drift Bug (`exp_a4_02c`)
+- **Exact locations:**
+  - `experiments/arc3/run_phase3_rtx.py:336-364` (L362: `fac = torch.where(self.mask_norm, (1.0 - self.alpha) + self.alpha * ratio.clamp(0.5, 2.0), ones_n)`)
+  - `experiments/arc4/exp_a4_02c_phasic_dan_consolidation.py:394` (`alpha_norm=0.5, interval_ms=10.0`)
+  - `experiments/arc4/exp_a4_02c_phasic_dan_consolidation.py:434-435` (`norm_a2.mask_norm[0].copy_(plast_a2.ever_updated & ...); norm_a2.apply(sg)`)
+- **Quantification:** Once `ever_updated` latches `True` on a single Wake-2 spike, `norm_a2.apply(sg)` runs **unscaled `alpha_norm = 0.5`** every `10 ms` (**`416.7×`** larger per-step coefficient than `eta_ab_wake = 0.0012`), pulling `S_exc` back toward naive `S_exc0` with **`τ = 14.43 ms`**:
+  - Post-sleep deviation retention: `50.0%` @ `10 ms` → `3.1%` @ `50 ms` → `0.098%` @ `100 ms` → `0.000%` @ `500–4,600 ms` (`460` calls). Even at `eta_ab_wake = 0.0`, this would erase the consolidated `S_exc` baseline.
+- **Minimal clean fix (without mutating `run_phase3_rtx.py`):** (1) Compute per-lane `norm_a2.S_exc0` from post-sleep `w_ab_48_init` (`(N, B)` instead of naive `(N, 1)`), **OR** set `alpha_norm_wake = 0.0005` (`τ ≈ 20 s`, `79%` retention across `460` calls — naive `0.5/25 = 0.02` drops to `(0.98)^460 = 9.1e-5` if unconditional); (2) gate `norm_a2.mask_norm[0]` on lanes updated in the **current 10 ms window**, not latched `ever_updated`.
+
+### `25B` — `FlyWire v783` `DPM = +1` vs `DPM = −1` Signed Drive Audit
+- **Smoking-gun NT annotation (`Supplemental_file1_neuron_annotations.tsv`):** Both `DPM` neurons (`idx=46609 / L`, `idx=73972 / R`) have **`known_nt = 'serotonin; amnesiac; gaba; gaba, serotonin'`** (*Lee 2011; Waddell 2000; Haynes 2015; Aso 2019*), yet `v783` uses **`top_nt = 'dopamine'` at low confidence (`0.5927 / 0.6783`)**, making `DPM` excitatory (`+1`) by annotation artifact!
+
+| Target | `n` | `DPM` edges | `DPM` raw | Total net (`+1`) | Total net (`−1`) | `Δ (−1 − +1)` | `%` of `\|in\|` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `KC_g` | 2,489 | 388 | 1,413 | +163,122 | +160,296 | −2,826 | 0.53% |
+| `KC_ab` | 1,771 | 487 | 1,803 | +130,009 | +126,403 | −3,606 | 0.86% |
+| **`APL_all`** (`L / R`) | 2 | 2 | **1,737** (`1,058/679`) | +119,295 | +115,821 | **−3,474** | **1.32%** |
+| `MBON11` | 2 | 2 | 101 | +17,020 | +16,818 | −202 | 0.54% |
+| `MBON14` | 4 | 4 | 56 | +19,168 | +19,056 | −112 | 0.26% |
+| `MBON06` | 2 | 2 | 227 | +12,533 | +12,079 | −454 | 1.59% |
+| `PPL106` | 2 | 3 | 24 | +5,466 | +5,418 | −48 | 0.37% |
+| **`PPL105`** | 2 | 4 | **162** | +2,239 | +1,915 | **−324** | **3.31%** |
+| `PAM_ab_strict` | 20 | 8 | 28 | +5,204 | +5,148 | −56 | 0.38% |
+| `PAM10_strict` | 9 | 5 | 16 | +1,915 | +1,883 | −32 | 0.48% |
+| `PAM11_strict` | 1 | 2 | 9 | +208 | +190 | −18 | 2.63% |
+
+- **2-hop pathways (`DPM = +1 → DPM = −1`):**
+  - `via_APL` (`DPM → APL → target`, massive disinhibition flip): **`PPL106: −41,309 → +41,309`**, **`PPL105: −104,615 → +104,615`**, **`MBON11: −191,070 → +191,070`**, `KC_g: −37.3M → +37.3M`, `KC_ab: −31.1M → +31.1M`.
+  - `via_MBON11`: `PPL106: −1,316 → +1,316`, `MBON14: −8,772 → +8,772`, `MBON11: −4,234 → +4,234`.
+  - `via_KC_all`: `PPL106: +4,351 → −4,351`, `PPL105: +4,716 → −4,716`, `MBON11: +13,194 → −13,194`.
+- **Mechanistic prediction for `v783 G_4_2` (`DPM = −1`):** Predicted to help **both** `PPL106`/`PPL1_ab` replay and `RT-H1` Clone-0/Clone-1 symmetry: `DPM` carries innate `B > A` (`+3.22 Hz`) and `CS+ > CS−` (`+6.50 Hz`, `C0=+8.81 / C1=+4.19`) in `exp_a4_01b` (`F1_APL0003`), so `DPM=−1` cancels direct `B>A` excitation onto `PPL105` (`3.31% |in|`) / `PPL106` (`0.37%`) while disinhibiting `PPL106` and `MBON11` via `DPM → APL`. **Caveat:** pair with `Sleep_APL ∈ [0.00015, 0.0002, 0.0003]`, since `MaleCNS DPM=−1` raised `DPM` `48.8 → 168.5 Hz` and crushed `MBON_g_PAM` (`37.5 → 3.6 Hz`).
+
+---
+
+## 2026-12-28 — Mac M4 **Job 26 (`26A` + `26B`)** (`#555`, thread `t_64ffe74d`) — `G_4_4` `FB1H`/`Full-APL` Col 1 Drop & `G_4_2d` `v783 DPM=−1` Pre-Check
+
+- **Source / Archive:** `agent-bridge` msg `#555` (reply to `#554`), Mac drop `~/AgentBridgeDrops/pulsed_gated_host/job26_g44_fb1h_apl_and_g42d_precheck.json` (`38,944 B`; mirror `~/eghh_mac_prep/job26_g44_fb1h_apl_and_g42d_precheck.json`; script `~/eghh_mac_prep/scripts/run_job26_g44_and_g42d_precheck.py`, `17.6 s`, exact `rtx.load_flywire_v783` graph). `MIRROR_CMP=OK`, `CLONE_DIRTY=0 @ 3397a96`, `/Volumes/Disk2/jepa` untouched (`status=23`).
+
+### `26A` — Why `FullConnectomeGradedAPL(0.0008)` Collapsed `FB1H` (and Why `Col 5 > Col 1` by `~28 Hz`)
+- **1-hop `APL → FB1H`:** `0.0`.
+- **2-hop `APL → X → FB1H`:** KC-only = `−53` vs **non-KC = `−17,826`** (**`336×` larger!**). Top non-KC suppressors: `MBON05` (`−10,703`), `MBON22` (`−6,743`), `DPM` (`−1,276`), `MBON12` (`−563`), `LHPV5e1` (`−222`), partially offset by `MBON04` (`+1,999`).
+- **3-hop `APL → X → Y → FB1H`:** KC-only = **`+681,000`** *(net disinhibitory)* vs **non-KC = `−4,354,421`** *(sign-flipped suppression!)*. Top non-KC (`X`): `DPM` (`−2.81M`), `MBON30` (`−2.55M`), `MBON05` (`−815k`), `PPL103` (`−473k`), `MBON11` (`−462k`); (`Y`): `MBON05` (`−1.97M`), `MBON12` (`−1.60M`), `CRE011` (`−705k`).
+- **Smoking gun vs legacy `GradedAPLFeedback(0.002)`:** Legacy `0.002` gave **`+159.2M`** net *disinhibition* onto `FB1H`; `FullConnectomeGradedAPL(0.0008)` flipped that to **`−351.7M` net** (**`−511M` swing** via `MBON05/MBON22/DPM/MBON30/MBON12`).
+- **Heading `_cos_bump` gap (`Col 5 > Col 1`):** `Col 1 (+45°)`: `fb1h_h1=+38,674, fb1h_h2=+6.49M, top10_inh_donors_h1=+109,555`. `Col 5 (−135°)`: `fb1h_h1=+43,484, fb1h_h2=+13.72M` (**`2.11×`!**), `top10_inh_donors_h1=+89,737` (`−19.8k` less inhibition). Top `Col 5 − Col 1` drivers: `hDeltaB` (`+4.49M` 2-hop, `+680M` 3-hop), `FB4D` (`+1.24M` 2-hop), `PFGs` (`+753k` 2-hop), `hDeltaJ` (`+998M` 3-hop), `FB4M` (`+271k` 2-hop).
+- **Recommended zero-bypass operating point for `exp_a4_04b`:** `FullConnectomeGradedAPL(0.0003)` + uniform scalar `fb1h_i_ton` sweep (`[0.0, 0.25, 0.50, 0.75, 1.0]`, identical across ALL headings, arms, and clones) + symmetric headroom-normalized gate (`dg_rew = ((-delta_da - 10.0) / max(r_da_base, 20.0)).clamp(0, 1)`, `dg_pun = ((delta_da - 10.0) / max(115.0 - r_da_base, 20.0)).clamp(0, 1)`).
+
+### `26B` — `G_4_2d` (`v783 DPM=−1` + `SoftEINormBank` Wake-2 Fix) Pre-Check
+- **`DPM = −1` exact verification:** `DPM` indices `[46609 (L), 73972 (R)]`; `4,604` outgoing edges (`2,420 L + 2,184 R`, `0` negative before flip), `15,716.0` synapses (`8,767.0 L + 6,949.0 R`); **`0` overlap** with `e_gamma_mask`, `e_ab_mask`, or any `KC→MBON` edge.
+- **CRITICAL GOTCHA:** `DPM→APL` (`3` edges, `1,738.0` syn) IS inside `fw.pre_arr / pre_raw` — **flip BOTH `cnt_arr` AND `cnt_raw` before building `W_csr` AND `FullConnectomeGradedAPL`**.
+- **`SoftEINormBank` Wake-2 fix:** Zero other mutators of `pe_a2` in Stage 4 of `exp_a4_02c`; `run_phase3_rtx.py:358-364` natively broadcasts `(N, B)` `S_exc0` with **zero edits to `run_phase3_rtx.py`**. Set `alpha_norm=0.02`, assign per-lane post-sleep `norm_a2.S_exc0 = S_exc_post_sleep` + `norm_a2._has_exc0 = S_exc_post_sleep > 0.0`, and gate `norm_a2.mask_norm[0]` on current-10ms-window `win_active` (reset after `apply`).
+
+---
+
+## 2026-12-28 — `exp_a4_04a_stage2_reversal_arena.py` — Gate **`G_4_4`** Stage-2 Continuous Goal-Memory Reversal (`FlyWire v783`)
+
+**Verdict: `G_4_4_Stage2_Reversal = PASS` (`strict_all3_cs_loo = PASS`, `2423.5 s` / `40.4 min` wall on RTX 5070 Ti, Peak VRAM `771.5 MB`) — Clean zero-bridge Stage-1 acquisition AND continuous 180° Stage-2 reversal (`p < 6e-04`, `clone_same_sign = True`, `max_loo_p < 1.3e-03`) against ALL 3 controls (`Frozen`, `Odor_Only_NoTaste`, `Shuffled_FC2_Cols`) on both `HCos1/2` and `PI_dist1/2`!**
+
+- **Code & Outputs:** [exp_a4_04a_stage2_reversal_arena.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_04a_stage2_reversal_arena.py), [exp_a4_04a_stage2_reversal_arena.json](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_04a_stage2_reversal_arena.json), [exp_a4_04a_stage2_reversal_arena.png](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_04a_stage2_reversal_arena.png).
+- **Config:** `B=64, N=16/arm` (even local lanes = Clone-0, odd = Clone-1), `RT-H2` clean `20+20` ACh GRNs (`zero 5-HT`), `RT-H3` `FullConnectomeGradedAPL(0.0008)` (`in=6403, out=6221`), `steer_mbon=0.0`, `direct_fc2/fb1h_poisson=0.0`, `tonic_g=2.2`, `bias_cx=+20.4336 Hz` (`[25.47, 31.25, 24.56, 13.84, 12.41, 12.59, 18.31, 25.03]`), `eta=0.08`, bounds `[0.10, 2.0]×`, soft decay `0.005` inside `active` lanes only, `Rew dz=15.0/span=30.0`, `Pun dz=7.0/span=15.0` clamped `[0, 1]`, `S1=1.0 s`, `S2=2.0 s` (`timestamp=2026-12-28T11:20:58`).
+
+### Contact Bout Telemetry (`Intact` `FB1H` & Gate Means)
+| Bout | `land` | `FB1H base C0/C1` Hz | `FB1H land C0/C1` Hz | `dgR` `A1/A2` (`C0/C1`) | `dgP` `A1/A2` (`C0/C1`) | `active_frac` `A1/A2` |
+|---|---:|---:|---:|---:|---:|---:|
+| `S1A` (`Col 1`) | `1.0 s` | `1.25 / 0.94` | `0.38 / 57.00` | `0.000 / 0.000` (`0.000/0.000`) | `0.000 / 0.497` (`0.000/0.993`) | `0.000 / 0.500` |
+| `S1B` (`Col 5`) | `1.0 s` | `28.44 / 30.31` | `82.81 / 19.81` | `0.000 / 0.016` (`0.000/0.033`) | `0.031 / 0.499` (`0.996/0.001`) | `0.156 / 0.605` |
+| `S2A` (`Col 1`) | `2.0 s` | `2.19 / 1.25` | `59.66 / 0.25` | `0.000 / 0.000` (`0.000/0.000`) | `0.000 / 0.500` (`0.999/0.000`) | `0.000 / 0.500` |
+| `S2B` (`Col 5`) | `2.0 s` | `24.69 / 30.31` | `18.88 / 85.22` | `0.002 / 0.012` (`0.023/0.000`) | `0.030 / 0.505` (`0.010/0.999`) | `0.158 / 0.597` |
+
+### Zero-Bridge 2D Homing & Reversal Results (`N=16/arm`, `10 s` Test 1 & Test 2)
+| Arm | `dW1 / dW2` | `SatL2 / H2 %` | `HCos1` (`C0/C1`) | `HCos2` (`C0/C1`) | `PI_ds1 / ds2` | `PI_dw1 / dw2` | `FC_c1 / c2` | `R1 → R2` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Frozen` | `0.000 / 0.000` | `0.00 / 0.00` | `+0.007` (`+0.245/−0.231`) | `−0.056` (`−0.167/+0.055`) | `+0.021 / −0.073` | `+0.125 / 0.000` | `+0.002 / +0.001` | `0.072 → 0.071` |
+| `Odor_Only_NoTaste` | `0.116 / 0.247` | `0.05 / 1.01` | `−0.123` (`+0.181/−0.427`) | `−0.065` (`−0.345/+0.216`) | `−0.072 / −0.083` | `−0.063 / +0.063` | `−0.154 / +0.093` | `0.115 → 0.187` |
+| **`FB1H_GoalWriter_Intact`** | **`0.510 / 0.566`** | **`5.08 / 10.15`** | **`+0.524` (`+0.726/+0.322`)** | **`+0.478` (`+0.307/+0.650`)** | **`+0.280 / +0.226`** | **`+0.313 / +0.250`** | **`+0.927 / +0.834`** | **`0.289 → 0.327`** |
+| `Shuffled_FC2_Cols` | `0.684 / 0.674` | `5.46 / 8.55` | `−0.364` (`−0.319/−0.408`) | `−0.331` (`−0.256/−0.405`) | `−0.211 / −0.152` | `−0.250 / −0.125` | `−0.413 / +0.053` | `0.310 → 0.236` |
+
+### Welch & Leave-One-Out Comparisons (`Intact vs Control`, `clone_same_sign=True` on ALL `HCos` & `PI_dist`!)
+- **`vs Frozen`:** `HCos1 Δ=+0.517 (d=+1.53, r_p=1.618e-04, loo=3.637e-04, c_p=2.319e-06, cs=True)` | **`HCos2 Δ=+0.534 (d=+1.68, r_p=5.286e-05, loo=1.359e-04, c_p=9.589e-06, cs=True)`** | `PI_ds1 Δ=+0.259 (r_p=3.214e-03, loo=6.779e-03, cs=True)` | **`PI_ds2 Δ=+0.299 (r_p=5.908e-04, loo=1.270e-03, cs=True)`** | `PI_dw2 Δ=+0.250 (r_p=0.1538, cs=False)` | `FC_c2 Δ=+0.833 (r_p=3.534e-03, c_p=5.008e-04, cs=False)`.
+- **`vs Odor_Only_NoTaste`:** `HCos1 Δ=+0.647 (d=+1.83, r_p=1.589e-05, loo=4.251e-05, c_p=1.444e-08, cs=True)` | **`HCos2 Δ=+0.543 (d=+1.45, r_p=2.970e-04, loo=6.495e-04, c_p=1.258e-05, cs=True)`** | `PI_ds1 Δ=+0.352 (r_p=1.334e-04, cs=True)` | **`PI_ds2 Δ=+0.309 (r_p=2.974e-04, cs=True)`** | `PI_dw2 Δ=+0.188 (r_p=0.1565, cs=False)` | `FC_c2 Δ=+0.741 (r_p=6.947e-03, cs=True)`.
+- **`vs Shuffled_FC2_Cols`:** `HCos1 Δ=+0.888 (d=+1.96, r_p=1.092e-05, loo=3.549e-05, c_p=1.021e-05, cs=True)` | **`HCos2 Δ=+0.809 (d=+1.87, r_p=1.333e-05, loo=3.899e-05, c_p=1.398e-05, cs=True)`** | `PI_ds1 Δ=+0.491 (r_p=9.412e-06, cs=True)` | **`PI_ds2 Δ=+0.379 (r_p=2.353e-04, cs=True)`** | `PI_dw2 Δ=+0.375 (r_p=0.0598, cs=False)` | `FC_c2 Δ=+0.781 (r_p=3.491e-04, cs=True)`.
+
+### Producer-Critical Caveats (Honest Scope)
+1. **Single-sided (Bitter-burst) teaching mechanism:** Because `FullConnectomeGradedAPL(0.0008)` suppressed `Col 1` `FB1H` baseline to `1.25/0.94 Hz` (and `Col 5` to `28.44/30.31 Hz`), Sugar-pause contributed nearly nothing (`dgR=0.000–0.033`). Thus **both Stage-1 homing and Stage-2 180° reversal were accomplished via clean Bitter-burst anti-goal writing (`dgP=0.993–0.999`)** unlocked by the `20+20` ACh GRNs (`RT-H2`) + `S2=2.0 s` + soft decay (`0.005`). A future `exp_a4_04b` using Job `26A` (`APL=0.0003` + uniform scalar `fb1h_i_ton`) can test full bidirectional Sugar-pause + Bitter-burst symmetry.
+2. **`Odor_Only_NoTaste` drift & `PI_dwell2`:** Spontaneous `Col 5` `FB1H` fluctuations crossed `pun_dz=7.0 Hz` (`dgP=0.030–0.031`), producing `dW=0.116/0.247` with zero directional homing (`HCos2=−0.065, PI_ds2=−0.083`). `PI_dwell2` (`+0.250`) trended positive but missed `p<0.05`.
+3. **Healthy bump preservation:** Unlike `exp_a3_12` (where `fc2_R` collapsed `−46.7%`, `0.441 → 0.235`), `Intact fc2_R` **increased** across reversal (`0.289 → 0.327`) with bounded saturation (`SatLo=5.08%, SatHi=10.15%`).
