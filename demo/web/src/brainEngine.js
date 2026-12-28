@@ -52,6 +52,9 @@ export class SubConnectome {
     const c = new SubConnectome();
     const u8 = new Uint8Array(buf);
     const magic = String.fromCharCode(...u8.subarray(0, 8));
+    if (magic === 'FLYSUB03') {
+      return SubConnectome.fromV4ArrayBuffer(buf, u8);
+    }
     if (magic === 'FLYSUB02') {
       return SubConnectome.fromV3ArrayBuffer(buf, u8);
     }
@@ -110,15 +113,17 @@ export class SubConnectome {
     c.format = 'FLYSUB01';
     c.plLobe = null;
     c.cxReady = false;
+    c.v4Ready = false;
+    c.cxPlasticReady = false;
     return c;
   }
 
-  static fromV3ArrayBuffer(buf, u8) {
+  static fromV4ArrayBuffer(buf, u8) {
     const c = new SubConnectome();
     const dv = new DataView(buf);
     let pos = 8;
     const jsonLen = dv.getUint32(pos, true); pos += 4;
-    const padLen = (-jsonLen) % 4;
+    const padLen = (4 - (jsonLen % 4)) % 4;
     const meta = JSON.parse(new TextDecoder().decode(u8.subarray(pos, pos + jsonLen)));
     pos += jsonLen + padLen;
 
@@ -130,7 +135,85 @@ export class SubConnectome {
       pos += bytes;
       return out;
     };
-    const readU32 = () => { const v = dv.getUint32(pos, true); pos += 4; return v; };
+    const readU32 = () => {
+      const v = dv.getUint32(pos, true);
+      pos += 4;
+      return v;
+    };
+
+    c.format = 'FLYSUB03';
+    c.aplMode = meta.apl_mode || 'full_connectome';
+    c.nNeurons = meta.n_neurons;
+    c.nStaticEdges = meta.n_static;
+    c.nPlasticEdges = meta.n_plastic;
+    c.nCxPlasticEdges = meta.n_cx_plastic || 0;
+    c.wSyn = meta.w_syn;
+    c.fPoi = meta.f_poi;
+    c.aplL = meta.apl_l;
+    c.aplR = meta.apl_r;
+    c.plasticLobeCounts = meta.plastic_lobe_counts || { e_gamma: 0, e_ab: 0, e_other: 0 };
+
+    c.subToFull = readArr(Int32Array, c.nNeurons);
+    c.preIndptr = readArr(Uint32Array, c.nNeurons + 1);
+    c.stPost = readArr(Uint16Array, c.nStaticEdges);
+    c.stCnt = readArr(Int16Array, c.nStaticEdges);
+    c.stDanRole = readArr(Uint8Array, c.nStaticEdges);
+
+    c.plPreIndptr = readArr(Uint32Array, c.nNeurons + 1);
+    c.plPre = readArr(Uint16Array, c.nPlasticEdges);
+    c.plPost = readArr(Uint16Array, c.nPlasticEdges);
+    c.plWInit = readArr(Float32Array, c.nPlasticEdges);
+    c.plLock = readArr(Uint8Array, c.nPlasticEdges);
+    c.plLobe = readArr(Uint8Array, c.nPlasticEdges);
+
+    c.cxPlPreIndptr = readArr(Uint32Array, c.nNeurons + 1);
+    c.cxPlPre = readArr(Uint16Array, c.nCxPlasticEdges);
+    c.cxPlPost = readArr(Uint16Array, c.nCxPlasticEdges);
+    c.cxPlWInit = readArr(Float32Array, c.nCxPlasticEdges);
+
+    c.aplInIdx = []; c.aplInW = [];
+    c.aplOutIdx = []; c.aplOutW = [];
+    for (let s = 0; s < 2; s++) {
+      const nin = readU32();
+      const nout = readU32();
+      c.aplInIdx.push(readArr(Uint16Array, nin));
+      c.aplInW.push(readArr(Float32Array, nin));
+      c.aplOutIdx.push(readArr(Uint16Array, nout));
+      c.aplOutW.push(readArr(Float32Array, nout));
+    }
+
+    c.groups = {};
+    for (const [k, arr] of Object.entries(meta.groups || {})) {
+      c.groups[k] = Uint16Array.from(arr);
+    }
+    c.cxReady = !!(c.groups.epg_c0 && c.groups.fc2ab_c0 && c.groups.pfl3_l_c0 && c.groups.fb1h);
+    c.v4Ready = !!(c.cxReady && c.groups.pam_ab_strict?.length && c.groups.ppl1_ab_strict?.length);
+    c.cxPlasticReady = c.nCxPlasticEdges > 0;
+    return c;
+  }
+
+  static fromV3ArrayBuffer(buf, u8) {
+    const c = new SubConnectome();
+    const dv = new DataView(buf);
+    let pos = 8;
+    const jsonLen = dv.getUint32(pos, true); pos += 4;
+    const padLen = (4 - (jsonLen % 4)) % 4;
+    const meta = JSON.parse(new TextDecoder().decode(u8.subarray(pos, pos + jsonLen)));
+    pos += jsonLen + padLen;
+
+    const readArr = (Ctor, count) => {
+      const bytes = count * Ctor.BYTES_PER_ELEMENT;
+      const out = (pos % Ctor.BYTES_PER_ELEMENT === 0)
+        ? new Ctor(buf, pos, count)
+        : new Ctor(buf.slice(pos, pos + bytes));
+      pos += bytes;
+      return out;
+    };
+    const readU32 = () => {
+      const v = dv.getUint32(pos, true);
+      pos += 4;
+      return v;
+    };
 
     c.format = 'FLYSUB02';
     c.nNeurons = meta.n_neurons;
@@ -170,6 +253,8 @@ export class SubConnectome {
       c.groups[k] = Uint16Array.from(arr);
     }
     c.cxReady = !!(c.groups.epg_c0 && c.groups.fc2ab_c0 && c.groups.pfl3_l_c0 && c.groups.fb1h);
+    c.v4Ready = false;
+    c.cxPlasticReady = false;
     return c;
   }
 }
@@ -177,7 +262,7 @@ export class SubConnectome {
 export class EventDrivenSubBrain {
   constructor(conn) {
     this.c = conn;
-    // Exact LIF & plasticity constants matching fly_brain_engine.cpp & EGHH v1.0
+    // Exact LIF & plasticity constants matching fly_brain_engine.cpp & Arc 4 v4.0
     this.dt = 0.1;
     this.vRest = -52.0;
     this.vReset = -52.0;
@@ -186,8 +271,23 @@ export class EventDrivenSubBrain {
     this.tauSyn = 5.0;
     this.refStepsDefault = 22;
     this.delaySteps = 18;
-    this.aplGain = 0.002;
+    this.wakeAplGain = conn.v4Ready ? 0.0008 : 0.002;
+    this.sleepAplGain = conn.v4Ready ? 0.0003 : 0.0005;
+    this.aplGain = this.wakeAplGain;
     this.tauApl = 5.0;
+    this.sleepMode = false;
+    this.gAxSleep = 0.15;
+    this.gDeSleep = 3.0;
+    this.iTonSleep = 0.18;
+    this.etaAbSleep = 0.001;
+    this.wakeAbScale = conn.v4Ready ? 0.04 : 1.0; // 25x slow-timescale separation in Wake
+    this.alphaNormWakeAb = 0.02; // Fixes exp_a4_02c SoftEINormBank Wake-2 bug
+    this.tauFastAb = 750.0;
+    this.tauSlowAb = 4000.0;
+    this.pamAbDzHz = 4.0;
+    this.ppl1AbDzHz = 0.85;
+    this.pamAbSpanHz = 10.0;
+    this.ppl1AbSpanHz = 5.0;
 
     this.eta = 0.045;
     this.tauE = 80.0;
@@ -358,6 +458,14 @@ export class EventDrivenSubBrain {
     this.isMbonGPpl1 = new Uint8Array(N);
     this.isMbonAbPam = new Uint8Array(N);
     this.isMbonAbPpl1 = new Uint8Array(N);
+    this.isAbMbon = new Uint8Array(N);
+    this.isPamAbStrict = new Uint8Array(N);
+    this.isPpl1AbStrict = new Uint8Array(N);
+    this.isDanAbStrict = new Uint8Array(N);
+    this.isHdAb = new Uint8Array(N);
+    this.isFc2Ab = new Uint8Array(N);
+    this.sExcAbAnchor = new Float32Array(this.sExc0);
+    this.sInhAbAnchor = new Float32Array(this.sInh0);
     if (conn.cxReady) {
       for (let col = 0; col < 8; col++) {
         const ec = G[`epg_c${col}`];
@@ -370,9 +478,57 @@ export class EventDrivenSubBrain {
       if (G.mbon11) for (let i = 0; i < G.mbon11.length; i++) this.isMbon11[G.mbon11[i]] = 1;
       if (G.mbon_g_pam) for (let i = 0; i < G.mbon_g_pam.length; i++) this.isMbonGPam[G.mbon_g_pam[i]] = 1;
       if (G.mbon_g_ppl1) for (let i = 0; i < G.mbon_g_ppl1.length; i++) this.isMbonGPpl1[G.mbon_g_ppl1[i]] = 1;
-      if (G.mbon_ab_pam) for (let i = 0; i < G.mbon_ab_pam.length; i++) this.isMbonAbPam[G.mbon_ab_pam[i]] = 1;
-      if (G.mbon_ab_ppl1) for (let i = 0; i < G.mbon_ab_ppl1.length; i++) this.isMbonAbPpl1[G.mbon_ab_ppl1[i]] = 1;
+      if (G.mbon_ab_pam) for (let i = 0; i < G.mbon_ab_pam.length; i++) {
+        this.isMbonAbPam[G.mbon_ab_pam[i]] = 1;
+        this.isAbMbon[G.mbon_ab_pam[i]] = 1;
+      }
+      if (G.mbon_ab_ppl1) for (let i = 0; i < G.mbon_ab_ppl1.length; i++) {
+        this.isMbonAbPpl1[G.mbon_ab_ppl1[i]] = 1;
+        this.isAbMbon[G.mbon_ab_ppl1[i]] = 1;
+      }
+      if (G.pam_ab_strict) for (let i = 0; i < G.pam_ab_strict.length; i++) this.isPamAbStrict[G.pam_ab_strict[i]] = 1;
+      if (G.ppl1_ab_strict) for (let i = 0; i < G.ppl1_ab_strict.length; i++) this.isPpl1AbStrict[G.ppl1_ab_strict[i]] = 1;
+      if (G.dan_ab_strict) for (let i = 0; i < G.dan_ab_strict.length; i++) this.isDanAbStrict[G.dan_ab_strict[i]] = 1;
+      if (G.hdab_all) for (let i = 0; i < G.hdab_all.length; i++) this.isHdAb[G.hdab_all[i]] = 1;
+      if (G.fc2ab_all) for (let i = 0; i < G.fc2ab_all.length; i++) this.isFc2Ab[G.fc2ab_all[i]] = 1;
     }
+
+    // Arc 4 Sleep phasic DAN_ab traces
+    this.decayFastAb = Math.exp(-dt / this.tauFastAb);
+    this.alphaFastAb = 1000.0 / this.tauFastAb;
+    this.decaySlowAb = Math.exp(-dt / this.tauSlowAb);
+    this.alphaSlowAb = 1000.0 / this.tauSlowAb;
+    this.rPamAbFast = 0; this.rPamAbSlow = 0;
+    this.rPpl1AbFast = 0; this.rPpl1AbSlow = 0;
+    this.pamAbSettleSum = 0; this.ppl1AbSettleSum = 0; this.abSettleSteps = 0;
+    this.abWinActive = new Uint8Array(N);
+    this.abStepIdx = 0;
+    this.cntPamAb = 0; this.cntPpl1Ab = 0;
+    this.abSleepUpdates = 0;
+
+    // Arc 4 real 839 excitatory hDelta_ab -> FC2AB plastic goal weights
+    const Ecx = conn.cxPlasticReady ? conn.nCxPlasticEdges : 0;
+    this.cxWPlastic = Ecx > 0 ? new Float32Array(conn.cxPlWInit) : new Float32Array(0);
+    this.cxLo = new Float32Array(Ecx);
+    this.cxHi = new Float32Array(Ecx);
+    this.cxBud = 0;
+    for (let e = 0; e < Ecx; e++) {
+      const w0 = conn.cxPlWInit[e];
+      this.cxLo[e] = 0.10 * w0;
+      this.cxHi[e] = 2.0 * w0;
+      this.cxBud += w0;
+    }
+    this.rHd = new Float32Array(N);
+    this.rFc = new Float32Array(N);
+    this.rFb1hFast = 0;
+    this.fb1hBaseHz = 28.0;
+    this.decayHc = Math.exp(-dt / 100.0);
+    this.alphaHc = 1000.0 / 100.0;
+    this.decayFb = Math.exp(-dt / 200.0);
+    this.alphaFb = 1000.0 / 200.0;
+    this.cxUpdates = 0;
+    this.cxLastDg = 0;
+    this.tonicHdab = 0; // set to 2.2 during waking walking in worker when cxPlasticReady
     this.cntEpgCol = new Int32Array(8);
     this.cntFc2Col = new Int32Array(8);
     this.cntFb1h = 0;
@@ -401,9 +557,122 @@ export class EventDrivenSubBrain {
     this.aplScale = gain * this.dt;
   }
 
-  // Read-only offline spiking replay audit (doPlasticity=false guarantees exact 0.000000 weight mutation).
+  // Read-only offline spiking replay audit (legacy FLYSUB02 fallback).
   stepOfflineReplay(poiIdx, poiRate, poiLen, collectVisual) {
     this.step(poiIdx, poiRate, poiLen, false, collectVisual);
+  }
+
+  // Arc 4 real zero-bypass Sleep Consolidation (compartmental DAN_ab g_ax=0.15, g_de=3.0, i_ton=0.18, APL=0.0003)
+  beginSleepConsolidation() {
+    this.sleepMode = true;
+    this.setAplGain(this.sleepAplGain);
+    this.eKc.fill(0);
+    this.rPamAbFast = 0; this.rPamAbSlow = 0;
+    this.rPpl1AbFast = 0; this.rPpl1AbSlow = 0;
+    this.pamAbSettleSum = 0; this.ppl1AbSettleSum = 0; this.abSettleSteps = 0;
+    this.abWinActive.fill(0);
+    this.abStepIdx = 0;
+    this.abSleepUpdates = 0;
+    this.resetActivityOnly();
+  }
+
+  lockSleepBaseline() {
+    const den = Math.max(1, this.abSettleSteps);
+    const pm = this.pamAbSettleSum / den;
+    const lm = this.ppl1AbSettleSum / den;
+    this.rPamAbSlow = pm; this.rPamAbFast = pm;
+    this.rPpl1AbSlow = lm; this.rPpl1AbFast = lm;
+  }
+
+  snapshotAbAnchors() {
+    const wp = this.wPlastic, wSign = this.wSign;
+    for (let i = 0; i < this.mbonAllIdx.length; i++) {
+      const m = this.mbonAllIdx[i];
+      if (!this.isAbMbon[m]) continue;
+      const edges = this.mbonInEdges[m];
+      let se = 0, si = 0;
+      for (let j = 0; j < edges.length; j++) {
+        const e = edges[j];
+        const wa = Math.abs(wp[e]);
+        if (wSign[e] > 0) se += wa; else si += wa;
+      }
+      this.sExcAbAnchor[m] = se;
+      this.sInhAbAnchor[m] = si;
+    }
+  }
+
+  endSleepConsolidation() {
+    this.snapshotAbAnchors();
+    this.sleepMode = false;
+    this.setAplGain(this.wakeAplGain);
+    this.abWinActive.fill(0);
+    this.resetActivityOnly();
+  }
+
+  // Exact E_gamma wipe (max|ΔE_gamma| == 0.0 vs naive init; E_ab untouched!)
+  wipeGammaMemory() {
+    const lobe = this.c.plLobe;
+    let wiped = 0;
+    if (lobe) {
+      const wi = this.c.plWInit, wp = this.wPlastic;
+      for (let e = 0; e < wp.length; e++) {
+        if (lobe[e] === 1) {
+          wp[e] = wi[e];
+          wiped++;
+        }
+      }
+    }
+    this.resetActivityOnly();
+    return {
+      wipedEdges: wiped,
+      lobeMem: this.computeOdorMemoryByLobe(),
+      mem: this.computeOdorMemory(),
+    };
+  }
+
+  // Exact Arc 4 exp_a4_04a zero-bridge hDelta_ab -> FC2AB spatial goal writer
+  updateCxGoalWeights(inContact, etaMag = 0.08) {
+    if (!this.c.cxPlasticReady || !inContact) { this.cxLastDg = 0; return 0; }
+    const deltaDa = this.rFb1hFast - this.fb1hBaseHz;
+    const dgRew = Math.max(0, Math.min(1, (-deltaDa - 15.0) / 30.0));
+    const dgPun = Math.max(0, Math.min(1, (deltaDa - 7.0) / 15.0));
+    const dg = dgRew - dgPun;
+    this.cxLastDg = dg;
+    if (Math.abs(dg) <= 0.0) return 0;
+
+    const G = this.c.groups;
+    const hdAll = G.hdab_all, fcAll = G.fc2ab_all;
+    if (!hdAll?.length || !fcAll?.length) return 0;
+    let hdSum = 0, fcSum = 0;
+    for (let i = 0; i < hdAll.length; i++) hdSum += this.rHd[hdAll[i]];
+    for (let i = 0; i < fcAll.length; i++) fcSum += this.rFc[fcAll[i]];
+    const pm = Math.max(1.0, hdSum / hdAll.length);
+    const fm = Math.max(0.5, fcSum / fcAll.length);
+
+    const cxW = this.cxWPlastic, cxW0 = this.c.cxPlWInit;
+    const cxPre = this.c.cxPlPre, cxPost = this.c.cxPlPost;
+    const lo = this.cxLo, hi = this.cxHi;
+    let sumW = 0;
+    for (let e = 0; e < cxW.length; e++) {
+      const pp = Math.max(0, this.rHd[cxPre[e]] / (pm + 10.0));
+      const pc = (this.rFc[cxPost[e]] - fm) / (fm + 2.0);
+      let nw = cxW[e] + etaMag * dg * (pp * pc) * cxW0[e] * 4.0 - 0.005 * (cxW[e] - cxW0[e]);
+      if (nw < lo[e]) nw = lo[e]; else if (nw > hi[e]) nw = hi[e];
+      cxW[e] = nw;
+      sumW += nw;
+    }
+    const scl = this.cxBud / Math.max(1e-9, sumW);
+    for (let e = 0; e < cxW.length; e++) {
+      let nw = cxW[e] * scl;
+      if (nw < lo[e]) nw = lo[e]; else if (nw > hi[e]) nw = hi[e];
+      cxW[e] = nw;
+    }
+    this.cxUpdates++;
+    return dg;
+  }
+
+  stepSleepConsolidate(poiIdx, poiRate, poiLen, plasticityEnabled, collectVisual) {
+    this.step(poiIdx, poiRate, poiLen, false, collectVisual, plasticityEnabled);
   }
 
   markActive(i) {
@@ -422,6 +691,7 @@ export class EventDrivenSubBrain {
     this.cntFb1h = 0; this.cntDpm = 0; this.cntMbon11 = 0;
     this.cntMbonGPam = 0; this.cntMbonGPpl1 = 0;
     this.cntMbonAbPam = 0; this.cntMbonAbPpl1 = 0;
+    this.cntPamAb = 0; this.cntPpl1Ab = 0;
     this.sumGateMbon = 0; this.cntGateSamples = 0;
     const kcs = this.c.groups.kc;
     for (let i = 0; i < kcs.length; i++) this.kcFiredWin[kcs[i]] = 0;
@@ -451,6 +721,24 @@ export class EventDrivenSubBrain {
     this.rPredMbon.fill(0);
     this.rPamDan = 0; this.rPpl1Dan = 0;
     this.dPamSlow = 0; this.dPpl1Slow = 0;
+    this.sleepMode = false;
+    this.setAplGain(this.wakeAplGain);
+    this.sExcAbAnchor.set(this.sExc0);
+    this.sInhAbAnchor.set(this.sInh0);
+    this.rPamAbFast = 0; this.rPamAbSlow = 0;
+    this.rPpl1AbFast = 0; this.rPpl1AbSlow = 0;
+    this.pamAbSettleSum = 0; this.ppl1AbSettleSum = 0; this.abSettleSteps = 0;
+    this.abWinActive.fill(0);
+    this.abStepIdx = 0;
+    this.abSleepUpdates = 0;
+    if (this.c.cxPlasticReady) {
+      this.cxWPlastic.set(this.c.cxPlWInit);
+    }
+    this.rHd.fill(0);
+    this.rFc.fill(0);
+    this.rFb1hFast = 0;
+    this.cxUpdates = 0;
+    this.cxLastDg = 0;
   }
 
   computeRelDrift() {
@@ -563,13 +851,45 @@ export class EventDrivenSubBrain {
     };
   }
 
-  softNormalizeEi() {
+  softNormalizeEi(abOnly = false) {
     const mbon = this.mbonAllIdx;
     const wp = this.wPlastic, wSign = this.wSign, wMax = this.wMax;
+    const isAb = this.isAbMbon;
     const sE0 = this.sExc0, sI0 = this.sInh0;
-    const alpha = this.alphaNorm;
+    const sEAb = this.sExcAbAnchor, sIAb = this.sInhAbAnchor;
     for (let i = 0; i < mbon.length; i++) {
       const m = mbon[i];
+      if (abOnly && (!isAb[m] || !this.abWinActive[m])) continue;
+      if (!abOnly && this.c.v4Ready && isAb[m]) {
+        // Gentle anchor toward post-sleep S_excAbAnchor (fixes exp_a4_02c Wake-2 drift bug!)
+        const alpha = this.alphaNormWakeAb;
+        const edges = this.mbonInEdges[m];
+        let se = 0, si = 0;
+        for (let j = 0; j < edges.length; j++) {
+          const e = edges[j];
+          const wa = Math.abs(wp[e]);
+          if (wSign[e] > 0) se += wa; else si += wa;
+        }
+        let re = 1, ri = 1;
+        if (sEAb[m] > 1e-6 && se > 1e-6) {
+          let q = sEAb[m] / se;
+          if (q < 0.5) q = 0.5; else if (q > 2.0) q = 2.0;
+          re = 1.0 + alpha * (q - 1.0);
+        }
+        if (sIAb[m] > 1e-6 && si > 1e-6) {
+          let q = sIAb[m] / si;
+          if (q < 0.5) q = 0.5; else if (q > 2.0) q = 2.0;
+          ri = 1.0 + alpha * (q - 1.0);
+        }
+        for (let j = 0; j < edges.length; j++) {
+          const e = edges[j];
+          const wa = Math.abs(wp[e]);
+          const nv = wa * (wSign[e] > 0 ? re : ri);
+          wp[e] = (nv > wMax[e] ? wMax[e] : nv) * wSign[e];
+        }
+        continue;
+      }
+      const alpha = this.alphaNorm;
       const edges = this.mbonInEdges[m];
       let se = 0, si = 0;
       for (let j = 0; j < edges.length; j++) {
@@ -596,14 +916,21 @@ export class EventDrivenSubBrain {
         wp[e] = (nv > wMax[e] ? wMax[e] : nv) * wSign[e];
       }
     }
+    if (abOnly) this.abWinActive.fill(0);
   }
 
-  step(poiIdx, poiRate, poiLen, doPlasticity, collectVisual) {
+  step(poiIdx, poiRate, poiLen, doPlasticity, collectVisual, sleepConsolidatePlasticity = undefined) {
     const c = this.c;
     const ws = c.wSyn;
     const jfrac = this.jitterFrac;
     const preIndptr = c.preIndptr, stPost = c.stPost, stCnt = c.stCnt;
+    const danRole = this.sleepMode ? c.stDanRole : null;
+    const gAxS = this.gAxSleep, gDeS = this.gDeSleep;
     const plPreIndptr = c.plPreIndptr, plPost = c.plPost, wp = this.wPlastic;
+    const cxPl = c.cxPlasticReady;
+    const cxPreIndptr = cxPl ? c.cxPlPreIndptr : null;
+    const cxPost = cxPl ? c.cxPlPost : null;
+    const cxW = cxPl ? this.cxWPlastic : null;
     const g = this.g, v = this.v, ref = this.refCnt;
 
     // 1. Pop delayed spikes and propagate ONLY outgoing edges of neurons that fired
@@ -611,16 +938,26 @@ export class EventDrivenSubBrain {
     for (let di = 0; di < del.length; di++) {
       const pre = del[di];
       const s0 = preIndptr[pre], s1 = preIndptr[pre + 1];
-      if (jfrac <= 0) {
-        for (let e = s0; e < s1; e++) {
-          const post = stPost[e];
-          g[post] += stCnt[e] * ws;
-          if (!this.nodeInActive[post]) { this.nodeInActive[post] = 1; this.activeNodes[this.activeLen++] = post; }
+      if (!danRole) {
+        if (jfrac <= 0) {
+          for (let e = s0; e < s1; e++) {
+            const post = stPost[e];
+            g[post] += stCnt[e] * ws;
+            if (!this.nodeInActive[post]) { this.nodeInActive[post] = 1; this.activeNodes[this.activeLen++] = post; }
+          }
+        } else {
+          for (let e = s0; e < s1; e++) {
+            const post = stPost[e];
+            g[post] += stCnt[e] * ws * edgeJitter(e, jfrac);
+            if (!this.nodeInActive[post]) { this.nodeInActive[post] = 1; this.activeNodes[this.activeLen++] = post; }
+          }
         }
       } else {
         for (let e = s0; e < s1; e++) {
           const post = stPost[e];
-          g[post] += stCnt[e] * ws * edgeJitter(e, jfrac);
+          const dr = danRole[e];
+          const mul = dr === 1 ? gAxS : (dr === 2 ? gDeS : 1.0);
+          g[post] += stCnt[e] * ws * mul;
           if (!this.nodeInActive[post]) { this.nodeInActive[post] = 1; this.activeNodes[this.activeLen++] = post; }
         }
       }
@@ -630,8 +967,35 @@ export class EventDrivenSubBrain {
         g[post] += wp[e];
         if (!this.nodeInActive[post]) { this.nodeInActive[post] = 1; this.activeNodes[this.activeLen++] = post; }
       }
+      if (cxPl) {
+        const x0 = cxPreIndptr[pre], x1 = cxPreIndptr[pre + 1];
+        for (let e = x0; e < x1; e++) {
+          const post = cxPost[e];
+          g[post] += cxW[e];
+          if (!this.nodeInActive[post]) { this.nodeInActive[post] = 1; this.activeNodes[this.activeLen++] = post; }
+        }
+      }
     }
     del.length = 0;
+
+    // 1b. Uniform compartmental tonic drive (Sleep DAN_ab i_ton=0.18, Wake hDelta_ab TONIC_G=2.2)
+    if (this.sleepMode && c.groups.dan_ab_strict) {
+      const da = c.groups.dan_ab_strict;
+      const iton = this.iTonSleep;
+      for (let i = 0; i < da.length; i++) {
+        const id = da[i];
+        g[id] += iton;
+        if (!this.nodeInActive[id]) { this.nodeInActive[id] = 1; this.activeNodes[this.activeLen++] = id; }
+      }
+    } else if (!this.sleepMode && this.tonicHdab > 0 && c.groups.hdab_all) {
+      const ha = c.groups.hdab_all;
+      const tg = this.tonicHdab;
+      for (let i = 0; i < ha.length; i++) {
+        const id = ha[i];
+        g[id] += tg;
+        if (!this.nodeInActive[id]) { this.nodeInActive[id] = 1; this.activeNodes[this.activeLen++] = id; }
+      }
+    }
 
     // 2. Inject hemispheric graded GABAergic APL_L/R into KCs
     for (let s = 0; s < 2; s++) {
@@ -729,18 +1093,97 @@ export class EventDrivenSubBrain {
     this.aplState[0] *= this.aplDecay;
     this.aplState[1] *= this.aplDecay;
     let driveL = 0, driveR = 0;
-    let nPamSpk = 0, nPpl1Spk = 0;
+    let nPamSpk = 0, nPpl1Spk = 0, nPamAbSpk = 0, nPpl1AbSpk = 0, nFb1hSpk = 0;
     const aplWL = this.aplInWNode[0], aplWR = this.aplInWNode[1];
     const pamArr = c.groups.pam_dan, ppl1Arr = c.groups.ppl1_dan;
+    const aHc = this.alphaHc;
     for (let i = 0; i < del.length; i++) {
       const id = del[i];
       driveL += aplWL[id];
       driveR += aplWR[id];
       if (binarySearchSorted(pamArr, id)) { nPamSpk++; this.cntPamDan++; }
       if (binarySearchSorted(ppl1Arr, id)) { nPpl1Spk++; this.cntPpl1Dan++; }
+      if (this.isPamAbStrict[id]) { nPamAbSpk++; this.cntPamAb++; }
+      if (this.isPpl1AbStrict[id]) { nPpl1AbSpk++; this.cntPpl1Ab++; }
+      if (this.isFb1h[id]) nFb1hSpk++;
+      if (cxPl && this.isHdAb[id]) this.rHd[id] += aHc;
+      if (cxPl && this.isFc2Ab[id]) this.rFc[id] += aHc;
     }
     this.aplState[0] += driveL * this.aplScale;
     this.aplState[1] += driveR * this.aplScale;
+
+    if (cxPl && c.groups.hdab_all && c.groups.fc2ab_all) {
+      const dHc = this.decayHc;
+      const ha = c.groups.hdab_all, fa = c.groups.fc2ab_all;
+      for (let i = 0; i < ha.length; i++) this.rHd[ha[i]] *= dHc;
+      for (let i = 0; i < fa.length; i++) this.rFc[fa[i]] *= dHc;
+      const nFb = Math.max(1, c.groups.fb1h?.length || 1);
+      this.rFb1hFast = this.rFb1hFast * this.decayFb + (nFb1hSpk / nFb) * this.alphaFb;
+    }
+
+    // Arc 4 Sleep consolidation phasic DAN_ab update (zero taste, zero external DANs!)
+    if (this.sleepMode && c.v4Ready) {
+      const nPa = Math.max(1, c.groups.pam_ab_strict.length);
+      const nPl = Math.max(1, c.groups.ppl1_ab_strict.length);
+      const pamNowAb = nPamAbSpk / nPa;
+      const ppl1NowAb = nPpl1AbSpk / nPl;
+      this.rPamAbFast = this.rPamAbFast * this.decayFastAb + pamNowAb * this.alphaFastAb;
+      this.rPamAbSlow = this.rPamAbSlow * this.decaySlowAb + pamNowAb * this.alphaSlowAb;
+      this.rPpl1AbFast = this.rPpl1AbFast * this.decayFastAb + ppl1NowAb * this.alphaFastAb;
+      this.rPpl1AbSlow = this.rPpl1AbSlow * this.decaySlowAb + ppl1NowAb * this.alphaSlowAb;
+      const invDt = 1000.0 / this.dt;
+      this.pamAbSettleSum += pamNowAb * invDt;
+      this.ppl1AbSettleSum += ppl1NowAb * invDt;
+      this.abSettleSteps++;
+
+      if (sleepConsolidatePlasticity === true) {
+        const ppl1Diff = this.rPpl1AbFast - this.rPpl1AbSlow;
+        const pamDiff = this.rPamAbFast - this.rPamAbSlow;
+        const dlPos = Math.max(0, Math.min(1, (ppl1Diff - this.ppl1AbDzHz) / this.ppl1AbSpanHz));
+        const dlNeg = Math.max(0, Math.min(1, (-ppl1Diff - this.ppl1AbDzHz) / this.ppl1AbSpanHz));
+        const dpPos = Math.max(0, Math.min(1, (pamDiff - this.pamAbDzHz) / this.pamAbSpanHz));
+        const uRew = Math.max(0, Math.min(1, dpPos + dlNeg));
+        const uPun = dlPos;
+        if (uRew > 0 || uPun > 0) {
+          const lobe = c.plLobe;
+          const plPre = c.plPre, wMax = this.wMax, wSign = this.wSign;
+          const etaS = this.etaAbSleep;
+          const betaR = this.betaRec;
+          for (let i = 0; i < this.mbonAllIdx.length; i++) {
+            const m = this.mbonAllIdx[i];
+            if (!this.isAbMbon[m]) continue;
+            const isP = this.isMbonAbPam[m] === 1;
+            const drive = isP ? (uPun * betaR - uRew) : (uRew * betaR - uPun);
+            if (Math.abs(drive) < 1e-6) continue;
+            const edges = this.mbonInEdges[m];
+            let mTouched = 0;
+            for (let j = 0; j < edges.length; j++) {
+              const e = edges[j];
+              if (lobe[e] !== 2) continue; // STRICT: E_gamma (lobe===1) stays bit-exact frozen!
+              const ep = Math.min(15.0, this.eKc[plPre[e]]);
+              if (ep < 1e-4) continue;
+              const oldW = wp[e];
+              const mag = Math.max(0, Math.min(wMax[e], oldW * wSign[e] + etaS * ep * drive));
+              const newW = mag * wSign[e];
+              const adw = Math.abs(newW - oldW);
+              if (adw > 1e-6) {
+                this.dwAccum += adw;
+                mTouched = 1;
+                if (collectVisual && this.rewiredAccum.length < 120 && adw > 3e-5) {
+                  this.rewiredAccum.push([plPre[e], m, isP ? 1 : 2]);
+                }
+              }
+              wp[e] = newW;
+            }
+            if (mTouched) { this.abWinActive[m] = 1; this.abSleepUpdates++; }
+          }
+        }
+      }
+      this.abStepIdx++;
+      if (sleepConsolidatePlasticity === true && (this.abStepIdx % 100) === 0) {
+        this.softNormalizeEi(true);
+      }
+    }
 
     // 6. Decay KC eligibility & MBON / DAN EMA traces
     const kcs = c.groups.kc;
@@ -814,6 +1257,8 @@ export class EventDrivenSubBrain {
         const ltdD = isP ? dPam : dPpl1;
         const recD = isP ? dPpl1 : dPam;
         const edges = this.mbonInEdges[m];
+        const lobeArr = c.plLobe;
+        const wakeAbScl = this.wakeAbScale;
         for (let j = 0; j < edges.length; j++) {
           const e = edges[j];
           const ek = eKc[plPre[e]];
@@ -823,7 +1268,8 @@ export class EventDrivenSubBrain {
           let wr = wa / wMax[e];
           if (wr > 1) wr = 1; else if (wr < 0) wr = 0;
           const dmag = (-ltdD * wr + betaRec * recD * (1.0 - wr)) * ek;
-          const nv = wa + stepScl * dmag;
+          const lobeScl = (lobeArr && lobeArr[e] === 2) ? wakeAbScl : 1.0;
+          const nv = wa + (stepScl * lobeScl) * dmag;
           const newW = (nv > 0 ? nv : 0) * wSign[e];
           const adw = Math.abs(newW - oldW);
           if (adw > 1e-5) {

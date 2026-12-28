@@ -1,0 +1,28 @@
+{
+  "format": "FLYSUB03",
+  "n_neurons": 9385,
+  "n_static_edges": 811786,
+  "n_plastic_edges": 62261,
+  "n_cx_plastic_edges": 839,
+  "plastic_lobe_counts": {
+    "e_gamma": 26386,
+    "e_ab": 14617,
+    "e_other": 21258
+  },
+  "dan_role_counts": {
+    "axonal": 30414,
+    "dendritic": 2377
+  },
+  "apl_edge_counts": {
+    "in_L": 3021,
+    "out_L": 2960,
+    "in_R": 3028,
+    "out_R": 2983
+  },
+  "apl_out_to_dpm_w": -532.68,
+  "apl_in_from_dpm_w": 477.95,
+  "clean_sugar_grns": 20,
+  "clean_bitter_grns": 20,
+  "size_mb": 4.736,
+  "wall_sec": 3.69
+}

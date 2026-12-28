@@ -895,7 +895,7 @@ function syncSleepPauseButtons() {
       sb.textContent = '↺ Revive Fly First';
     } else {
       sb.classList.toggle('active', !!live.paused);
-      sb.textContent = live.paused ? '☀ Wake Fly' : '☾ Sleep & Save Fly';
+      sb.textContent = live.paused ? '☀ Wake Fly' : '☾ Sleep & Consolidate (γ→α/β)';
     }
   }
   if (msb) {
@@ -944,7 +944,7 @@ function bootBrowserWorker() {
   if (workerBooted) return;
   workerBooted = true;
   setModeBadge('connecting');
-  setStatus('Loading real FlyWire v783 sub-connectome (3.63 MB, 8,874 neurons, 62,261 plastic synapses)...');
+  setStatus('Loading Arc 4 FlyWire v783 sub-connectome (4.74 MB, 9,385 neurons, 62,261 MB + 839 CX plastic synapses)...');
   brainWorker = new Worker(new URL('./brainWorker.js', import.meta.url), { type: 'module' });
   brainWorker.onmessage = (ev) => {
     const m = ev.data;
@@ -980,14 +980,16 @@ function bootBrowserWorker() {
           );
         }
       } else {
-        setStatus(`Live FlyWire v783 ${m.cxReady ? 'v3.0 CX+MB+Sleep' : 'v2.2'} spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} real plastic KC→MBON edges, zero backprop)!`);
+        setStatus(`Live FlyWire v783 ${m.v4Ready ? 'v4.0 Arc 4 Zero-Bypass' : (m.cxReady ? 'v3.0 CX+MB+Sleep' : 'v2.2')} spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} KC→MBON + ${m.nCxPlastic || 0} CX plastic edges)!`);
         // Sync current UI gate/jitter toggles into freshly booted worker
         brainWorker.postMessage({ cmd: 'set_gate', mode: live.gateMode });
         brainWorker.postMessage({ cmd: 'set_jitter', value: live.jitter });
       }
       if (m.cxReady) {
         const mb = document.getElementById('mode-badge');
-        if (mb) mb.textContent = `● LIVE v783 v3.0 (${(m.nNeurons / 1000).toFixed(1)}K N • CX+MB)`;
+        if (mb) mb.textContent = m.v4Ready
+          ? `● LIVE v783 v4.0 (${(m.nNeurons / 1000).toFixed(1)}K N • Arc 4)`
+          : `● LIVE v783 v3.0 (${(m.nNeurons / 1000).toFixed(1)}K N • CX+MB)`;
       }
     } else if (m.type === 'tick') {
       handleTick(m);
@@ -1017,11 +1019,19 @@ function bootBrowserWorker() {
       }
       const lb = document.getElementById('learning-banner');
       const lt = document.getElementById('learning-text');
+      const isConsol = m.mode === 'arc4_dan_ab_consolidation';
+      const danTxt = isConsol ? `PPL1αβ ${(m.ppl1AbHz || 0).toFixed(1)} Hz • ` : '';
       if (lb && lt) {
         lb.className = 'learning-banner state-learning';
-        lt.textContent = `☾ OFFLINE REPLAY ${m.pct}% — ${m.phase} (DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz • weights frozen)`;
+        lt.textContent = isConsol
+          ? `☾ CONSOLIDATING γ→α/β ${m.pct}% — ${m.phase} (${danTxt}DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz)`
+          : `☾ OFFLINE REPLAY ${m.pct}% — ${m.phase} (DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz • weights frozen)`;
       }
-      setStatus(`☾ Offline replay ${m.pct}% — ${m.phase} (DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz • weights frozen)`);
+      setStatus(
+        isConsol
+          ? `☾ Arc 4 sleep transfer ${m.pct}% — ${m.phase} (${danTxt}DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz)`
+          : `☾ Offline replay ${m.pct}% — ${m.phase} (DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz • weights frozen)`
+      );
     } else if (m.type === 'sleep_cancelled') {
       live.paused = false;
       syncSleepPauseButtons();
@@ -1042,12 +1052,17 @@ function bootBrowserWorker() {
           }
           const lb = document.getElementById('learning-banner');
           const lt = document.getElementById('learning-text');
+          const isConsol = r.mode === 'arc4_dan_ab_consolidation';
           if (lb && lt) {
             lb.className = 'learning-banner state-idle';
-            lt.textContent = `☾ ASLEEP & SAVED — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 ${r.mbon11Hz.toFixed(0)} Hz (62,261 weights preserved)`;
+            lt.textContent = isConsol
+              ? `☾ CONSOLIDATED & SAVED — α/β upd=${r.abSleepUpdates || 0} (PPL1αβ ${(r.ppl1AbHz || 0).toFixed(1)} Hz • DPM ${r.dpmHz.toFixed(0)} Hz)`
+              : `☾ ASLEEP & SAVED — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 ${r.mbon11Hz.toFixed(0)} Hz (62,261 weights preserved)`;
           }
           setStatus(
-            `☾ Offline replay complete & saved — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 O1/O2 ${r.m11Odor1Hz.toFixed(0)}/${r.m11Odor2Hz.toFixed(0)} Hz (62,261 weights saved; connectome-routed γ→α/β transfer is Arc 4).`
+            isConsol
+              ? `☾ Arc 4 zero-bypass γ→α/β transfer complete & saved — ${r.abSleepUpdates || 0} α/β MBON updates (PPL1αβ ${(r.ppl1AbHz || 0).toFixed(1)} Hz, DPM ${r.dpmHz.toFixed(0)} Hz, γ untouched)! Tap "Wipe Short-Term (γ)" to test survival.`
+              : `☾ Offline replay complete & saved — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 O1/O2 ${r.m11Odor1Hz.toFixed(0)}/${r.m11Odor2Hz.toFixed(0)} Hz (62,261 weights saved).`
           );
         } else {
           setStatus(
@@ -1095,6 +1110,18 @@ function bootBrowserWorker() {
         showDeathCard();
         setStatus(`⬆ Loaded deceased .fly snapshot — tap Revive (Keep Brain) or Spawn New Fly!`);
       }
+    } else if (m.type === 'gamma_wiped') {
+      const f = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
+      if (m.lobeMem) {
+        const lg = document.getElementById('lobe-g');
+        const la = document.getElementById('lobe-ab');
+        if (lg) lg.textContent = `${f(m.lobeMem.g1)} / ${f(m.lobeMem.g2)}`;
+        if (la) la.textContent = `${f(m.lobeMem.ab1)} / ${f(m.lobeMem.ab2)}`;
+      }
+      live.mem1 = m.mem1 ?? live.mem1;
+      live.mem2 = m.mem2 ?? live.mem2;
+      live.drift = m.drift ?? live.drift;
+      setStatus(`⚡ Short-term (γ) wiped (${(m.wipedEdges || 0).toLocaleString()} synapses reset to 0.00) — α/β long-term memory intact!`);
     } else if (m.type === 'import_error') {
       setStatus('⚠ ' + m.message);
     } else if (m.type === 'error') {
@@ -1102,8 +1129,8 @@ function bootBrowserWorker() {
       setStatus('Failed to load v783 sub-connectome: ' + m.message);
     }
   };
-  const subUrl = new URL('./assets/v783_subconnectome_v3.bin', window.location.href).href;
-  const fallbackUrl = new URL('./assets/v783_subconnectome.bin', window.location.href).href;
+  const subUrl = new URL('./assets/v783_subconnectome_v4.bin', window.location.href).href;
+  const fallbackUrl = new URL('./assets/v783_subconnectome_v3.bin', window.location.href).href;
   brainWorker.postMessage({ cmd: 'init', url: subUrl, fallbackUrl });
 }
 
@@ -1437,6 +1464,14 @@ document.getElementById('btn-sleep-save').addEventListener('click', () => {
     brainWorker.postMessage({ cmd: 'toggle_pause' });
     setStatus('☀ Fly is awake and exploring again!');
   }
+});
+
+document.getElementById('btn-wipe-gamma')?.addEventListener('click', () => {
+  if (live.mode !== 'worker' || !brainWorker) {
+    setStatus('Wipe Short-Term (γ) runs in Browser Worker mode (GitHub Pages).');
+    return;
+  }
+  brainWorker.postMessage({ cmd: 'wipe_gamma' });
 });
 
 document.getElementById('btn-export-fly').addEventListener('click', () => {

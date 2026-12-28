@@ -128,12 +128,16 @@ function reviveKeepBrain() {
 }
 
 function buildSnapshotBuffer() {
+  const cxArr = (conn?.cxPlasticReady && brain?.cxWPlastic?.length)
+    ? Array.from(brain.cxWPlastic, (v) => Math.round(v * 10000) / 10000)
+    : null;
   return encodeFlyBrain(
     {
       savedAt: Date.now(),
       gateMode: brain.gateMode,
       jitterFrac: brain.jitterFrac,
       rngState: brain.rng.s >>> 0,
+      cxWeights: cxArr,
       state: {
         x: state.x, y: state.y, z: state.z, heading: state.heading,
         lh1X: state.lh1X, lh1Y: state.lh1Y, lh2X: state.lh2X, lh2Y: state.lh2Y,
@@ -144,12 +148,14 @@ function buildSnapshotBuffer() {
         alive: state.alive, deathCause: state.deathCause,
         survivalSec: state.survivalSec, simMs: state.simMs,
         castPhase: state.castPhase,
+        compassOffsetDeg: state.compassOffsetDeg,
       },
       brainTraces: {
         rPamDan: brain.rPamDan,
         rPpl1Dan: brain.rPpl1Dan,
         dPamSlow: brain.dPamSlow,
         dPpl1Slow: brain.dPpl1Slow,
+        fb1hBaseHz: brain.fb1hBaseHz,
       },
     },
     brain.wPlastic
@@ -176,7 +182,6 @@ function startSleepReplayAndSave() {
   if (!brain || !conn || !state.alive || sleepReplayActive) return;
   const canReplay = !!(conn.cxReady && conn.plLobe && conn.groups.dpm?.length && conn.groups.mbon11?.length);
   if (!canReplay) {
-    // Fallback for legacy FLYSUB01 without lobe tags: honest pause+save only.
     state.paused = true;
     const snap = buildSnapshotBuffer();
     idbSaveFlyBrain(snap).then(() => {
@@ -189,26 +194,39 @@ function startSleepReplayAndSave() {
 
   sleepReplayActive = true;
   sleepReplayCancel = false;
+  const isV4 = !!conn.v4Ready;
+  const lobeBefore = brain.computeOdorMemoryByLobe();
   const prevAplGain = brain.aplGain;
-  const segSteps = 6000; // 600 ms sim per unlabeled odor (1.2 s total)
-  const schedule = [
-    { odor: 1, label: 'Odor 1 Replay' },
-    { odor: 2, label: 'Odor 2 Replay' },
-  ];
-  const totalSteps = schedule.length * segSteps;
+  const schedule = isV4
+    ? [
+        { odor: 1, label: 'Settle O1', steps: 4000, plastic: false },
+        { odor: 2, label: 'Settle O2', steps: 4000, plastic: false },
+        { odor: 1, label: 'Consolidate O1', steps: 8000, plastic: true },
+        { odor: 2, label: 'Consolidate O2', steps: 8000, plastic: true },
+        { odor: 2, label: 'Consolidate O2', steps: 8000, plastic: true },
+        { odor: 1, label: 'Consolidate O1', steps: 8000, plastic: true },
+      ]
+    : [
+        { odor: 1, label: 'Odor 1 Replay', steps: 6000, plastic: false },
+        { odor: 2, label: 'Odor 2 Replay', steps: 6000, plastic: false },
+      ];
+  const totalSteps = schedule.reduce((a, b) => a + b.steps, 0);
   const chunkSteps = 1000; // 100 ms sim per UI yield
   let doneSteps = 0;
   let segIdx = 0;
   let segPos = 0;
-  let sumDpm = 0, sumM11 = 0;
+  let baselineLocked = false;
+  let sumDpm = 0, sumM11 = 0, sumPamAb = 0, sumPpl1Ab = 0;
   const sumM11ByOdor = { 1: 0, 2: 0 };
+  const stepsByOdor = { 1: 0, 2: 0 };
 
-  brain.setAplGain(0.0005); // exact Sleep_APL_0.0005 regime
+  if (isV4) brain.beginSleepConsolidation();
+  else brain.setAplGain(0.0005);
   brain.resetWindowCounters();
 
   const finish = async (cancelled) => {
-    brain.setAplGain(prevAplGain);
-    brain.resetActivityOnly();
+    if (isV4) brain.endSleepConsolidation();
+    else { brain.setAplGain(prevAplGain); brain.resetActivityOnly(); }
     sleepReplayActive = false;
     sleepReplayCancel = false;
     if (cancelled) {
@@ -221,12 +239,15 @@ function startSleepReplayAndSave() {
     const lobeMem = brain.computeOdorMemoryByLobe();
     const nDpm = Math.max(1, conn.groups.dpm.length);
     const nM11 = Math.max(1, conn.groups.mbon11.length);
+    const nPa = Math.max(1, conn.groups.pam_ab_strict?.length || 1);
+    const nPl = Math.max(1, conn.groups.ppl1_ab_strict?.length || 1);
     const totalS = totalSteps * 0.0001;
-    const segS = segSteps * 0.0001;
     const dpmHz = sumDpm / (totalS * nDpm);
     const m11Hz = sumM11 / (totalS * nM11);
-    const m11Odor1Hz = sumM11ByOdor[1] / (segS * nM11);
-    const m11Odor2Hz = sumM11ByOdor[2] / (segS * nM11);
+    const pamAbHz = sumPamAb / (totalS * nPa);
+    const ppl1AbHz = sumPpl1Ab / (totalS * nPl);
+    const m11Odor1Hz = sumM11ByOdor[1] / (Math.max(1, stepsByOdor[1]) * 0.0001 * nM11);
+    const m11Odor2Hz = sumM11ByOdor[2] / (Math.max(1, stepsByOdor[2]) * 0.0001 * nM11);
     const mem = brain.computeOdorMemory();
     try {
       const snap = buildSnapshotBuffer();
@@ -242,11 +263,15 @@ function startSleepReplayAndSave() {
         sleepPause: true,
         replay: {
           ran: true,
-          mode: 'audit_only',
+          mode: isV4 ? 'arc4_dan_ab_consolidation' : 'audit_only',
           dpmHz,
           mbon11Hz: m11Hz,
+          pamAbHz,
+          ppl1AbHz,
           m11Odor1Hz,
           m11Odor2Hz,
+          abSleepUpdates: brain.abSleepUpdates || 0,
+          lobeBefore,
           lobeMem,
         },
       });
@@ -261,36 +286,53 @@ function startSleepReplayAndSave() {
     brain.resetWindowCounters();
     while (stepsLeft > 0 && segIdx < schedule.length) {
       const seg = schedule[segIdx];
+      if (isV4 && seg.plastic && !baselineLocked) {
+        brain.lockSleepBaseline();
+        baselineLocked = true;
+      }
       if (segPos === 0) {
         fillUnlabeledOdorPoi(seg.odor);
-        brain.resetActivityOnly();
+        if (!isV4) brain.resetActivityOnly();
       }
-      const take = Math.min(stepsLeft, segSteps - segPos);
+      const take = Math.min(stepsLeft, seg.steps - segPos);
       const d0 = brain.cntDpm, m0 = brain.cntMbon11;
+      const pa0 = brain.cntPamAb || 0, pl0 = brain.cntPpl1Ab || 0;
       for (let k = 0; k < take; k++) {
-        brain.stepOfflineReplay(poiIdx, poiRate, poiLen, (k % 25) === 0);
+        if (isV4) brain.stepSleepConsolidate(poiIdx, poiRate, poiLen, seg.plastic, (k % 25) === 0);
+        else brain.stepOfflineReplay(poiIdx, poiRate, poiLen, (k % 25) === 0);
       }
-      const dd = brain.cntDpm - d0;
       const dm = brain.cntMbon11 - m0;
-      sumDpm += dd;
+      sumDpm += brain.cntDpm - d0;
       sumM11 += dm;
+      sumPamAb += (brain.cntPamAb || 0) - pa0;
+      sumPpl1Ab += (brain.cntPpl1Ab || 0) - pl0;
       sumM11ByOdor[seg.odor] += dm;
+      stepsByOdor[seg.odor] += take;
       segPos += take;
       doneSteps += take;
       stepsLeft -= take;
-      if (segPos >= segSteps) { segIdx++; segPos = 0; }
+      if (segPos >= seg.steps) { segIdx++; segPos = 0; }
     }
     const chunkS = Math.max(1e-4, chunkSteps * 0.0001);
     const s2f = conn.subToFull;
     const spikes = new Array(brain.spikeAccum.length);
     for (let i = 0; i < brain.spikeAccum.length; i++) spikes[i] = s2f[brain.spikeAccum[i]];
+    const rewired = new Array(brain.rewiredAccum.length);
+    for (let i = 0; i < brain.rewiredAccum.length; i++) {
+      const rw = brain.rewiredAccum[i];
+      rewired[i] = [s2f[rw[0]], s2f[rw[1]], rw[2]];
+    }
     self.postMessage({
       type: 'sleep_progress',
+      mode: isV4 ? 'arc4_dan_ab_consolidation' : 'audit_only',
       pct: Math.min(100, Math.round((doneSteps / totalSteps) * 100)),
       phase: segIdx < schedule.length ? schedule[segIdx].label : 'Saving',
       dpmHz: brain.cntDpm / (chunkS * Math.max(1, conn.groups.dpm.length)),
       mbon11Hz: brain.cntMbon11 / (chunkS * Math.max(1, conn.groups.mbon11.length)),
+      pamAbHz: (brain.cntPamAb || 0) / (chunkS * Math.max(1, conn.groups.pam_ab_strict?.length || 1)),
+      ppl1AbHz: (brain.cntPpl1Ab || 0) / (chunkS * Math.max(1, conn.groups.ppl1_ab_strict?.length || 1)),
       lobeMem: brain.computeOdorMemoryByLobe(),
+      rewired,
       spikes,
     });
     if (segIdx < schedule.length) setTimeout(runChunk, 0);
@@ -320,6 +362,12 @@ function applySnapshotBuffer(buf) {
   brain.rPpl1Dan = Number.isFinite(tr.rPpl1Dan) ? tr.rPpl1Dan : 0;
   brain.dPamSlow = Number.isFinite(tr.dPamSlow) ? tr.dPamSlow : 0;
   brain.dPpl1Slow = Number.isFinite(tr.dPpl1Slow) ? tr.dPpl1Slow : 0;
+  if (Number.isFinite(tr.fb1hBaseHz)) brain.fb1hBaseHz = tr.fb1hBaseHz;
+  if (conn.cxPlasticReady && Array.isArray(meta.cxWeights) && meta.cxWeights.length === conn.nCxPlasticEdges) {
+    brain.cxWPlastic.set(meta.cxWeights);
+  }
+  brain.snapshotAbAnchors();
+  state.compassOffsetDeg = Number.isFinite(s.compassOffsetDeg) ? s.compassOffsetDeg : 0;
 
   const alive = s.alive !== false;
   Object.assign(state, {
@@ -480,20 +528,31 @@ function stepLoop() {
     else if (state.gfBurstMs > 0) pushPoiArr(G.gf, 220.0);
     else if (state.behavior === 'walk') pushPoiArr(G.p9, 110.0);
 
-    // v3.0 Arc 3A Live Central Complex: EPG(heading + visual cue offset) + endogenous FC2 goal vector
+    // v4.0 Arc 4 Live Central Complex: ZERO direct FC2 Poisson!
+    // EPG(heading + cue offset), contact PFNd/hDeltaB, uniform tonic_g=2.2 on hDelta_ab -> real 839 plastic edges -> FC2AB!
     if (conn.cxReady) {
       const hDeg = (state.heading * 180) / Math.PI + state.compassOffsetDeg;
       for (let col = 0; col < 8; col++) {
         pushPoiArr(G[`epg_c${col}`], cosBump(col, hDeg, 120.0, 2.0));
-        if (state.fc2GoalDeg !== null && state.fc2GoalStrength > 0.05) {
+        if (conn.cxPlasticReady) {
+          if (inSugar || inBitter) {
+            pushPoiArr(G[`pfnd_c${col}`], cosBump(col, hDeg, 140.0, 0.0));
+            pushPoiArr(G[`hdeltab_c${col}`], cosBump(col, hDeg, 240.0, 0.0));
+          }
+        } else if (state.fc2GoalDeg !== null && state.fc2GoalStrength > 0.05) {
           pushPoiArr(G[`fc2ab_c${col}`], cosBump(col, state.fc2GoalDeg + state.compassOffsetDeg, 115.0 * state.fc2GoalStrength, 2.0));
         }
       }
+      brain.tonicHdab = (conn.cxPlasticReady && !state.flying && state.alive) ? 2.2 : 0.0;
     }
   }
 
+  const inContactCx = !!(inSugar || inBitter || state.sugarBurstMs > 0 || state.bitterBurstMs > 0);
   for (let s = 0; s < WIN_STEPS; s++) {
     brain.step(poiIdx, poiRate, poiLen, state.alive, (s % 5) === 0);
+    if (conn.cxPlasticReady && state.alive && inContactCx && (s + 1) % 100 === 0) {
+      brain.updateCxGoalWeights(true, 0.08);
+    }
   }
 
   const nowWall = performance.now();
@@ -522,20 +581,28 @@ function stepLoop() {
   const cxData = conn.cxReady ? brain.decodeCompass(winS) : null;
   const lobeMem = conn.plLobe ? brain.computeOdorMemoryByLobe() : null;
 
-  // Endogenous Arc 3A FB1H goal-vector update (Sugar pause writes goal heading; Bitter burst clears/flips!)
+  // Arc 4 Zero-Bridge FC2 goal telemetry (real 839 hDelta_ab -> FC2AB spikes when cxPlasticReady!)
   if (conn.cxReady && cxData && state.alive) {
-    if (inSugar || state.sugarBurstMs > 0) {
-      if (cxData.fb1hHz < 18.0 || inSugar) {
-        state.fc2GoalDeg = (Math.atan2(rewY - state.y, rewX - state.x) * 180) / Math.PI;
-        state.fc2GoalStrength = Math.min(1.0, state.fc2GoalStrength + winS * 1.4);
+    if (conn.cxPlasticReady) {
+      if (!inContactCx && cxData.fb1hHz > 0.5) {
+        brain.fb1hBaseHz = brain.fb1hBaseHz * 0.96 + cxData.fb1hHz * 0.04;
       }
-    } else if (inBitter || state.bitterBurstMs > 0) {
-      if (cxData.fb1hHz > 25.0 || inBitter) {
-        state.fc2GoalDeg = (Math.atan2(state.y - punY, state.x - punX) * 180) / Math.PI;
-        state.fc2GoalStrength = Math.min(1.0, Math.max(state.fc2GoalStrength, 0.7));
+      state.fc2GoalDeg = cxData.fc2R > 0.08 ? cxData.fc2Deg : null;
+      state.fc2GoalStrength = cxData.fc2R;
+    } else {
+      if (inSugar || state.sugarBurstMs > 0) {
+        if (cxData.fb1hHz < 18.0 || inSugar) {
+          state.fc2GoalDeg = (Math.atan2(rewY - state.y, rewX - state.x) * 180) / Math.PI;
+          state.fc2GoalStrength = Math.min(1.0, state.fc2GoalStrength + winS * 1.4);
+        }
+      } else if (inBitter || state.bitterBurstMs > 0) {
+        if (cxData.fb1hHz > 25.0 || inBitter) {
+          state.fc2GoalDeg = (Math.atan2(state.y - punY, state.x - punX) * 180) / Math.PI;
+          state.fc2GoalStrength = Math.min(1.0, Math.max(state.fc2GoalStrength, 0.7));
+        }
+      } else if (state.fc2GoalStrength > 0) {
+        state.fc2GoalStrength = Math.max(0.0, state.fc2GoalStrength - winS * 0.015);
       }
-    } else if (state.fc2GoalStrength > 0) {
-      state.fc2GoalStrength = Math.max(0.0, state.fc2GoalStrength - winS * 0.015);
     }
   }
 
@@ -736,6 +803,9 @@ self.onmessage = async (ev) => {
         type: 'ready',
         format: conn.format,
         cxReady: conn.cxReady,
+        v4Ready: !!conn.v4Ready,
+        cxPlasticReady: !!conn.cxPlasticReady,
+        nCxPlastic: conn.nCxPlasticEdges || 0,
         nNeurons: conn.nNeurons,
         nStatic: conn.nStaticEdges,
         nPlastic: conn.nPlasticEdges,
@@ -885,6 +955,20 @@ self.onmessage = async (ev) => {
         state.paused = !state.paused;
       }
       break;
+    case 'wipe_gamma': {
+      sleepReplayCancel = true;
+      const w = brain.wipeGammaMemory();
+      fireAutoSave();
+      self.postMessage({
+        type: 'gamma_wiped',
+        wipedEdges: w.wipedEdges,
+        lobeMem: w.lobeMem,
+        mem1: w.mem.mem1,
+        mem2: w.mem.mem2,
+        drift: brain.computeRelDrift(),
+      });
+      break;
+    }
     case 'reset':
     case 'revive':
       sleepReplayCancel = true;

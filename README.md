@@ -1,17 +1,17 @@
-# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–3 Complete, Arc 4 Pre-Registered)
+# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–4 Complete)
 
 Computational neuroscience falsification lab testing zero-backpropagation learning, surprise gating, compass steering, and multi-timescale consolidation on real published adult *Drosophila* connectomes (**FlyWire `v630` / `v783`** and **MaleCNS `v1.0 r2_floor5`**) using pure PyTorch CUDA sparse matrix-matrix (`SpMM`) simulation.
 
 - **GitHub Repository (Public):** `https://github.com/zatamite/pulsed-gated-host`
 - **Zenodo Preprint:** `https://zenodo.org/records/25674035`
-- **Live Browser Observatory (`v3.0`, Zero-Backend):** `https://zatamite.github.io/pulsed-gated-host/`
+- **Live Browser Observatory (`v4.0`, Zero-Backend):** `https://zatamite.github.io/pulsed-gated-host/`
 - **NotebookLM Workspace:** [Pulsed Gated-Host Connectome Research (PGHH v2.0)](https://notebook.google.com/notebook/b011a16d-eb46-4282-a3a0-4eab50f92b7e)
 - **Arc Documents:**
   - **Arc 1 (`PGHH v0.0–v4.0`, SEALED):** [THEORY.md](THEORY.md) · [PGHH_Master_Lab_Log.md](PGHH_Master_Lab_Log.md)
   - **Arc 2 (`EGHH v1.0`):** [THEORY_EGHH.md](THEORY_EGHH.md) · [EGHH_Master_Lab_Log.md](EGHH_Master_Lab_Log.md)
   - **Arc 3A (CX Compass & `FB1H` Goal Memory):** [THEORY_ARC3.md](THEORY_ARC3.md) · [ARC3_Master_Lab_Log.md](ARC3_Master_Lab_Log.md)
   - **Arc 3B (Sleep Replay & `γ → α/β` Closure):** [THEORY_ARC3B.md](THEORY_ARC3B.md) · [ARC3B_Master_Lab_Log.md](ARC3B_Master_Lab_Log.md) · [ARC3_Summary.md](ARC3_Summary.md)
-  - **Arc 4 (Zero-Bypass Biophysical Riverbed Upgrade):** [THEORY_ARC4.md](THEORY_ARC4.md) · [ARC4_Master_Lab_Log.md](ARC4_Master_Lab_Log.md)
+  - **Arc 4 (Zero-Bypass Biophysical Riverbed Upgrade):** [THEORY_ARC4.md](THEORY_ARC4.md) · [ARC4_Master_Lab_Log.md](ARC4_Master_Lab_Log.md) · [ARC4_Summary.md](ARC4_Summary.md)
 
 ## Program-Wide Arc Ledger (Passes, Proxy Bridges & Honest Fails)
 
@@ -21,7 +21,7 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
 | **Arc 2 (`EGHH v1.0`)** | Wet riverbed (`eghh01`), local per-MBON mismatch gate (`eghh02`), closed-loop 2D arena (`eghh03`), `MaleCNS` Suites 1/1B/3 | `v783`, `MaleCNS v1.0` | `eghh02` **`5/5 PASS`** (`2.5×` lower wash drift than `V_live`, `p=1.50e-7`); `Suite 1B MaleCNS` **`3/4 PASS`**; `Suite 3 LH_Odor1/2` **`3/5 PASS` (`G_C1` PASS)**; `eghh01`, `eghh03`, `Suite 1` **`FAIL`** | **COMPLETE** *(mixed honest verdicts)* |
 | **Arc 3A (Compass & Goal Memory)** | `EPG/FC2 → PFL3/DNa03 → DNa02` steering (`exp_a3_04–07`) & endogenous `FB1H` 2D homing (`exp_a3_08–12`) | `v783`, `MaleCNS v1.0` | 3-route steering bias **`PASS`** (`+5.12 Hz, p=0.0041`); `MaleCNS` bypass closure **`PASS`** (`p=0.254`); `exp_a3_12` Stage-1 zero-bridge homing **`PASS`** (`8/8 FC2 cos=+0.959, PI_dwell=+0.750, p=3.39e-3`); Stage-2 1s reversal & `MaleCNS FB1H` silence **`FAIL`** | **COMPLETE** *(Connectome-Routed)* |
 | **Arc 3B (Sleep Replay & `γ → α/β`)** | Unlabeled `DAN_αβ` replay (`G_B1`), `DPM+MBON11` consolidation (`G_B2–B4`), unlocked Wake-2 test (`exp_b3_05`) | `v783`, `MaleCNS v1.0` | `G_B1` **`FAIL`** (uniform `w_syn`); `exp_b3_04a` `MaleCNS` clone-centered `PPL106` hit (`p=3.78e-4`, raw null); **`Proxy Bridge`** `exp_b3_03b` **`G_B3 PASS`** (`η_αβ=0` coexistence, `p≤2.26e-5`); `G_B2` (`exp_b3_02/02b`), `G_B4` (`exp_b3_04b`, neg `drate_ab`), & `exp_b3_05` (`dpm110_protected=False`, Wake-2 `DPM=111–113 Hz`) **`FAIL`** — proxy retired | **CLOSED** *(see [ARC3_Summary.md](ARC3_Summary.md))* |
-| **Arc 4 (Zero-Bypass Riverbed)** | Compartmental dendritic/axonal `DAN_αβ` (`G_4_1`), zero-bypass `DAN_αβ` sleep consolidation (`G_4_2`), `MaleCNS W5_mod` (`G_4_3`), unified 2D ecology (`G_4_4`) | `v783`, `MaleCNS v1.0` | Pre-registered after Mac Job `19A + 19B` (`#541`) found sign-conserved non-KC 2-hop push-pull cascades (`MBON11 → MBON06 → PAM10/11` vs `MBON14 → PPL106`) | **PRE-REGISTERED** |
+| **Arc 4 (Zero-Bypass Riverbed)** | Clean `20+20` ACh GRNs (`RT-H2`), `FullConnectomeGradedAPL` (`RT-H3`), zero-bypass `DAN_αβ` sleep consolidation (`G_4_2c/d`), `MaleCNS W5_mod` (`G_4_3/3b`), 2D continuous reversal (`G_4_4`) | `v783`, `MaleCNS v1.0 W5_mod` | **`G_4_4 PASS`** (`strict_all3_cs_loo`, `HCos2=+0.478, p=5.29e-5`); **`G_4_3b MaleCNS DPM=−1 PASS`** (`7/8 DAN_ab` pools + `FB1H p=1.12e-19`); `G_4_2c` unanimous `M_ab`/`dVal`/cc-`drate PASS` after exact `E_γ` wipe (`SoftEINorm` Wake-2 bug caught); `G_4_2d v783 DPM=−1` **`FAIL`**; **Mac Job 27 audit `PASS`** (`0` bypasses, `31/31` stats) | **COMPLETE** *(see [ARC4_Summary.md](ARC4_Summary.md))* |
 
 ## Non-Negotiable Anti-Cheating Lab Charter
 

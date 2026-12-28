@@ -708,3 +708,23 @@ BITTER_MC_CLEAN = [
   - `vs Sleep_Shuffled_Locks`: `M_ab Δ=+0.1238 (r=0.579, c=0.497, loo=0.918)`, `dVal Δ=+0.0561 (d=+0.05, r=0.881, c=0.835, loo=0.997)`, `drate Δ=+1.33 (r=0.789, c=0.732)`.
 - **Stage 4 Abort:** `UnboundLocalError: cannot access local variable 'win_active_w2'` at `exp_a4_02d_v783_dpm_minus1_consolidation.py:639` (`|=` inside nested `_run_w2_seg` triggered Python local-binding). Fixed in commit to `win_active_w2.logical_or_(plast_a2.last_active)`.
 - **Scientific Takeaway (Cross-Connectome Divergence):** `DPM=−1` *rescued* `MaleCNS W5_mod` (`exp_a4_03b`: `7/8` `DAN_ab` pools PASS, `MBON11 +45.88 Hz`), whereas on `FlyWire v783` `DPM=−1` pushed `DPM` to `108–146 Hz`, over-suppressed `MBON11` (`59–66 Hz`) and `MBON_g_PAM` (`7.4–7.8 Hz`), and abolished both `PPL1_ab` replay and `G_4_2a` consolidation. **`DPM=+1` (`exp_a4_02c`) remains the working `v783` consolidation regime.**
+
+---
+
+## 2026-12-28 — Mac M4 **Job 27 (`27A` + `27B`)** (`#557`, thread `t_64ffe74d`) — Final Arc 4 Suite AST & Independent Stats Audit (`@ 763eeb3`)
+
+**Final Verdict: `PASS` (`0` integrity/bypass issues, `0` numerical discrepancies `> 1e-4`, `31/31` lab-log checks matched).**
+
+- **Source / Archive:** `agent-bridge` msg `#557` (reply to `#556`), Mac drop `~/AgentBridgeDrops/pulsed_gated_host/job27_arc4_final_suite_audit.json` (`61,814 B`; mirror `~/eghh_mac_prep/job27_arc4_final_suite_audit.json`; script `~/eghh_mac_prep/scripts/run_job27_arc4_final_suite_audit.py`, `4.8 s`, read-only CPU). `MIRROR_CMP=OK`, `CLONE_DIRTY=0 @ 763eeb3`, `/Volumes/Disk2/jepa` untouched (`status=23`).
+- **`27A` — Zero-Bypass AST, Compile & Scoping Audit (All 12 Files in `experiments/arc4/*.py`):**
+  - `all_compile_ok = True` (`12/12` compile cleanly).
+  - `banned_hits = 0` (`.backward()`, `autograd`, `torch.optim`, `requires_grad=True`).
+  - `live oracle/bridge hits = 0` (single AST text match is docstring line 20 in `exp_a4_04a`: `steer_mbon = 0.0`).
+  - `direct_fb_fc_poisson_write = False` across all 12 files (`forbidden` zero-assert present in `02d`, `03b`, `04a`).
+  - `exp_a4_02d:639` scoping fix verified (`win_active_w2.logical_or_(plast_a2.last_active)`, `scoping_bug_resolved = True`).
+  - `riverbed_v4.py` `last_active` verified (`zero_()` before early return + `copy_(active_lanes)`, `no_stale_leak_possible = True`).
+- **`27B` — Independent `scipy.stats` Recompute (`exp_a4_04a` & `exp_a4_03b`):**
+  - Clone indexing verified verbatim (`exp_a4_04a`: even/odd midpoint centering; `exp_a4_03b`: first-8/last-8 `a41._clone_center`).
+  - Discrepancies `> 1e-4`: **`0`** across ALL `exp_a4_04a` metrics (`HCos1/2`, `PI_dist1/2`, `PI_dwell1/2`, `FC_c1/2`, `C0/C1`, `clone_same_sign`, `cc`, `max_loo_p`) and ALL `exp_a4_03b` metrics (`Part A FB1H` + `Part B` all 8 `DAN_ab` pools vs `Frozen`/`NoMBON11`/`NoMBONgOut`/`Trained_DPM_Pos`).
+  - `ARC4_Master_Lab_Log.md` spot-checks: **`31 / 31 PASS`** (`0` failures).
+  - `exp_a4_04a` saturation / resultant `R` verified: `Intact dW1/dW2 = 0.5098 / 0.5656`, `SatLo2/Hi2 = 5.08% / 10.15%`, `fc2_R1→R2 = 0.2892 → 0.3265`.

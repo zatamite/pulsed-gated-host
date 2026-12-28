@@ -318,6 +318,12 @@ html, body {
   color: #c7d2fe;
 }
 .ctrl-sleep:hover { background: rgba(79, 70, 229, 0.34); border-color: #a5b4fc; }
+.ctrl-wipe {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(217, 119, 6, 0.20);
+  color: #fde68a;
+}
+.ctrl-wipe:hover { background: rgba(217, 119, 6, 0.34); border-color: #fcd34d; }
 .span-2 { grid-column: span 2; }
 
 .deck-note {
