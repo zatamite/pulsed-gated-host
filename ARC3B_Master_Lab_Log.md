@@ -344,3 +344,72 @@ Full archive mirrored on Mac at `AgentBridgeDrops/pulsed_gated_host/job18b_v3_ma
 - **`G_B3` Verdict:** **`PASS`** (`cd_ret = True`, `cd_new = True`, `rev_ret = True`, `rev_g = True`). Even raw `drate_ab` (which failed at `N=8` in `exp_b3_03`) passes at `p = 3.16e-03` / `4.03e-03` (`d = +1.16..+1.20`).
 - **Seed variance caveat:** Consolidation magnitude differed cleanly between seeds (`R1 M_ab = +0.7010`, `dVal ≈ +0.63`, ~3/8 lanes near 0; `R2 M_ab = +1.1773`, `dVal ≈ +1.20`), matching the spread seen in `exp_b3_02b`. Dual-timescale preservation itself held identically in both replicates (`R1: +0.613 → +0.637 / +0.642`; `R2: +1.202 → +1.189 / +1.205`).
 - **Architectural gating caveat:** Wake 2 `α/β` protection relies on `eta_ab = 0` during waking (`dw_ab_wake2_max = 0.000000`). This proves real-connectome dual-compartment coexistence, zero readout crosstalk, and simultaneous opposite-sign `γ` vs `α/β` memory — it does **not** prove endogenous suppression of `α/β` overwriting if `E_ab` plasticity remained unlocked during wake.
+
+---
+
+## 2026-12-28 — `exp_b3_04a_malecns_sleep_probe` (`MaleCNS v1.0 r2_floor5`, `400.4 s`) — **Cross-Sex `G_B1` Clone-Centered `PPL106` Hit (`p = 3.78e-04`)**
+
+- **Script:** `experiments/arc3b/exp_b3_04a_malecns_sleep_probe.py`
+- **Output:** `results/arc3b/exp_b3_04a_malecns_sleep_probe.json`
+- **Verified Partition & `W5` `DPM` Audit:** `N = 164,587 | E = 6,085,860 | APL = (904, 502) | DPM = [1618, 2403] | MBON11 = [655, 1306] | KC_g = 1,557 | KC_ab = 1,810 | MBON_g_only = 33 (18 PAM / 13 PPL1) | MBON_ab_only = 21 (10 PAM / 11 PPL1) | DAN_g_strict = 235 (PAM_top40=40 / PPL1=10) | DAN_ab_strict = 74 (70 PAM / 4 PPL1: PAM04=31, PAM11=15, PAM10=15, PAM09=9, PPL106=2, PPL105=2) | E_gamma = 13,381 | E_ab = 9,771`.
+  - **`W5` `DPM` IN:** `4,181` raw edges (`100,143` syn) / **`3,924` signed edges LIVE** in `mc.pre_arr`.
+  - **`W5` `DPM` OUT:** `3,651` raw edges (`44,611` syn) / **`0` signed edges** (DA-muted in `W5`).
+- **Orthogonal `Odor_C`/`Odor_D` (Mac `18A-2`, verified `100% ACh`):** `Odor_C = [710, 57056, 132255, 179, 128568, 130825]`, `Odor_D = [394, 2539, 7237, 12209, 126016, 126538, 129158, 129678]`.
+- **Zero-Cheating Verified:** `ZERO` Sugar/Bitter GRNs and `ZERO` external `DAN`/`DPM` Poisson during Phase B replay.
+
+### 3-Regime Clean Offline Replay (`CS+ / CS− Hz`, Clone-Centered `ccΔ` & Raw `p`)
+| Regime | `DPM` (2n) | `MBON11` (`ccΔ`, `p`) | `MBON_g_PAM` (`ccΔ`, `p`) | `MBON_ab_PAM` (`ccΔ`, `p`) | `PPL1_ab` (`ccΔ`, `p` / `raw p`) | `PPL106` (`ccΔ`, `p` / `raw p`) | `PAM_ab` (`Tr`) |
+|---|---|---|---|---|---|---|---|
+| `Wake_APL_0.0020` | `60.1 / 55.9` | `+20.50` (`8.11e-8`) | `−7.29` (`1.19e-7`) | `−0.95` (`6.28e-4`) | `+0.35` (`0.499` / `0.938`) | `+0.36` (`0.488` / `0.935`) | `0.00` |
+| `Sleep_APL_0.0005` | **`123.4 / 119.4`** | **`+57.31` (`3.18e-7`)** | **`−14.97` (`2.27e-9`)** | **`−4.45` (`4.96e-6`)** | **`−4.03` (`5.82e-3` / `0.657`)** | **`−8.06` (`5.82e-3` / `0.657`)** | `0.00` |
+| `DeepSleep_APL_0.0000` | `308.8 / 306.6` | **`+82.50` (`4.55e-9`)** | **`−20.26` (`6.29e-9`)** | **`−5.64` (`8.31e-4`)** | **`−6.97` (`3.49e-3` / `0.185`)** | **`−13.94` (`3.78e-4` / `0.185`)** | `13.3` |
+
+- **Key Finding:** With zero taste GRNs and zero external DAN injection, `MaleCNS v1.0 r2_floor5` naturally reproduced `DPM ≈ 123 Hz` (matching `v783`'s `140 Hz`), `MBON11` **`3.7×` stronger** (`+57.31` vs `+15.31 Hz`), and significant clone-centered **`PPL106` / `PPL1_ab`** modulation (`p = 5.82e-3` at `APL=0.0005`, **`p = 3.78e-4`** at `APL=0.0000`). Raw `p` stayed `0.657 / 0.185` due to opposing innate clone baselines. (`PAM04/11 = 0.00 Hz` even in `DeepSleep`; `PAM10 = 11.1`, `PAM09 = 85.2 Hz`.)
+
+---
+
+## 2026-12-28 — `exp_b3_04b_malecns_consolidation` (`MaleCNS v1.0 r2_floor5`, `N=16/arm`, `2,725.4 s`) — **`G_B4 = FAIL` (Partial Cross-Sex Replication + Critical Sign/Clone Finding)**
+
+- **Script:** `experiments/arc3b/exp_b3_04b_malecns_consolidation.py`
+- **Outputs:** `results/arc3b/exp_b3_04b_malecns_consolidation.json`, `results/arc3b/exp_b3_04b_malecns_consolidation.png`
+- **Design:** Zero-retuning transfer of exact `FlyWire v783` hyperparameters (`m11_deadzone = 6.0 Hz`, `m11_span = 12.0 Hz`, `eta_ab = 0.16`, `dpm_lo = 60.0 Hz`, `dpm_span = 40.0 Hz`, ABBA order, seeds `[42, 1042]`). Verified exact `wipe_max = 0.000000` (Part A) and `dw_ab_wake2_max = 0.000000` (Part B) in both replicates.
+
+### Part A — Cross-Sex `G_B2` Post-Wipe Consolidation (`N = 16/arm`, `E_γ` Wiped to `w_init`)
+| Arm | `M_ab_w` | Post-Wipe `dVal05` | Post-Wipe `drate05` | `dVal20` | `γ_dVal05` |
+|---|---:|---:|---:|---:|---:|
+| `WakeOnly_NoSleep` | `+0.0000 ± 0.0000` | `+0.0454 ± 0.2617` | `+1.00 Hz` | `−0.0282` | `+0.007` |
+| **`Sleep_Intact_DPM_MBON11`** | **`+0.6077 ± 0.1651`** | `+0.0995 ± 0.2164` | **`−6.79 Hz`** | `−0.0862` | `+0.010` |
+| `Sleep_Frozen_Naive_g` | `−0.0469 ± 0.3665` | `−0.0539 ± 0.5033` | `+0.61 Hz` | `−0.0040` | `−0.137` |
+| `Sleep_NoDPM_Lesion` | `+0.0000 ± 0.0000` | `−0.0059 ± 0.2362` | `+0.30 Hz` | `+0.0188` | `+0.056` |
+| `Sleep_NoMBON11_Memory` | **`+0.7087 ± 0.5075`** | **`+0.5212 ± 0.7238`** | **`+5.03 Hz`** | `+0.3591` | `−0.048` |
+| `Sleep_Shuffled_Locks` | `+0.0217 ± 0.1913` | `−0.0103 ± 0.1630` | `+0.85 Hz` | `+0.0412` | `−0.012` |
+
+- **Welch t-tests (`Sleep_Intact` vs 5 controls):**
+  - `vs WakeOnly_NoSleep`: `M_ab d=+5.20, p=2.53e-10` | `dVal05 d=+0.23, p=0.529 (cc p=0.381)` | `dr05 Δ=−7.78, p=1.35e-3` *(negative!)*
+  - `vs Sleep_Frozen_Naive_g`: `M_ab d=+2.30, p=1.95e-6` | `dVal05 d=+0.40, p=0.276 (cc p=0.294)` | `dr05 Δ=−7.39, p=2.92e-2` *(negative!)*
+  - `vs Sleep_NoDPM_Lesion`: `M_ab d=+5.20, p=2.53e-10` | `dVal05 d=+0.47, p=0.198 (cc p=0.081)` | `dr05 Δ=−7.08, p=2.19e-3` *(negative!)*
+  - `vs Sleep_NoMBON11_Memory`: `M_ab d=−0.27, p=0.459` | `dVal05 d=−0.79, p=0.0388 (cc p=0.0170)` | `dr05 Δ=−11.81, p=9.76e-3` *(NoMBON11 higher!)*
+  - `vs Sleep_Shuffled_Locks`: `M_ab d=+3.28, p=3.14e-10` | `dVal05 d=+0.57, p=0.116 (cc p=0.0672)` | `dr05 Δ=−7.63, p=4.16e-3` *(negative!)*
+
+### Part B — Cross-Sex `G_B3` Continual Learning & Reversal (`N = 16/arm`, `dw_ab_wake2_max = 0.000000`)
+| Arm | `α/β(A/B) dVal` | `α/β(A/B) drate` | `γ(A/B)` | `γ(C/D)` | `α/β(C/D)` |
+|---|---:|---:|---:|---:|---:|
+| `Consolidated_NoInterference` | `+0.119 ± 0.207` | `−7.15 Hz` | `+19.44 Hz` | `−2.98 Hz` | `+3.24 Hz` |
+| `Consolidated_Wake2_CD` | `+0.114 ± 0.180` | `−6.34 Hz` | `+15.08 Hz` | **`+5.97 Hz`** | `+4.05 Hz` |
+| `Consolidated_Wake2_AB_Reversal` | `+0.075 ± 0.162` | `−7.46 Hz` | **`−11.90 Hz`** | `−0.90 Hz` | `+4.34 Hz` |
+| `Unconsolidated_Wake2_AB_Rev` | `−0.240 ± 0.250` | `−1.75 Hz` | `−14.16 Hz` | `+0.38 Hz` | `+0.30 Hz` |
+
+- **Welch t-tests (exact signs noted!):**
+  - `CD retains α/β(A/B) dVal`: **`Δ = +0.3535, d = +1.62, p = 9.18e-5`** (`cc p = 4.81e-6`, **but raw `drate Δ = −4.59 Hz, d = −0.98, p = 9.83e-3` — NEGATIVE!**)
+  - `CD learns γ(C/D) vs NoIntf`: **`Δ = +8.95 Hz, d = +1.55, p = 1.38e-4`**
+  - `ABRev retains α/β(A/B) dVal`: **`Δ = +0.3149, d = +1.49, p = 2.65e-4`** (`cc p = 2.61e-5`, **but raw `drate Δ = −5.71 Hz, d = −1.01, p = 7.84e-3` — NEGATIVE!**)
+  - `ABRev flips γ(A/B) vs NoIntf`: **`Δ = −31.34 Hz, d = −4.21, p = 1.52e-12`**
+
+### Gate Verdict & Honest Diagnosis (`G_B4 = FAIL`)
+- **`G_B4` Verdict:** **`FAIL`** (`g2_m_all5 = False`, `g2_dval05_all5 = False`, `g2_core2 = False`, `g3_all4 = True` on `dVal_ab`, though raw `drate_ab` flipped **negative**!).
+- **What replicated across sex:** Tight `DPM`-gated `M_ab` weight consolidation (`+0.6077 ± 0.1651`, beating `WakeOnly`, `NoDPM`, `Shuffled_Locks`, and `Frozen_Naive_γ` at `p ≤ 1.95e-6`), **zero `α/β` interference during Wake 2**, and simultaneous `γ` learning (`+8.95 Hz`) & reversal (`−31.34 Hz`) alongside preserved `dVal_ab` (`+0.354 / +0.315`, `p ≤ 2.65e-4`).
+- **Why `G_B4` failed (3 real biological/structural differences in `MaleCNS v1.0 r2_floor5`):**
+  1. **`Sleep_NoMBON11_Memory` out-scored `Sleep_Intact`** (`M_ab = +0.709 vs +0.608`, `dVal05 = +0.521 vs +0.100`) — resetting `KC_γ → MBON11` left `MBON11` active at `24.2–30.0 Hz` (vs `31.5–33.2 Hz` intact), driving `5/16` Clone-0 lanes up to `dVal05 = +1.41..+1.82`!
+  2. **Strong Clone-0 vs Clone-1 asymmetry:** In `Sleep_Intact`, `8/8` Clone-0 lanes were positive (`dVal05 = +0.048..+0.854`), while `7/8` Clone-1 lanes sat near zero (`−0.033..+0.013`).
+  3. **`dVal05` vs `drate05` sign inversion:** Raw `drate05` was **negative** (`−6.79 Hz` in `Sleep_Intact`, `−6.34 / −7.46 Hz` in `G_B3`) even when normalized `dVal05` was positive (`+0.100..+0.119`), reflecting baseline firing-rate dominance of `MaleCNS` `MBON_ab_PAM` over `MBON_ab_PPL1` (`69.6 vs 7.7 Hz` in `DeepSleep`).
+- **Note on `g3_all4` flag:** The script's boolean checked `dVal_ab` (all 4 passed positively on `dVal_ab`), while transparently printing raw `drate_ab` — we explicitly flag here that `drate_ab` was **`−4.59 / −5.71 Hz` (opposite sign)** in `MaleCNS`!
