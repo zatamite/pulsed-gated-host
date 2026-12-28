@@ -110,3 +110,116 @@ Per-neuron `mean / median` (`dend_to_kc_ratio = (dend_exc + |dend_inh|) / max(kc
   2. **`MBON_γ_only` collectively drives it, NOT `MBON11` alone:** `NoMBON11` leaves `PPL1_ab` suppression intact/stronger (`−2.08 Hz`, `PPL105 −2.69 Hz`, `vs Intact p=0.250/0.273`), whereas `NoMBONgOut` flips `PPL1_ab` to `+0.45 Hz` (`p=8.08e-04 / 1.75e-03`) and collapses `CRE011` (`+11.16 → −0.03 Hz`) and `DPM` (`+8.41 → +1.19 Hz`).
   3. **Lesion baseline confound:** Zeroing `NoMBON11` or `NoMBONgOut` massively disinhibits `PPL106` (`~2 → 33–35 Hz`) and `MBON11` (`~101 → 168–174 Hz`). That reflects strong real tonic `MBON_γ` inhibition of `PPL106`, so the `NoMBONgOut` ablation tests collective loss of `γ` output (including tonic operating point), not a surgically isolated silent wire.
   4. **Implication for `G_4_2`:** Pure `PAM_ab`–driven consolidation will likely be weak (`PAM_ab Δ=−0.40 Hz`); `G_4_2` must test real `DAN_ab`-spike-driven local `MBKeyedPlasticity` where **`CS+` acts primarily via reduced `PPL1_ab` aversive drive (`CS+ < CS−`)**, plus decide whether a **baseline-calibrated (`R1_Comp_Mod`) opponent `PPL1_ab`/`PAM_ab` excitability** (`PPL1_ab` currently sits near floor `2.09 Hz`) improves dynamic range without breaking zero-bypass rules.
+
+---
+
+## 2026-12-28 — Mac M4 **Job 20 (`20A` + `20B`)** (`#543`, thread `t_64ffe74d`) — Read-Only `G_4_2` / `G_4_3` Wire-Map Audit
+
+Full mirrored JSON saved on Mac at `~/AgentBridgeDrops/pulsed_gated_host/job20_arc4_g42_g43_wiremap.json` (`813,940 B`; summary JSON `mac_job20_summary.json`, `32,380 B`). CPU-only, zero edits to repo files.
+
+*(Partition note: `v783_ge1` uses exact `exp_a4_01` sets: `MBON_g_only=37`, `MBON_ab_only=20 [8 PAM, 12 PPL1]`, `PAM04=30, PAM11=16, PAM10=15, PAM03=10, PAM09=9, PPL106=2, PPL105=2`; `v783_ge3` evaluates on `W3/Wr3` using those same locked sets. `MaleCNS r2_floor5` uses `r2_floor5` MBON sets [`33` `g_only`, `21` `ab_only` (`10 PAM, 11 PPL1`)] and `ge1` strict `DAN_ab` subtype sets [`PAM03=8`, `raw->KC_ab=0` at `floor5` vs `934` at `ge1`].)*
+
+### `20A-1` (`v783`) & `20B-1a` (`MaleCNS W5` vs `W5_mod`) — `MBON_γ_only` & `MBON11 → DAN_αβ` (Non-KC 1-hop & 2-hop)
+*(Intermediates `X` exclude ALL `KC*`, `APL`, `DPM`.)*
+
+| Target | Regime | `MBON_g_only` (`h1` \| `h2`) | `MBON11` (`h1` \| `h2`) | **Union** (`h1` \| `h2`) | Top Donors (`h2_net`, top relay `X`) |
+|---|---|---:|---:|---:|---|
+| **`PPL106`** (2) | `v783_ge1` | `+7` \| `+1,444` | **`−25` \| `−5,162`** | **`−18` \| `−3,718`** | `MBON11 (−5,162, MBON14)`, `MBON05 (−1,839, MBON11)`, `MBON26 (+1,502, CRE069)`, `MBON04 (−1,461, PPL107)` |
+| **`PPL106`** (2) | `v783_ge3` | `+6` \| `+2,126` | **`−24` \| `−5,157`** | **`−18` \| `−3,031`** | `MBON11 (−5,157, MBON14)`, `MBON05 (−1,981, MBON11)`, `MBON26 (+1,649, CRE069)`, `MBON12 (−1,061, SMP116)` |
+| **`PPL106`** (2) | `MC W5 / mod` | `+17` \| `+26,092 / +25,296` | **`−46` \| `−7 / −1,285`** | `−29` \| `+26,085 / +24,011` | `MBON21 (+15,569, SMP154)`, `MBON30 (−11,889, SMP194)`, `MBON12 (+10,293, SMP194)` |
+| **`PPL105`** (2) | `v783_ge1` | `+3` \| `+8,579` | `−8` \| **`+8,598`** | `−5` \| **`+17,177`** | `MBON11 (+8,598, CRE050)`, `MBON09 (+6,397, MBON06)`, `MBON30 (+2,945, MBON06)` |
+| **`PPL105`** (2) | `MC W5 / mod` | `0` \| `+40,770` | **`−43` \| `+34,772 / +34,370`** | `−43` \| **`+75,542 / +75,140`** | `MBON11 (+34,772, CRE050)`, `MBON09 (+16,645, MBON06)`, `MBON30 (+9,827, MBON06)` |
+| **`PAM03`** (10/8) | `v783_ge1` | `+7` \| **`−10,256`** | `−13` \| `+1,709` | **`−6` \| `−8,547`** | **`MBON12 (−15,406, CRE048)`**, `MBON09 (+6,737, CRE048)`, `MBON30 (+4,492, CRE048)`, `MBON05 (−4,286, MBON11)` |
+| **`PAM03`** (10) | `v783_ge3` | `+3` \| **`−11,745`** | `−12` \| `+759` | **`−9` \| `−10,986`** | **`MBON12 (−16,526, CRE048)`**, `MBON30 (+4,326, CRE048)`, `MBON05 (−3,849, MBON11)` |
+| **`PAM03`** (8) | `MC W5 / mod` | `+12` \| `+433 / +188` | `0` \| `+84` | `+12` \| `+517 / +272` | **`MBON12 (−8,369, CRE048)`**, `MBON32 (−5,349, MBON26)`, `MBON04 (+4,135, SMP012)` |
+| **`PAM10`** (15) | `v783_ge1` | `+2` \| **`+33,796`** | `−21` \| **`+11,464`** | `−19` \| **`+45,260`** | **`MBON09 (+21,208, MBON06)`**, **`MBON30 (+19,843, MBON06)`**, **`MBON11 (+11,464, MBON06)`** |
+| **`PAM10`** (15) | `MC W5 / mod` | `+5` \| **`+27,847 / +28,240`** | `−18` \| **`+22,365 / +20,899`** | `−13` \| **`+50,212 / +49,139`** | **`MBON11 (+22,365, MBON06)`**, **`MBON09 (+12,344, MBON06)`**, **`MBON30 (+11,748, MBON06)`** |
+
+- **Mechanistic Explanation of `exp_a4_01`:**
+  1. **`NoMBONgOut` disinhibits `PPL106` (`2.7→34.7 Hz`) & `PAM03` (`15.1→30.5 Hz`):** Both receive **net negative** pooled `MBON_g + MBON11` drive in `v783` (`PPL106`: `h1=−18, h2=−3,718` via `MBON11→MBON14`, `MBON05→MBON11`, `MBON04→PPL107`, `MBON12→SMP116`; `PAM03`: `h1=−6, h2=−8,547` dominated by **`MBON12→CRE048 −15,406`**).
+  2. **`NoMBONgOut` collapses `PAM10` (`18.9→2.6 Hz`):** `PAM10` receives massive **net positive** disinhibitory drive (`h2=+45,260 v783 / +50,212 MC`) via **`MBON06`** from `MBON09`, `MBON30`, and `MBON11`.
+  3. **`NoMBON11` keeps `PPL1_ab` suppression (`−2.08 Hz`):** Removing `MBON11` cuts direct `−25` inhibition onto `PPL106` (lifting baseline to `33.1 Hz`) **AND** cuts `+8,598` positive 2-hop drive onto `PPL105` (via `CRE050`), while `MBON05/04/12` remain intact to suppress `PPL106`.
+- **Cross-sex note:** `PAM10` (`+45k/+50k`), `PPL105` (`+17k/+75k`), direct `MBON11→PPL106` (`−25/−46`), and `MBON12→CRE048→PAM03` (`−15.4k/−8.4k`) are conserved. However, pooled `MBON_g_only → PPL106` 2-hop **flips positive** in `MaleCNS` (`+25.3k` `W5_mod`, led by `MBON21→SMP154 +15,569`).
+
+### `20A-2` (`v783`) & `20B-1b` (`MaleCNS W5` vs `W5_mod`) — `DAN_αβ → KC_αβ` & Top Gated `MBON_αβ_only`
+
+| Subtype | `v783_ge1` (`raw / KCs`) | `v783_ge3` (`raw / KCs`) | `MC W5` (`raw / sig`) | `MC W5_mod` (`raw / sig / KCs`) | Top Gated `MBON_αβ_only` (`frac`, `d2m`) |
+|---|---:|---:|---:|---:|---|
+| `PPL106` | `2,315 / 1,226` | `435 / 126` | `853 / 0` | `853 / 853 / 150` | `v783`: `MBON02_R (0.69)`, `MBON07_R (0.78)`, **`MBON14_R (PPL1, 0.80, d2m=136)`**; `MC`: `MBON18_L (PPL1, 0.11)`, `MBON06_R (0.09)` |
+| `PPL105` | `1,631 / 969` | `275 / 73` | `1,067 / 0` | `1,067 / 1,067 / 158` | `v783`: `MBON02_R (0.56)`, `MBON14_R (PPL1, 0.61)`; `MC`: `MBON06_R (0.18)`, `MBON07_L (0.17)` |
+| `PAM10` | **`4,448 / 1,465`** | `595 / 121` | `1,747 / 0` | `1,747 / 1,747 / 187` | `v783`: **`MBON06_R (0.89, d2m=908)`**, `MBON02_R (0.84)`, `MBON07_L (0.88)`; `MC`: **`MBON06_L/R (0.17/0.16, d2m=1,670/1,604)`** |
+| `PAM09` | `2,131 / 263` | **`1,248 / 119`** | **`3,443 / 0`** | **`3,443 / 3,443 / 127`** | `v783`/`MC`: hyper-focused on **`MBON06`** (`d2m=107` v783 / `225+156` MC) & `MBON07` |
+| `PAM04` | `3,705 / 1,497` | `86 / 28` | `187 / 0` | `187 / 187 / 27` | `v783`: `MBON02_R (0.88, d2m=247)`, `MBON06_R (0.85)`; `MC`: `MBON02_R (d2m=588)` |
+| `PAM11` | `2,552 / 1,263` | `62 / 19` | `213 / 0` | `213 / 213 / 34` | `v783`: `MBON07_R (0.78, d2m=377)`, `MBON02_R (0.75)`; `MC`: `MBON07_L (d2m=445/493)` |
+| `PAM03` | `479 / 398` | `0 / 0` | `0 / 0` | `0 / 0 / 0` | `v783_ge1`: `MBON02_R (0.28)`, `MBON06_R (0.25)` *(0 at `ge3`/`floor5`)* |
+
+- *`G_4_2` implication:* `PPL106`/`PPL105` co-innervate `1,226`/`969` `KC_ab` axons at `ge1`, covering `MBON14` (`PPL1`, `0.80`/`0.61`), `MBON02` (`0.69`/`0.56`), and `MBON07` (`0.78`). `MaleCNS W5` zeros **100%** of `DAN_ab → KC_ab`; `W5_mod` restores all of it.
+
+### `20B-2` — `MaleCNS W5_mod` `FB1H` Outgoing Restoration & Top 10 Direct Inhibitory Donors
+`MaleCNS W5` mutes **all `7,358.0` outgoing `FB1H` synapses** (`440` targets) to `0.0`; `W5_mod` restores all `7,358.0` (`4.7×` denser than `v783_ge3 = 1,551.0`, `2.5×` denser than `v783_ge1 = 2,993.0`):
+
+| Target Family | `MaleCNS W5` / **`W5_mod`** | `v783_ge3` | `v783_ge1` |
+|---|---:|---:|---:|
+| **`hDelta_all`** (`hDeltaJ` / `hDeltaB`) | `0` / **`1,914`** (`1,184` / `459`) | `396` (`208` / `170`) | `524` (`232` / `181`) |
+| **`FC2_all`** (`FC2A` / `FC2B`) | `0` / **`458`** (`337` / `121`) | `139` (`103` / `33`) | `204` (`116` / `75`) |
+| **`PFL_all`** (`PFL3` / `PFL2`) | `0` / **`274`** (`224` / `44`) | `19` (`9` / `7`) | `76` (`42` / `25`) |
+| `PFN_all` / `FB_all` / `MBON` / `DAN` | `0` / `903` / `2,736` / `14` / `5` | `198` / `598` / `4` / `3` | `483` / `848` / `21` / `24` |
+
+- **Top 10 direct inhibitory donors onto `FB1H` (`MaleCNS −3,485` vs `v783_ge3 −2,445`):**
+  - `MaleCNS`: `LNO1` (`−214`, GABA), `FB4D_b` (`−198`), `SMP133` (`−173`), `FB3C` (`−171`, GABA), `SMP115` (`−169`), `LNO2` (`−156`), `MBON04` (`−154`), `FB2C` (`−132`), `FB3E` (`−110`, GABA), `FB4D_a` (`−105`).
+  - `v783_ge3`: `FB4D` (`−212`), `FB3B,FB3C,FB3E` (`−189`), `MBON04` (`−173`), `CRE024` (`−124`), `SMP114` (`−123`), `SMP115` (`−106`), `CB1151` (`−86`), `CB2736` (`−85`), `FB2C` (`−84`), `FB2I_a` (`−55`).
+  - Conserved core: `FB4D`, `FB3C/E`, `MBON04`, `SMP115`, `FB2C`. MaleCNS-specific extra inhibition: `LNO1`, `SMP133`, `LNO2`.
+
+---
+
+## 2026-12-28 — Mac M4 **Job 21** (`#545`, thread `t_64ffe74d`) — Whole-Project Adversarial Red-Team Audit (`main @ 7aeb989`)
+
+Read-only CPU audit against `https://github.com/zatamite/pulsed-gated-host` @ `7aeb9897ef8aee1cfaa7241f101d01929815bc33` (`CLONE_DIRTY=0`, `/Volumes/Disk2/jepa` untouched). Full JSON mirrored at `~/AgentBridgeDrops/pulsed_gated_host/job21_whole_project_redteam_audit.json` (`223,934 B`).
+
+- **`CRITICAL` (1):**
+  - **`RT-C1` [Pillar 6 — Browser Demo Shortcuts]:** `demo/web/src/brainWorker.js:464-482, 536-557` injects oracle `fc2GoalDeg = atan2(...)` into `FC2` (`115 Hz`), `heading` into `EPG` (`120 Hz`), direct `pam_dan`/`ppl1_dan` Poisson (`120/125 Hz`), wash `ppl1_dan` (`35 Hz`), and direct weight-readout steering (`steerMbon = mem * dC * 28` + `biasHz`). Matches `fly_brain_engine.cpp` for interactive UX, **not** zero-bridge PyTorch science — keep demo vs science claims strictly separated.
+- **`HIGH` (4):**
+  - **`RT-H1` [`exp_a4_01` Clone Asymmetry & LOO Fragility]:** Recomputed Welch `t`, `d` (`ddof=1`), and `p` match JSON verbatim (`PPL1_ab Intact vs Frozen: d=−1.1094, p=4.77e-03`), **but** `Clone-0 = −1.94 Hz` vs `Clone-1 = −0.12 Hz` (`16×` weaker!) and `max_loo_p = 0.01034` (crosses `0.01` when 1 fly dropped). `PPL106`: `C0 = −2.75` vs `C1 = −0.06` (`46×`), `max_loo_p = 0.0717`. `PAM03 vs NoMBONgOut`: `C0 = −2.00` vs `C1 = +0.27`, `max_loo_p = 0.0688`. *(Solid counterpoints: `PAM03 Intact vs Frozen` `C0=−0.74, C1=−0.96, p=6.03e-06, max_loo_p=2.02e-05`; `PPL1_ab Intact vs NoMBONgOut` `C0=−1.75, C1=−1.34, p=8.08e-04, max_loo_p=1.63e-03`.)*
+  - **`RT-H2` [Stale GRN `root_id`s & Serotonin Contamination]:** `experiments/arc3/run_phase3_rtx.py:67-80` is missing `1/21` `v783` `root_id` in each list (`SUGAR_GRN_R_RIDS`: `720575940620900446`; `BITTER_GRN_R_RIDS`: `720575940618600651`), and **`6/20` matched `BITTER_GRN_RIDS` are `top_nt='serotonin'` (`3 LB1b + 3 LB1d`), NOT `acetylcholine`**.
+  - **`RT-H3` [ALL Non-KC `APL` Edges Dropped Globally]:** `GradedAPLFeedback` (`run_phase3_rtx.py:312-315, 562, 645`) and `export_v783_binary.py:102-109, 178-179` zero `APL` from the CSR and retain **only `KC ↔ APL`** (`apl_to_dpm: 0.0`), silently dropping real `v783_ge3` edges: `APL→DPM (−1,937)`, `DPM→APL (+1,737)`, `MBON11→APL (−1,095)`, `APL→MBON_γ (−1,759)`, `APL→MBON_αβ (−978)`, `DAN→APL (+1,694)`, `APL→DAN (−667)` *(and `MaleCNS` `APL→DPM −1,595`, `DPM→APL +3,521` raw)*.
+  - **`RT-H4` [Retired Proxy + Latent Unmasked Clamp]:** `SleepDPMMBON11Plasticity` (`exp_b3_02:83-201`) already disclosed as retired; latent unmasked `_w_max` clamp (fixed in `exp_b3_05:81`) showed `0.0` actual drift in `WakeOnly_NoSleep` (`exp_b3_02` & `02b`).
+- **`MEDIUM` (4):** `RT-M1` unmodeled highways (`KC_α'β' = 916n / 25.2%` of `KC→MBON`, `33,092` syn → `DPM`; direct `DAN→MBON = 13,964` syn = `1.60×` `DAN→KC` at `v783_ge3`; `MBON22` excluded; bilateral `MBON↔MBON` `−5,047` v783 / `−9,315` MC; `FB5V`/`FB4R` CX bridges); `RT-M2` `.bin` web assets gitignored; `RT-M3` `exp_m10b` disclosed `EPG` teacher; `RT-M4` `exp_b3_05` `dpm60` `ab_dval` `C0=+0.105` vs `C1=+1.344`.
+- **`CLEAN`:** `0` AST hits for `autograd`/`.backward()`/`requires_grad`/optimizers across all `45` Python files; `21/23` hardcoded index lists match raw connectomes verbatim; `0` missing `results/*.json` refs across all 8 docs (`64` JSONs verified); Arc 3B/4 lab-log verdicts match raw JSONs to `4+` sig figs.
+
+---
+
+## 2026-12-28 — `exp_a4_02_zero_bypass_dan_consolidation.py` — Gate **`G_4_2`** (`FlyWire v783`)
+
+**Verdict: `G_4_2 = FAIL` (`G_4_2a = False`, `G_4_2b = False`, `2361.7 s` wall on RTX 5070 Ti)**
+
+- **Code & Outputs:** [exp_a4_02_zero_bypass_dan_consolidation.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_02_zero_bypass_dan_consolidation.py), [exp_a4_02_zero_bypass_dan_consolidation.json](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_02_zero_bypass_dan_consolidation.json), [exp_a4_02_zero_bypass_dan_consolidation.png](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_02_zero_bypass_dan_consolidation.png).
+- **Config:** `R1_Comp_Mod` (`g_ax=0.15, g_de=3.0, i_ton=0.18`), `Sleep_APL=0.0005`, `Wake_APL=0.0020`, `eta_ab=0.10`, `beta_rec=0.6`, `tau_e=80 ms`, `tau_dan=200 ms`, `pam_base_hz=25.0`, `pam_span_hz=25.0`, `ppl1_base_hz=0.0`, `ppl1_span_hz=10.0`. Zero proxy bridge, zero taste GRNs, zero external DAN/DPM Poisson during Sleep/Recall; exact `E_γ` wipe (`max|ΔE_γ| == 0.0`) before `G_4_2a` recall.
+- **Stage 1 Wake (`B=32`, `W_base_intact`, `4.6 s`, `343.9 s`):** `dW_gamma Frozen_max = 0.000000`, `Trained_mean = 0.341128`, `dW_ab_wake1_max = 0.000000`.
+
+### `G_4_2a` — Zero-Bypass Sleep Consolidation + Exact `E_γ` Wipe (`N=16/arm`, `seed=242`)
+
+| Arm | `M_ab` (`C0 / C1` \| `all ± sd`) | `\|Δw_ab\|` | Sleep `PAM / PPL1` Hz | `dVal` (`C0 / C1` \| `all ± sd`) | `drate` Hz (`C0 / C1` \| `all ± sd`) |
+|---|---:|---:|---:|---:|---:|
+| `WakeOnly_NoSleep` | `0.000 / 0.000` \| `+0.0000±0.0000` | `0.00000` | `0.00 / 0.00` | `−0.151 / +0.179` \| `+0.0136±0.1747` | `+3.56 / −3.89` \| `−0.16±4.01` |
+| `Sleep_Intact` | **`+0.419 / −0.218`** \| **`+0.1005±0.3492`** | `0.68781` | `18.72 / 0.85` | `+0.031 / −0.032` \| `−0.0007±0.0331` | `+16.44 / −15.98` \| `+0.23±16.91` |
+| `Sleep_Frozen_Naive_g` | `+0.341 / −0.450` \| `−0.0547±0.4148` | `0.70252` | `18.45 / 0.48` | `+0.031 / −0.036` \| `−0.0026±0.0344` | `+16.61 / −18.83` \| `−1.11±18.41` |
+| `Sleep_NoMBONgOut` | `+0.404 / −0.504` \| `−0.0499±0.4776` | `0.77845` | `16.15 / 14.31` | `+0.030 / −0.032` \| `−0.0009±0.0323` | `+16.64 / −16.86` \| `−0.11±17.45` |
+| `Sleep_Shuffled_Locks` | `+0.080 / −0.080` \| `−0.0002±0.0837` | `0.68861` | `21.53 / 2.13` | `+0.161 / −0.164` \| `−0.0013±0.1773` | `+6.85 / −7.24` \| `−0.19±7.39` |
+
+- `Sleep_Intact` vs all 4 controls: `dVal p = 0.753–0.989` (`cc p = 0.215–0.986`), `drate p = 0.832–0.956` (`cc p = 0.135–0.907`) — **ALL `FAIL`**.
+
+### `G_4_2b` — Unlocked Wake-2 (`eta_ab=0.10` & `i_ton=0.18` Left ON, `B=48`, `seed=342`)
+
+| Arm | `M_ab` (`C0 / C1` \| `all`) | `ab_dVal` | `ab_drate` Hz | `γ(A/B)` Hz | `γ(C/D)` Hz | `w2 PAM / PPL1` Hz | `\|Δw2\|` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Consol_NoInterference` | `+0.419 / −0.218` \| `+0.1005` | `+0.0003` | `+0.84` | `+10.31` | `+0.18` | `0.00 / 0.00` | `0.00000` |
+| `Consol_Wake2_CD_Unlocked` | `+0.378 / −0.175` \| `+0.1013` | `−0.0011` | `+0.11` | `+7.13` | `+4.81` | `23.16 / 2.90` | `0.08356` |
+| `Consol_Wake2_AB_Rev_Unlocked` | `+0.418 / −0.259` \| `+0.0796` | `+0.0006` | `−0.08` | `−9.12` | `n/a` | `21.45 / 1.50` | `0.01778` |
+| `NoSleep_Wake2_AB_Rev_Unlocked` | `+0.216 / −0.188` \| `+0.0139` | `−0.0002` | `−0.80` | `−9.06` | `n/a` | `21.58 / 1.48` | `0.41881` |
+
+- Endpoints: (1) `CD retains α/β`: **`FAIL`** (`dVal p=0.950`, `drate p=0.879`); (2) `CD learns γ(C/D)`: **`PASS`** (`Δ=+4.64 Hz, d=+3.44, p=1.14e-10`); (3) `ABRev retains α/β`: **`FAIL`** (`dVal p=0.946`, `drate p=0.904`); (4) `ABRev flips γ(A/B)`: **`PASS`** (`Δ=−19.43 Hz, d=−4.65, p=5.89e-14`).
+
+### Root-Cause Diagnosis (Why `G_4_2` Failed Honestly — And the Real Signal Hidden Inside `M_ab`)
+1. **Unipolar `ppl1_base_hz = 0.0` saturated `E_αβ` in EVERY sleeping arm (`|Δw_ab| = 0.69–0.78`)**, including `Frozen_Naive_g` (`0.7025`) and `NoMBONgOut` (`0.7785`), slamming `MBON_ab_PPL1` near floor/saturation so `dVal` collapsed to `±0.03` (flipping polarity vs `WakeOnly`'s `C0=−0.151/C1=+0.179`) and `drate` SD exploded `4.01 → 16.9–18.4 Hz`.
+2. **Real `γ → α/β` directional shift WAS present in `M_ab` in BOTH clones** relative to `Frozen` (`C0: +0.419 vs +0.341 [+0.078]`, `C1: −0.218 vs −0.450 [+0.232]`, pooled `+0.155`) and `NoMBONgOut` (`pooled +0.150`), even though `PAM_ab` (`18.72 Hz`) never crossed `pam_base_hz = 25.0` and `PPL1_ab` averaged only `0.85 Hz` (`0.48 Hz` in `Frozen`).
+3. **Next required fixes (directly informed by Job 21 + `exp_a4_02`):** (a) fix `RT-H2` (clean `SUGAR`/`BITTER` GRN `root_id`s, drop `6` serotonin cells); (b) fix `RT-H3` (restore real non-KC `APL` edges: `APL↔DPM`, `MBON11→APL`, `APL→MBON/DAN`); (c) replace unipolar `ppl1_base_hz = 0.0` with **local tonic-subtracted phasic `DAN_αβ` deviation** (`r_dan_fast − r_dan_slow` strictly inside `DAN_ab`) so steady tonic firing stops hammering `Frozen` weights flat.
