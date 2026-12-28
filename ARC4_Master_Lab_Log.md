@@ -502,3 +502,49 @@ BITTER_MC_CLEAN = [
 1. **Strict raw-`drate` miss (`G_4_2a`):** `Frozen` raw `drate` (`r=5.64e-2` vs `c=1.88e-4`) is purely the `±16.5 Hz` opposite-sign innate `Odor_B > Odor_A` `C0/C1` offset (`C0=+17.81 / C1=−15.14`).
 2. **`SoftEINormBank` Wake-2 bug (`G_4_2b`):** `norm_a2.apply(sg)` runs unscaled (`alpha_norm=0.5` every `10 ms`) once `ever_updated` flips `True`, NOT scaled by `eta_ab_wake`! That alone drove `|Δw2|=0.437` (`ABRev`, `NoSleep=0.396`) and `0.120` (`CD`) despite `25×` smaller `eta_ab_wake=0.0012`.
 3. **Clone-1 sparsity note (`RT-H1`):** In `Sleep_Intact`, `upd=9/16` (`C0=8/8, C1=1/8`, `M_ab C1=+0.002`), while `Intact vs Frozen` stayed positive in both clones (`M_ab C0=+0.938/C1=+0.397, dVal C0=+0.996/C1=+1.018`) because `Frozen C1` drifted negative (`−0.395`).
+
+---
+
+## 2026-12-28 — `exp_a4_03_malecns_w5mod_probe.py` — Gate **`G_4_3`** `MaleCNS v1.0 W5_mod` Cross-Sex Replication
+
+**Verdict: Part A (`FB1H` Sugar-pause / Bitter-burst cross-sex replication) = STRONG PASS (`Bit1−Odor Δ=+72.625 Hz, p=1.478e-14`; `Sug1−Odor Δ=−35.3125 Hz, p=2.314e-08`; `Bit1−Sug1 Δ=+107.9375 Hz, p=4.020e-11`). Part B (`DAN_ab` Sleep Replay, `DPM=+1` primary) = FAIL (`passing_pools=[]`) — AND `DPM=−1` (in vivo GABA+5-HT) biophysical arm quadrupled `PPL1_ab`/`PPL106` suppression symmetrically across both clones (`PPL106 −3.75 Hz, C0=−3.38 / C1=−4.12; vs Frozen r_p=1.024e-05, c_p=2.243e-06`)!**
+
+- **Code & Outputs:** [riverbed_v4_malecns.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/riverbed_v4_malecns.py), [exp_a4_03_malecns_w5mod_probe.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_03_malecns_w5mod_probe.py), [exp_a4_03_malecns_w5mod_probe.json](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_03_malecns_w5mod_probe.json), [exp_a4_03_malecns_w5mod_probe.png](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_03_malecns_w5mod_probe.png).
+- **Config:** `malecns_v1_r2_floor5_w5mod` (`1138.5 s` wall on RTX 5070 Ti, `timestamp=2026-12-28T10:36:34`), `wake_apl=0.00024`, `sleep_apl_grid=[5e-5, 9e-5, 3e-4]`, `g_ax=0.18, g_de=2.12, i_ton=0.18`, clean `34+32` ACh GRNs (`SUGAR_MC_CLEAN` / `BITTER_MC_CLEAN`). Clone indexing in Part B JSON: **first 8 lanes = Clone-0 (`[:8]`), last 8 lanes = Clone-1 (`[8:]`)**.
+
+### Part A — Cross-Sex `FB1H` Sugar-Pause / Bitter-Burst (`FullConnectomeGradedAPL=0.00024`, `N=8/arm`)
+
+| Variant (`i_ton`) | `OdorA_Only` Hz | `Sugar_C1` Hz (`Δ, p`) | `Sugar_C5` Hz (`Δ, p`) | `Bitter_C1` Hz (`Δ, p`) | `Bit1−Sug1` (`Δ, p, loo`) |
+|---|---:|---:|---:|---:|---:|
+| `W5_legacy` (`0.0`) | `0.00±0.00` | `0.00` (`0.00, 1.00`) | `0.00` (`0.00, 1.00`) | `0.00` (`0.00, 1.00`) | `0.00` (`1.00, 1.00`) |
+| `W5_mod_ton0` (`0.0`) | `0.00±0.00` | `0.00` (`0.00, 1.00`) | `0.00` (`0.00, 1.00`) | **`9.94±1.82`** (`+9.94, 1.157e-06`) | `+9.94` (`1.157e-06, 1.091e-05`) |
+| `W5_mod_ton025` (`0.25`) | `0.25±0.27` | `0.00` (`−0.25, 3.315e-02`) | `0.00` (`−0.25, 3.315e-02`) | **`25.00±1.98`** (`+24.75, 2.336e-09`) | `+25.00` (`3.530e-09, 7.634e-08`) |
+| `W5_mod_ton05` (`0.50`) | `2.38±1.06` | `0.00` (`−2.38, 3.914e-04`) | `0.00` (`−2.38, 3.914e-04`) | **`50.69±2.94`** (`+48.31, 1.358e-11`) | `+50.69` (`3.983e-10, 1.177e-08`) |
+| **`W5_mod_ton10` (`1.00`)** | **`36.31±3.73`** | **`1.00`** (**`−35.31, 2.314e-08`**) | **`1.00`** (**`−35.31, 2.603e-08`**) | **`108.94±4.59`** (**`+72.63, 1.478e-14`**) | **`+107.94`** (**`4.020e-11, 1.619e-09`**) |
+
+- Note: Real spiking `MaleCNS W5_mod` reproduces the **exact same `v783` polarity** (Sugar pauses `FB1H`, Bitter bursts `FB1H`) despite the linear 3-hop `BITTER_MC_CLEAN → FB1H` sign being negative (`−2,251,465`, Mac Job `24A`).
+
+### Part B — `DAN_ab` Sleep Replay (`wake_dw`: `Frozen max=0.0`, `Trained mean=1.2178`, selected `winning_sleep_apl=0.00030`)
+
+- **Sleep `APL` sweep (`PPL1_ab` / `PPL106` `vs Frozen`):**
+  - `APL=0.00005`: `PPL1_ab Tr=−1.72 Fr=−1.59 (r_p=0.968, c_p=0.944, cs=False)`; `PPL106 Tr=−3.38 Fr=−3.19 (r_p=0.976)`.
+  - `APL=0.00009`: `PPL1_ab Tr=−1.70 Fr=+0.30 (r_p=0.248, c_p=0.0468, cs=True)`; `PPL106 Tr=−3.44 Fr=+0.53 (r_p=0.254, c_p=0.0511, cs=True)`.
+  - `APL=0.00030` (selected): `PPL1_ab Tr=−0.48 Fr=−0.03 (r_p=0.156, c_p=0.102, cs=True)`; `PAM_ab Tr=−0.24 Fr=−0.02 (r_p=0.634, c_p=4.14e-4, cs=True)`; `PAM11 Tr=−0.75 Fr=+0.00 (r_p=0.633, c_p=2.79e-4, cs=True)`.
+- **Stage 3 Lesions (`DPM=+1` primary vs `DPM=−1` in vivo GABA+5-HT arm, `N=16/arm`):**
+
+| Arm | `PPL1_ab` Hz (`Δ, C0/C1`) | `PPL106` Hz (`Δ, C0/C1`) | `PAM_ab` (`Δ`) | `PAM10` (`Δ`) | `PAM11` (`Δ`) | `MBON11` (`Δ`) | `DPM` (`Δ`) | `MBON_g_PAM` (`Δ`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Frozen_Naive_g` | `1.41` (`−0.05, +0.62/−0.72`) | `2.83` (`−0.09, +1.25/−1.44`) | `19.15` (`+0.03`) | `5.57` (`+0.11`) | `10.09` (`+0.03`) | `200.81` (`+1.19`) | `52.11` (`+0.03`) | `34.00` (`+0.18`) |
+| `Trained_Intact` (`DPM=+1`) | `1.74` (`−0.48, +0.16/−1.12`) | `3.48` (`−0.97, +0.31/−2.25`) | `19.30` (`−0.28`) | `5.77` (`−0.41`) | `10.58` (`−0.77`) | `192.05` (`+22.09`) | `48.78` (`+11.44`) | `37.45` (`−9.58`) |
+| `NoMBON11` | `5.40` (`−1.73, +1.91/−5.38`) | `10.80` (`−3.47, +3.81/−10.75`) | `18.84` (`−0.11`) | `4.88` (`−0.20`) | `8.01` (`−0.30`) | `253.05` (`+7.78`) | `61.30` (`+9.09`) | `42.84` (`−11.32`) |
+| `NoMBONgOut` | `13.84` (`+0.11, +4.69/−4.47`) | `27.67` (`+0.22, +9.38/−8.94`) | `17.20` (`+0.08`) | `3.26` (`+0.25`) | `3.03` (`−0.01`) | `293.59` (`+5.38`) | `98.83` (`+0.41`) | `82.58` (`−15.56`) |
+| **`Trained_DPM_Inhib` (`DPM=−1`)** | **`4.02` (`−1.88, −1.69/−2.06`)** | **`8.03` (`−3.75, −3.38/−4.12`)** | `18.66` (`−0.43`) | **`4.71` (`−0.57`)** | `11.94` (`−1.05`) | **`100.56` (`+34.38`)** | `168.45` (`+5.28`) | `3.58` (`−2.50`) |
+
+- **Primary `Trained_Intact` (`DPM=+1`) comparisons (JSON `phase_c_lesions.comparisons`):** **`passing_pools=[]`** — `PPL1_ab/PPL106 vs Frozen` `r_p=0.2224, c_p=0.0987, cs=True` (`vs NoMBONgOut r_p=0.6531, cs=False`; **`vs DPM_Inhib d_r=+1.391/+2.781, d=+1.40, r_p=4.141e-04, c_p=1.882e-04, C0=+1.844/+3.688, C1=+0.938/+1.875, cs=True, loo_r=8.648e-04, loo_c=4.123e-04`**); `PAM_ab vs Frozen r_p=0.5076, c_p=1.634e-05, cs=True`; `PAM10 vs Frozen r_p=0.1568, c_p=1.945e-02, cs=True`; `PAM11 vs Frozen r_p=0.6059, c_p=4.291e-03, cs=True`.
+- **Breakthrough `Trained_DPM_Inhib` (`DPM=−1`) post-hoc comparisons (first-8/last-8 clone midpoint centering):**
+  - `PPL1_ab vs Frozen`: **`Δ=−1.828, d=−1.87, r_p=1.024e-05 (loo=2.402e-05), c_p=2.243e-06 (loo=7.229e-06), C0=−2.312 / C1=−1.344, cs=True`**; `vs NoMBONgOut`: `Δ=−1.984, d=−0.54, r_p=0.1449, c_p=0.0476, C0=−6.375/C1=+2.406, cs=False`.
+  - `PPL106 vs Frozen`: **`Δ=−3.656, d=−1.87, r_p=1.024e-05 (loo=2.402e-05), c_p=2.243e-06 (loo=7.229e-06), C0=−4.625 / C1=−2.688, cs=True`**.
+  - `PAM10 vs Frozen`: **`Δ=−0.683, d=−0.97, r_p=1.065e-02 (loo=2.059e-02), c_p=1.663e-04 (loo=3.563e-04), C0=−0.858 / C1=−0.508, cs=True`**; `vs NoMBONgOut`: `Δ=−0.821, r_p=7.916e-03, c_p=6.640e-03, cs=False`.
+  - `PAM_ab vs NoMBONgOut`: **`Δ=−0.511, d=−2.61, r_p=1.135e-07 (loo=5.273e-07), c_p=1.637e-08 (loo=6.646e-08), C0=−0.329/C1=−0.693, cs=True`**.
+  - `PAM11 vs NoMBONgOut`: `Δ=−1.038, d=−1.28, r_p=1.289e-03, c_p=1.345e-04, C0=−1.908/C1=−0.167, cs=True`.
+- **Note:** `DPM=−1` flips `MaleCNS` `DPM` from excitatory to its real *in vivo* inhibitory (GABA+5-HT) sign, eliminating Clone-0/Clone-1 offset inversion on `PPL106` (`−3.38 / −4.12 Hz`) and boosting `MBON11` replay contrast (`+34.38 Hz` vs `+22.09 Hz`). Mac Job `25B` (`#552`) is auditing the exact same `DPM=+1 vs −1` sign switch on `FlyWire v783`.
