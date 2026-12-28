@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Window Into the Mind v2.2 — Live FlyWire v783 Drosophila Connectome</title>
-  <script type="module" crossorigin src="./assets/index-Dct5BcDr.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D8IinxTB.css">
+  <title>Window Into the Mind v3.0 — Live FlyWire v783 Drosophila Connectome</title>
+  <script type="module" crossorigin src="./assets/index-DqyEeX6r.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dhed25J3.css">
 </head>
 <body>
   <div id="arena-canvas-wrap"></div>
@@ -15,7 +15,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1>WINDOW INTO THE MIND <span class="ver-tag">v2.2</span></h1>
+        <h1>WINDOW INTO THE MIND <span class="ver-tag">v3.0</span></h1>
         <p class="subtitle">FlyWire v783 • 138,639 Neurons • 15.05M Synapses • Zero Backpropagation</p>
       </div>
     </div>
@@ -74,6 +74,23 @@
         <span id="mem2-lbl" class="mem-lbl mem-coral">Odor 2</span>
         <div class="mem-track"><div class="mem-zero"></div><div id="mem2-fill" class="mem-fill"></div></div>
         <strong id="mem2-val" class="mem-val">+0.00</strong>
+      </div>
+      <div id="lobe-mem-row" class="lobe-mem-row">
+        <span>γ ST: <strong id="lobe-g">0.00 / 0.00</strong></span>
+        <span>α/β LT: <strong id="lobe-ab">0.00 / 0.00</strong></span>
+      </div>
+    </div>
+
+    <div class="cx-card" id="cx-card">
+      <canvas id="cx-compass" width="96" height="96"></canvas>
+      <div class="cx-stats">
+        <div class="cx-head"><span>CX COMPASS (EPG / FC2)</span><strong id="cx-cue">CUE 0°</strong></div>
+        <div class="cx-pills">
+          <span>FB1H <strong id="cx-fb1h">0 Hz</strong></span>
+          <span>DPM <strong id="cx-dpm">0 Hz</strong></span>
+          <span>MB11 <strong id="cx-m11">0 Hz</strong></span>
+        </div>
+        <div class="cx-legend"><i style="background:#38bdf8"></i>EPG Heading <i style="background:#fbbf24"></i>FC2 Goal</div>
       </div>
     </div>
 
@@ -150,6 +167,7 @@
         <button id="btn-groom" class="ctrl-btn ctrl-groom">✦ Groom</button>
         <button id="btn-flight" class="ctrl-btn ctrl-flight">✈ Buzz Flight</button>
         <button id="btn-swap" class="ctrl-btn">⇄ Swap Rules</button>
+        <button id="btn-rotate-cue" class="ctrl-btn">⟲ Rotate Cue 180°</button>
         <button id="btn-wash" class="ctrl-btn ctrl-warn">≈ 5s Wash (41%)</button>
         <button id="btn-sugar" class="ctrl-btn ctrl-sugar">2s Sugar Lab</button>
         <button id="btn-both" class="ctrl-btn ctrl-bitter">2s Sug+Bitter</button>
