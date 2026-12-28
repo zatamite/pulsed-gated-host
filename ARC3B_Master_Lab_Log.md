@@ -303,3 +303,44 @@ Full archive mirrored on Mac at `AgentBridgeDrops/pulsed_gated_host/job18b_v3_ma
 - **Exporter:** `demo/scripts/export_v783_subconnectome_v3.py` → `demo/assets/v783_subconnectome_v3.bin` (`3.909 MB`, `N = 9,379`, `E_static = 811,795`, `E_plastic = 62,261` [`e_gamma=26,003`, `e_ab=14,617`, `e_other=21,641`]).
 - **Node.js `v3.0` Parity Gate (`demo/scripts/test_browser_engine_v3.mjs`):** `G1 MN9=127.0 Hz`, `G2 Bitter=8.0 Hz`, `G3 LH1=+44.0 Hz`, **`G5 CX Compass peak=70.0 Hz, R²=0.948`**, **`G6 FB1H Odor=43.8 / Sugar=0.0 / Bitter=71.9 Hz`**, `G7 DPM=35.6 / MBON11=31.9 Hz` (all **PASS**).
 - **Live URL:** `https://zatamite.github.io/pulsed-gated-host/` (with `FLYSUB01` fallback preserved).
+
+---
+
+## 2026-12-27 — `exp_b3_03b_catastrophic_forgetting_powered` (`FlyWire v783`, `N=16/arm`, `1,952.6 s`) — **`G_B3 = PASS` (ALL 4 Pre-Registered Endpoints + `cc dVal` + Raw `drate`!)**
+
+- **Script:** `experiments/arc3b/exp_b3_03b_catastrophic_forgetting_powered.py`
+- **Outputs:** `results/arc3b/exp_b3_03b_catastrophic_forgetting_powered.json`, `results/arc3b/exp_b3_03b_catastrophic_forgetting_powered.png`
+- **Pre-Registered Design:** Two independent `B = 32` replicates (`seeds = [42, 1042]`, pooled `N = 16/arm`). Primary `α/β(A/B)` retention endpoint = normalized `dVal_ab`; `cc dVal` and raw `drate` reported transparently. Orthogonality pair `Odor_C`/`Odor_D` unchanged from Mac `18A-2`. Strict Wake 2 isolation verified in both replicates: **`dw_ab_wake2_max = 0.000000`**.
+
+### Per-Replicate Consistency
+- **`Rep 1 (seed=42, 973.6 s, M_ab post-sleep = +0.7010)`:**
+  - `Consolidated_NoInterference`: `α/β(A/B) dVal = +0.6132 ± 0.5973` (`+5.64 Hz`) | `γ(A/B) = +9.54 Hz` | `γ(C/D) = +0.36 Hz` | `α/β(C/D) = +0.01 Hz`
+  - `Consolidated_Wake2_CD`: `α/β(A/B) dVal = +0.6365 ± 0.6135` (`+5.47 Hz`) | `γ(A/B) = +6.65 Hz` | `γ(C/D) = +5.20 Hz` | `α/β(C/D) = +0.44 Hz`
+  - `Consolidated_Wake2_AB_Reversal`: `α/β(A/B) dVal = +0.6420 ± 0.6129` (`+5.58 Hz`) | `γ(A/B) = −7.83 Hz` | `γ(C/D) = +0.04 Hz` | `α/β(C/D) = +0.26 Hz`
+  - `Unconsolidated_Wake2_AB_Rev`: `α/β(A/B) dVal = +0.0694 ± 0.2732` (`+0.50 Hz`) | `γ(A/B) = −8.35 Hz` | `γ(C/D) = +0.15 Hz` | `α/β(C/D) = +0.02 Hz`
+- **`Rep 2 (seed=1042, 975.6 s, M_ab post-sleep = +1.1773)`:**
+  - `Consolidated_NoInterference`: `α/β(A/B) dVal = +1.2018 ± 0.3671` (`+20.08 Hz`) | `γ(A/B) = +8.84 Hz` | `γ(C/D) = −0.07 Hz` | `α/β(C/D) = +0.46 Hz`
+  - `Consolidated_Wake2_CD`: `α/β(A/B) dVal = +1.1889 ± 0.3524` (`+19.17 Hz`) | `γ(A/B) = +5.31 Hz` | `γ(C/D) = +5.32 Hz` | `α/β(C/D) = +0.49 Hz`
+  - `Consolidated_Wake2_AB_Reversal`: `α/β(A/B) dVal = +1.2052 ± 0.3780` (`+19.57 Hz`) | `γ(A/B) = −9.57 Hz` | `γ(C/D) = +0.69 Hz` | `α/β(C/D) = +0.76 Hz`
+  - `Unconsolidated_Wake2_AB_Rev`: `α/β(A/B) dVal = +0.0725 ± 0.2986` (`+0.24 Hz`) | `γ(A/B) = −8.82 Hz` | `γ(C/D) = −0.51 Hz` | `α/β(C/D) = −0.28 Hz`
+
+### Pooled `N = 16/arm` Summary
+| Arm | Long-Term `α/β(A/B) dVal` | `α/β(A/B) drate` | Short-Term `γ(A/B)` | New `γ(C/D)` | `α/β(C/D)` |
+|---|---:|---:|---:|---:|---:|
+| `Consolidated_NoInterference` | `+0.9075 ± 0.5673` | `+12.86 ± 13.85 Hz` | `+9.19 ± 2.41 Hz` | `+0.15 ± 1.34 Hz` | `+0.23 ± 0.64 Hz` |
+| `Consolidated_Wake2_CD` | `+0.9127 ± 0.5612` | `+12.32 ± 13.34 Hz` | `+5.98 ± 1.83 Hz` | **`+5.26 ± 1.74 Hz`** | `+0.47 ± 0.70 Hz` |
+| `Consolidated_Wake2_AB_Reversal` | `+0.9236 ± 0.5715` | `+12.58 ± 14.12 Hz` | **`−8.70 ± 2.98 Hz`** | `+0.36 ± 1.22 Hz` | `+0.51 ± 0.62 Hz` |
+| `Unconsolidated_Wake2_AB_Rev` | `+0.0709 ± 0.2765` | `+0.37 ± 4.49 Hz` | `−8.58 ± 2.88 Hz` | `−0.18 ± 1.36 Hz` | `−0.13 ± 0.34 Hz` |
+
+### Pre-Registered Gate `G_B3` Welch t-tests (`N = 16/arm`)
+| Comparison | Metric | `Δ` | Cohen's `d` | `p` | Secondary (`cc p` / `drate p`) | Verdict |
+|---|---|---:|---:|---:|---|---|
+| `CD` retains `α/β(A/B)` vs `NoSleep` | `dVal_ab` | **`+0.8418`** | **`+1.90`** | **`2.14e-05`** | `cc p=3.27e-04 (d=+1.63)` / `drate p=3.16e-03 (d=+1.20)` | **PASS** |
+| `CD` learns `γ(C/D)` vs `NoIntf` | `drate_g` | **`+5.12 Hz`** | **`+3.30`** | **`4.24e-10`** | — | **PASS** |
+| `ABRev` retains `α/β(A/B)` vs `NoSleep` | `dVal_ab` | **`+0.8527`** | **`+1.90`** | **`2.26e-05`** | `cc p=2.90e-04 (d=+1.65)` / `drate p=4.03e-03 (d=+1.16)` | **PASS** |
+| `ABRev` flips `γ(A/B)` vs `NoIntf` | `drate_g` | **`−17.89 Hz`** | **`−6.61`** | **`1.25e-17`** | — | **PASS** |
+
+### Verdict & Honest Caveats
+- **`G_B3` Verdict:** **`PASS`** (`cd_ret = True`, `cd_new = True`, `rev_ret = True`, `rev_g = True`). Even raw `drate_ab` (which failed at `N=8` in `exp_b3_03`) passes at `p = 3.16e-03` / `4.03e-03` (`d = +1.16..+1.20`).
+- **Seed variance caveat:** Consolidation magnitude differed cleanly between seeds (`R1 M_ab = +0.7010`, `dVal ≈ +0.63`, ~3/8 lanes near 0; `R2 M_ab = +1.1773`, `dVal ≈ +1.20`), matching the spread seen in `exp_b3_02b`. Dual-timescale preservation itself held identically in both replicates (`R1: +0.613 → +0.637 / +0.642`; `R2: +1.202 → +1.189 / +1.205`).
+- **Architectural gating caveat:** Wake 2 `α/β` protection relies on `eta_ab = 0` during waking (`dw_ab_wake2_max = 0.000000`). This proves real-connectome dual-compartment coexistence, zero readout crosstalk, and simultaneous opposite-sign `γ` vs `α/β` memory — it does **not** prove endogenous suppression of `α/β` overwriting if `E_ab` plasticity remained unlocked during wake.
