@@ -221,6 +221,7 @@ class LocalPhasicDANPlasticity:
         self.r_ppl1_fast = torch.zeros(self.B, dtype=torch.float32, device=self.device)
         self.r_ppl1_slow = torch.zeros(self.B, dtype=torch.float32, device=self.device)
         self.ever_updated = torch.zeros(self.B, dtype=torch.bool, device=self.device)
+        self.last_active = torch.zeros(self.B, dtype=torch.bool, device=self.device)
         self.pam_sum_hz = torch.zeros(self.B, dtype=torch.float64, device=self.device)
         self.ppl1_sum_hz = torch.zeros(self.B, dtype=torch.float64, device=self.device)
         self.n_steps_seen = 0
@@ -238,6 +239,7 @@ class LocalPhasicDANPlasticity:
 
     @torch.no_grad()
     def update(self, spk_nb: torch.Tensor, plasticity_enabled: bool = True) -> None:
+        self.last_active.zero_()
         sf = spk_nb.to(torch.float32)
         self.e_kc.mul_(self._de).add_(sf)
         pam_now = sf.index_select(0, self.pam_dan_t).mean(0)
@@ -261,6 +263,7 @@ class LocalPhasicDANPlasticity:
         if not bool(active_lanes.any().item()):
             return
         self.ever_updated |= active_lanes
+        self.last_active.copy_(active_lanes)
         e_pre = self.e_kc.index_select(0, self.edges.pre_idx).clamp(max=15.0)
         ur_v, up_v = u_rew.view(1, self.B), u_pun.view(1, self.B)
         drive = self.mask_pam * (up_v * self.beta_rec - ur_v) + self.mask_ppl1 * (ur_v * self.beta_rec - up_v)

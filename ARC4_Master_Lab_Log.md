@@ -651,3 +651,29 @@ BITTER_MC_CLEAN = [
 1. **Single-sided (Bitter-burst) teaching mechanism:** Because `FullConnectomeGradedAPL(0.0008)` suppressed `Col 1` `FB1H` baseline to `1.25/0.94 Hz` (and `Col 5` to `28.44/30.31 Hz`), Sugar-pause contributed nearly nothing (`dgR=0.000–0.033`). Thus **both Stage-1 homing and Stage-2 180° reversal were accomplished via clean Bitter-burst anti-goal writing (`dgP=0.993–0.999`)** unlocked by the `20+20` ACh GRNs (`RT-H2`) + `S2=2.0 s` + soft decay (`0.005`). A future `exp_a4_04b` using Job `26A` (`APL=0.0003` + uniform scalar `fb1h_i_ton`) can test full bidirectional Sugar-pause + Bitter-burst symmetry.
 2. **`Odor_Only_NoTaste` drift & `PI_dwell2`:** Spontaneous `Col 5` `FB1H` fluctuations crossed `pun_dz=7.0 Hz` (`dgP=0.030–0.031`), producing `dW=0.116/0.247` with zero directional homing (`HCos2=−0.065, PI_ds2=−0.083`). `PI_dwell2` (`+0.250`) trended positive but missed `p<0.05`.
 3. **Healthy bump preservation:** Unlike `exp_a3_12` (where `fc2_R` collapsed `−46.7%`, `0.441 → 0.235`), `Intact fc2_R` **increased** across reversal (`0.289 → 0.327`) with bounded saturation (`SatLo=5.08%, SatHi=10.15%`).
+
+---
+
+## 2026-12-28 — `exp_a4_03b_malecns_dpm_minus1_replay.py` — Gate **`G_4_3b`** `MaleCNS v1.0 W5_mod` with Real *In Vivo* `DPM = −1`
+
+**Verdict: `G_4_3b = PASS` (`dan_pass = True`, `passing_pools = ['PPL1_ab', 'PPL106', 'PAM_ab', 'PAM10', 'PAM11', 'PAM04', 'PAM09']` — `7/8` `DAN_ab` pools!, `1042.7 s` wall on RTX 5070 Ti). Part A (`FB1H` sanity check under `DPM=−1`) = PASS (`Bit1−Sug1 Δ=+109.25 Hz, p=1.118e-19, loo=1.665e-16`).**
+
+- **Code & Outputs:** [exp_a4_03b_malecns_dpm_minus1_replay.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_03b_malecns_dpm_minus1_replay.py), [exp_a4_03b_malecns_dpm_minus1_replay.json](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_03b_malecns_dpm_minus1_replay.json), [exp_a4_03b_malecns_dpm_minus1_replay.png](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_03b_malecns_dpm_minus1_replay.png), [riverbed_v4.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/riverbed_v4.py) (added backward-compatible `last_active` flag).
+- **Config:** `malecns_v1_r2_floor5_w5mod_dpm_neg` (`dpm_sign=-1.0` across ALL stages, `wake_apl=0.00024`, `sleep_apl_grid=[9e-5, 1.8e-4, 3e-4, 6e-4]`, selected **`winning_sleep_apl=0.00018`**, `g_ax=0.18, g_de=2.12, i_ton=0.18`, `timestamp=2026-12-28T11:45:04`). Wake-1: `Frozen max=0.0, Trained mean=1.7629`.
+- **Part A (`FB1H`, `APL=0.00024, i_ton=1.0`):** `OdorA=37.75±7.13`, `Sugar_C1=6.06±2.82` (`Δ=−31.69, d=−5.85, p=8.365e-07, loo=1.205e-05`), `Sugar_C5=1.00±0.00` (`Δ=−36.75, p=1.700e-06`), `Bitter_C1=115.31±2.25` (`Δ=+77.56, d=+14.68, p=9.512e-10, loo=4.075e-08`), `Bit1−Sug1=+109.25` (`d=+42.81, p=1.118e-19, loo=1.665e-16`).
+
+### Part B Stage 3 — Apples-to-Apples `DPM=−1` Lesions + `DPM=+1` Reference (`seed=300, N=16/arm, APL=0.00018`)
+
+| Pool | `hz` | `Intact` (`−1`, `C0/C1`) | `Frozen` (`−1`) | `NoMBON11` (`−1`) | `NoMBONg` (`−1`) | `Ref` (`+1`) | `vsFr r/c (loo, cs)` | `vsM11 r` | `vsMBg r` | `vsDPM+ r` | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`PPL1_ab`** | `3.96` | **`−3.23`** (`−2.97/−3.50`) | `+0.02` | `−0.83` | `+0.33` | `−0.70` | `6.40e-09 / 6.00e-08` (`2.41e-08`, `T`) | **`9.38e-03`** | **`2.21e-03`** | `6.80e-04` | **PASS** |
+| **`PPL106`** | `7.92` | **`−6.47`** (`−5.94/−7.00`) | `+0.03` | `−1.66` | `+0.66` | `−1.41` | `6.40e-09 / 6.00e-08` (`2.41e-08`, `T`) | **`9.38e-03`** | **`2.21e-03`** | `6.80e-04` | **PASS** |
+| `PPL105` | `0.00` | `0.00` | `0.00` | `0.00` | `0.00` | `0.00` | `1.00 / 1.00` (`F`) | `1.00` | `1.00` | `1.00` | FAIL |
+| **`PAM_ab`** | `18.61` | **`−0.89`** (`−0.93/−0.84`) | `−0.00` | `−0.65` | `+0.04` | `−0.09` | `2.58e-11 / 2.19e-11` (`2.08e-10`, `T`) | `9.08e-02` | **`1.21e-11`** | `2.05e-02` | **PASS** |
+| `PAM10` | `5.09` | `−1.25` (`−0.71/−1.79`) | `+0.06` | `−0.89` | `+0.18` | `−0.29` | `1.23e-04 / 4.00e-07` (`2.64e-04`, `T`) | `0.358` | `1.44e-04` | `1.17e-03` | **PASS** |
+| `PAM11` | `11.20` | `−1.48` (`−2.47/−0.50`) | `−0.10` | `−1.00` | `−0.01` | `−0.48` | `7.70e-03 / 6.17e-07` (`1.52e-02`, `T`) | `0.129` | `2.11e-04` | `0.344` | **PASS** |
+| `PAM04` | `26.67` | `−0.37` (`−0.55/−0.19`) | `−0.02` | `−0.24` | `+0.01` | `+0.13` | `1.60e-05 / 1.93e-06` (`4.95e-05`, `T`) | `5.00e-02` | `1.28e-04` | `1.46e-02` | **PASS** |
+| `PAM09` | `25.73` | `−1.05` (`−0.03/−2.07`) | `+0.14` | `−1.03` | `−0.01` | `+0.11` | `2.89e-03 / 2.55e-07` (`6.07e-03`, `T`) | `0.965` | `6.70e-03` | `1.92e-03` | **PASS** |
+
+- **Aux populations (`hz, Δ`):** `MBON11`: `Int(−1)=118.06 (+45.88)`, `Fr(−1)=123.72 (+1.19)`, `Ref(+1)=231.34 (+25.75)`; `DPM`: `Int(−1)=192.30 (+3.03)`, `Fr(−1)=192.25 (+1.38)`, `Ref(+1)=97.20 (+11.09)`; `MBON_g_PAM`: `Int(−1)=6.56 (−9.26)`, `Fr(−1)=3.88 (+0.01)`, `Ref(+1)=50.45 (−4.32)`.
+- **Honest caveat:** `DPM=−1` pushes `DPM` firing high (`192 Hz`) and suppresses `MBON_g_PAM` (`6.6 Hz` vs `50.5 Hz` under `DPM=+1`), yet doubles `MBON11` replay contrast (`+45.88` vs `+25.75 Hz`) and unlocks unanimous `clone_same_sign=True` causal Sleep replay across `7/8` `DAN_ab` pools in the male connectome (`PPL106` & `PPL1_ab` clear BOTH `NoMBON11` and `NoMBONgOut`!).
