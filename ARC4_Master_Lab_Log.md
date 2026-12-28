@@ -223,3 +223,41 @@ Read-only CPU audit against `https://github.com/zatamite/pulsed-gated-host` @ `7
 1. **Unipolar `ppl1_base_hz = 0.0` saturated `E_αβ` in EVERY sleeping arm (`|Δw_ab| = 0.69–0.78`)**, including `Frozen_Naive_g` (`0.7025`) and `NoMBONgOut` (`0.7785`), slamming `MBON_ab_PPL1` near floor/saturation so `dVal` collapsed to `±0.03` (flipping polarity vs `WakeOnly`'s `C0=−0.151/C1=+0.179`) and `drate` SD exploded `4.01 → 16.9–18.4 Hz`.
 2. **Real `γ → α/β` directional shift WAS present in `M_ab` in BOTH clones** relative to `Frozen` (`C0: +0.419 vs +0.341 [+0.078]`, `C1: −0.218 vs −0.450 [+0.232]`, pooled `+0.155`) and `NoMBONgOut` (`pooled +0.150`), even though `PAM_ab` (`18.72 Hz`) never crossed `pam_base_hz = 25.0` and `PPL1_ab` averaged only `0.85 Hz` (`0.48 Hz` in `Frozen`).
 3. **Next required fixes (directly informed by Job 21 + `exp_a4_02`):** (a) fix `RT-H2` (clean `SUGAR`/`BITTER` GRN `root_id`s, drop `6` serotonin cells); (b) fix `RT-H3` (restore real non-KC `APL` edges: `APL↔DPM`, `MBON11→APL`, `APL→MBON/DAN`); (c) replace unipolar `ppl1_base_hz = 0.0` with **local tonic-subtracted phasic `DAN_αβ` deviation** (`r_dan_fast − r_dan_slow` strictly inside `DAN_ab`) so steady tonic firing stops hammering `Frozen` weights flat.
+
+---
+
+## 2026-12-28 — `exp_a4_01b_full_apl_dan_probe.py` — Clean Riverbed **`G_4_1`** Re-Check (`RT-H2` + `RT-H3` Fixed, `FlyWire v783`)
+
+**Verdict: `G_4_1 = PASS` (`passing = ['PPL106']`, `winning = F2_APL0002`, `ROBUST_PASS = False` on `max_loo_p_raw = 1.29e-02`, `1006.9 s` wall on RTX 5070 Ti)** — *and `F1_APL0003` uncovered a `2×–5×` stronger, completely clone-symmetric `PPL106` / `PPL1_ab` signal!*
+
+- **Code & Outputs:** [riverbed_v4.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/riverbed_v4.py), [exp_a4_01b_full_apl_dan_probe.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_01b_full_apl_dan_probe.py), [exp_a4_01b_full_apl_dan_probe.json](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_01b_full_apl_dan_probe.json), [exp_a4_01b_full_apl_dan_probe.png](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_01b_full_apl_dan_probe.png).
+- **Fixes Applied (Zero Edits to Legacy Arc 3A/3B):**
+  - `RT-H2`: `20/20` verified 100%-ACh Sugar GRNs + `20/20` verified 100%-ACh Bitter GRNs (`0` missing, `0` serotonin).
+  - `RT-H3`: `FullConnectomeGradedAPL` retains **all `6,403` signed IN** and **`6,221` GABA OUT** `APL` edges (incl. `APL↔DPM`, `MBON11→APL`, `APL→MBON/DAN`).
+  - `RT-H1`: Reports `C0/C1` delta splits and exact leave-one-out `max_loo_p` on every comparison.
+- **Phase A Wake (`B=32`, `Full APL=0.0008`, `4.6 s`, `317.0 s`):** `dW_gamma Fr_max = 0.000000`, `Tr_mean = 0.416022`, `MBON11 |dW| = 0.677237`, `dW_ab = 0.000000`.
+
+### Phase B — 3-Regime `FullConnectomeGradedAPL` Sweep (`R1_Comp_Mod`, `seed=142`)
+
+| Regime (`APL`) | `KC_g` / `DPM` / `MB11` Hz | `PPL1_ab` mean (`Tr−Fr Δ` \| `C0 / C1` \| `r/c p`) | `PPL106` mean (`Tr−Fr Δ` \| `C0 / C1` \| `r/c p`) | `PAM03` (`Tr−Fr Δ` \| `r p`) |
+|---|---:|---:|---:|---:|
+| `F0_APL0005` (`0.0005`) | `2.09 / 19.7 / 61.3` | `4.12` (`−1.08` \| `−1.78 / −0.38` \| `4.41e-02 / 6.28e-03`) | `8.14` (`−2.06` \| `−3.38 / −0.75` \| `4.60e-02 / 8.49e-03`) | `+0.57` (`0.669`) |
+| **`F1_APL0003`** (`0.0003`) | `2.53 / 57.4 / 84.9` | **`2.98` (`−2.47` \| `−3.09 / −1.84` \| `2.07e-03 / 3.33e-09`)** | **`5.70` (`−4.94` \| `−6.12 / −3.75` \| `1.01e-03 / 2.05e-09`)** | `−0.56` (`3.26e-03`) |
+| `F2_APL0002` (`0.0002`) | `2.93 / 86.9 / 100.2` | `2.39` (`−1.80` \| `−2.94 / −0.66` \| `1.84e-02 / 2.30e-04`) | `4.23` (`−3.84` \| `−6.00 / −1.69` \| `8.53e-03 / 4.49e-05`) | **`−1.05` (`2.64e-06`)** |
+
+*(Auto-selector chose `F2_APL0002` due to `PAM03 p = 2.64e-06`; `F1_APL0003` clearly provides the cleanest, strongest, most symmetric `PPL106`/`PPL1_ab` separation for `G_4_2`!)*
+
+### Phase C — Independent-Seed Causal Lesions (`F2_APL0002`, `seed=300`, `B=16/arm`)
+
+| Metric | `Fr` Δ | `Int` Δ | `NoM11` Δ | `NoMBg` Δ | `vsFr` `r(d,p,loo)` / `c(d,p,loo)` | `C0 / C1` | `vsMBg` `r(d,p)` / `c(d,p)` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`PPL106`** *(PASS)* | `+0.25` | **`−3.38`** | `−4.16` | **`+2.00`** | `−1.07, 6.07e-03, 1.29e-02` / `−1.82, 4.18e-05, 1.26e-04` | `−5.88 / −1.38` | `−1.05, 5.95e-03` / `−1.56, 1.73e-04` |
+| `PPL1_ab` | `+0.06` | `−1.72` | `−2.84` | `+1.00` | `−0.99, 1.01e-02, 2.09e-02` / `−1.69, 1.05e-04, 2.95e-04` | `−2.94 / −0.62` | `−1.19, 2.09e-03` / `−1.12, 4.77e-03` |
+| `PAM03` *(vsFr only)* | `−0.11` | `−0.88` | `−0.96` | `+0.52` | `−1.62, 9.78e-05, 2.58e-04` / `−1.67, 6.74e-05, 1.80e-04` | `−0.45 / −1.09` | `−0.43, 0.246` / `−0.43, 0.243` |
+| `MBON14` *(relay)* | `+0.48` | `−3.55` | `−1.55` | `+1.55` | `−0.39, 0.278` / **`−3.17, 6.72e-10, 3.10e-09`** | `−4.34 / −3.72` | `−0.44, 0.219` / **`−2.52, 2.81e-07`** |
+| `MBON11` *(relay)* | `+0.81` | `+17.84` | `+24.69` | `+27.91` | **`+3.56, 1.10e-10, 7.91e-10`** / `+4.13, 2.47e-12` | `+18.94 / +15.12` | `−1.37, 6.97e-04` / `−1.56, 1.83e-04` |
+| `MBON06` *(relay)* | `−0.22` | `+3.12` | `+3.47` | `+2.94` | **`+1.35, 1.11e-03, 2.67e-03`** / `+1.29, 1.47e-03` | `+0.38 / +6.31` | `+0.04, 0.908` / `+0.03, 0.939` |
+| `DPM` *(relay)* | `+1.25` | `+8.09` | `+10.22` | `+8.19` | **`+1.43, 3.79e-04, 8.91e-04`** / `+1.76, 2.52e-05` | `+9.50 / +4.19` | `−0.01, 0.970` / `−0.02, 0.963` |
+
+- **Mean firing rates (`Hz`):** `Frozen` (`PAM=21.74, PPL1=1.86, PPL106=3.19, DPM=84.6, MB11=95.3`), `Intact` (`PAM=21.66, PPL1=2.44, PPL106=4.34, DPM=86.7, MB11=100.0`), `NoMBON11` (`PPL106=32.05, DPM=98.9, MB11=164.3`), `NoMBONgOut` (`PPL106=37.81, PAM03=24.17, DPM=96.7, MB11=149.3`).
+- **Key Takeaway:** Fixing `RT-H2` + `RT-H3` **more than doubled `PPL106` suppression** (`−1.59 → −3.38 Hz` at `F2_APL0002`, and **`−4.94 Hz`** with `C0 = −6.12 / C1 = −3.75, cc p = 2.05e-09` at **`F1_APL0003`**), eliminated the `16×` Clone-1 collapse (`C1: −0.06 → −1.38 Hz` at `F2`, `−3.75 Hz` at `F1`), and lit up the exact `MBON11 (+17.8) → MBON14 (−3.55, cc p=6.72e-10) → PPL106 (−3.38 to −4.94)` cascade predicted by Mac Jobs `19A/20A`. Next step: run `G_4_2b` at **`F1_APL0003` (`APL = 0.0003`)** using `LocalPhasicDANPlasticity`.
