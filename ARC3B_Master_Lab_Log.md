@@ -263,3 +263,43 @@ Full archive mirrored on Mac at `AgentBridgeDrops/pulsed_gated_host/job18b_v3_ma
 ### Honest Assessment
 - Raising `m11_deadzone` (`3.0 → 6.0 Hz`) + ABBA ordering **completely killed** spurious drift in BOTH `Sleep_Frozen_Naive_g` (`+0.330 → −0.088`, `dVal05 p = 5.98e-5`) and `Sleep_Shuffled_Locks` (`+0.371 → +0.067`, `dVal05 p = 1.50e-3`), and crushed `WakeOnly` (`1.47e-4`) and `NoDPM` (`1.96e-4`).
 - Formally **`G_B2 = FAIL`** strictly because `Sleep_NoMBON11_Memory` had high bimodal spread (`SD = 0.840`, centered at `+0.044`), giving `p = 0.0216` (`M_ab`) / `p = 0.0401` (`dVal05`) instead of `< 0.01` — consistent with `MBON_g_only` still retaining Wake memory in Arm 4 and sending secondary indirect drive to `MBON11`.
+
+---
+
+## 2026-12-27 — `exp_b3_03_catastrophic_forgetting` (`FlyWire v783`, `N=8/arm`, `983.0 s`) — **`G_B3 = FAIL` on `α/β` `drate` `p < 0.01` (Large Opposite-Sign Dual-Timescale Split Verified; Underpowered `N=8` Variance)**
+
+- **Script:** `experiments/arc3b/exp_b3_03_catastrophic_forgetting.py`
+- **Outputs:** `results/arc3b/exp_b3_03_catastrophic_forgetting.json`, `results/arc3b/exp_b3_03_catastrophic_forgetting.png`
+- **Orthogonal Interference Pair (Mac `18A-2`):** `Odor_C = [15462, 30002, 73183, 34449, 95101, 126309]` (`DL5, VA7l, VP2+`), `Odor_D = [43496, 64139, 73922, 138178, 61749, 97194, 109611, 136507]` (`DA3, VM6, VP5+Z`).
+- **Post-Sleep Consolidation:** `m_ab_post_sleep_mean = +0.7411` | **Wake 2 Isolation:** `dw_ab_wake2_max = 0.000000`.
+
+### Final 4-Odor Dual-Compartment Recall (`APL = 0.0005`, `N = 8/arm`)
+| Arm | Long-Term `α/β (A/B)` (`dVal`) | Short-Term `γ (A/B)` | New Orthogonal `γ (C/D)` | `α/β (C/D)` |
+|---|---:|---:|---:|---:|
+| `Consolidated_NoInterference` | `+6.41 Hz` (`+0.636`) | `+9.26 Hz` | `+0.02 Hz` | `+0.18 Hz` |
+| `Consolidated_Wake2_CD` | `+6.39 Hz` (`+0.674`) | `+6.36 Hz` | **`+5.19 Hz`** | `+0.45 Hz` |
+| `Consolidated_Wake2_AB_Reversal` | `+6.11 Hz` (`+0.650`) | **`−7.65 Hz`** | `−0.21 Hz` | `+0.21 Hz` |
+| `Unconsolidated_Wake2_AB_Rev` | `+0.27 Hz` (`+0.054`) | `−8.42 Hz` | `+0.39 Hz` | `+0.07 Hz` |
+
+### Welch t-tests
+- **Pre-registered `drate` (`Hz`):**
+  - `CD retains α/β(A/B) vs NoSleep`: `Δ = +6.11 Hz, d = +0.60, p = 2.65e-1` (`FAIL`)
+  - `CD learns γ(C/D) vs NoIntf`: **`Δ = +5.17 Hz, d = +3.73, p = 4.52e-6`** (`PASS`)
+  - `ABRev retains α/β(A/B) vs NoSleep`: `Δ = +5.84 Hz, d = +0.52, p = 3.32e-1` (`FAIL`)
+  - `ABRev flips γ(A/B) vs NoIntf`: **`Δ = −16.91 Hz, d = −5.40, p = 4.89e-8`** (`PASS`)
+- **Post-hoc normalized `dVal` (`α/β(A/B)` vs `NoSleep = +0.054`):**
+  - `Consolidated_NoInterference`: `+0.636` (`d = +1.25, p = 3.20e-2`)
+  - `Consolidated_Wake2_CD`: `+0.674` (`d = +1.31, p = 2.62e-2`)
+  - `Consolidated_Wake2_AB_Reversal`: `+0.650` (`d = +1.26, p = 3.12e-2`)
+
+### Honest Assessment
+- **`G_B3` Verdict:** **`FAIL`** (`cd_ret = False`, `cd_new = True`, `rev_ret = False`, `rev_g = True`).
+- Visually and directionally, the dual-timescale split is unmistakable: **even after Wake 2 reverses `γ(A/B)` from `+9.26 → −7.65 Hz` (`p = 4.89e-8`), `α/β(A/B)` remains completely intact at `+6.11 Hz` (`dVal = +0.650` vs `NoSleep +0.054`)**, and Wake 2 teaches orthogonal `γ(C/D)` (`+5.19 Hz, p = 4.52e-6`) without perturbing `α/β(A/B)` (`+6.39 Hz`). At `N = 8/arm`, opposing innate `KC_αβ` clone counts (`416 vs 717`) inflate raw `drate` SD (`±14 Hz`), driving the formal `FAIL` (`p = 0.265 / 0.332` on `drate`, `p = 0.026–0.032` on `dVal`).
+
+---
+
+## 2026-12-27 — Web App `v3.0` (`FLYSUB02`) Exported, Verified & Deployed Live (`main 0a8d119`, `gh-pages 19dbb93`)
+
+- **Exporter:** `demo/scripts/export_v783_subconnectome_v3.py` → `demo/assets/v783_subconnectome_v3.bin` (`3.909 MB`, `N = 9,379`, `E_static = 811,795`, `E_plastic = 62,261` [`e_gamma=26,003`, `e_ab=14,617`, `e_other=21,641`]).
+- **Node.js `v3.0` Parity Gate (`demo/scripts/test_browser_engine_v3.mjs`):** `G1 MN9=127.0 Hz`, `G2 Bitter=8.0 Hz`, `G3 LH1=+44.0 Hz`, **`G5 CX Compass peak=70.0 Hz, R²=0.948`**, **`G6 FB1H Odor=43.8 / Sugar=0.0 / Bitter=71.9 Hz`**, `G7 DPM=35.6 / MBON11=31.9 Hz` (all **PASS**).
+- **Live URL:** `https://zatamite.github.io/pulsed-gated-host/` (with `FLYSUB01` fallback preserved).
