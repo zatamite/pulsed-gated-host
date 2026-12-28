@@ -101,10 +101,22 @@ html, body {
 
 /* Right Docked 3D Brain Window (Plasticity Theater) */
 .brain-panel {
-  position: fixed; top: 80px; right: 14px; bottom: 48px; width: 356px; z-index: 10;
-  display: flex; flex-direction: column; padding: 10px; gap: 6px;
+  position: fixed; top: 80px; right: 14px; bottom: 48px; width: clamp(390px, 30vw, 470px); z-index: 10;
+  display: flex; flex-direction: column; padding: 9px; gap: 5px;
   background: var(--panel); backdrop-filter: blur(16px);
   border: 1px solid var(--border); border-radius: 12px;
+  transition: width 0.18s ease;
+}
+.brain-panel.expanded {
+  width: min(680px, 56vw);
+  z-index: 22;
+}
+.brain-panel.expanded .brain-stage {
+  min-height: 400px;
+  flex: 2.5 1 420px;
+}
+.brain-panel.expanded .telemetry-grid {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .panel-header {
@@ -146,7 +158,7 @@ html, body {
 .learning-banner.state-dead .lb-dot { background: #f43f5e; }
 
 .brain-stage {
-  position: relative; flex: 1 1 250px; min-height: 210px;
+  position: relative; flex: 1.8 1 320px; min-height: 280px;
   border-radius: 8px; overflow: hidden;
   border: 1px solid rgba(56, 189, 248, 0.22);
   background: radial-gradient(circle at 50% 45%, #091021 0%, #02050c 100%);
@@ -174,10 +186,10 @@ html, body {
   background: rgba(7, 11, 20, 0.72);
   border: 1px solid rgba(148, 163, 184, 0.22);
   border-radius: 8px;
-  padding: 6px 8px;
+  padding: 5px 7px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 .mem-head {
   display: flex;
@@ -242,12 +254,12 @@ html, body {
 
 /* Arc 3A/3B Live Polar CX Compass + Sleep/Goal Hub Card */
 .cx-card {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 7px;
   background: rgba(7, 11, 20, 0.72);
   border: 1px solid rgba(167, 139, 250, 0.25);
-  border-radius: 8px; padding: 4px 8px;
+  border-radius: 8px; padding: 3px 7px;
 }
-#cx-compass { width: 58px; height: 58px; flex-shrink: 0; }
+#cx-compass { width: 52px; height: 52px; flex-shrink: 0; }
 .cx-stats { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .cx-head { display: flex; justify-content: space-between; align-items: center; font-size: 8.2px; font-weight: 800; letter-spacing: 0.04em; color: #ddd6fe; }
 .cx-head strong { font-family: Consolas, monospace; color: #fbbf24; font-size: 8px; }
@@ -257,14 +269,14 @@ html, body {
 .cx-legend { display: flex; align-items: center; gap: 5px; font-size: 7.8px; color: var(--muted); }
 .cx-legend i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 
-.telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .metric-card {
   background: rgba(7, 11, 20, 0.72); border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: 7px; padding: 4px 6px;
+  border-radius: 7px; padding: 3px 5px;
 }
-.m-top { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); margin-bottom: 2px; }
-.m-top strong { font-family: Consolas, monospace; color: #f8fafc; font-size: 9.5px; }
-.metric-card canvas { width: 100%; height: 24px; display: block; }
+.m-top { display: flex; justify-content: space-between; font-size: 8.6px; color: var(--muted); margin-bottom: 1px; }
+.m-top strong { font-family: Consolas, monospace; color: #f8fafc; font-size: 9px; }
+.metric-card canvas { width: 100%; height: 20px; display: block; }
 
 /* Left Control Deck */
 .control-deck {
@@ -421,8 +433,9 @@ html, body {
     padding: 10px;
   }
   body.mob-tab-controls .control-deck { display: flex; }
-  body.mob-tab-brain .brain-panel { display: flex; max-height: 62vh; }
-  .brain-panel .brain-stage { min-height: 175px; flex: 0 0 185px; }
+  body.mob-tab-brain .brain-panel { display: flex; max-height: 70vh; }
+  .brain-panel .brain-stage { min-height: 240px; flex: 0 0 250px; }
+  #btn-expand-brain { display: none !important; }
 
   .ctrl-btn, .seg { min-height: 38px; font-size: 11px; padding: 7px 6px; }
 

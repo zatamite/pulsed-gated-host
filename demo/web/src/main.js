@@ -486,6 +486,7 @@ if (isMobileView) {
 let brainMainMat = null;
 let brainTractMat = null;
 let brainPulseMat = null;
+let brainShellMat = null;
 
 const brainCtrl = new OrbitControls(brainCam, brainRenderer.domElement);
 brainCtrl.enableDamping = true;
@@ -501,16 +502,278 @@ let brainCount = 0;
 let kcPool = [], pamMbonPool = [], ppl1MbonPool = [], groomPool = [], mdnPool = [];
 let mbCenter = new THREE.Vector3(0.0, 0.25, -0.15);
 
-// Curved 3D axonal fiber strands + traveling action-potential pulses
-const tractCurves = []; // each: { p0, p1, p2, col }
+// Real FlyWire v783 anatomical waypoints (computed from v783_brain_3d.bin on load)
+const anatWaypoints = {
+  alL: [-0.168, 0.108, 0.224], alR: [0.201, 0.090, 0.264],
+  calyxL: [-0.226, 0.333, -0.075], calyxR: [0.281, 0.313, -0.010],
+  mbL: [-0.169, 0.275, 0.221], mbR: [0.172, 0.245, 0.266],
+  cxL: [-0.118, 0.318, 0.089], cxR: [0.134, 0.314, 0.106],
+  pedL: [-0.171, 0.261, 0.058], pedR: [0.195, 0.236, 0.114],
+  maltL: [-0.248, 0.295, 0.095], maltR: [0.290, 0.276, 0.145],
+};
+
+// Curved 3D axonal fiber strands (cubic Bézier) + traveling action-potential pulses
+const tractCurves = []; // each: { p0, p1, p2, p3, col }
 let pulseGeo = null;
 let pulseState = []; // each: { curveIdx, t, speed }
 
-function evalQuadBezier(p0, p1, p2, t, out) {
+function evalCubicBezier(p0, p1, p2, p3, t, out) {
   const mt = 1 - t;
-  out[0] = mt * mt * p0[0] + 2 * mt * t * p1[0] + t * t * p2[0];
-  out[1] = mt * mt * p0[1] + 2 * mt * t * p1[1] + t * t * p2[1];
-  out[2] = mt * mt * p0[2] + 2 * mt * t * p1[2] + t * t * p2[2];
+  const mt2 = mt * mt;
+  const t2 = t * t;
+  const w0 = mt2 * mt;
+  const w1 = 3 * mt2 * t;
+  const w2 = 3 * mt * t2;
+  const w3 = t2 * t;
+  out[0] = w0 * p0[0] + w1 * p1[0] + w2 * p2[0] + w3 * p3[0];
+  out[1] = w0 * p0[1] + w1 * p1[1] + w2 * p2[1] + w3 * p3[1];
+  out[2] = w0 * p0[2] + w1 * p1[2] + w2 * p2[2] + w3 * p3[2];
+}
+
+function hashPair(a, b, salt) {
+  let h = (Math.imul(a + 1, 73856093) ^ Math.imul(b + 1, 19349663) ^ Math.imul(salt + 1, 83492791)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  return (h / 4294967296) * 2.0 - 1.0;
+}
+
+function computeAnatomicalWaypoints(xyz, groups, N) {
+  const acc = {};
+  const add = (key, x, y, z) => {
+    if (!acc[key]) acc[key] = [0, 0, 0, 0];
+    acc[key][0] += x; acc[key][1] += y; acc[key][2] += z; acc[key][3]++;
+  };
+  for (let i = 0; i < N; i++) {
+    const g = groups[i];
+    if (g === 255) continue;
+    const x = xyz[i * 3], y = xyz[i * 3 + 1], z = xyz[i * 3 + 2];
+    const side = x < 0 ? 'L' : 'R';
+    if (g === 1) add(`al${side}`, x, y, z);
+    else if (g === 2) add(`calyx${side}`, x, y, z);
+    else if (g === 4 || g === 5) add(`mb${side}`, x, y, z);
+    else if (g === 8) add(`cx${side}`, x, y, z);
+  }
+  const avg = (k, fallback) => {
+    const a = acc[k];
+    return a && a[3] > 0 ? [a[0] / a[3], a[1] / a[3], a[2] / a[3]] : fallback.slice();
+  };
+  const lerp3 = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t, u[2] + (v[2] - u[2]) * t];
+  for (const s of ['L', 'R']) {
+    anatWaypoints[`al${s}`] = avg(`al${s}`, anatWaypoints[`al${s}`]);
+    anatWaypoints[`calyx${s}`] = avg(`calyx${s}`, anatWaypoints[`calyx${s}`]);
+    anatWaypoints[`mb${s}`] = avg(`mb${s}`, anatWaypoints[`mb${s}`]);
+    anatWaypoints[`cx${s}`] = avg(`cx${s}`, anatWaypoints[`cx${s}`]);
+    const c = anatWaypoints[`calyx${s}`];
+    const m = anatWaypoints[`mb${s}`];
+    const a = anatWaypoints[`al${s}`];
+    // Mushroom Body pedunculus stalk elbows tucked slightly ventromedially between calyx and MB lobes
+    const pedMid = lerp3(c, m, 0.55);
+    anatWaypoints[`ped${s}`] = [pedMid[0] * 0.88, pedMid[1] - 0.04, lerp3(c, m, 0.45)[2]];
+    // mALT highway curves dorsolaterally from ALPN around CX up to the calyx
+    const maltMid = lerp3(a, c, 0.52);
+    anatWaypoints[`malt${s}`] = [maltMid[0] * 1.18 + (s === 'L' ? -0.045 : 0.045), maltMid[1] + 0.075, maltMid[2] + 0.03];
+  }
+}
+
+function buildGhostBrainShell(xyz, groups, N) {
+  // Compute real FlyWire v783 centroid directly from valid EM coordinates
+  let cx = 0, cy = 0, cz = 0, validCnt = 0;
+  for (let i = 0; i < N; i++) {
+    if (groups[i] === 255) continue;
+    cx += xyz[i * 3]; cy += xyz[i * 3 + 1]; cz += xyz[i * 3 + 2];
+    validCnt++;
+  }
+  if (validCnt === 0) return null;
+  cx /= validCnt; cy /= validCnt; cz /= validCnt;
+
+  const rx = 1.08, ry = 0.52, rz = 0.36;
+  const NLAT = 28, NLON = 56;
+  const nBins = NLAT * NLON;
+  // Quantized radius histogram per spherical bin (64 levels in [0, 1.45]) for fast O(N) 95th-percentile envelope
+  const Q = 64, RMAX = 1.45;
+  const hist = new Uint16Array(nBins * Q);
+  const counts = new Uint32Array(nBins);
+
+  for (let i = 0; i < N; i++) {
+    if (groups[i] === 255) continue;
+    const dx = (xyz[i * 3] - cx) / rx;
+    const dy = (xyz[i * 3 + 1] - cy) / ry;
+    const dz = (xyz[i * 3 + 2] - cz) / rz;
+    const r = Math.hypot(dx, dy, dz);
+    if (r < 0.05) continue;
+    const lat = Math.asin(Math.max(-1, Math.min(1, dy / r)));
+    const lon = Math.atan2(dz, dx);
+    const ilat = Math.min(NLAT - 1, Math.max(0, Math.floor(((lat + Math.PI * 0.5) / Math.PI) * NLAT)));
+    const ilon = Math.min(NLON - 1, Math.max(0, Math.floor(((lon + Math.PI) / (Math.PI * 2)) * NLON)));
+    const b = ilat * NLON + ilon;
+    const q = Math.min(Q - 1, Math.max(0, Math.floor((r / RMAX) * Q)));
+    hist[b * Q + q]++;
+    counts[b]++;
+  }
+
+  let rad = new Float32Array(nBins);
+  const filled = new Uint8Array(nBins);
+  for (let b = 0; b < nBins; b++) {
+    const cnt = counts[b];
+    if (cnt >= 3) {
+      const target = Math.max(1, Math.floor(cnt * 0.95));
+      let acc = 0, qFound = Q - 1;
+      const base = b * Q;
+      for (let q = 0; q < Q; q++) {
+        acc += hist[base + q];
+        if (acc >= target) { qFound = q; break; }
+      }
+      rad[b] = ((qFound + 0.5) / Q) * RMAX;
+      filled[b] = 1;
+    }
+  }
+
+  // Fill any empty bins (poles/sparse crevices) iteratively from spherical neighbors
+  for (let pass = 0; pass < 6; pass++) {
+    const nextR = rad.slice();
+    const nextF = filled.slice();
+    for (let ilat = 0; ilat < NLAT; ilat++) {
+      for (let ilon = 0; ilon < NLON; ilon++) {
+        const b = ilat * NLON + ilon;
+        if (filled[b]) continue;
+        let sum = 0, n = 0;
+        for (let dlat = -1; dlat <= 1; dlat++) {
+          const nl = ilat + dlat;
+          if (nl < 0 || nl >= NLAT) continue;
+          for (let dlon = -1; dlon <= 1; dlon++) {
+            const no = (ilon + dlon + NLON) % NLON;
+            const nb = nl * NLON + no;
+            if (filled[nb]) { sum += rad[nb]; n++; }
+          }
+        }
+        if (n > 0) { nextR[b] = sum / n; nextF[b] = 1; }
+      }
+    }
+    rad = nextR;
+    filled.set(nextF);
+  }
+  for (let b = 0; b < nBins; b++) if (!filled[b]) rad[b] = 0.72;
+
+  // 3 passes of spherical Laplacian smoothing for a silky bilobed butterfly neuropil hull
+  for (let pass = 0; pass < 3; pass++) {
+    const nextR = new Float32Array(nBins);
+    for (let ilat = 0; ilat < NLAT; ilat++) {
+      const up = Math.min(NLAT - 1, ilat + 1);
+      const dn = Math.max(0, ilat - 1);
+      for (let ilon = 0; ilon < NLON; ilon++) {
+        const lt = (ilon - 1 + NLON) % NLON;
+        const rt = (ilon + 1) % NLON;
+        const b = ilat * NLON + ilon;
+        const avgN = 0.25 * (rad[up * NLON + ilon] + rad[dn * NLON + ilon] + rad[ilat * NLON + lt] + rad[ilat * NLON + rt]);
+        nextR[b] = rad[b] * 0.48 + avgN * 0.52;
+      }
+    }
+    rad = nextR;
+  }
+
+  // Gentle 0.30 bilateral X-symmetry smoothing (reflects x -> -x via lon -> pi - lon)
+  const symR = new Float32Array(nBins);
+  for (let ilat = 0; ilat < NLAT; ilat++) {
+    for (let ilon = 0; ilon < NLON; ilon++) {
+      const lon = ((ilon + 0.5) / NLON) * Math.PI * 2 - Math.PI;
+      const mLon = Math.atan2(Math.sin(lon), -Math.cos(lon));
+      const milon = Math.min(NLON - 1, Math.max(0, Math.floor(((mLon + Math.PI) / (Math.PI * 2)) * NLON)));
+      const b = ilat * NLON + ilon;
+      const mb = ilat * NLON + milon;
+      symR[b] = rad[b] * 0.70 + rad[mb] * 0.30;
+    }
+  }
+  rad = symR;
+
+  // Build closed indexed spherical grid (NLAT+1 rings x NLON+1 wrapped seam columns)
+  const nRows = NLAT + 1, nCols = NLON + 1;
+  const verts = new Float32Array(nRows * nCols * 3);
+  const pad = 1.045;
+  const sampleR = (ilat, ilon) => {
+    if (ilat < 0) {
+      let s = 0;
+      for (let j = 0; j < NLON; j++) s += rad[j];
+      return s / NLON;
+    }
+    if (ilat >= NLAT) {
+      let s = 0;
+      for (let j = 0; j < NLON; j++) s += rad[(NLAT - 1) * NLON + j];
+      return s / NLON;
+    }
+    return rad[ilat * NLON + ((ilon + NLON) % NLON)];
+  };
+
+  for (let r = 0; r < nRows; r++) {
+    const lat = -Math.PI * 0.5 + (r / NLAT) * Math.PI;
+    const cl = Math.cos(lat), sl = Math.sin(lat);
+    for (let c = 0; c < nCols; c++) {
+      const lon = -Math.PI + ((c % NLON) / NLON) * Math.PI * 2;
+      let rr;
+      if (r === 0) rr = sampleR(-1, 0);
+      else if (r === NLAT) rr = sampleR(NLAT, 0);
+      else rr = 0.5 * (sampleR(r - 1, c) + sampleR(r, c));
+      const idx = (r * nCols + c) * 3;
+      verts[idx] = cx + rr * cl * Math.cos(lon) * rx * pad;
+      verts[idx + 1] = cy + rr * sl * ry * pad;
+      verts[idx + 2] = cz + rr * cl * Math.sin(lon) * rz * pad;
+    }
+  }
+
+  const indices = [];
+  for (let r = 0; r < NLAT; r++) {
+    for (let c = 0; c < NLON; c++) {
+      const i00 = r * nCols + c;
+      const i10 = (r + 1) * nCols + c;
+      const i01 = i00 + 1;
+      const i11 = i10 + 1;
+      indices.push(i00, i10, i01);
+      indices.push(i01, i10, i11);
+    }
+  }
+
+  const shellGeo = new THREE.BufferGeometry();
+  shellGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+  shellGeo.setIndex(indices);
+  shellGeo.computeVertexNormals();
+
+  // Fresnel-only translucent shell (NormalBlending so it never washes out interior neurons!)
+  const shellMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.FrontSide,
+    blending: THREE.NormalBlending,
+    uniforms: {
+      uRimOpacity: { value: isMobileView ? 0.22 : 0.30 },
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      void main() {
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      uniform float uRimOpacity;
+      void main() {
+        float ndv = abs(dot(normalize(vNormal), normalize(vViewDir)));
+        float rim = pow(1.0 - ndv, 2.5);
+        vec3 col = mix(vec3(0.24, 0.48, 0.82), vec3(0.58, 0.90, 1.0), rim);
+        float alpha = clamp(0.016 + rim * uRimOpacity, 0.0, 0.34);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
+
+  const shellMesh = new THREE.Mesh(shellGeo, shellMat);
+  shellMesh.renderOrder = -1;
+  brainScene.add(shellMesh);
+  return shellMat;
 }
 
 function buildAxonalTractWeb(xyz, groups, N) {
@@ -522,52 +785,83 @@ function buildAxonalTractWeb(xyz, groups, N) {
       pools[g].push(i);
     }
   }
-  // Real FlyWire anatomical pathways: [srcGroup, dstGroup, strandCount]
+  // Real FlyWire anatomical pathways: [srcGroup, dstGroup, strandCount, routeType]
   const pathways = [
-    [1, 2, 130],  // ALPN -> Kenyon Cells
-    [2, 4, 110],  // KC -> PAM MBON (reward)
-    [2, 5, 110],  // KC -> PPL1 MBON (punishment)
-    [4, 8, 42],   // PAM MBON -> CX / PFL3 steering
-    [5, 8, 42],   // PPL1 MBON -> CX / PFL3 steering
-    [9, 10, 26],  // LHPV10b1 -> DNa02 innate express
-    [12, 8, 14],  // JO/DNx grooming -> CX
-    [13, 10, 12], // MDN Moonwalker -> motor hub
+    [1, 2, 130, 'malt'],  // ALPN -> Kenyon Cells via mALT
+    [2, 4, 110, 'ped'],   // KC -> PAM MBON via Pedunculus
+    [2, 5, 110, 'ped'],   // KC -> PPL1 MBON via Pedunculus
+    [4, 8, 42, 'cx'],     // PAM MBON -> CX / PFL3 steering
+    [5, 8, 42, 'cx'],     // PPL1 MBON -> CX / PFL3 steering
+    [9, 10, 26, 'arch'],  // LHPV10b1 -> DNa02 innate express
+    [12, 8, 14, 'arch'],  // JO/DNx grooming -> CX
+    [13, 10, 12, 'arch'], // MDN Moonwalker -> motor hub
   ];
-  // Deterministic LCG PRNG so the connectome web looks structured & repeatable
   let seed = 783138;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
-  const SEGS = 10;
+  const SEGS = 14;
   const posArr = [];
   const colArr = [];
   const aOut = [0, 0, 0], bOut = [0, 0, 0];
 
-  for (const [sg, dg, count] of pathways) {
+  for (const [sg, dg, count, route] of pathways) {
     const sp = pools[sg], dp = pools[dg];
     if (!sp || !sp.length || !dp || !dp.length) continue;
+    const spL = sp.filter((idx) => xyz[idx * 3] < 0);
+    const spR = sp.filter((idx) => xyz[idx * 3] >= 0);
+    const dpL = dp.filter((idx) => xyz[idx * 3] < 0);
+    const dpR = dp.filter((idx) => xyz[idx * 3] >= 0);
     const c0 = GROUP_COLORS[sg] || [0.5, 0.7, 1.0];
     const c1 = GROUP_COLORS[dg] || [1.0, 0.8, 0.4];
+
     for (let k = 0; k < count; k++) {
-      const i0 = sp[Math.floor(rnd() * sp.length)];
-      const i1 = dp[Math.floor(rnd() * dp.length)];
+      let i0, i1;
+      if (route === 'malt' || route === 'ped' || route === 'cx') {
+        const useLeft = (k % 2 === 0);
+        const sArr = (useLeft ? spL : spR);
+        const dArr = (useLeft ? dpL : dpR);
+        const sPool = sArr.length ? sArr : sp;
+        const dPool = dArr.length ? dArr : dp;
+        i0 = sPool[Math.floor(rnd() * sPool.length)];
+        i1 = dPool[Math.floor(rnd() * dPool.length)];
+      } else {
+        i0 = sp[Math.floor(rnd() * sp.length)];
+        i1 = dp[Math.floor(rnd() * dp.length)];
+      }
       const p0 = [xyz[i0 * 3], xyz[i0 * 3 + 1], xyz[i0 * 3 + 2]];
-      const p2 = [xyz[i1 * 3], xyz[i1 * 3 + 1], xyz[i1 * 3 + 2]];
-      // Midpoint bows gently outward from brain center for graceful organic fascicles
-      const mx = (p0[0] + p2[0]) * 0.5;
-      const my = (p0[1] + p2[1]) * 0.5;
-      const mz = (p0[2] + p2[2]) * 0.5;
-      const norm = Math.max(0.05, Math.hypot(mx, my, mz));
-      const arch = 0.08 + rnd() * 0.14;
-      const p1 = [
-        mx + (mx / norm) * arch + (rnd() - 0.5) * 0.06,
-        my + (my / norm) * arch + (rnd() - 0.5) * 0.06,
-        mz + (mz / norm) * arch + (rnd() - 0.5) * 0.06,
-      ];
-      tractCurves.push({ p0, p1, p2, col: [(c0[0] + c1[0]) * 0.5, (c0[1] + c1[1]) * 0.5, (c0[2] + c1[2]) * 0.5] });
-      for (let s = 0; s < SEGS; s++) {
-        const t0 = s / SEGS, t1 = (s + 1) / SEGS;
-        evalQuadBezier(p0, p1, p2, t0, aOut);
-        evalQuadBezier(p0, p1, p2, t1, bOut);
+      const p3 = [xyz[i1 * 3], xyz[i1 * 3 + 1], xyz[i1 * 3 + 2]];
+      const s = p0[0] < 0 ? 'L' : 'R';
+      const jx = (rnd() - 0.5) * 0.055;
+      const jy = (rnd() - 0.5) * 0.045;
+      const jz = (rnd() - 0.5) * 0.045;
+      let p1, p2;
+      if (route === 'malt') {
+        const w = anatWaypoints[`malt${s}`];
+        p1 = [w[0] + jx, w[1] + jy, w[2] + jz];
+        p2 = [p3[0] * 0.92 + w[0] * 0.08 + jx * 0.5, w[1] + 0.04 + jy * 0.5, p3[2] + 0.06 + jz * 0.5];
+      } else if (route === 'ped') {
+        const w = anatWaypoints[`ped${s}`];
+        const yBias = dg === 4 ? 0.025 : -0.025;
+        p1 = [p0[0] * 0.45 + w[0] * 0.55 + jx, p0[1] * 0.40 + w[1] * 0.60 + jy, p0[2] * 0.45 + w[2] * 0.55 + jz];
+        p2 = [w[0] * 0.52 + p3[0] * 0.48 + jx * 0.7, w[1] * 0.48 + p3[1] * 0.52 + yBias + jy * 0.7, w[2] * 0.40 + p3[2] * 0.60 + jz * 0.7];
+      } else if (route === 'cx') {
+        const w = anatWaypoints[`cx${s}`];
+        p1 = [p0[0] * 0.55 + w[0] * 0.45 + jx, p0[1] * 0.45 + w[1] * 0.55 + 0.05 + jy, p0[2] * 0.50 + w[2] * 0.50 + jz];
+        p2 = [w[0] * 0.65 + p3[0] * 0.35 + jx * 0.6, w[1] + 0.03 + jy * 0.6, w[2] * 0.65 + p3[2] * 0.35 + jz * 0.6];
+      } else {
+        const mx = (p0[0] + p3[0]) * 0.5;
+        const my = (p0[1] + p3[1]) * 0.5;
+        const mz = (p0[2] + p3[2]) * 0.5;
+        const norm = Math.max(0.05, Math.hypot(mx, my, mz));
+        const arch = 0.08 + rnd() * 0.12;
+        p1 = [p0[0] * 0.65 + mx * 0.35 + (mx / norm) * arch + jx, p0[1] * 0.65 + my * 0.35 + (my / norm) * arch + jy, p0[2] * 0.65 + mz * 0.35 + (mz / norm) * arch + jz];
+        p2 = [p3[0] * 0.65 + mx * 0.35 + (mx / norm) * arch - jx, p3[1] * 0.65 + my * 0.35 + (my / norm) * arch + jy, p3[2] * 0.65 + mz * 0.35 + (mz / norm) * arch - jz];
+      }
+      tractCurves.push({ p0, p1, p2, p3, col: [(c0[0] + c1[0]) * 0.5, (c0[1] + c1[1]) * 0.5, (c0[2] + c1[2]) * 0.5] });
+      for (let seg = 0; seg < SEGS; seg++) {
+        const t0 = seg / SEGS, t1 = (seg + 1) / SEGS;
+        evalCubicBezier(p0, p1, p2, p3, t0, aOut);
+        evalCubicBezier(p0, p1, p2, p3, t1, bOut);
         posArr.push(aOut[0], aOut[1], aOut[2], bOut[0], bOut[1], bOut[2]);
         colArr.push(
           c0[0] + (c1[0] - c0[0]) * t0, c0[1] + (c1[1] - c0[1]) * t0, c0[2] + (c1[2] - c0[2]) * t0,
@@ -581,14 +875,14 @@ function buildAxonalTractWeb(xyz, groups, N) {
   tractGeo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
   tractGeo.setAttribute('color', new THREE.Float32BufferAttribute(colArr, 3));
   const tractMat = new THREE.LineBasicMaterial({
-    vertexColors: true, transparent: true, opacity: isMobileView ? 0.16 : 0.18,
+    vertexColors: true, transparent: true, opacity: isMobileView ? 0.16 : 0.20,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const tractLines = new THREE.LineSegments(tractGeo, tractMat);
   brainScene.add(tractLines);
 
-  // 90 traveling action-potential pulses sliding along the axonal fibers
-  const N_PULSE = Math.min(90, tractCurves.length);
+  // 110 traveling action-potential pulses sliding along the curved anatomical highways
+  const N_PULSE = Math.min(110, tractCurves.length);
   const pPos = new Float32Array(N_PULSE * 3);
   const pCol = new Float32Array(N_PULSE * 3);
   pulseState = [];
@@ -596,12 +890,12 @@ function buildAxonalTractWeb(xyz, groups, N) {
     const cIdx = Math.floor(rnd() * tractCurves.length);
     const cv = tractCurves[cIdx];
     const t = rnd();
-    evalQuadBezier(cv.p0, cv.p1, cv.p2, t, aOut);
+    evalCubicBezier(cv.p0, cv.p1, cv.p2, cv.p3, t, aOut);
     pPos[i * 3] = aOut[0]; pPos[i * 3 + 1] = aOut[1]; pPos[i * 3 + 2] = aOut[2];
     pCol[i * 3] = Math.min(1, cv.col[0] + 0.35);
     pCol[i * 3 + 1] = Math.min(1, cv.col[1] + 0.35);
     pCol[i * 3 + 2] = Math.min(1, cv.col[2] + 0.35);
-    pulseState.push({ curveIdx: cIdx, t, speed: 0.32 + rnd() * 0.62 });
+    pulseState.push({ curveIdx: cIdx, t, speed: 0.30 + rnd() * 0.58 });
   }
   pulseGeo = new THREE.BufferGeometry();
   pulseGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
@@ -616,10 +910,12 @@ function buildAxonalTractWeb(xyz, groups, N) {
   return { tractGeo, tractMat, pulseMat };
 }
 
-// Dynamic synaptic rewiring beams buffer (KC -> MBON gold/coral additive lines!)
-const MAX_BEAMS = 140;
-const beamPos = new Float32Array(MAX_BEAMS * 2 * 3);
-const beamCol = new Float32Array(MAX_BEAMS * 2 * 3);
+// Dynamic organic cubic-Bézier synaptic rewiring fibers (KC -> Pedunculus -> MBON lobe)
+const MAX_BEAMS = 120;
+const BEAM_SEGS = 12;
+const BEAM_STRIDE = BEAM_SEGS * 6; // 12 segments x 2 verts x 3 floats
+const beamPos = new Float32Array(MAX_BEAMS * BEAM_STRIDE);
+const beamCol = new Float32Array(MAX_BEAMS * BEAM_STRIDE);
 const beamLife = new Float32Array(MAX_BEAMS);
 const beamBaseCol = new Float32Array(MAX_BEAMS * 3);
 let beamWrite = 0;
@@ -634,22 +930,48 @@ const beamMat = new THREE.LineBasicMaterial({
 const brainBeams = new THREE.LineSegments(beamGeo, beamMat);
 brainScene.add(brainBeams);
 
+const _bA = [0, 0, 0], _bB = [0, 0, 0];
 function spawnRewireBeam(preId, postId, cls) {
   if (!brainXYZ || preId < 0 || postId < 0 || preId >= brainCount || postId >= brainCount) return;
   const k = beamWrite;
   beamWrite = (beamWrite + 1) % MAX_BEAMS;
-  beamPos[k * 6] = brainXYZ[preId * 3];
-  beamPos[k * 6 + 1] = brainXYZ[preId * 3 + 1];
-  beamPos[k * 6 + 2] = brainXYZ[preId * 3 + 2];
-  beamPos[k * 6 + 3] = brainXYZ[postId * 3];
-  beamPos[k * 6 + 4] = brainXYZ[postId * 3 + 1];
-  beamPos[k * 6 + 5] = brainXYZ[postId * 3 + 2];
+  const p0 = [brainXYZ[preId * 3], brainXYZ[preId * 3 + 1], brainXYZ[preId * 3 + 2]];
+  const p3 = [brainXYZ[postId * 3], brainXYZ[postId * 3 + 1], brainXYZ[postId * 3 + 2]];
+  const s = p0[0] < 0 ? 'L' : 'R';
+  const ped = anatWaypoints[`ped${s}`];
+  // Deterministic tiny per-pair offset so fibers braid cleanly into organic fascicles
+  const jx1 = hashPair(preId, postId, 1) * 0.032;
+  const jy1 = hashPair(preId, postId, 2) * 0.028;
+  const jz1 = hashPair(preId, postId, 3) * 0.028;
+  const jx2 = hashPair(preId, postId, 4) * 0.030;
+  const jy2 = hashPair(preId, postId, 5) * 0.026;
+  const jz2 = hashPair(preId, postId, 6) * 0.026;
+  const clsY = cls === 1 ? 0.030 : -0.030;
+  const p1 = [
+    p0[0] * 0.42 + ped[0] * 0.58 + jx1,
+    p0[1] * 0.36 + ped[1] * 0.64 + jy1,
+    p0[2] * 0.45 + ped[2] * 0.55 + jz1,
+  ];
+  const p2 = [
+    ped[0] * 0.52 + p3[0] * 0.48 + jx2,
+    ped[1] * 0.48 + p3[1] * 0.52 + clsY + jy2,
+    ped[2] * 0.38 + p3[2] * 0.62 + jz2,
+  ];
+  const base = k * BEAM_STRIDE;
+  for (let seg = 0; seg < BEAM_SEGS; seg++) {
+    const t0 = seg / BEAM_SEGS, t1 = (seg + 1) / BEAM_SEGS;
+    evalCubicBezier(p0, p1, p2, p3, t0, _bA);
+    evalCubicBezier(p0, p1, p2, p3, t1, _bB);
+    const o = base + seg * 6;
+    beamPos[o] = _bA[0]; beamPos[o + 1] = _bA[1]; beamPos[o + 2] = _bA[2];
+    beamPos[o + 3] = _bB[0]; beamPos[o + 4] = _bB[1]; beamPos[o + 5] = _bB[2];
+  }
   // Gold for PAM reward rewiring, electric coral for PPL1 punishment rewiring
-  const r = cls === 1 ? 1.0 : 1.0;
-  const g = cls === 1 ? 0.80 : 0.30;
-  const b = cls === 1 ? 0.16 : 0.48;
-  beamBaseCol[k * 3] = r; beamBaseCol[k * 3 + 1] = g; beamBaseCol[k * 3 + 2] = b;
+  beamBaseCol[k * 3] = 1.0;
+  beamBaseCol[k * 3 + 1] = cls === 1 ? 0.80 : 0.30;
+  beamBaseCol[k * 3 + 2] = cls === 1 ? 0.16 : 0.48;
   beamLife[k] = 1.0;
+  beamGeo.attributes.position.needsUpdate = true;
   if (brainGlowArr) {
     brainGlowArr[preId] = 1.0;
     brainGlowArr[postId] = 1.0;
@@ -730,6 +1052,9 @@ fetch('./assets/v783_brain_3d.bin')
     geo.setAttribute('aBaseAlpha', new THREE.BufferAttribute(alphas, 1));
     brainGlowAttr = new THREE.BufferAttribute(brainGlowArr, 1);
     geo.setAttribute('aGlow', brainGlowAttr);
+
+    computeAnatomicalWaypoints(brainXYZ, brainGroupIds, N);
+    brainShellMat = buildGhostBrainShell(brainXYZ, brainGroupIds, N);
 
     brainMainMat = createBrainShaderMaterial(isMobileView ? 2.7 : 4.8, isMobileView ? 0.52 : 0.88);
     brainScene.add(new THREE.Points(geo, brainMainMat));
@@ -1394,6 +1719,17 @@ document.getElementById('btn-xray').addEventListener('click', (e) => {
   setStatus(live.xray ? 'X-Ray Head View ON — rock-steady camera showing live rewiring beams inside the head!' : 'X-Ray Head View OFF.');
 });
 
+document.getElementById('btn-expand-brain')?.addEventListener('click', (e) => {
+  const panel = document.querySelector('.brain-panel');
+  if (!panel) return;
+  const expanded = panel.classList.toggle('expanded');
+  e.currentTarget.classList.toggle('active', expanded);
+  e.currentTarget.textContent = expanded ? '⤡ Dock' : '⤢ Expand';
+  resizeBrainCanvas();
+  requestAnimationFrame(() => resizeBrainCanvas());
+  setTimeout(() => resizeBrainCanvas(), 210);
+});
+
 document.getElementById('btn-zoom-mb').addEventListener('click', (e) => {
   live.zoomMB = !live.zoomMB; e.currentTarget.classList.toggle('active', live.zoomMB);
   e.currentTarget.textContent = live.zoomMB ? 'Whole Brain' : 'Zoom MB';
@@ -1703,30 +2039,41 @@ function animate() {
     }
     if (dirty) brainGlowAttr.needsUpdate = true;
   }
+  // Decay organic rewiring fibers with a traveling surge wave from Calyx -> Pedunculus -> MBON
   let bDirty = false;
   for (let i = 0; i < MAX_BEAMS; i++) {
     if (beamLife[i] > 0.01) {
-      beamLife[i] *= 0.92;
+      beamLife[i] *= 0.925;
       const a = beamLife[i];
-      beamCol[i * 6] = beamBaseCol[i * 3] * a;
-      beamCol[i * 6 + 1] = beamBaseCol[i * 3 + 1] * a;
-      beamCol[i * 6 + 2] = beamBaseCol[i * 3 + 2] * a;
-      beamCol[i * 6 + 3] = beamBaseCol[i * 3] * a;
-      beamCol[i * 6 + 4] = beamBaseCol[i * 3 + 1] * a;
-      beamCol[i * 6 + 5] = beamBaseCol[i * 3 + 2] * a;
+      const headT = Math.min(1.15, Math.max(0.0, (1.0 - a) * 1.45));
+      const br = beamBaseCol[i * 3], bg = beamBaseCol[i * 3 + 1], bb = beamBaseCol[i * 3 + 2];
+      const base = i * BEAM_STRIDE;
+      for (let seg = 0; seg < BEAM_SEGS; seg++) {
+        const segT = (seg + 0.5) / BEAM_SEGS;
+        const dH = (segT - headT) / 0.24;
+        const comet = Math.exp(-dH * dH);
+        const lum = Math.min(1.35, a * (0.35 + 0.95 * comet));
+        const o = base + seg * 6;
+        beamCol[o] = Math.min(1.0, br * lum);
+        beamCol[o + 1] = Math.min(1.0, bg * lum);
+        beamCol[o + 2] = Math.min(1.0, bb * lum);
+        beamCol[o + 3] = Math.min(1.0, br * lum);
+        beamCol[o + 4] = Math.min(1.0, bg * lum);
+        beamCol[o + 5] = Math.min(1.0, bb * lum);
+      }
       bDirty = true;
     } else if (beamLife[i] > 0) {
       beamLife[i] = 0;
-      for (let j = 0; j < 6; j++) beamCol[i * 6 + j] = 0;
+      const base = i * BEAM_STRIDE;
+      for (let j = 0; j < BEAM_STRIDE; j++) beamCol[base + j] = 0;
       bDirty = true;
     }
   }
   if (bDirty) {
-    beamGeo.attributes.position.needsUpdate = true;
     beamGeo.attributes.color.needsUpdate = true;
   }
 
-  // Advance traveling action-potential pulses along curved axonal fibers
+  // Advance traveling action-potential pulses along curved cubic axonal highways
   if (pulseGeo && pulseState.length && live.alive && !live.paused) {
     const pArr = pulseGeo.attributes.position.array;
     const boost = live.dw > 0.04 ? 1.85 : 1.0;
@@ -1735,7 +2082,7 @@ function animate() {
       const ps = pulseState[i];
       ps.t = (ps.t + ps.speed * boost * dt) % 1.0;
       const cv = tractCurves[ps.curveIdx];
-      evalQuadBezier(cv.p0, cv.p1, cv.p2, ps.t, pOut);
+      evalCubicBezier(cv.p0, cv.p1, cv.p2, cv.p3, ps.t, pOut);
       pArr[i * 3] = pOut[0]; pArr[i * 3 + 1] = pOut[1]; pArr[i * 3 + 2] = pOut[2];
     }
     pulseGeo.attributes.position.needsUpdate = true;
@@ -1773,8 +2120,9 @@ window.addEventListener('resize', () => {
     brainMainMat.uniforms.uBaseSize.value = isMobileView ? 2.7 : 4.8;
     brainMainMat.uniforms.uAlphaScale.value = isMobileView ? 0.52 : 0.88;
   }
-  if (brainTractMat) brainTractMat.opacity = isMobileView ? 0.16 : 0.18;
+  if (brainTractMat) brainTractMat.opacity = isMobileView ? 0.16 : 0.20;
   if (brainPulseMat) brainPulseMat.size = isMobileView ? 0.028 : 0.036;
+  if (brainShellMat) brainShellMat.uniforms.uRimOpacity.value = isMobileView ? 0.22 : 0.30;
   arenaCam.aspect = window.innerWidth / window.innerHeight;
   arenaCam.updateProjectionMatrix();
   arenaRenderer.setSize(window.innerWidth, window.innerHeight);
