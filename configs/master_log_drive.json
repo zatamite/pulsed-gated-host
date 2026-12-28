@@ -4,12 +4,98 @@
   "github_repo": "https://github.com/zatamite/pulsed-gated-host",
   "drive_folder_id": "1PQQuY91uwF4OfO8cDC3LB8yWEkbgZAIU",
   "drive_folder_url": "https://drive.google.com/drive/folders/1PQQuY91uwF4OfO8cDC3LB8yWEkbgZAIU",
+  "figures_folder_id": "1XYrDDnKC1F9uIMjzWClq_Go5oiBCGie7",
+  "figures_folder_url": "https://drive.google.com/drive/folders/1XYrDDnKC1F9uIMjzWClq_Go5oiBCGie7",
   "files": {
+    "README.md": {
+      "drive_file_id": "1DDgf07Hsm4xqejkZoc7_RDwBihelYv4d",
+      "name": "README.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1DDgf07Hsm4xqejkZoc7_RDwBihelYv4d/view"
+    },
+    "THEORY.md": {
+      "drive_file_id": "1EPZ2OX4j5NauEAQnQUICPcCcqoITR9OU",
+      "name": "THEORY.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1EPZ2OX4j5NauEAQnQUICPcCcqoITR9OU/view"
+    },
     "PGHH_Master_Lab_Log.md": {
       "drive_file_id": "1syWaMJnBW8EcETmCYqbgme00eXJ3XAB91kvaNMjvDy0",
       "name": "PGHH_Master_Lab_Log.md",
       "mime_type": "application/vnd.google-apps.document",
       "url": "https://docs.google.com/document/d/1syWaMJnBW8EcETmCYqbgme00eXJ3XAB91kvaNMjvDy0/edit"
+    },
+    "THEORY_EGHH.md": {
+      "drive_file_id": "1ejISHWh4fXiqTp6_XqbQDvl2UmwZ14vF",
+      "name": "THEORY_EGHH.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1ejISHWh4fXiqTp6_XqbQDvl2UmwZ14vF/view"
+    },
+    "EGHH_Master_Lab_Log.md": {
+      "drive_file_id": "1VPistIeBJiaVoarY2WRGBhMfv04dojMr",
+      "name": "EGHH_Master_Lab_Log.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1VPistIeBJiaVoarY2WRGBhMfv04dojMr/view"
+    },
+    "THEORY_ARC3.md": {
+      "drive_file_id": "1RFWc9RrMwvFrZglgRRMqc55Ghl6wpYQP",
+      "name": "THEORY_ARC3.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1RFWc9RrMwvFrZglgRRMqc55Ghl6wpYQP/view"
+    },
+    "ARC3_Master_Lab_Log.md": {
+      "drive_file_id": "1I55725mAFJh-seuZ5PBqkLloPzO5nolD",
+      "name": "ARC3_Master_Lab_Log.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1I55725mAFJh-seuZ5PBqkLloPzO5nolD/view"
+    },
+    "THEORY_ARC3B.md": {
+      "drive_file_id": "10kTIpG1V0YPIRZM2vsY-O0Q9T47XxomQ",
+      "name": "THEORY_ARC3B.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/10kTIpG1V0YPIRZM2vsY-O0Q9T47XxomQ/view"
+    },
+    "ARC3B_Master_Lab_Log.md": {
+      "drive_file_id": "1mMaazug6TKpccjMajFW2QewVoNCvwGLP",
+      "name": "ARC3B_Master_Lab_Log.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1mMaazug6TKpccjMajFW2QewVoNCvwGLP/view"
+    },
+    "ARC3_Summary.md": {
+      "drive_file_id": "14k-JEWUs_RoGGzmDFzCo4NNbq3Np_l2n",
+      "name": "ARC3_Summary.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/14k-JEWUs_RoGGzmDFzCo4NNbq3Np_l2n/view"
+    },
+    "THEORY_ARC4.md": {
+      "drive_file_id": "1Xur2fp5UaY1BfPIdsQvttyK5umMUUXBW",
+      "name": "THEORY_ARC4.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1Xur2fp5UaY1BfPIdsQvttyK5umMUUXBW/view"
+    },
+    "ARC4_Master_Lab_Log.md": {
+      "drive_file_id": "1jNM5E5tzTVRKP19L_vVm-BkT4vubLmaR",
+      "name": "ARC4_Master_Lab_Log.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1jNM5E5tzTVRKP19L_vVm-BkT4vubLmaR/view"
+    },
+    "ARC4_Summary.md": {
+      "drive_file_id": "1Zj9dTJ1LPVPloFcNpraroi8FuNy_MPoq",
+      "name": "ARC4_Summary.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1Zj9dTJ1LPVPloFcNpraroi8FuNy_MPoq/view"
+    },
+    "paper/River_in_the_Riverbed_Zenodo_Preprint.md": {
+      "drive_file_id": "1yEwC640SW0V8YE-ewCOV0d7bRalvDA-N",
+      "name": "River_in_the_Riverbed_Zenodo_Preprint.md",
+      "mime_type": "text/markdown",
+      "url": "https://drive.google.com/file/d/1yEwC640SW0V8YE-ewCOV0d7bRalvDA-N/view"
+    },
+    "paper/River_in_the_Riverbed_Zenodo_Preprint.pdf": {
+      "drive_file_id": "1Dk9-7ToMtzcyGdxj9qNrQ6FHZtvU3bOX",
+      "name": "River_in_the_Riverbed_Zenodo_Preprint.pdf",
+      "mime_type": "application/pdf",
+      "url": "https://drive.google.com/file/d/1Dk9-7ToMtzcyGdxj9qNrQ6FHZtvU3bOX/view"
     }
   }
 }
