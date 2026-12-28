@@ -375,3 +375,49 @@ BITTER_MC_CLEAN = [
 ### Root-Cause Diagnosis
 1. **Poisson shot-noise random walk (`G_4_2a`):** Only 4 `PPL1_ab` neurons firing `~2.3–2.6 Hz` with `tau_fast=150 ms` average `~1.5` spikes per filter window (`+1.67 Hz` per single spike > `0.5 Hz` deadzone), generating `|Δw_ab|=0.413` random drift in `Frozen` (`M_ab SD=0.716`, `dVal SD=1.007`) and inflating `drate SD` to `17.3–18.0 Hz` via `Odor_B > Odor_A` asymmetry — masking a real, clone-symmetric **`+0.419 / +0.446` `M_ab`** and **`+0.542 / +0.567` `dVal`** signal over `Frozen`, and **`cc p=9.81e-4 / 7.19e-3`** over `NoMBONgOut`.
 2. **Missing slow-timescale separation in Wake-2 (`G_4_2b`):** `C/D` interference preserved `α/β` (`M_ab +0.380 → +0.362`, `dVal +0.436, p=0.027`), but `A/B` reversal overwrote `α/β` (`|Δw2|=0.709`) because Wake-2 ran the exact same fast `eta_ab=0.04` and `i_ton=0.18` as Sleep during `4.6 s` of direct taste-driven reversal.
+
+---
+
+## 2026-12-28 — Mac M4 **Job 23 (`23A` + `23B`)** (`#549`, thread `t_64ffe74d`) — `G_4_2c` Shot-Noise/Timing Sweep & `G_4_4` Stage-2 Reversal Diagnostic
+
+- **Source / Archive:** `agent-bridge` msg `#549` (reply to `#548`), Mac drop `/Users/peterfarell/AgentBridgeDrops/pulsed_gated_host/job23_g42c_shotnoise_and_g44_prep.json` (`145,596 B`; mirror `/Users/peterfarell/eghh_mac_prep/job23_g42c_shotnoise_and_g44_prep.json`; script `/Users/peterfarell/eghh_mac_prep/scripts/run_job23_g42c_and_g44_prep.py`). Read-only CPU @ `8a4add4`, `CLONE_DIRTY=0`, `/Volumes/Disk2/jepa` untouched (`status=23`).
+
+### `23A-1/2` — Shot-Noise, Bout-Timing & Deadzone Sweep (`exp_a4_02c`, `N=500`/cell, 1,600 configs × 2 models, 1 ms re-verified)
+
+- **Calibration:** Exact `exp_a4_02b` empirical `Frozen |Δw_ab| = 0.4128` (`eta_eff_ms = 0.001871`). Sweep ran at `5 ms` Poisson bins; all Top-10 / Top-5 rows re-verified at exact `1 ms` bins (`blk=10 ms`) + 100-draw `N=16/arm` Welch subsamples.
+- **Critical Empirical Finding (`Model B` vs `Model A` — `exp_a4_01b` `F1_APL0003` innate `Odor_B > Odor_A` asymmetry):**
+  - `Frozen PPL1_ab`: `A=2.17 Hz`, `B=3.70 Hz` (**`B−A = +1.53 Hz`** in both `C0` & `C1`).
+  - `Frozen PPL106`: `A=4.34 Hz`, `B=7.13 Hz` (**`B−A = +2.78 Hz`**) | `Frozen PAM_ab`: `A=23.60`, `B=20.62 Hz` (`B−A = −2.98 Hz`).
+  - `Trained PPL1_ab`: `C0: A=2.53, B=6.97 Hz (B−A=+4.44)` | `C1: A=1.28, B=1.16 Hz (B−A=−0.13 Hz — learning cancels innate bias to flat)`.
+- **Headline Verdicts:**
+  1. **`PPL1_ab (n=4)` strictly beats `PPL106_only (n=2)`** in both models (Model A: `114` vs `6` eligible, best `d=3.35` vs `3.11`; Model B: `82` vs `2` eligible, best `d=1.38` vs `1.00`). Keep `PPL1_ab (n=4)`.
+  2. **Drifting `tau_slow=4000 ms` massively beats `locked` settle baseline:** `locked` freezes the noisy `1.0 s` settle mean (`SE ≈ 0.86 Hz`), leaving only `2/400` configs passing `Fr|Δw|<0.08` (median `Fr|Δw|=0.766/0.824` vs `0.327/0.549` at `tau_slow=4000 ms`). Keep drifting `tau_slow=4000 ms`.
+  3. **Top-1 operating point (`PPL1_ab`, `tau_f=1000`, `bout=2000`, `wash=0`, `tau_s=4000`, `2.46×` wall ≈ `108 min`):**
+     - `Model A` (`dz=0.75`): `Fr|Δw|=0.048`, `InM=+1.345`, `FrM=−0.041`, **`d=+3.35`**, `p16_med=1.45e-8 (p90=4.26e-7)`, `NoMBg d=+1.54`.
+     - `Model B` (`dz=1.00`): `Fr|Δw|=0.057 (1ms: 0.059)`, `InM=+1.652 (C0=+3.30 / C1=+0.00)`, `FrM=−0.028`, **`d=+1.38 (1ms: +1.36)`**, `p16_med=1.79e-3 (p90=2.68e-3)`, `NoMBg d=+1.24`.
+  4. **Budget alternative (`~1.71×` wall ≈ `75 min`, Model A `#7`):** `PPL1_ab, tf=500, bout=1000, wash=250, dz=1.00, ts=4000` → `Fr|Δw|=0.080, InM=+1.049, FrM=−0.059, d=+3.00, p16_med=4.83e-9 (p90=4.11e-7), NoMBg d=+1.09`.
+  5. **`eta_ab_sleep` sensitivity (`Model B` best `PPL1_ab`):** `SNR d` is nearly invariant (`1.32–1.38` across `eta=0.01–0.16`), while `Fr|Δw|` scales linearly (`0.015 @ 0.01 → 0.030 @ 0.02 → 0.060 @ 0.04 → 0.119 @ 0.08`). Keep `eta_ab_sleep = 0.02–0.04`.
+  6. **Clone-1 symmetry warning (`RT-H1`):** At `dz=1.0–1.5 Hz`, `Model B` puts `Intact C0 ≈ +3.30` and **`Intact C1 ≈ +0.00` (vs `Frozen C1 ≈ −0.03`)** because `exp_a4_01b`'s `Trained C1` cancels the innate `B>A` bias to flat. Verify whether `exp_a4_02c` clears `RT-H1` clone symmetry on `M_ab`/`dVal`, not just `C0`.
+
+### `23A-3` — `drate` SD = `17.3–18.0 Hz` & `Clone-0 vs Clone-1` Diagnosis (`exp_a4_02b` JSON)
+
+- **`WakeOnly_NoSleep` innate `Odor_B > Odor_A` alone is NOT the main SD driver** (`drate SD = 1.99 Hz`, `C0=+1.47 / C1=−2.07 Hz`).
+- Sleep plasticity amplifies both `PPL1` shot noise and the innate `B>A` bias (`+1.53 Hz`) into huge `M_ab` swings: pooled across the 64 sleep flies, **`M_ab` explains `R² = 0.692` of `drate` variance** (`slope = +20.03 Hz/unit M_ab`, residual SD `8.13 Hz`) and **`R² = 0.835` of `dVal` variance** (`slope = +1.35`).
+- Between-clone (`C0 > C1`) variance accounts for **`26%` of `Frozen drate`** (`C0=+6.68 / C1=−11.53`) and **`39%` of `Intact drate`** (`C0=+12.61 / C1=−8.94`). `dVal` compresses rate outliers via `(L−P)/(L+P+1)`, keeping `Intact − Frozen` nearly symmetric (`M_ab`: `C0=+0.419 / C1=+0.446`; `dVal`: `C0=+0.542 / C1=+0.567`), while raw `drate` collapses (`C0=+5.93 / C1=+2.58, SD=17.98 Hz, p=0.500`).
+
+### `23A-4` — Wake-2 Timescale Separation (`G_4_2b`)
+
+- From `exp_a4_02b` (`eta_ab_sleep=0.04`, `4.6 s` unlocked Wake-2): `A/B rev` drove `|Δw2|=0.709, |ΔM_ab|=0.343`; `C/D` drove `|Δw2|=0.163, |ΔM_ab|=0.018`.
+- **Recommended (`20–25×` separation, strictly `> 0`):**
+  - **Conservative `25×` (`ratio = 0.04`):** `eta_ab_wake = 0.0016` (at `eta_sleep=0.04`) → linear `A/B rev |ΔM_ab|=0.014, |Δw2|=0.028`; `C/D |ΔM_ab|=0.0007, |Δw2|=0.0065`.
+  - **Moderate `20×` (`ratio = 0.05`):** `eta_ab_wake = 0.0020` → linear `A/B rev |ΔM_ab|=0.017, |Δw2|=0.035`; `C/D |ΔM_ab|=0.0009, |Δw2|=0.0081`.
+
+### `23B` — `G_4_4` Stage-2 Continuous Goal-Memory Reversal Diagnostic (`exp_a3_12`, read-only)
+
+- **RT contamination confirmed:** **`RT-H2`: YES** (`exp_a3_12_goal_memory_2d_arena.py:205,207` uses legacy `fw.sugar_idx`/`fw.bitter_idx`, incl. 6 5-HT cells attenuating Bitter `FB1H` bursts); **`RT-H3`: YES** (`line 113` uses KC-only `rtx.GradedAPLFeedback`).
+- **Four compounding causes of `HCos2 = +0.148, p = 0.260`:**
+  1. **`dg_rew` vs `dg_pun` ceiling asymmetry (`3.8–13.6×`):** `S1A` `dgR=0.617/dgP=0.162 (3.80×)`, `S1B` `0.581/0.088 (6.58×)`, `S2A` `0.547/0.131 (4.17×)`, **`S2B` `0.572/0.042 (13.58×)`** — at Col 5 (`S1B/S2B`), pre-landing `FB1H` base is `85–102.5 Hz`, so Bitter hits ceiling `106–110.5 Hz` (`Δ=+14.75 Hz` in `S2B C1`, **just below the `15.0 Hz` deadzone**).
+  2. **Clone split proves S2B erasure failure:** `Intact C0` (Bitter at `S2A` Col 1, `dgP=0.131`) reversed (`HCos2=+0.442, fc2_cos2=+0.905`), while `Intact C1` (Bitter at `S2B` Col 5, `dgP=0.042`) failed (`HCos2=−0.147, fc2_cos2=+0.306`).
+  3. **Bimodal tug-of-war:** `Intact fc2_R` collapsed `−46.7%` (`0.441 → 0.235`) while mean `|Δw|/w0` grew `+33%` (`0.889 → 1.182`, vs Shuffled `0.888`) — Stage-2 wrote a competing bump without erasing Stage-1.
+  4. **`Odor_Only_NoTaste` drift** grew `2.45×` (`dW_s1=0.061 → dW_s2=0.150`).
+- **Recommended `G_4_4` spec:** (1) Fix `RT-H2` (`resolve_clean_grns_v783`) and `RT-H3` (`FullConnectomeGradedAPL`); (2) symmetric ceiling-aware `FB1H` gate (`pun_dz=6.0–8.0 Hz`, `span_pun=15.0 Hz`, clamp `[0, 1.0]`, or headroom-normalized `(delta_da)/max(115−base, 15)` vs `(−delta_da)/max(base, 15)`) + zero-leak assert on `Odor_Only_NoTaste`; (3) soft homeostatic decay toward `w_init` (`tau_decay ≈ 1.5–2.0 s`, `lambda ≈ 0.005`/10 ms) + bounds `[0.05, 3.0]× → [0.10, 2.0]×`; (4) Stage-2 landing `1.0 s → 2.0 s` (`~+8%` wall ≈ `+3 min`), `N=8 → 16/arm`, and persist per-edge saturation `%` in JSON.
