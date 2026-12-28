@@ -261,3 +261,117 @@ Read-only CPU audit against `https://github.com/zatamite/pulsed-gated-host` @ `7
 
 - **Mean firing rates (`Hz`):** `Frozen` (`PAM=21.74, PPL1=1.86, PPL106=3.19, DPM=84.6, MB11=95.3`), `Intact` (`PAM=21.66, PPL1=2.44, PPL106=4.34, DPM=86.7, MB11=100.0`), `NoMBON11` (`PPL106=32.05, DPM=98.9, MB11=164.3`), `NoMBONgOut` (`PPL106=37.81, PAM03=24.17, DPM=96.7, MB11=149.3`).
 - **Key Takeaway:** Fixing `RT-H2` + `RT-H3` **more than doubled `PPL106` suppression** (`−1.59 → −3.38 Hz` at `F2_APL0002`, and **`−4.94 Hz`** with `C0 = −6.12 / C1 = −3.75, cc p = 2.05e-09` at **`F1_APL0003`**), eliminated the `16×` Clone-1 collapse (`C1: −0.06 → −1.38 Hz` at `F2`, `−3.75 Hz` at `F1`), and lit up the exact `MBON11 (+17.8) → MBON14 (−3.55, cc p=6.72e-10) → PPL106 (−3.38 to −4.94)` cascade predicted by Mac Jobs `19A/20A`. Next step: run `G_4_2b` at **`F1_APL0003` (`APL = 0.0003`)** using `LocalPhasicDANPlasticity`.
+
+## Mac Job 22 (22A + 22B + 22C) — MaleCNS v1.0 r2_floor5 G_4_3 Prep (Clean GRNs, Full-APL, W5_mod Sign Spec)
+
+- **Source / Archive:** `agent-bridge` msg `#547` (`t_64ffe74d`), Mac drop `~/AgentBridgeDrops/pulsed_gated_host/job22_malecns_g43_prep.json` (`70,525 B`; summary `mac_job22_summary.json`, `18,440 B`). Read-only CPU audit, zero repo edits (`CLONE_DIRTY=0`, `/Volumes/Disk2/jepa` untouched at `23`).
+
+### `22A` — `RT-H2` MaleCNS GRN Audit (`SUGAR_MC` / `BITTER_MC`)
+
+| List | `n` | Cell Types | `rootSide` L/R | `consensus_nt` | `predicted_nt` | Overlap / Bad Type |
+|---|---:|---|---:|---|---|---|
+| **`SUGAR_MC`** | `34` | `LB3c=23, LB3b=11` | **`17 / 17`** | **`34/34` ACh** (`0` bad) | `23 ACh, 7 unclear, 3 glut, 1 oct` | `0` / `0` |
+| **`BITTER_MC`** | `35` | `LB1c=16, LB1a=11, LB1d=5, LB1b=3` | `17 / 18` | **`32 ACh, 3 unclear`** | `30 ACh, 5 unclear` | `0` / `0` |
+
+- **3 `BITTER_MC` neurons flagged (`consensus_nt = 'unclear'`, all 3 `LB1b`):**
+  - `idx=161694` (`bodyId=912379`, `pred=ACh 0.684`)
+  - `idx=129748` (`bodyId=522752`, `pred=ACh 0.515`)
+  - `idx=129757` (`bodyId=522762`, `pred=ACh 0.586`)
+- Removing those 3 yields symmetric **`16L / 16R` `BITTER_MC_CLEAN` (`32n`, 100% `consensus_nt == ACh`; `27n` ultra-strict `cons==pred==ACh` in JSON)**. (`somaSide` is `NaN` for all gustatory GRNs in MaleCNS; side is stored in `rootSide`.)
+- **Verified indices (`consensus_nt == 'acetylcholine'`):**
+```python
+APL_L_MC_IDX, APL_L_MC_BODYID = 904, 10977
+APL_R_MC_IDX, APL_R_MC_BODYID = 502, 10540
+
+SUGAR_MC_CLEAN = [
+    53315, 53973, 58936, 64936, 69918, 76341, 89898, 101624, 102998, 109742,
+    110856, 114716, 115212, 116013, 116593, 118469, 119181, 119857, 121836, 121861,
+    122050, 124351, 126416, 133053, 140823, 162446, 162807, 163023, 163184, 163204,
+    163256, 163409, 163524, 163808,
+]  # 34n (17L/17R), 100% consensus ACh (23n ultra-strict cons==pred==ACh in JSON)
+
+BITTER_MC_CLEAN = [
+    39083, 61720, 80791, 86773, 93061, 101215, 103735, 107958, 110788, 112159,
+    113302, 119157, 121721, 123123, 127056, 127547, 129745, 129749, 129750, 129756,
+    129796, 134195, 139121, 140737, 140856, 163148, 163155, 163355, 163383, 163645,
+    163817, 163968,
+]  # 32n (16L/16R), 100% consensus ACh (27n ultra-strict cons==pred==ACh in JSON)
+```
+
+### `22B` — `RT-H3` MaleCNS `FullConnectomeGradedAPL` Audit (`W5` vs `W5_mod`)
+
+- **`APL_L` (`idx=904, bodyId=10977`) & `APL_R` (`idx=502, bodyId=10540`):** **`100% pure GABA`** (`consensus=predicted=ground_truth='gaba'`; `n_pos=0, n_neg=4,497` OUT edges, `-207,519` syn).
+- **Totals (`APL_combined`, vs `v783` `6,403 IN / 6,221 OUT`):**
+  - **IN (`post == APL`):** `raw=4,869e / 231,394` | `W5=4,476e / 208,938` | **`W5_mod=4,866e / 220,278`**
+  - **OUT (`pre == APL`):** `raw=4,497e / 207,519` | `W5=4,497e / -207,519` | **`W5_mod=4,497e / -207,519`**
+
+| Partner Family | IN `edges` / `raw` / `W5` / **`W5_mod`** | OUT `edges` / `raw` / `W5 (=W5_mod)` |
+|---|---:|---:|
+| `KC_g` | `1,555e / 90,113 / 90,113 / 90,113` | `1,555e / 90,377 / -90,377` |
+| `KC_ab` | `1,811e / 78,453 / 78,453 / 78,453` | `1,810e / 60,666 / -60,666` |
+| `KC_apbp` | `744e / 40,538 / 40,538 / 40,538` | `734e / 43,994 / -43,994` |
+| **`DPM`** | `4e / 3,521 / 0 /` **`+3,521`** | `4e / 1,595 /` **`-1,595`** |
+| `MBON11` | `4e / 1,302 / -1,302 / -1,302` | `3e / 441 / -441` |
+| `MBON_g_only` / `MBON_ab_only` | `18e / -729` \| `4e / -81` | `30e / -2,344` \| `18e / -1,041` |
+| `MBON_both_excl_11` (`MBON22`) | `3e / +30` | `2e / -97` |
+| **`DAN_g_strict`** / **`DAN_ab_strict`** | `46e / 0→` **`+2,642`** \| `67e / 0→` **`+1,928`** | `13e / -465` \| `22e / -280` |
+| `DAN_other` / `other` | `252e / 0→+2,766` \| `361e / +1,916→+2,399` | `39e / -239` \| `267e / -5,980` |
+
+### `22C` — `G_4_3` `W5_mod` Exact Edge-Sign Specification (`v783` Parity Verified)
+
+- **Global non-KC `W5`-muted traffic:** `dopamine` (`392n, 23,135e, 244,892 syn`), `serotonin` (`394n, 26,155e, 361,073 syn`), `octopamine` (`111n, 29,328e, 340,600 syn`), `unclear` (`1,161n, 43,257e, 625,313 syn`).
+
+| Family (`MaleCNS`) | `n` | `consensus` / `predicted` / `gt` | `pred_conf` (mean / min) | Unmuted `Wr5` (`syn` / `edges`) | `v783 W3` Actual Sign (`+`/`-` edges) | **`W5_mod` Rule** |
+|---|---:|---|---:|---:|---:|---|
+| **`DPM`** | `2` | `DA` / `DA` / `none` | `0.870 / 0.870` | **`44,611`** / `3,651e` | **`+1`** (`1,615 / 0`, `DA`) | **`+1`** *(+`DPM=-1` sens. note)* |
+| **`DAN_g_strict`** | `71` | `DA` / `DA` / `DA` | `0.889 / 0.713` | **`36,998`** / `3,611e` | **`+1`** (`DA`) | **`+1`** |
+| **`DAN_ab_strict`** | `37` | `DA` / `DA` / `DA` | `0.877 / 0.740` | **`19,558`** / `1,731e` | **`+1`** (`DA`) | **`+1`** |
+| `DAN_all_PAM_PPL1` | `332` | `DA` / `327 DA, 5 unc` / `DA` | `0.886 / 0.604` | **`99,056`** / `9,189e` | **`+1`** (`4,651 / 0`) | **`+1`** |
+| **`FB4M`** | `4` | `DA` / `DA` / `DA` | `0.728 / 0.714` | **`11,662`** / `831e` | **`+1`** (`409 / 0`, `DA`) | **`+1`** |
+| **`FB1H`** | `2` | `DA` / `DA` / `none` | `0.588 / 0.580` | **`7,358`** / `677e` | **`+1`** (`328 / 0`, `DA`) | **`+1`** |
+| `5-HT / OA` (non-ALLN) | `505` | `5-HT`/`OA` | — | `701,673` | **`+1`** | **`+1`** |
+| `unclear` | `1,161` | `unclear` | — | `625,313` | — | **`0.0` (keep muted)** |
+
+- **Rule for `riverbed_v4_malecns.py`:** Apply **`+raw_w`** for `DPM`, all `PAM/PPL1` DANs, `FB4M`, `FB1H`, and non-ALLN `5-HT`/`OA` — giving exact 1-to-1 sign parity with `FlyWire v783 W3` (`W3_neg_edges == 0` for every focus family). Keep `unclear` muted (`0.0`).
+- **Biophysical sensitivity note:** In vivo `DPM` co-transmits `GABA` + `5-HT` (inhibitory onto KCs/MBONs), whereas `FlyWire v783` encodes `DPM` as `dopamine`/`+1`. Primary `G_4_3` uses `DPM = +1` for `v783` parity; optionally run a `DPM = -1` sensitivity arm.
+
+---
+
+## 2026-12-28 — `exp_a4_02b_phasic_dan_consolidation.py` — Clean Riverbed **`G_4_2`** Re-Test (`FlyWire v783`)
+
+**Verdict: `G_4_2 = FAIL` (`G_4_2a = False`, `G_4_2b = False`, `2626.1 s` wall on RTX 5070 Ti)**
+
+- **Code & Outputs:** [exp_a4_02b_phasic_dan_consolidation.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_02b_phasic_dan_consolidation.py), [riverbed_v4.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/riverbed_v4.py), [exp_a4_02b_phasic_dan_consolidation.json](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_02b_phasic_dan_consolidation.json), [exp_a4_02b_phasic_dan_consolidation.png](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_02b_phasic_dan_consolidation.png).
+- **Config:** `F1_APL0003` (`g_ax=0.15, g_de=3.0, i_ton=0.18`), `Wake_APL=0.0008`, `Sleep_APL=0.0003`, `Recall_APL=0.0002`, `FullConnectomeGradedAPL` (`IN=6,403 / OUT=6,221`), clean `20+20` ACh GRNs (`RT-H2`), bidirectional `LocalPhasicDANPlasticity` (`eta_ab=0.04, beta_rec=0.6, tau_e=80 ms, tau_fast=150 ms, tau_slow=4000 ms, pam_deadzone=4.0, ppl1_deadzone=0.5, pam_span=10.0, ppl1_span=5.0`), `1.0 s` unlabeled settle + `6.0 s` `ABBA×3`, exact `E_γ` wipe (`max|ΔE_γ| == 0.0`).
+- **Stage 1 Wake (`B=32`, `384.6 s`):** `dW_g Fr_max = 0.000000`, `Tr_mean = 0.415388`, `dW_ab = 0.000000`.
+
+### `G_4_2a` — Bidirectional Phasic Sleep Consolidation + Exact `E_γ` Wipe (`N=16/arm`)
+
+| Arm | `M_ab` (`C0 / C1` \| `all ± sd`) | `\|Δw_ab\|` | Sleep `PAM / PPL1` Hz | `dVal` (`C0 / C1` \| `all ± sd`) | `drate` Hz (`C0 / C1` \| `all ± sd`) |
+|---|---:|---:|---:|---:|---:|
+| `WakeOnly_NoSleep` | `−0.000 / +0.000` \| `+0.0000±0.0000` | `0.00000` | `0.00 / 0.00` | `−0.362 / +0.304` \| `−0.0286±0.3518` | `+1.47 / −2.07` \| `−0.30±1.99` |
+| `Sleep_Intact` | **`+0.722 / +0.037`** \| **`+0.3796±0.5706`** | `0.44607` | `21.56 / 2.31` | **`+0.816 / +0.376`** \| **`+0.5963±0.8237`** | `+12.61 / −8.94` \| `+1.84±17.30` |
+| `Sleep_Frozen_Naive_g` | `+0.303 / −0.408` \| `−0.0527±0.7160` | `0.41282` | `21.74 / 2.55` | `+0.274 / −0.191` \| `+0.0417±1.0066` | `+6.68 / −11.53` \| `−2.42±17.98` |
+| `Sleep_NoMBONgOut` | `+0.398 / −0.808` \| `−0.2050±0.7156` | `0.43012` | `21.01 / 16.12` | `+0.532 / −1.126` \| `−0.2967±1.1025` | `+5.93 / −13.84` \| `−3.95±14.86` |
+| `Sleep_Shuffled_Locks` | `+0.149 / +0.029` \| `+0.0891±0.1016` | `0.44135` | `21.96 / 2.66` | `+0.314 / +0.053` \| `+0.1833±0.2565` | `+6.14 / −3.93` \| `+1.11±5.95` |
+
+- **Key `G_4_2a` Comparisons (`Sleep_Intact` vs each control):**
+  - `vs WakeOnly_NoSleep`: `dVal Δ=+0.625, d=+0.99, raw p=1.12e-2 (loo=2.34e-2) / cc p=2.19e-2 (C0=+1.18, C1=+0.07)`; `M_ab d=+0.94, raw p=1.78e-2`; `drate raw p=0.631`.
+  - `vs Sleep_Frozen_Naive_g`: `M_ab Δ=+0.432 (C0=+0.419 / C1=+0.446), cc d=+0.80, cc p=3.10e-2 (raw p=6.91e-2, loo cc=6.00e-2)`; `dVal Δ=+0.555 (C0=+0.542 / C1=+0.567), cc d=+0.62, cc p=8.85e-2 (raw p=9.88e-2)`; `drate Δ=+4.26 (C0=+5.93 / C1=+2.58), cc p=0.409`.
+  - `vs Sleep_NoMBONgOut`: `M_ab Δ=+0.585 (C0=+0.324 / C1=+0.845), cc d=+1.31, cc p=9.81e-4 (loo cc=2.22e-3, raw p=1.62e-2)`; `dVal Δ=+0.893 (C0=+0.284 / C1=+1.502), cc d=+1.03, cc p=7.19e-3 (loo cc=1.47e-2, raw p=1.49e-2)`; `drate Δ=+5.79 (C0=+6.68 / C1=+4.90), cc p=0.186`.
+  - `vs Sleep_Shuffled_Locks`: `M_ab Δ=+0.291, cc d=+0.76, cc p=4.75e-2 (raw p=6.22e-2)`; `dVal Δ=+0.413, cc d=+0.71, cc p=6.17e-2 (raw p=7.17e-2)`; `drate raw p=0.875`.
+
+### `G_4_2b` — Unlocked Wake-2 (`eta_ab=0.04` & `i_ton=0.18` Left ON)
+
+| Arm | `M_ab` (`C0 / C1` \| `all`) | `ab_dVal` (`C0 / C1` \| `all`) | `ab_drate` Hz | `γ(A/B)` Hz | `γ(C/D)` Hz | `w2 PAM / PPL1` Hz | `\|Δw2\|` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Consol_NoInterference` | `+0.722 / +0.037` \| `+0.3796` | `+0.798 / +0.365` \| `+0.5816` | `+2.23` | `+14.68` | `−0.69` | `0.00 / 0.00` | `0.00000` |
+| `Consol_Wake2_CD_Unlocked` | `+0.727 / −0.004` \| `+0.3615` | `+0.819 / +0.053` \| `+0.4359` | `+2.85` | `+9.29` | `+5.68` | `22.50 / 2.44` | `0.16274` |
+| `Consol_Wake2_AB_Rev_Unlocked` | `−0.224 / +0.297` \| `+0.0369` | `−0.424 / +0.081` \| `−0.1715` | `−0.59` | `−11.52` | `n/a` | `22.26 / 1.72` | `0.70900` |
+| `NoSleep_Wake2_AB_Rev_Unlocked` | `−0.363 / +0.318` \| `−0.0224` | `−0.362 / +0.071` \| `−0.1455` | `+0.73` | `−11.65` | `n/a` | `22.30 / 1.86` | `0.52466` |
+
+- **Endpoints:** (1) `CD retains α/β`: **`FAIL`** (`dVal raw p=2.71e-2, d=+0.85 / cc p=4.23e-2`, `drate raw p=0.699`); (2) `CD learns γ(C/D)`: **`PASS`** (`Δ=+6.37 Hz, d=+3.67, p=3.25e-10, loo=2.60e-9`); (3) `ABRev retains α/β`: **`FAIL`** (`dVal raw p=0.800, d=−0.09`, `drate raw p=0.801`); (4) `ABRev flips γ(A/B)`: **`PASS`** (`Δ=−26.20 Hz, d=−16.60, p=1.72e-29, loo=9.32e-28`).
+
+### Root-Cause Diagnosis
+1. **Poisson shot-noise random walk (`G_4_2a`):** Only 4 `PPL1_ab` neurons firing `~2.3–2.6 Hz` with `tau_fast=150 ms` average `~1.5` spikes per filter window (`+1.67 Hz` per single spike > `0.5 Hz` deadzone), generating `|Δw_ab|=0.413` random drift in `Frozen` (`M_ab SD=0.716`, `dVal SD=1.007`) and inflating `drate SD` to `17.3–18.0 Hz` via `Odor_B > Odor_A` asymmetry — masking a real, clone-symmetric **`+0.419 / +0.446` `M_ab`** and **`+0.542 / +0.567` `dVal`** signal over `Frozen`, and **`cc p=9.81e-4 / 7.19e-3`** over `NoMBONgOut`.
+2. **Missing slow-timescale separation in Wake-2 (`G_4_2b`):** `C/D` interference preserved `α/β` (`M_ab +0.380 → +0.362`, `dVal +0.436, p=0.027`), but `A/B` reversal overwrote `α/β` (`|Δw2|=0.709`) because Wake-2 ran the exact same fast `eta_ab=0.04` and `i_ton=0.18` as Sleep during `4.6 s` of direct taste-driven reversal.

@@ -125,7 +125,8 @@ class FullConnectomeGradedAPL:
 class LocalPhasicDANPlasticity:
     """Zero-bypass local 3-factor KC_ab -> MBON_ab_only plasticity reading ONLY
     presynaptic KC_ab eligibility and real endogenous DAN_ab_strict spikes using
-    strictly local fast-minus-slow phasic deviation (r_fast - r_slow) inside DAN_ab."""
+    strictly local bidirectional fast-minus-slow phasic deviation (r_fast - r_slow)
+    inside DAN_ab (PPL1 burst = punishment, PPL1 pause/relief = reward)."""
 
     def __init__(
         self,
@@ -141,9 +142,10 @@ class LocalPhasicDANPlasticity:
         tau_e: float = 80.0,
         tau_fast: float = 150.0,
         tau_slow: float = 4000.0,
-        deadzone_hz: float = 0.25,
+        pam_deadzone_hz: float = 4.0,
+        ppl1_deadzone_hz: float = 0.5,
         pam_span_hz: float = 10.0,
-        ppl1_span_hz: float = 6.0,
+        ppl1_span_hz: float = 5.0,
         beta_rec: float = 0.6,
         bound_mult: float = 2.5,
         w_syn: float = 0.275,
@@ -154,7 +156,8 @@ class LocalPhasicDANPlasticity:
         self.B = pe_ab.batch_size
         self.device = pe_ab.weights.device
         self.dt = float(dt)
-        self.deadzone_hz = float(deadzone_hz)
+        self.pam_deadzone_hz = float(pam_deadzone_hz)
+        self.ppl1_deadzone_hz = float(ppl1_deadzone_hz)
         self.pam_span_hz = float(pam_span_hz)
         self.ppl1_span_hz = float(ppl1_span_hz)
         self.beta_rec = float(beta_rec)
@@ -218,6 +221,17 @@ class LocalPhasicDANPlasticity:
         self.n_steps_seen = 0
 
     @torch.no_grad()
+    def lock_baseline_from_settle(self) -> None:
+        """Initialize each lane's own slow & fast DAN_ab baseline from its unlabeled settle window."""
+        den = max(self.n_steps_seen, 1)
+        pam_m = (self.pam_sum_hz / den).to(torch.float32)
+        ppl1_m = (self.ppl1_sum_hz / den).to(torch.float32)
+        self.r_pam_slow.copy_(pam_m)
+        self.r_pam_fast.copy_(pam_m)
+        self.r_ppl1_slow.copy_(ppl1_m)
+        self.r_ppl1_fast.copy_(ppl1_m)
+
+    @torch.no_grad()
     def update(self, spk_nb: torch.Tensor, plasticity_enabled: bool = True) -> None:
         sf = spk_nb.to(torch.float32)
         self.e_kc.mul_(self._de).add_(sf)
@@ -232,17 +246,19 @@ class LocalPhasicDANPlasticity:
         self.n_steps_seen += 1
         if not plasticity_enabled:
             return
-        dp_dev = (self.r_pam_fast - self.r_pam_slow - self.deadzone_hz).clamp(min=0.0)
-        dl_dev = (self.r_ppl1_fast - self.r_ppl1_slow - self.deadzone_hz).clamp(min=0.0)
-        dp = (dp_dev / self.pam_span_hz).clamp(0.0, 1.0)
-        dl = (dl_dev / self.ppl1_span_hz).clamp(0.0, 1.0)
-        active_lanes = ((dp > 0.0) | (dl > 0.0)) & (self.etas.squeeze(0) > 0.0)
+        ppl1_diff = self.r_ppl1_fast - self.r_ppl1_slow
+        dl_pos = ((ppl1_diff - self.ppl1_deadzone_hz) / self.ppl1_span_hz).clamp(0.0, 1.0)
+        dl_neg = ((-ppl1_diff - self.ppl1_deadzone_hz) / self.ppl1_span_hz).clamp(0.0, 1.0)
+        dp_pos = ((self.r_pam_fast - self.r_pam_slow - self.pam_deadzone_hz) / self.pam_span_hz).clamp(0.0, 1.0)
+        u_rew = (dp_pos + dl_neg).clamp(0.0, 1.0)
+        u_pun = dl_pos
+        active_lanes = ((u_rew > 0.0) | (u_pun > 0.0)) & (self.etas.squeeze(0) > 0.0)
         if not bool(active_lanes.any().item()):
             return
         self.ever_updated |= active_lanes
         e_pre = self.e_kc.index_select(0, self.edges.pre_idx).clamp(max=15.0)
-        dp_v, dl_v = dp.view(1, self.B), dl.view(1, self.B)
-        drive = self.mask_pam * (dl_v * self.beta_rec - dp_v) + self.mask_ppl1 * (dp_v * self.beta_rec - dl_v)
+        ur_v, up_v = u_rew.view(1, self.B), u_pun.view(1, self.B)
+        drive = self.mask_pam * (up_v * self.beta_rec - ur_v) + self.mask_ppl1 * (ur_v * self.beta_rec - up_v)
         dw = self.etas * e_pre * drive * self._sign_col
         updated = self.edges.weights + dw
         mag = torch.minimum((updated * self._sign_col).clamp(min=0.0), self._w_max)
