@@ -143,7 +143,7 @@ class LocalPhasicDANPlasticity:
         tau_fast: float = 150.0,
         tau_slow: float = 4000.0,
         pam_deadzone_hz: float = 4.0,
-        ppl1_deadzone_hz: float = 0.5,
+        ppl1_deadzone_hz: float | list[float] | tuple[float, ...] = 0.5,
         pam_span_hz: float = 10.0,
         ppl1_span_hz: float = 5.0,
         beta_rec: float = 0.6,
@@ -157,7 +157,12 @@ class LocalPhasicDANPlasticity:
         self.device = pe_ab.weights.device
         self.dt = float(dt)
         self.pam_deadzone_hz = float(pam_deadzone_hz)
-        self.ppl1_deadzone_hz = float(ppl1_deadzone_hz)
+        self.ppl1_deadzone_hz = ppl1_deadzone_hz
+        if isinstance(ppl1_deadzone_hz, (list, tuple, np.ndarray)):
+            assert len(ppl1_deadzone_hz) == self.B, f"ppl1_deadzone_hz len {len(ppl1_deadzone_hz)} != B {self.B}"
+            self._ppl1_dz_b = torch.tensor(ppl1_deadzone_hz, dtype=torch.float32, device=self.device)
+        else:
+            self._ppl1_dz_b = torch.full((self.B,), float(ppl1_deadzone_hz), dtype=torch.float32, device=self.device)
         self.pam_span_hz = float(pam_span_hz)
         self.ppl1_span_hz = float(ppl1_span_hz)
         self.beta_rec = float(beta_rec)
@@ -247,8 +252,8 @@ class LocalPhasicDANPlasticity:
         if not plasticity_enabled:
             return
         ppl1_diff = self.r_ppl1_fast - self.r_ppl1_slow
-        dl_pos = ((ppl1_diff - self.ppl1_deadzone_hz) / self.ppl1_span_hz).clamp(0.0, 1.0)
-        dl_neg = ((-ppl1_diff - self.ppl1_deadzone_hz) / self.ppl1_span_hz).clamp(0.0, 1.0)
+        dl_pos = ((ppl1_diff - self._ppl1_dz_b) / self.ppl1_span_hz).clamp(0.0, 1.0)
+        dl_neg = ((-ppl1_diff - self._ppl1_dz_b) / self.ppl1_span_hz).clamp(0.0, 1.0)
         dp_pos = ((self.r_pam_fast - self.r_pam_slow - self.pam_deadzone_hz) / self.pam_span_hz).clamp(0.0, 1.0)
         u_rew = (dp_pos + dl_neg).clamp(0.0, 1.0)
         u_pun = dl_pos

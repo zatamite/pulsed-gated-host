@@ -421,3 +421,43 @@ BITTER_MC_CLEAN = [
   3. **Bimodal tug-of-war:** `Intact fc2_R` collapsed `−46.7%` (`0.441 → 0.235`) while mean `|Δw|/w0` grew `+33%` (`0.889 → 1.182`, vs Shuffled `0.888`) — Stage-2 wrote a competing bump without erasing Stage-1.
   4. **`Odor_Only_NoTaste` drift** grew `2.45×` (`dW_s1=0.061 → dW_s2=0.150`).
 - **Recommended `G_4_4` spec:** (1) Fix `RT-H2` (`resolve_clean_grns_v783`) and `RT-H3` (`FullConnectomeGradedAPL`); (2) symmetric ceiling-aware `FB1H` gate (`pun_dz=6.0–8.0 Hz`, `span_pun=15.0 Hz`, clamp `[0, 1.0]`, or headroom-normalized `(delta_da)/max(115−base, 15)` vs `(−delta_da)/max(base, 15)`) + zero-leak assert on `Odor_Only_NoTaste`; (3) soft homeostatic decay toward `w_init` (`tau_decay ≈ 1.5–2.0 s`, `lambda ≈ 0.005`/10 ms) + bounds `[0.05, 3.0]× → [0.10, 2.0]×`; (4) Stage-2 landing `1.0 s → 2.0 s` (`~+8%` wall ≈ `+3 min`), `N=8 → 16/arm`, and persist per-edge saturation `%` in JSON.
+
+---
+
+## 2026-12-28 — Mac M4 **Job 24 (`24A` + `24B`)** (`#551`, thread `t_64ffe74d`) — `MaleCNS W5_mod` (`G_4_3`) & `FlyWire v783` (`G_4_4`) Pre-Check
+
+- **Source / Archive:** `agent-bridge` msg `#551` (reply to `#550`), Mac drop `~/AgentBridgeDrops/pulsed_gated_host/job24_g43_malecns_and_g44_precheck.json` (`42,736 B`; script `~/eghh_mac_prep/scripts/run_job24_malecns_and_g44_precheck.py`, `36.3 s`). Read-only CPU @ `e172bdd`, `CLONE_DIRTY=0`, `/Volumes/Disk2/jepa` untouched (`status=23`).
+
+### `24A` — `MaleCNS v1.0 r2_floor5 W5_mod` (`exp_a4_03`, `G_4_3`)
+- **`W5_mod` counts:** `931` modulatory neurons restored `+raw_w` (`74,967` edges) + `2` `DPM` (`3,651` edges); `0` ALLNs forced, `0` `unclear` overridden.
+- **`DAN_ab_strict` (`37n`) Axonal (`KC|APL|DPM`) vs Dendritic (`other`):** `W5` ax `+15,018` / de `−160` → **`W5_mod` ax `+15,904` (`+429.8/cell`, `KC+DPM 16,184 / APL −280`) / de `+671` (`+18.1/cell`, `6,492 / −5,821`)**. Compare `v783` (`n=24`): `ax/cell=+522.4`, `de/cell=+15.5`.
+  - `PPL106 (2n)`: ax `+4,900 (+2,450/cell)` vs `v783 +2,510`; de `+941 (+470.5/cell)` vs `v783 +223.0` (`2.1×`).
+  - `PPL105 (2n)`: ax `+5,301 (+2,650.5/cell; DPM=+471)`, de `−375 (−187.5/cell)`.
+- **Critical `APL` loop-gain scaling:** `MaleCNS W5_mod` `APL` `in_abs × |out_inh|` is **`3.32×` larger** than `v783` (`231,374 × 207,519` vs `131,341 × 110,120`).
+  - **Recommended start:** **`g_ax=0.18, g_de=2.12, i_ton=0.18`**, **`Sleep_APL=0.00009`** (grid `[0.00005, 0.00009, 0.0003, 0.0006]`), **`Wake_APL=0.00024`**, **`Recall_APL=0.00006`**.
+- **`DPM=+1` vs `DPM=−1` sensitivity (`Δ = −1 − +1`):** `KC_g −29,600 (3.71%)`, `KC_ab −19,852 (3.17%)`, `APL −7,042 (1.52%)`, `MBON11 −696 (0.79%)`, `DAN_ab_strict −1,772 (3.08%; PPL105 −942)`.
+- **`SUGAR_MC_CLEAN` / `BITTER_MC_CLEAN` → `FB1H` (3-hop):** `W5_mod` `SUGAR = +327,580` (`W5: +323,420`), **`BITTER = −2,251,465`** (`W5: −2,202,275`) — **opposite sign vs `v783` (`+76,702`)!** Direct `FB1H` incoming net is higher in `MaleCNS W5_mod` (`+1,075.5/cell` vs `v783 +843.0/cell`), so start `FB1H` probe at `i_ton = 0.0`.
+
+### `24B` — `FlyWire v783 G_4_4` Pre-Check (`exp_a4_04a`)
+- **Clean vs Legacy `20+20` GRNs → `FB1H` (3-hop):** `SUGAR` identical (`+129,546`); **`BITTER` jumps `2.71×` (`+28,276 → +76,702`, `+48,426`)** after dropping 6 5-HT `LB1b/d` cells and adding 6 ACh `LB1e` cells.
+- **`FullConnectomeGradedAPL` direct CX/`FB1H` edges:** **`0` (`any_direct = False`)** across `EPG, hDelta_ab, FC2AB, PFL3, DNa02, FB1H`.
+- **`B=64` (`N=16/arm`) safety:** **`safe_to_set_B64_KB16 = True`** (`v_rest = −52.0`, peak VRAM upper bound `~954 MB`). Recommended `FullConnectomeGradedAPL` gain: **`0.0008`** (replacing legacy `0.002`).
+
+---
+
+## 2026-12-28 — `exp_a4_02c_mini_probe.py` — `G_4_2a` Deadzone Mini-Probe (`dz=0.75` vs `dz=1.00 Hz`, `FlyWire v783`)
+
+- **Code & Outputs:** [exp_a4_02c_mini_probe.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_02c_mini_probe.py), [riverbed_v4.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/riverbed_v4.py), [exp_a4_02c_mini_probe.json](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_02c_mini_probe.json), [exp_a4_02c_mini_probe.png](file:///c:/AI/riverofconfruitfly/results/arc4/exp_a4_02c_mini_probe.png).
+- **Config:** `B=64` paired (`1938.3 s` wall on RTX 5070 Ti), `F1_APL0003` (`g_ax=0.15, g_de=3.0, i_ton=0.18, Sleep_APL=0.0003, Recall_APL=0.0002`), `tf=500ms, bout=1000ms, wash=250ms, ts=4000ms, eta_ab=0.04`, exact `E_γ` wipe (`max|ΔE_γ| == 0.0`). Stage 1: `dW_g Fr_max=0.000000, Tr_mean=0.415716, dW_ab=0.000000`.
+
+| Arm | `M_ab` (`C0 / C1` \| `all ± sd`) | `\|Δw_ab\|` | `dVal` (`C0 / C1` \| `all`) | `drate` Hz (`C0 / C1` \| `all ± sd`) | `upd` |
+|---|---:|---:|---:|---:|---:|
+| `Intact_dz075` | **`+1.689 / +0.278`** \| **`+0.9836±0.7793`** | `0.3531` | **`+1.837 / +0.359`** \| **`+1.0980`** | `+31.19 / −1.23` \| **`+14.98±18.20`** | `16/16` |
+| `Frozen_dz075` | `+0.313 / +0.073` \| `+0.1931±0.5603` | `0.3937` | `−0.050 / +0.684` \| `+0.3171` | `+0.10 / −1.97` \| `−0.94±15.31` | `16/16` |
+| `Intact_dz100` | **`+1.392 / +0.060`** \| **`+0.7264±0.7343`** | `0.2509` | **`+1.482 / +0.321`** \| **`+0.9016`** | `+24.60 / −2.02` \| **`+11.29±17.19`** | `13/16` |
+| `Frozen_dz100` | `+0.487 / −0.298` \| `+0.0947±0.6174` | `0.4594` | `+0.449 / +0.057` \| `+0.2531` | `+13.71 / −14.45` \| `−0.37±19.83` | `16/16` |
+
+- **`Intact vs Frozen` comparisons:**
+  - `dz075`: `M_ab Δ=+0.7905, d=+1.16, r p=2.74e-3 (loo=5.81e-3), c p=9.61e-4 (loo=2.07e-3)`; `dVal Δ=+0.7809, d=+0.95, r p=1.13e-2, c p=3.31e-2 (C1=−0.324)`; `drate Δ=+15.92, d=+0.95, r p=1.21e-2, c p=9.67e-3`.
+  - `dz100`: `M_ab Δ=+0.6317, d=+0.93, r p=1.34e-2, c p=2.36e-4 (loo=5.44e-4, C0=+0.905/C1=+0.358)`; `dVal Δ=+0.6485, d=+0.87, r p=1.95e-2, c p=9.17e-3 (C0=+1.033/C1=+0.264)`; `drate Δ=+11.66, r p=8.58e-2, c p=1.04e-2 (C0=+10.90/C1=+12.43)`.
+- **Mechanistic Takeaway for `exp_a4_02c`:** Massive leap over `exp_a4_02b` (`M_ab +0.38→+0.73..+0.98`, `dVal +0.60→+0.90..+1.10`, `drate +1.84→+11.3..+15.0 Hz`), with `250 ms` odor-off washes introducing `PPL1` dip transients that inflated `Frozen |Δw|` (`0.39–0.46`). Full `exp_a4_02c` removes wash dips (`wash=0 ms`), extends `tau_fast=750 ms` on `bout=1500 ms` (`ABBA×2 = 12.0 s`), uses midpoint `ppl1_deadzone_hz=0.85 Hz` (preserving `16/16` active `Intact` + `C1` symmetry), and scales `eta_ab_sleep=0.03` / `eta_ab_wake=0.0012` (`25×` separation).
