@@ -149,7 +149,7 @@ html, body {
   position: relative; flex: 1 1 250px; min-height: 210px;
   border-radius: 8px; overflow: hidden;
   border: 1px solid rgba(56, 189, 248, 0.22);
-  background: radial-gradient(circle at 50% 45%, #111c36 0%, #040812 100%);
+  background: radial-gradient(circle at 50% 45%, #091021 0%, #02050c 100%);
 }
 #brain-canvas-wrap { position: absolute; inset: 0; }
 

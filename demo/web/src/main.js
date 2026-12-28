@@ -475,7 +475,17 @@ brainCam.position.set(0, 0.15, 1.85);
 const brainRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 brainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileView ? 1.5 : 2));
 brainRenderer.setSize(brainWrap.clientWidth, brainWrap.clientHeight);
+brainRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+brainRenderer.toneMappingExposure = isMobileView ? 0.82 : 0.96;
 brainWrap.appendChild(brainRenderer.domElement);
+
+if (isMobileView) {
+  brainCam.position.set(0, 0.14, 2.25);
+}
+
+let brainMainMat = null;
+let brainTractMat = null;
+let brainPulseMat = null;
 
 const brainCtrl = new OrbitControls(brainCam, brainRenderer.domElement);
 brainCtrl.enableDamping = true;
@@ -571,7 +581,7 @@ function buildAxonalTractWeb(xyz, groups, N) {
   tractGeo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
   tractGeo.setAttribute('color', new THREE.Float32BufferAttribute(colArr, 3));
   const tractMat = new THREE.LineBasicMaterial({
-    vertexColors: true, transparent: true, opacity: 0.22,
+    vertexColors: true, transparent: true, opacity: isMobileView ? 0.16 : 0.18,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const tractLines = new THREE.LineSegments(tractGeo, tractMat);
@@ -597,7 +607,7 @@ function buildAxonalTractWeb(xyz, groups, N) {
   pulseGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
   pulseGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
   const pulseMat = new THREE.PointsMaterial({
-    map: mistBokehTex, size: 0.055, vertexColors: true, transparent: true, opacity: 0.92,
+    map: mistBokehTex, size: isMobileView ? 0.028 : 0.036, vertexColors: true, transparent: true, opacity: 0.86,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
   });
   const pulsePts = new THREE.Points(pulseGeo, pulseMat);
@@ -646,10 +656,13 @@ function spawnRewireBeam(preId, postId, cls) {
   }
 }
 
-function createBrainShaderMaterial(baseSize) {
+function createBrainShaderMaterial(baseSize, alphaScale = 1.0) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uBaseSize: { value: baseSize } },
+    uniforms: {
+      uBaseSize: { value: baseSize },
+      uAlphaScale: { value: alphaScale },
+    },
     vertexShader: `
       attribute vec3 aColor;
       attribute float aBaseAlpha;
@@ -657,12 +670,13 @@ function createBrainShaderMaterial(baseSize) {
       varying vec3 vColor;
       varying float vAlpha;
       uniform float uBaseSize;
+      uniform float uAlphaScale;
       void main() {
         vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-        float glowBoost = 1.0 + aGlow * 4.2;
-        gl_PointSize = clamp((uBaseSize * glowBoost) / max(0.32, -mvPos.z), 1.2, 24.0);
-        vColor = mix(aColor, vec3(1.0, 0.98, 0.88), clamp(aGlow * 0.72, 0.0, 0.88));
-        vAlpha = clamp(aBaseAlpha + aGlow * 0.95, 0.0, 1.0);
+        float glowBoost = 1.0 + aGlow * 3.6;
+        gl_PointSize = clamp((uBaseSize * glowBoost) / max(0.35, -mvPos.z), 1.0, 18.0);
+        vColor = mix(aColor, vec3(1.0, 0.97, 0.85), clamp(aGlow * 0.65, 0.0, 0.82));
+        vAlpha = clamp((aBaseAlpha * uAlphaScale) + aGlow * 0.85, 0.0, 0.98);
         gl_Position = projectionMatrix * mvPos;
       }
     `,
@@ -672,8 +686,8 @@ function createBrainShaderMaterial(baseSize) {
       void main() {
         float d = length(gl_PointCoord - vec2(0.5));
         if (d > 0.5) discard;
-        float core = exp(-d * d * 18.0);
-        float halo = smoothstep(0.5, 0.0, d) * 0.45;
+        float core = exp(-d * d * 26.0);
+        float halo = smoothstep(0.5, 0.0, d) * 0.16;
         gl_FragColor = vec4(vColor, vAlpha * (core + halo));
       }
     `,
@@ -701,7 +715,7 @@ fetch('./assets/v783_brain_3d.bin')
       if (g === 255) { alphas[i] = 0; continue; }
       const col = GROUP_COLORS[g] || GROUP_COLORS[0];
       colors[i * 3] = col[0]; colors[i * 3 + 1] = col[1]; colors[i * 3 + 2] = col[2];
-      alphas[i] = g === 0 ? 0.11 : (g >= 9 ? 0.98 : (g >= 3 ? 0.78 : 0.48));
+      alphas[i] = g === 0 ? 0.024 : (g >= 9 ? 0.56 : (g >= 3 ? 0.38 : 0.24));
       if (g === 2) kcPool.push(i);
       if (g === 4) { pamMbonPool.push(i); sx += brainXYZ[i*3]; sy += brainXYZ[i*3+1]; sz += brainXYZ[i*3+2]; sc++; }
       if (g === 5) { ppl1MbonPool.push(i); sx += brainXYZ[i*3]; sy += brainXYZ[i*3+1]; sz += brainXYZ[i*3+2]; sc++; }
@@ -717,11 +731,14 @@ fetch('./assets/v783_brain_3d.bin')
     brainGlowAttr = new THREE.BufferAttribute(brainGlowArr, 1);
     geo.setAttribute('aGlow', brainGlowAttr);
 
-    brainScene.add(new THREE.Points(geo, createBrainShaderMaterial(7.4)));
+    brainMainMat = createBrainShaderMaterial(isMobileView ? 2.7 : 4.8, isMobileView ? 0.52 : 0.88);
+    brainScene.add(new THREE.Points(geo, brainMainMat));
     const web = buildAxonalTractWeb(brainXYZ, brainGroupIds, N);
+    brainTractMat = web.tractMat;
+    brainPulseMat = web.pulseMat;
 
     // Synced miniature X-Ray brain + axonal fiber web + pulses + rewiring beams inside the fly's head!
-    miniBrainGroup = new THREE.Points(geo, createBrainShaderMaterial(3.2));
+    miniBrainGroup = new THREE.Points(geo, createBrainShaderMaterial(isMobileView ? 2.2 : 2.9, 0.72));
     miniBrainGroup.visible = live.xray;
     miniBeamLines = new THREE.LineSegments(beamGeo, beamMat);
     miniBeamLines.visible = live.xray;
@@ -1572,6 +1589,13 @@ window.addEventListener('resize', () => {
   const pr = Math.min(window.devicePixelRatio, isMobileView ? 1.5 : 2);
   arenaRenderer.setPixelRatio(pr);
   brainRenderer.setPixelRatio(pr);
+  brainRenderer.toneMappingExposure = isMobileView ? 0.82 : 0.96;
+  if (brainMainMat) {
+    brainMainMat.uniforms.uBaseSize.value = isMobileView ? 2.7 : 4.8;
+    brainMainMat.uniforms.uAlphaScale.value = isMobileView ? 0.52 : 0.88;
+  }
+  if (brainTractMat) brainTractMat.opacity = isMobileView ? 0.16 : 0.18;
+  if (brainPulseMat) brainPulseMat.size = isMobileView ? 0.028 : 0.036;
   arenaCam.aspect = window.innerWidth / window.innerHeight;
   arenaCam.updateProjectionMatrix();
   arenaRenderer.setSize(window.innerWidth, window.innerHeight);
