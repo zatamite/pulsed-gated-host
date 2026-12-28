@@ -14,6 +14,30 @@ let conn = null;
 let brain = null;
 let loopTimer = null;
 let lastAutoSaveWallMs = 0;
+let sleepReplayActive = false;
+let sleepReplayCancel = false;
+let cachedNaiveM11Base = null;
+
+function ensureNaiveM11Base() {
+  if (cachedNaiveM11Base) return cachedNaiveM11Base;
+  const G = conn.groups;
+  const b0 = new EventDrivenSubBrain(conn);
+  b0.setAplGain(0.0005);
+  const out = {};
+  for (const [k, lArr, rArr] of [[1, G.lh1_l, G.lh1_r], [2, G.lh2_l, G.lh2_r]]) {
+    const idx = new Int32Array(lArr.length + rArr.length);
+    const rate = new Float32Array(lArr.length + rArr.length);
+    let len = 0;
+    for (let i = 0; i < lArr.length; i++) { idx[len] = lArr[i]; rate[len] = 150.0; len++; }
+    for (let i = 0; i < rArr.length; i++) { idx[len] = rArr[i]; rate[len] = 150.0; len++; }
+    b0.resetActivityOnly();
+    b0.resetWindowCounters();
+    for (let s = 0; s < 5000; s++) b0.step(idx, rate, len, false, false);
+    out[k] = b0.cntMbon11 / (0.5 * Math.max(1, G.mbon11.length));
+  }
+  cachedNaiveM11Base = out;
+  return out;
+}
 
 // Mirror of FlyState in fly_brain_engine.cpp
 const state = {
@@ -155,7 +179,161 @@ function buildSnapshotBuffer() {
 }
 
 function runArc3BWakeReplayIfEnabled(_sleptSec) {
-  // Reserved for verified Arc 3B gamma->alpha/beta offline replay burst once G_B1/G_B2 pass — zero fake consolidation.
+  // Consolidation runs explicitly as a real foreground DPM+MBON11 replay burst on Sleep (Option 1).
+}
+
+function fillUnlabeledOdorPoi(odorWhich) {
+  const G = conn.groups;
+  poiLen = 0;
+  if (odorWhich === 1) {
+    pushPoiArr(G.lh1_l, 150.0);
+    pushPoiArr(G.lh1_r, 150.0);
+  } else {
+    pushPoiArr(G.lh2_l, 150.0);
+    pushPoiArr(G.lh2_r, 150.0);
+  }
+}
+
+function startSleepReplayAndSave() {
+  if (!brain || !conn || !state.alive || sleepReplayActive) return;
+  const canReplay = !!(conn.cxReady && conn.plLobe && brain.sleepAbMbonIdx && brain.sleepAbMbonIdx.length > 0);
+  if (!canReplay) {
+    // Fallback for legacy FLYSUB01 without lobe tags: honest pause+save only.
+    state.paused = true;
+    const snap = buildSnapshotBuffer();
+    idbSaveFlyBrain(snap).then(() => {
+      lastAutoSaveWallMs = performance.now();
+      const mem = brain.computeOdorMemory();
+      self.postMessage({ type: 'saved', savedAt: Date.now(), drift: brain.computeRelDrift(), meals: state.mealsEaten, mem1: mem.mem1, mem2: mem.mem2, sleepPause: true, replay: { ran: false } });
+    }).catch((err) => self.postMessage({ type: 'save_error', message: String(err) }));
+    return;
+  }
+
+  sleepReplayActive = true;
+  sleepReplayCancel = false;
+  const naiveBase = ensureNaiveM11Base();
+  const beforeLobe = brain.computeOdorMemoryByLobe();
+  const prevAplGain = brain.aplGain;
+  const segSteps = 5000; // 500 ms sim per segment (first 150 ms settles activity, 350 ms consolidates)
+  const warmupSteps = 1500;
+  const schedule = [
+    { odor: 1, label: 'Replay 1A' },
+    { odor: 2, label: 'Replay 1B' },
+    { odor: 2, label: 'Replay 2B' },
+    { odor: 1, label: 'Replay 2A' },
+  ];
+  const totalSteps = schedule.length * segSteps;
+  const chunkSteps = 1000; // 100 ms sim per UI yield
+  let doneSteps = 0;
+  let segIdx = 0;
+  let segPos = 0;
+  let sumDpm = 0, sumM11 = 0, nConsolSteps = 0;
+
+  brain.setAplGain(0.0005); // exact Sleep_APL_0.0005 regime
+  brain.resetSleepTraces();
+  brain.resetWindowCounters();
+
+  const finish = async (cancelled) => {
+    brain.setAplGain(prevAplGain);
+    brain.resetActivityOnly();
+    sleepReplayActive = false;
+    sleepReplayCancel = false;
+    if (cancelled) {
+      state.paused = false;
+      const afterLobe = brain.computeOdorMemoryByLobe();
+      self.postMessage({ type: 'sleep_cancelled', lobeMem: afterLobe });
+      return;
+    }
+    state.paused = true;
+    const afterLobe = brain.computeOdorMemoryByLobe();
+    const dpmHz = nConsolSteps > 0 ? sumDpm / (nConsolSteps * 0.0001 * Math.max(1, conn.groups.dpm.length)) : 0;
+    const m11Hz = nConsolSteps > 0 ? sumM11 / (nConsolSteps * 0.0001 * Math.max(1, conn.groups.mbon11.length)) : 0;
+    const mem = brain.computeOdorMemory();
+    try {
+      const snap = buildSnapshotBuffer();
+      await idbSaveFlyBrain(snap);
+      lastAutoSaveWallMs = performance.now();
+      self.postMessage({
+        type: 'saved',
+        savedAt: Date.now(),
+        drift: brain.computeRelDrift(),
+        meals: state.mealsEaten,
+        mem1: mem.mem1,
+        mem2: mem.mem2,
+        sleepPause: true,
+        replay: {
+          ran: true,
+          dpmHz,
+          mbon11Hz: m11Hz,
+          dwAb: brain.sleepDwAccum,
+          naiveBase,
+          beforeLobe,
+          afterLobe,
+          deltaAb1: afterLobe.ab1 - beforeLobe.ab1,
+          deltaAb2: afterLobe.ab2 - beforeLobe.ab2,
+          deltaG1: afterLobe.g1 - beforeLobe.g1,
+          deltaG2: afterLobe.g2 - beforeLobe.g2,
+        },
+      });
+    } catch (err) {
+      self.postMessage({ type: 'save_error', message: String(err) });
+    }
+  };
+
+  const runChunk = () => {
+    if (sleepReplayCancel) { finish(true); return; }
+    let stepsLeft = chunkSteps;
+    brain.resetWindowCounters();
+    while (stepsLeft > 0 && segIdx < schedule.length) {
+      const seg = schedule[segIdx];
+      if (segPos === 0) {
+        fillUnlabeledOdorPoi(seg.odor);
+        brain.resetActivityOnly();
+        brain.rSleepM11 = naiveBase[seg.odor];
+        brain.rSleepM11Base = naiveBase[seg.odor];
+        brain.rSleepDpm = 70.0;
+      }
+      const take = Math.min(stepsLeft, segSteps - segPos);
+      const d0 = brain.cntDpm, m0 = brain.cntMbon11;
+      for (let k = 0; k < take; k++) {
+        brain.rSleepM11Base = naiveBase[seg.odor];
+        brain.stepSleepReplay(poiIdx, poiRate, poiLen, (segPos + k) >= warmupSteps, (k % 25) === 0);
+      }
+      if (segPos >= warmupSteps) {
+        sumDpm += (brain.cntDpm - d0);
+        sumM11 += (brain.cntMbon11 - m0);
+        nConsolSteps += take;
+      }
+      segPos += take;
+      doneSteps += take;
+      stepsLeft -= take;
+      if (segPos >= segSteps) { segIdx++; segPos = 0; }
+    }
+    const chunkS = Math.max(1e-4, chunkSteps * 0.0001);
+    const s2f = conn.subToFull;
+    const spikes = new Array(brain.spikeAccum.length);
+    for (let i = 0; i < brain.spikeAccum.length; i++) spikes[i] = s2f[brain.spikeAccum[i]];
+    const rewired = new Array(brain.rewiredAccum.length);
+    for (let i = 0; i < brain.rewiredAccum.length; i++) {
+      const rw = brain.rewiredAccum[i];
+      rewired[i] = [s2f[rw[0]], s2f[rw[1]], rw[2]];
+    }
+    self.postMessage({
+      type: 'sleep_progress',
+      pct: Math.min(100, Math.round((doneSteps / totalSteps) * 100)),
+      phase: segIdx < schedule.length ? schedule[segIdx].label : 'Saving',
+      dpmHz: brain.cntDpm / (chunkS * Math.max(1, conn.groups.dpm.length)),
+      mbon11Hz: brain.cntMbon11 / (chunkS * Math.max(1, conn.groups.mbon11.length)),
+      dwAb: brain.sleepDwAccum,
+      lobeMem: brain.computeOdorMemoryByLobe(),
+      spikes,
+      rewired,
+    });
+    if (segIdx < schedule.length) setTimeout(runChunk, 0);
+    else finish(false);
+  };
+
+  setTimeout(runChunk, 0);
 }
 
 function applySnapshotBuffer(buf) {
@@ -261,7 +439,7 @@ const WIN_STEPS = 250; // 25 ms sim window per tick
 
 function stepLoop() {
   if (!brain) return;
-  if (state.paused) {
+  if (state.paused || sleepReplayActive) {
     lastWallMs = performance.now();
     loopTimer = setTimeout(stepLoop, 30);
     return;
@@ -639,7 +817,10 @@ self.onmessage = async (ev) => {
         break;
       }
       const sleepPause = !!m.sleepPause;
-      if (sleepPause) state.paused = true;
+      if (sleepPause && !m.silent) {
+        startSleepReplayAndSave();
+        break;
+      }
       try {
         const snap = buildSnapshotBuffer();
         await idbSaveFlyBrain(snap);
@@ -653,7 +834,7 @@ self.onmessage = async (ev) => {
             meals: state.mealsEaten,
             mem1: mem.mem1,
             mem2: mem.mem2,
-            sleepPause,
+            sleepPause: false,
           });
         }
       } catch (err) {
@@ -734,15 +915,21 @@ self.onmessage = async (ev) => {
       else { state.lh2X = Number(m.x); state.lh2Y = Number(m.y); }
       break;
     case 'toggle_pause':
-      state.paused = !state.paused;
+      if (sleepReplayActive) {
+        sleepReplayCancel = true;
+      } else {
+        state.paused = !state.paused;
+      }
       break;
     case 'reset':
     case 'revive':
+      sleepReplayCancel = true;
       resetAll();
       lastAutoSaveWallMs = performance.now();
       await idbClearFlyBrain().catch(() => {});
       break;
     case 'revive_keep_brain':
+      sleepReplayCancel = true;
       reviveKeepBrain();
       lastAutoSaveWallMs = performance.now();
       fireAutoSave();

@@ -393,7 +393,172 @@ export class EventDrivenSubBrain {
     this.rewiredAccum = [];
     this.dwAccum = 0;
     this.rng = new Rng(42);
+    // Arc 3B offline sleep-replay setup (strictly E_ab edges where plLobe === 2; E_gamma untouched)
+    this.sleepDpmLo = 60.0;
+    this.sleepDpmSpan = 40.0;
+    this.sleepM11Deadzone = 5.0;
+    this.sleepM11Span = 10.0;
+    this.sleepEtaAb = 0.0012;
+    this.sleepBetaRec = 0.6;
+    this.sleepTauBase = 1000.0;
+    this.decayBase = Math.exp(-dt / this.sleepTauBase);
+    this.alphaBase = 1000.0 / this.sleepTauBase;
+    this.rSleepM11 = 0;
+    this.rSleepM11Base = 0;
+    this.rSleepDpm = 0;
+    this.sleepEverUpdated = false;
+    this.sleepDwAccum = 0;
+    this.sleepAbMbonIdx = new Uint16Array(0);
+    this.sleepAbInEdges = [];
+    this.sleepAbIsPam = new Uint8Array(0);
+    if (conn.cxReady && conn.plLobe && G.dpm?.length && G.mbon11?.length) {
+      const abPam = G.mbon_ab_pam || [];
+      const abPpl1 = G.mbon_ab_ppl1 || [];
+      const abSet = new Uint8Array(N);
+      for (let i = 0; i < abPam.length; i++) abSet[abPam[i]] = 1;
+      for (let i = 0; i < abPpl1.length; i++) abSet[abPpl1[i]] = 2;
+      const tmpAb = Array.from({ length: N }, () => []);
+      for (let e = 0; e < Epl; e++) {
+        if (conn.plLobe[e] !== 2) continue;
+        const post = conn.plPost[e];
+        if (abSet[post] === 1 || abSet[post] === 2) tmpAb[post].push(e);
+      }
+      const mAbList = [];
+      for (let i = 0; i < N; i++) if (tmpAb[i].length > 0) mAbList.push(i);
+      this.sleepAbMbonIdx = new Uint16Array(mAbList);
+      this.sleepAbInEdges = new Array(mAbList.length);
+      this.sleepAbIsPam = new Uint8Array(mAbList.length);
+      for (let i = 0; i < mAbList.length; i++) {
+        this.sleepAbInEdges[i] = new Int32Array(tmpAb[mAbList[i]]);
+        this.sleepAbIsPam[i] = abSet[mAbList[i]] === 1 ? 1 : 0;
+      }
+    }
     this.resetWindowCounters();
+  }
+
+  setAplGain(gain) {
+    this.aplGain = gain;
+    this.aplScale = gain * this.dt;
+  }
+
+  resetSleepTraces() {
+    this.eKc.fill(0);
+    this.rSleepM11 = 0;
+    this.rSleepM11Base = 0;
+    this.rSleepDpm = 0;
+    this.sleepEverUpdated = false;
+    this.sleepDwAccum = 0;
+    this.sleepStepIdx = 0;
+  }
+
+  softNormalizeAbOnly() {
+    if (!this.sleepEverUpdated) return;
+    const wp = this.wPlastic, wSign = this.wSign, wMax = this.wMax;
+    const sE0 = this.sExc0, sI0 = this.sInh0;
+    const alpha = this.alphaNorm;
+    const mList = this.sleepAbMbonIdx;
+    for (let i = 0; i < mList.length; i++) {
+      const m = mList[i];
+      const edges = this.sleepAbInEdges[i];
+      let se = 0, si = 0;
+      for (let j = 0; j < edges.length; j++) {
+        const e = edges[j];
+        const wa = Math.abs(wp[e]);
+        if (wSign[e] > 0) se += wa; else si += wa;
+      }
+      let re = 1, ri = 1;
+      if (sE0[m] > 1e-6 && se > 1e-6) {
+        let q = sE0[m] / se;
+        if (q < 0.5) q = 0.5; else if (q > 2.0) q = 2.0;
+        re = 1.0 + alpha * (q - 1.0);
+      }
+      if (sI0[m] > 1e-6 && si > 1e-6) {
+        let q = sI0[m] / si;
+        if (q < 0.5) q = 0.5; else if (q > 2.0) q = 2.0;
+        ri = 1.0 + alpha * (q - 1.0);
+      }
+      for (let j = 0; j < edges.length; j++) {
+        const e = edges[j];
+        const wa = Math.abs(wp[e]);
+        const nv = wa * (wSign[e] > 0 ? re : ri);
+        wp[e] = (nv > wMax[e] ? wMax[e] : nv) * wSign[e];
+      }
+    }
+  }
+
+  // Exact browser port of SleepDPMMBON11Plasticity (exp_b3_02b / exp_b3_03b):
+  // ZERO external taste GRNs, ZERO external DAN/DPM Poisson, E_gamma strictly FROZEN.
+  stepSleepReplay(poiIdx, poiRate, poiLen, plastEnabled, collectVisual) {
+    const prevDpm = this.cntDpm;
+    const prevM11 = this.cntMbon11;
+    // doPlasticity=false guarantees wake plasticity & E_gamma stay 100% untouched!
+    this.step(poiIdx, poiRate, poiLen, false, collectVisual);
+
+    const G = this.c.groups;
+    const nDpm = Math.max(1, G.dpm?.length || 1);
+    const nM11 = Math.max(1, G.mbon11?.length || 1);
+    const dpmNow = (this.cntDpm - prevDpm) / nDpm;
+    const m11Now = (this.cntMbon11 - prevM11) / nM11;
+
+    this.rSleepDpm = this.rSleepDpm * this.decayFast + dpmNow * this.alphaFast;
+    this.rSleepM11 = this.rSleepM11 * this.decayFast + m11Now * this.alphaFast;
+    this.rSleepM11Base = this.rSleepM11Base * this.decayBase + m11Now * this.alphaBase;
+
+    if (!plastEnabled || this.sleepAbMbonIdx.length === 0) {
+      this.sleepStepIdx++;
+      return;
+    }
+
+    let gDpm = (this.rSleepDpm - this.sleepDpmLo) / this.sleepDpmSpan;
+    if (gDpm < 0) gDpm = 0; else if (gDpm > 1) gDpm = 1;
+    const delta = this.rSleepM11 - this.rSleepM11Base;
+    const absD = Math.abs(delta);
+    const magEff = absD > this.sleepM11Deadzone ? absD - this.sleepM11Deadzone : 0;
+    const eff = delta >= 0 ? magEff : -magEff;
+    let uPos = eff / this.sleepM11Span;
+    let uNeg = -eff / this.sleepM11Span;
+    if (uPos < 0) uPos = 0; else if (uPos > 1) uPos = 1;
+    if (uNeg < 0) uNeg = 0; else if (uNeg > 1) uNeg = 1;
+
+    if (gDpm > 0 && (uPos > 0 || uNeg > 0)) {
+      this.sleepEverUpdated = true;
+      const drivePam = uNeg * this.sleepBetaRec - uPos;
+      const drivePpl1 = uPos * this.sleepBetaRec - uNeg;
+      const scale = this.sleepEtaAb * gDpm;
+      const wp = this.wPlastic, wSign = this.wSign, wMax = this.wMax;
+      const plPre = this.c.plPre, eKc = this.eKc;
+      const mList = this.sleepAbMbonIdx;
+      for (let i = 0; i < mList.length; i++) {
+        const isP = this.sleepAbIsPam[i] === 1;
+        const drv = isP ? drivePam : drivePpl1;
+        const edges = this.sleepAbInEdges[i];
+        const mNode = mList[i];
+        for (let j = 0; j < edges.length; j++) {
+          const e = edges[j];
+          let ek = eKc[plPre[e]];
+          if (ek < 1e-4) continue;
+          if (ek > 15.0) ek = 15.0;
+          const oldW = wp[e];
+          const sgn = wSign[e];
+          const dw = scale * ek * drv * sgn;
+          let mag = (oldW + dw) * sgn;
+          if (mag < 0) mag = 0;
+          if (mag > wMax[e]) mag = wMax[e];
+          const newW = mag * sgn;
+          const adw = Math.abs(newW - oldW);
+          if (adw > 1e-5) {
+            this.sleepDwAccum += adw;
+            if (collectVisual && this.rewiredAccum.length < 120 && adw > 4e-5) {
+              this.rewiredAccum.push([plPre[e], mNode, isP ? 1 : 2]);
+            }
+          }
+          wp[e] = newW;
+        }
+      }
+    }
+
+    this.sleepStepIdx++;
+    if ((this.sleepStepIdx % 100) === 0) this.softNormalizeAbOnly();
   }
 
   markActive(i) {

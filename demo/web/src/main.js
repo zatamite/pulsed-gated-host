@@ -991,14 +991,74 @@ function bootBrowserWorker() {
       }
     } else if (m.type === 'tick') {
       handleTick(m);
+    } else if (m.type === 'sleep_progress') {
+      if (brainGlowArr && m.spikes) {
+        for (let i = 0; i < m.spikes.length; i++) {
+          const id = m.spikes[i];
+          if (id >= 0 && id < brainCount) brainGlowArr[id] = 1.0;
+        }
+        brainGlowAttr.needsUpdate = true;
+      }
+      if (m.rewired && m.rewired.length) {
+        for (let i = 0; i < m.rewired.length; i++) spawnRewireBeam(m.rewired[i][0], m.rewired[i][1], m.rewired[i][2]);
+        if (brainGlowAttr) brainGlowAttr.needsUpdate = true;
+      }
+      const dpEl = document.getElementById('cx-dpm');
+      const m11El = document.getElementById('cx-m11');
+      if (dpEl) dpEl.textContent = `${m.dpmHz.toFixed(0)} Hz`;
+      if (m11El) m11El.textContent = `${m.mbon11Hz.toFixed(0)} Hz`;
+      if (m.lobeMem) {
+        const lm = m.lobeMem;
+        const f = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
+        const lg = document.getElementById('lobe-g');
+        const la = document.getElementById('lobe-ab');
+        if (lg) lg.textContent = `${f(lm.g1)} / ${f(lm.g2)}`;
+        if (la) la.textContent = `${f(lm.ab1)} / ${f(lm.ab2)}`;
+      }
+      const lb = document.getElementById('learning-banner');
+      const lt = document.getElementById('learning-text');
+      if (lb && lt) {
+        lb.className = 'learning-banner state-learning';
+        lt.textContent = `☾ SLEEP REPLAY ${m.pct}% — ${m.phase} (γ frozen, |Δw_αβ|=${m.dwAb.toFixed(2)})`;
+      }
+      setStatus(`☾ Sleep replay ${m.pct}% (${m.phase}) — DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz • |Δw_αβ|=${m.dwAb.toFixed(2)}`);
+    } else if (m.type === 'sleep_cancelled') {
+      live.paused = false;
+      syncSleepPauseButtons();
+      setStatus('☀ Sleep replay interrupted — fly is awake again.');
     } else if (m.type === 'saved') {
       if (m.sleepPause) {
         live.paused = true;
         syncSleepPauseButtons();
-        setStatus(
-          `☾ Fly saved & sleeping in browser storage — close tab anytime, it will wake right here! ` +
-          `(ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals)`
-        );
+        if (m.replay && m.replay.ran) {
+          const r = m.replay;
+          const f = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
+          const a = r.afterLobe;
+          const b = r.beforeLobe;
+          const lg = document.getElementById('lobe-g');
+          const la = document.getElementById('lobe-ab');
+          if (lg) lg.textContent = `${f(a.g1)} / ${f(a.g2)}`;
+          if (la) la.textContent = `${f(a.ab1)} / ${f(a.ab2)}`;
+          const lb = document.getElementById('learning-banner');
+          const lt = document.getElementById('learning-text');
+          const consolidated = Math.abs(r.deltaAb1) >= 0.12 || Math.abs(r.deltaAb2) >= 0.12;
+          if (lb && lt) {
+            lb.className = 'learning-banner state-idle';
+            lt.textContent = consolidated
+              ? `☾ ASLEEP & CONSOLIDATED — |Δw_αβ|=${r.dwAb.toFixed(0)} (γ frozen)`
+              : '☾ ASLEEP & SAVED — no strong γ trace to consolidate';
+          }
+          setStatus(
+            consolidated
+              ? `☾ Sleep replay done & saved — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 ${r.mbon11Hz.toFixed(0)} Hz, α/β: ${f(b.ab1)}→${f(a.ab1)} / ${f(b.ab2)}→${f(a.ab2)} (γ frozen)!`
+              : `☾ Sleep replay done & saved — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 ${r.mbon11Hz.toFixed(0)} Hz (no strong γ trace above ±5 Hz deadzone).`
+          );
+        } else {
+          setStatus(
+            `☾ Fly saved & sleeping in browser storage — close tab anytime, it will wake right here! ` +
+            `(ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals)`
+          );
+        }
       } else {
         setStatus(`💾 Saved fly brain to browser storage (ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals).`);
       }
