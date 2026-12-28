@@ -16,28 +16,6 @@ let loopTimer = null;
 let lastAutoSaveWallMs = 0;
 let sleepReplayActive = false;
 let sleepReplayCancel = false;
-let cachedNaiveM11Base = null;
-
-function ensureNaiveM11Base() {
-  if (cachedNaiveM11Base) return cachedNaiveM11Base;
-  const G = conn.groups;
-  const b0 = new EventDrivenSubBrain(conn);
-  b0.setAplGain(0.0005);
-  const out = {};
-  for (const [k, lArr, rArr] of [[1, G.lh1_l, G.lh1_r], [2, G.lh2_l, G.lh2_r]]) {
-    const idx = new Int32Array(lArr.length + rArr.length);
-    const rate = new Float32Array(lArr.length + rArr.length);
-    let len = 0;
-    for (let i = 0; i < lArr.length; i++) { idx[len] = lArr[i]; rate[len] = 150.0; len++; }
-    for (let i = 0; i < rArr.length; i++) { idx[len] = rArr[i]; rate[len] = 150.0; len++; }
-    b0.resetActivityOnly();
-    b0.resetWindowCounters();
-    for (let s = 0; s < 5000; s++) b0.step(idx, rate, len, false, false);
-    out[k] = b0.cntMbon11 / (0.5 * Math.max(1, G.mbon11.length));
-  }
-  cachedNaiveM11Base = out;
-  return out;
-}
 
 // Mirror of FlyState in fly_brain_engine.cpp
 const state = {
@@ -179,7 +157,7 @@ function buildSnapshotBuffer() {
 }
 
 function runArc3BWakeReplayIfEnabled(_sleptSec) {
-  // Consolidation runs explicitly as a real foreground DPM+MBON11 replay burst on Sleep (Option 1).
+  // Zero-bypass rule: connectome-routed gamma->alpha/beta consolidation is pre-registered for Arc 4.
 }
 
 function fillUnlabeledOdorPoi(odorWhich) {
@@ -196,7 +174,7 @@ function fillUnlabeledOdorPoi(odorWhich) {
 
 function startSleepReplayAndSave() {
   if (!brain || !conn || !state.alive || sleepReplayActive) return;
-  const canReplay = !!(conn.cxReady && conn.plLobe && brain.sleepAbMbonIdx && brain.sleepAbMbonIdx.length > 0);
+  const canReplay = !!(conn.cxReady && conn.plLobe && conn.groups.dpm?.length && conn.groups.mbon11?.length);
   if (!canReplay) {
     // Fallback for legacy FLYSUB01 without lobe tags: honest pause+save only.
     state.paused = true;
@@ -211,26 +189,21 @@ function startSleepReplayAndSave() {
 
   sleepReplayActive = true;
   sleepReplayCancel = false;
-  const naiveBase = ensureNaiveM11Base();
-  const beforeLobe = brain.computeOdorMemoryByLobe();
   const prevAplGain = brain.aplGain;
-  const segSteps = 5000; // 500 ms sim per segment (first 150 ms settles activity, 350 ms consolidates)
-  const warmupSteps = 1500;
+  const segSteps = 6000; // 600 ms sim per unlabeled odor (1.2 s total)
   const schedule = [
-    { odor: 1, label: 'Replay 1A' },
-    { odor: 2, label: 'Replay 1B' },
-    { odor: 2, label: 'Replay 2B' },
-    { odor: 1, label: 'Replay 2A' },
+    { odor: 1, label: 'Odor 1 Replay' },
+    { odor: 2, label: 'Odor 2 Replay' },
   ];
   const totalSteps = schedule.length * segSteps;
   const chunkSteps = 1000; // 100 ms sim per UI yield
   let doneSteps = 0;
   let segIdx = 0;
   let segPos = 0;
-  let sumDpm = 0, sumM11 = 0, nConsolSteps = 0;
+  let sumDpm = 0, sumM11 = 0;
+  const sumM11ByOdor = { 1: 0, 2: 0 };
 
   brain.setAplGain(0.0005); // exact Sleep_APL_0.0005 regime
-  brain.resetSleepTraces();
   brain.resetWindowCounters();
 
   const finish = async (cancelled) => {
@@ -240,14 +213,20 @@ function startSleepReplayAndSave() {
     sleepReplayCancel = false;
     if (cancelled) {
       state.paused = false;
-      const afterLobe = brain.computeOdorMemoryByLobe();
-      self.postMessage({ type: 'sleep_cancelled', lobeMem: afterLobe });
+      const lobeMem = brain.computeOdorMemoryByLobe();
+      self.postMessage({ type: 'sleep_cancelled', lobeMem });
       return;
     }
     state.paused = true;
-    const afterLobe = brain.computeOdorMemoryByLobe();
-    const dpmHz = nConsolSteps > 0 ? sumDpm / (nConsolSteps * 0.0001 * Math.max(1, conn.groups.dpm.length)) : 0;
-    const m11Hz = nConsolSteps > 0 ? sumM11 / (nConsolSteps * 0.0001 * Math.max(1, conn.groups.mbon11.length)) : 0;
+    const lobeMem = brain.computeOdorMemoryByLobe();
+    const nDpm = Math.max(1, conn.groups.dpm.length);
+    const nM11 = Math.max(1, conn.groups.mbon11.length);
+    const totalS = totalSteps * 0.0001;
+    const segS = segSteps * 0.0001;
+    const dpmHz = sumDpm / (totalS * nDpm);
+    const m11Hz = sumM11 / (totalS * nM11);
+    const m11Odor1Hz = sumM11ByOdor[1] / (segS * nM11);
+    const m11Odor2Hz = sumM11ByOdor[2] / (segS * nM11);
     const mem = brain.computeOdorMemory();
     try {
       const snap = buildSnapshotBuffer();
@@ -263,16 +242,12 @@ function startSleepReplayAndSave() {
         sleepPause: true,
         replay: {
           ran: true,
+          mode: 'audit_only',
           dpmHz,
           mbon11Hz: m11Hz,
-          dwAb: brain.sleepDwAccum,
-          naiveBase,
-          beforeLobe,
-          afterLobe,
-          deltaAb1: afterLobe.ab1 - beforeLobe.ab1,
-          deltaAb2: afterLobe.ab2 - beforeLobe.ab2,
-          deltaG1: afterLobe.g1 - beforeLobe.g1,
-          deltaG2: afterLobe.g2 - beforeLobe.g2,
+          m11Odor1Hz,
+          m11Odor2Hz,
+          lobeMem,
         },
       });
     } catch (err) {
@@ -289,21 +264,17 @@ function startSleepReplayAndSave() {
       if (segPos === 0) {
         fillUnlabeledOdorPoi(seg.odor);
         brain.resetActivityOnly();
-        brain.rSleepM11 = naiveBase[seg.odor];
-        brain.rSleepM11Base = naiveBase[seg.odor];
-        brain.rSleepDpm = 70.0;
       }
       const take = Math.min(stepsLeft, segSteps - segPos);
       const d0 = brain.cntDpm, m0 = brain.cntMbon11;
       for (let k = 0; k < take; k++) {
-        brain.rSleepM11Base = naiveBase[seg.odor];
-        brain.stepSleepReplay(poiIdx, poiRate, poiLen, (segPos + k) >= warmupSteps, (k % 25) === 0);
+        brain.stepOfflineReplay(poiIdx, poiRate, poiLen, (k % 25) === 0);
       }
-      if (segPos >= warmupSteps) {
-        sumDpm += (brain.cntDpm - d0);
-        sumM11 += (brain.cntMbon11 - m0);
-        nConsolSteps += take;
-      }
+      const dd = brain.cntDpm - d0;
+      const dm = brain.cntMbon11 - m0;
+      sumDpm += dd;
+      sumM11 += dm;
+      sumM11ByOdor[seg.odor] += dm;
       segPos += take;
       doneSteps += take;
       stepsLeft -= take;
@@ -313,21 +284,14 @@ function startSleepReplayAndSave() {
     const s2f = conn.subToFull;
     const spikes = new Array(brain.spikeAccum.length);
     for (let i = 0; i < brain.spikeAccum.length; i++) spikes[i] = s2f[brain.spikeAccum[i]];
-    const rewired = new Array(brain.rewiredAccum.length);
-    for (let i = 0; i < brain.rewiredAccum.length; i++) {
-      const rw = brain.rewiredAccum[i];
-      rewired[i] = [s2f[rw[0]], s2f[rw[1]], rw[2]];
-    }
     self.postMessage({
       type: 'sleep_progress',
       pct: Math.min(100, Math.round((doneSteps / totalSteps) * 100)),
       phase: segIdx < schedule.length ? schedule[segIdx].label : 'Saving',
       dpmHz: brain.cntDpm / (chunkS * Math.max(1, conn.groups.dpm.length)),
       mbon11Hz: brain.cntMbon11 / (chunkS * Math.max(1, conn.groups.mbon11.length)),
-      dwAb: brain.sleepDwAccum,
       lobeMem: brain.computeOdorMemoryByLobe(),
       spikes,
-      rewired,
     });
     if (segIdx < schedule.length) setTimeout(runChunk, 0);
     else finish(false);

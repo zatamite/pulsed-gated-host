@@ -1019,9 +1019,9 @@ function bootBrowserWorker() {
       const lt = document.getElementById('learning-text');
       if (lb && lt) {
         lb.className = 'learning-banner state-learning';
-        lt.textContent = `☾ SLEEP REPLAY ${m.pct}% — ${m.phase} (γ frozen, |Δw_αβ|=${m.dwAb.toFixed(2)})`;
+        lt.textContent = `☾ OFFLINE REPLAY ${m.pct}% — ${m.phase} (DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz • weights frozen)`;
       }
-      setStatus(`☾ Sleep replay ${m.pct}% (${m.phase}) — DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz • |Δw_αβ|=${m.dwAb.toFixed(2)}`);
+      setStatus(`☾ Offline replay ${m.pct}% — ${m.phase} (DPM ${m.dpmHz.toFixed(0)} Hz • MB11 ${m.mbon11Hz.toFixed(0)} Hz • weights frozen)`);
     } else if (m.type === 'sleep_cancelled') {
       live.paused = false;
       syncSleepPauseButtons();
@@ -1033,25 +1033,21 @@ function bootBrowserWorker() {
         if (m.replay && m.replay.ran) {
           const r = m.replay;
           const f = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
-          const a = r.afterLobe;
-          const b = r.beforeLobe;
-          const lg = document.getElementById('lobe-g');
-          const la = document.getElementById('lobe-ab');
-          if (lg) lg.textContent = `${f(a.g1)} / ${f(a.g2)}`;
-          if (la) la.textContent = `${f(a.ab1)} / ${f(a.ab2)}`;
+          if (r.lobeMem) {
+            const lm = r.lobeMem;
+            const lg = document.getElementById('lobe-g');
+            const la = document.getElementById('lobe-ab');
+            if (lg) lg.textContent = `${f(lm.g1)} / ${f(lm.g2)}`;
+            if (la) la.textContent = `${f(lm.ab1)} / ${f(lm.ab2)}`;
+          }
           const lb = document.getElementById('learning-banner');
           const lt = document.getElementById('learning-text');
-          const consolidated = Math.abs(r.deltaAb1) >= 0.12 || Math.abs(r.deltaAb2) >= 0.12;
           if (lb && lt) {
             lb.className = 'learning-banner state-idle';
-            lt.textContent = consolidated
-              ? `☾ ASLEEP & CONSOLIDATED — |Δw_αβ|=${r.dwAb.toFixed(0)} (γ frozen)`
-              : '☾ ASLEEP & SAVED — no strong γ trace to consolidate';
+            lt.textContent = `☾ ASLEEP & SAVED — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 ${r.mbon11Hz.toFixed(0)} Hz (62,261 weights preserved)`;
           }
           setStatus(
-            consolidated
-              ? `☾ Sleep replay done & saved — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 ${r.mbon11Hz.toFixed(0)} Hz, α/β: ${f(b.ab1)}→${f(a.ab1)} / ${f(b.ab2)}→${f(a.ab2)} (γ frozen)!`
-              : `☾ Sleep replay done & saved — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 ${r.mbon11Hz.toFixed(0)} Hz (no strong γ trace above ±5 Hz deadzone).`
+            `☾ Offline replay complete & saved — DPM ${r.dpmHz.toFixed(0)} Hz, MB11 O1/O2 ${r.m11Odor1Hz.toFixed(0)}/${r.m11Odor2Hz.toFixed(0)} Hz (62,261 weights saved; connectome-routed γ→α/β transfer is Arc 4).`
           );
         } else {
           setStatus(
