@@ -413,3 +413,38 @@ Full archive mirrored on Mac at `AgentBridgeDrops/pulsed_gated_host/job18b_v3_ma
   2. **Strong Clone-0 vs Clone-1 asymmetry:** In `Sleep_Intact`, `8/8` Clone-0 lanes were positive (`dVal05 = +0.048..+0.854`), while `7/8` Clone-1 lanes sat near zero (`−0.033..+0.013`).
   3. **`dVal05` vs `drate05` sign inversion:** Raw `drate05` was **negative** (`−6.79 Hz` in `Sleep_Intact`, `−6.34 / −7.46 Hz` in `G_B3`) even when normalized `dVal05` was positive (`+0.100..+0.119`), reflecting baseline firing-rate dominance of `MaleCNS` `MBON_ab_PAM` over `MBON_ab_PPL1` (`69.6 vs 7.7 Hz` in `DeepSleep`).
 - **Note on `g3_all4` flag:** The script's boolean checked `dVal_ab` (all 4 passed positively on `dVal_ab`), while transparently printing raw `drate_ab` — we explicitly flag here that `drate_ab` was **`−4.59 / −5.71 Hz` (opposite sign)** in `MaleCNS`!
+
+---
+
+## 2026-12-28 — `exp_b3_05_wake2_unlocked_gate_test` (`FlyWire v783`, `N=8/arm`, `874.4 s`, **Proxy Teaching Bridge Closure Test**)
+
+- **Script:** `experiments/arc3b/exp_b3_05_wake2_unlocked_gate_test.py`
+- **Outputs:** `results/arc3b/exp_b3_05_wake2_unlocked_gate_test.json`, `results/arc3b/exp_b3_05_wake2_unlocked_gate_test.png`
+- **Stage 1 Wake 1 (`APL=0.002`):** `dW_g_mean = 0.333355`, `dW_ab_max = 0.000000`.
+- **Stage 2 Sleep (`APL=0.0005`, `5.0 s`, ABBA, `dpm_lo=60.0`):** `DPM = 139.66 ± 3.64 Hz`, `MB11 = 112.70 Hz`, `M_ab = +0.7208 ± 0.5733`, `dW_g = 0.000000`.
+
+### Stage 3 & 4 — Unlocked Wake-2 `A/B` Reversal (`APL=0.002`, `N=8/arm`, `seed=42`)
+| Arm | Wake-2 `DPM Hz` | `MB11 Hz` | `upd` | `|Δw_ab|` (`max`) | Post-W2 `M_ab` | `α/β dVal` (`drate`) | `γ(A/B)` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Wake2_HardFrozen` (`η_ab=0`) | `113.33 ± 2.12` | `135.58` | `0/8` | `0.0000` (`0.0000`) | `+0.7208 ± 0.5733` | `+0.5829 ± 0.5799` (`+5.12 ± 14.99 Hz`) | `−8.70 ± 2.46 Hz` |
+| `Wake2_Unlocked_dpm60` | `111.39 ± 2.30` | `134.14` | `8/8` | `0.3757` (`14.4129`) | `+0.8647 ± 0.3681` | `+0.7244 ± 0.6669` (`+20.19 ± 2.45 Hz`) | `−9.77 ± 3.11 Hz` |
+| `Wake2_Unlocked_dpm110` | `113.34 ± 2.96` | `134.62` | `8/8` | `0.1753` (`11.6875`) | `+0.9733 ± 0.4179` | `+1.2601 ± 0.3971` (`+19.18 ± 7.39 Hz`) | `−9.26 ± 2.60 Hz` |
+
+### Welch t-tests
+- `dpm60 vs HardFrozen`: `M_ab Δ = +0.1439, d = +0.30, p = 5.61e-01` | `dVal Δ = +0.1415, d = +0.23, p = 6.58e-01`
+- `dpm110 vs HardFrozen`: `M_ab Δ = +0.2525, d = +0.50, p = 3.33e-01` | `dVal Δ = +0.6772, d = +1.36, p = 1.80e-02`
+- `dpm110 vs dpm60`: `M_ab Δ = +0.1086, d = +0.28, p = 5.90e-01` | `dVal Δ = +0.5357, d = +0.98, p = 7.59e-02`
+
+### Honest Interpretation & Verdict
+- **`dpm60_eroded = True` | `dpm110_protected = False`** — **Do NOT rerun with `dpm_lo = 125`; `SleepDPMMBON11Plasticity` is retired cleanly here.**
+- Reinforced Wake 2 (Sugar/Bitter GRNs + `PAM_g/PPL1_g` DANs) elevated real `DPM` from `~80 Hz` (odor-only Wake) to **`111.4–113.3 Hz`**, breaching **both** `dpm_lo = 60` and `dpm_lo = 110` (`8/8` lanes mutated `E_αβ` heavily: `|Δw_ab| = 0.3757` and `0.1753`).
+- Note explicitly: the script's boolean `dpm60_eroded = True` fired on `|Δw_ab| > 0.01`, **not** on mean `M_ab`/`dVal` dropping — both unlocked arms actually finished higher on average than `HardFrozen`. However, `dpm60` severely distorted per-clone stability, crushing **Clone-0** `dVal` from `+1.312 / +1.298 / +0.033 / +0.564` down to **`+0.062 / +0.119 / +0.101 / +0.139`** while amplifying **Clone-1** to **`+1.218..+1.456`**. Neither `dpm_lo = 60` nor `dpm_lo = 110` provides clean endogenous Wake-2 write-protection.
+
+---
+
+## 2026-12-28 — Arc 3B End-of-Arc Scientific Audit & Reclassification Note
+
+1. **Proxy Teaching Bridge Reclassification (`exp_b3_02..05`):** `SleepDPMMBON11Plasticity` reads `MBON11` and `DPM` firing rates directly in Python and injects them onto `E_αβ`, **bypassing `DAN_αβ`**. Consequently, `exp_b3_02..05` are explicitly reclassified as **Proxy Teaching Bridge** results: `exp_b3_03b` (`G_B3 = PASS`) validly demonstrates **disjoint `E_γ`/`E_αβ` readout coexistence and opposite-sign simultaneous memory**, but does **not** prove connectome-routed `MBON_γ / MBON11 → DAN_αβ → KC_αβ → MBON_αβ` consolidation. That true zero-bypass test moves to **Arc 4 (`THEORY_ARC4.md`, Gates `G_4_1`–`G_4_2`)**.
+2. **`exp_b3_04b` (`MaleCNS G_B4 = FAIL`) Sign Clarification:** The script's `g3_all4` boolean evaluated `dVal_ab` only; raw `drate_ab` inverted **negative** (`−4.59 / −5.71 Hz`), and `DPM` had **`0` outgoing signed edges** in `MaleCNS W5`.
+3. **Cross-Lane `_w_max` Clamping Bug Found & Fixed (`task-3502`):** In `exp_b3_02.SleepDPMMBON11Plasticity.update()`, after `SoftEINormBank` nudged a synapse above `_w_max`, the unconditional `torch.minimum(..., self._w_max)` clamped all lanes — including `HardFrozen` (`Δ = 0.1229`). Fixed via active-lane `torch.where(...)` masking in `exp_b3_05.PerLaneDPMSleepPlasticity` (prior `exp_b3_02..04b` control arms starting at `w_init` were unaffected).
+4. **Web App `v3.0` Cleanup Deployed (`main 7060b4f`, `gh-pages b76ea1d`):** Removed the buggy browser proxy sleep consolidation (`softNormalizeAbOnly` denominator mismatch dividing all-lobe `sExc0`/`sInh0` by `plLobe === 2` subset, hardcoded `rSleepDpm = 70.0`, and per-odor `naiveBase[seg.odor]` oracle) introduced in `b84924a` / `74c0011`. Replaced with a strictly **read-only offline spiking replay audit** (`APL = 0.0005`, `600 ms LH1 + 600 ms LH2`, `DPM = 75.8 Hz`, `MBON11 = 66.3 Hz`, `maxDw = 0.000000`, zero NaNs).

@@ -1,18 +1,39 @@
-# pulsed-gated-host (`PGHH` — Phases 0–4 Complete)
+# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–3 Complete, Arc 4 Pre-Registered)
 
-Computational neuroscience falsification lab testing the **Pulsed Gated-Host Hypothesis (PGHH)** on the full adult *Drosophila* connectome (FlyWire, Shiu et al. 2024) using pure PyTorch CUDA sparse matrix-matrix (`SpMM`) simulation.
+Computational neuroscience falsification lab testing zero-backpropagation learning, surprise gating, compass steering, and multi-timescale consolidation on real published adult *Drosophila* connectomes (**FlyWire `v630` / `v783`** and **MaleCNS `v1.0 r2_floor5`**) using pure PyTorch CUDA sparse matrix-matrix (`SpMM`) simulation.
 
-- **GitHub Repository (Private):** `https://github.com/zatamite/pulsed-gated-host`
+- **GitHub Repository (Public):** `https://github.com/zatamite/pulsed-gated-host`
+- **Zenodo Preprint:** `https://zenodo.org/records/25674035`
+- **Live Browser Observatory (`v3.0`, Zero-Backend):** `https://zatamite.github.io/pulsed-gated-host/`
 - **NotebookLM Workspace:** [Pulsed Gated-Host Connectome Research (PGHH v2.0)](https://notebook.google.com/notebook/b011a16d-eb46-4282-a3a0-4eab50f92b7e)
-- **Master Lab Log:** [PGHH_Master_Lab_Log.md](PGHH_Master_Lab_Log.md)
-- **Formal Theory & Post-Phase-4 Synthesis:** [THEORY.md](THEORY.md)
+- **Arc Documents:**
+  - **Arc 1 (`PGHH v0.0–v4.0`, SEALED):** [THEORY.md](THEORY.md) · [PGHH_Master_Lab_Log.md](PGHH_Master_Lab_Log.md)
+  - **Arc 2 (`EGHH v1.0`):** [THEORY_EGHH.md](THEORY_EGHH.md) · [EGHH_Master_Lab_Log.md](EGHH_Master_Lab_Log.md)
+  - **Arc 3A (CX Compass & `FB1H` Goal Memory):** [THEORY_ARC3.md](THEORY_ARC3.md) · [ARC3_Master_Lab_Log.md](ARC3_Master_Lab_Log.md)
+  - **Arc 3B (Sleep Replay & `γ → α/β` Closure):** [THEORY_ARC3B.md](THEORY_ARC3B.md) · [ARC3B_Master_Lab_Log.md](ARC3B_Master_Lab_Log.md) · [ARC3_Summary.md](ARC3_Summary.md)
+  - **Arc 4 (Zero-Bypass Biophysical Riverbed Upgrade):** [THEORY_ARC4.md](THEORY_ARC4.md) · [ARC4_Master_Lab_Log.md](ARC4_Master_Lab_Log.md)
+
+## Program-Wide Arc Ledger (Passes, Proxy Bridges & Honest Fails)
+
+| Arc | Scope | Connectome(s) | Headline Result | Status |
+|---|---|---|---|---|
+| **Arc 1 (`PGHH v0.0–v4.0`)** | Erosion control, homeostasis, `SplitPEGate`, MB reversal, cross-modal binding, `B=32` stress test | `FlyWire v630`, `v783` | `v4.0` `valence_pe` halved wash drift (`0.0700 vs 0.1380, p=4.88e-5`) & preserved `MN9_L` (`96–99.5%` supp); **`6/40 Hz` pulsing clock (`H1`) falsified** (`p=0.14–0.88`) | **SEALED** *(Connectome-Routed PASS)* |
+| **Arc 2 (`EGHH v1.0`)** | Wet riverbed (`eghh01`), local per-MBON mismatch gate (`eghh02`), closed-loop 2D arena (`eghh03`), `MaleCNS` Suites 1/1B/3 | `v783`, `MaleCNS v1.0` | `eghh02` **`5/5 PASS`** (`2.5×` lower wash drift than `V_live`, `p=1.50e-7`); `Suite 1B MaleCNS` **`3/4 PASS`**; `Suite 3 LH_Odor1/2` **`3/5 PASS` (`G_C1` PASS)**; `eghh01`, `eghh03`, `Suite 1` **`FAIL`** | **COMPLETE** *(mixed honest verdicts)* |
+| **Arc 3A (Compass & Goal Memory)** | `EPG/FC2 → PFL3/DNa03 → DNa02` steering (`exp_a3_04–07`) & endogenous `FB1H` 2D homing (`exp_a3_08–12`) | `v783`, `MaleCNS v1.0` | 3-route steering bias **`PASS`** (`+5.12 Hz, p=0.0041`); `MaleCNS` bypass closure **`PASS`** (`p=0.254`); `exp_a3_12` Stage-1 zero-bridge homing **`PASS`** (`8/8 FC2 cos=+0.959, PI_dwell=+0.750, p=3.39e-3`); Stage-2 1s reversal & `MaleCNS FB1H` silence **`FAIL`** | **COMPLETE** *(Connectome-Routed)* |
+| **Arc 3B (Sleep Replay & `γ → α/β`)** | Unlabeled `DAN_αβ` replay (`G_B1`), `DPM+MBON11` consolidation (`G_B2–B4`), unlocked Wake-2 test (`exp_b3_05`) | `v783`, `MaleCNS v1.0` | `G_B1` **`FAIL`** (uniform `w_syn`); `exp_b3_04a` `MaleCNS` clone-centered `PPL106` hit (`p=3.78e-4`, raw null); **`Proxy Bridge`** `exp_b3_03b` **`G_B3 PASS`** (`η_αβ=0` coexistence, `p≤2.26e-5`); `G_B2` (`exp_b3_02/02b`), `G_B4` (`exp_b3_04b`, neg `drate_ab`), & `exp_b3_05` (`dpm110_protected=False`, Wake-2 `DPM=111–113 Hz`) **`FAIL`** — proxy retired | **CLOSED** *(see [ARC3_Summary.md](ARC3_Summary.md))* |
+| **Arc 4 (Zero-Bypass Riverbed)** | Compartmental dendritic/axonal `DAN_αβ` (`G_4_1`), zero-bypass `DAN_αβ` sleep consolidation (`G_4_2`), `MaleCNS W5_mod` (`G_4_3`), unified 2D ecology (`G_4_4`) | `v783`, `MaleCNS v1.0` | Pre-registered after Mac Job `19A + 19B` (`#541`) found sign-conserved non-KC 2-hop push-pull cascades (`MBON11 → MBON06 → PAM10/11` vs `MBON14 → PPL106`) | **PRE-REGISTERED** |
 
 ## Non-Negotiable Anti-Cheating Lab Charter
 
 1. **Zero Hidden Backprop:** No `loss.backward()` or PyTorch autograd anywhere on connectome weights. All simulation loops execute under `@torch.no_grad()`.
-2. **No Fake FlyWire Data:** Real published FlyWire connectivity and completeness tables are fetched from `https://github.com/philshiu/Drosophila_brain_model`. Any download failure exits loudly with manual instructions. A separate `--synthetic-smoke-test` CLI flag exists strictly for tensor-shape checks and labels all output as synthetic.
-3. **Log Real Numbers Only:** Every metric in `PGHH_Master_Lab_Log.md` and `results/*.json` comes directly from executed GPU runs. Failed gates are logged honestly as `FAIL`.
-4. **Windows-Safe Python:** All file I/O uses `pathlib.Path` and explicit `encoding="utf-8"`.
+2. **Zero Proxy Teaching Bridges (Enforced in Arc 4):** No Python direct-readout bypasses between compartments, and no per-odor baseline oracles. All teaching signals flow through real connectome synapses.
+3. **No Fake FlyWire Data:** Real published connectomes fetched from `https://github.com/philshiu/Drosophila_brain_model` and `MaleCNS v1.0`.
+4. **Log Real Numbers Only:** Every metric in `*_Master_Lab_Log.md` and `results/*.json` comes directly from executed runs. Failed gates are logged honestly as `FAIL` with matching-sign checks on both `dVal` and raw `drate`.
+5. **Windows-Safe Python:** All file I/O uses `pathlib.Path` and explicit `encoding="utf-8"`.
+
+---
+
+## Arc 1 Archive — `PGHH` Phases 0–4 (Sealed)
 
 ## FlyWire Connectome Lineages
 
