@@ -677,3 +677,34 @@ BITTER_MC_CLEAN = [
 
 - **Aux populations (`hz, Δ`):** `MBON11`: `Int(−1)=118.06 (+45.88)`, `Fr(−1)=123.72 (+1.19)`, `Ref(+1)=231.34 (+25.75)`; `DPM`: `Int(−1)=192.30 (+3.03)`, `Fr(−1)=192.25 (+1.38)`, `Ref(+1)=97.20 (+11.09)`; `MBON_g_PAM`: `Int(−1)=6.56 (−9.26)`, `Fr(−1)=3.88 (+0.01)`, `Ref(+1)=50.45 (−4.32)`.
 - **Honest caveat:** `DPM=−1` pushes `DPM` firing high (`192 Hz`) and suppresses `MBON_g_PAM` (`6.6 Hz` vs `50.5 Hz` under `DPM=+1`), yet doubles `MBON11` replay contrast (`+45.88` vs `+25.75 Hz`) and unlocks unanimous `clone_same_sign=True` causal Sleep replay across `7/8` `DAN_ab` pools in the male connectome (`PPL106` & `PPL1_ab` clear BOTH `NoMBON11` and `NoMBONgOut`!).
+
+---
+
+## 2026-12-28 — `exp_a4_02d_v783_dpm_minus1_consolidation.py` — Gate **`G_4_2d`** `FlyWire v783 DPM = −1` Falsification *(Stages 1–3 Complete; Stage 4 Aborted by Scoping Bug)*
+
+**Verdict: `G_4_2a (v783 DPM=−1) = FAIL` (`2637 s` / `43m57s` wall on RTX 5070 Ti) — Clean empirical falsification of `DPM=−1` in `FlyWire v783`! Stage 4 aborted at step 0 with `UnboundLocalError: win_active_w2` (now fixed to `win_active_w2.logical_or_(...)` in [exp_a4_02d_v783_dpm_minus1_consolidation.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_02d_v783_dpm_minus1_consolidation.py); NOT re-run because Stages 1.5–3 already cleanly falsified `v783 DPM=−1`).**
+
+- **Code & Log:** [exp_a4_02d_v783_dpm_minus1_consolidation.py](file:///c:/AI/riverofconfruitfly/experiments/arc4/exp_a4_02d_v783_dpm_minus1_consolidation.py) (no JSON/PNG emitted because Stage 4 raised before save; all numbers extracted verbatim from `task-4237.log`).
+- **Verification checks:** `[RT-H2 Verified] Clean Sugar=20 ACh | Clean Bitter=20 ACh`; `[DPM=-1 Verified] Flipped 4604 arr edges (15716.0 syn) | raw=4604 incl. DPM->APL edges=3 | plastic_overlap=0`.
+- **Stage 1 Wake-1 (`312.3 s`):** `dW_g Fr_max=0.000000 | Tr_mean=0.421536 | dW_ab=0.000000`.
+- **Stage 1.5 `Sleep_APL` Pre-Probe (`330.5 s`, `seed=100`, `B=32`):** **ALL 3 `Sleep_APL` values failed `PPL1_ab` replay (`clone_same_sign=False`)** — `DPM` jumped to `108–146 Hz`, crushing `MBON11` (`59–66 Hz`) and `MBON_g_PAM` (`7.4–7.8 Hz`):
+  - `APL=0.00015`: `PPL1_ab=10.12 Hz, TrΔ=+0.89, FrΔ=+0.47 (r=0.756, c=0.649, C0=+3.28/C1=−2.44, cs=False), DPM=146.2 Hz, M11=66.3 Hz, MBg=7.8 Hz`.
+  - `APL=0.00020`: `PPL1_ab=9.12 Hz, TrΔ=+1.12, FrΔ=+0.66 (r=0.761, c=0.583, C0=+3.22/C1=−2.28, cs=False), DPM=135.5 Hz, M11=63.7 Hz, MBg=7.5 Hz`.
+  - `APL=0.00030` *(selected fallback)*: `PPL1_ab=7.85 Hz, TrΔ=+0.83, FrΔ=+0.27 (r=0.701, c=0.490, C0=+3.09/C1=−1.97, cs=False), DPM=108.4 Hz, M11=59.2 Hz, MBg=7.4 Hz`.
+- **Stage 2 Sleep (`1701.9 s`) & Stage 3 Recall after exact `E_γ` wipe (`284.3 s`, `RECALL_APL=0.0002`):**
+
+| Arm | `M_ab` (`C0 / C1` \| `±sd`) | `\|Δw\|` | `PAM / PPL1` Hz | `dVal` (`C0 / C1`) | `drate` Hz (`C0 / C1`) | `upd` |
+|---|---:|---:|---:|---:|---:|---:|
+| `WakeOnly_NoSleep` | `+0.0000` (`−0.000/+0.000` \| `0.0000`) | `0.00000` | `0.00 / 0.00` | `+0.0063` (`−0.035/+0.047`) | `+0.09` (`−1.7/+1.9`) | `0/16` |
+| `Sleep_Intact` | `+0.1654` (`+0.749/−0.418` \| `0.8452`) | `0.37107` | `22.72 / 7.08` | `+0.0919` (`+0.632/−0.448`) | `+1.64` (`+11.6/−8.3`) | `16/16` |
+| `Sleep_Frozen_Naive_g` | `−0.0539` (`+1.219/−1.327` \| `1.3501`) | `0.47147` | `21.55 / 9.66` | `−0.0977` (`+1.364/−1.560`) | `+1.53` (`+24.5/−21.4`) | `16/16` |
+| `Sleep_NoMBONgOut` | `−0.0190` (`+0.676/−0.715` \| `0.8317`) | `0.31714` | `23.97 / 20.63` | `+0.0750` (`+1.020/−0.870`) | `+1.43` (`+11.7/−8.8`) | `16/16` |
+| `Sleep_Shuffled_Locks` | `+0.0415` (`+0.250/−0.167` \| `0.2281`) | `0.36565` | `22.89 / 7.45` | `+0.0358` (`+0.970/−0.898`) | `+0.32` (`+7.5/−6.9`) | `16/16` |
+
+- **`G_4_2a` Comparisons (ALL 4 FAIL):**
+  - `vs WakeOnly_NoSleep`: `M_ab Δ=+0.1654 (r=0.446, c=0.446, loo=0.754)`, `dVal Δ=+0.0856 (d=+0.11, r=0.764, c=0.768, loo=0.970)`, `drate Δ=+1.55 (r=0.736, c=0.750)`.
+  - `vs Sleep_Frozen_Naive_g`: `M_ab Δ=+0.2193 (r=0.587, c=0.380, loo=0.782)`, `dVal Δ=+0.1896 (d=+0.14, r=0.699, c=0.604, loo=0.882)`, `drate Δ=+0.11 (r=0.988, c=0.983)`.
+  - `vs Sleep_NoMBONgOut`: `M_ab Δ=+0.1844 (r=0.539, c=0.324, loo=0.777)`, `dVal Δ=+0.0169 (d=+0.01, r=0.968, c=0.958, loo=0.988)`, `drate Δ=+0.22 (r=0.971, c=0.962)`.
+  - `vs Sleep_Shuffled_Locks`: `M_ab Δ=+0.1238 (r=0.579, c=0.497, loo=0.918)`, `dVal Δ=+0.0561 (d=+0.05, r=0.881, c=0.835, loo=0.997)`, `drate Δ=+1.33 (r=0.789, c=0.732)`.
+- **Stage 4 Abort:** `UnboundLocalError: cannot access local variable 'win_active_w2'` at `exp_a4_02d_v783_dpm_minus1_consolidation.py:639` (`|=` inside nested `_run_w2_seg` triggered Python local-binding). Fixed in commit to `win_active_w2.logical_or_(plast_a2.last_active)`.
+- **Scientific Takeaway (Cross-Connectome Divergence):** `DPM=−1` *rescued* `MaleCNS W5_mod` (`exp_a4_03b`: `7/8` `DAN_ab` pools PASS, `MBON11 +45.88 Hz`), whereas on `FlyWire v783` `DPM=−1` pushed `DPM` to `108–146 Hz`, over-suppressed `MBON11` (`59–66 Hz`) and `MBON_g_PAM` (`7.4–7.8 Hz`), and abolished both `PPL1_ab` replay and `G_4_2a` consolidation. **`DPM=+1` (`exp_a4_02c`) remains the working `v783` consolidation regime.**
