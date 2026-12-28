@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Window Into the Mind v2.2 — Live FlyWire v783 Drosophila Connectome</title>
   <link rel="stylesheet" href="./src/style.css" />
 </head>
@@ -167,6 +167,16 @@
       </div>
     </div>
 
+    <div class="deck-group">
+      <label>SLEEP &amp; BRAIN SAVE</label>
+      <div class="btn-grid">
+        <button id="btn-sleep-save" class="ctrl-btn ctrl-sleep span-2">☾ Sleep &amp; Save Fly</button>
+        <button id="btn-export-fly" class="ctrl-btn">⬇ Export .fly</button>
+        <button id="btn-import-fly" class="ctrl-btn">⬆ Load .fly</button>
+      </div>
+      <input id="input-import-fly" type="file" accept=".fly,application/octet-stream" style="display:none" />
+    </div>
+
     <div class="deck-note">
       <strong>Drag liquid droplets</strong> on the glass floor.
       <span id="plume-legend">Emerald nectar = Sugar (consumable) · Coral = Bitter poison.</span>
@@ -200,6 +210,17 @@
       <span id="sim-clock" class="sim-clock">t = 0.00 s</span>
     </div>
   </footer>
+
+  <!-- Mobile Quick Pills & Bottom Navigation (hidden on desktop > 900px) -->
+  <div id="mobile-fab" class="mobile-fab">
+    <button id="mob-btn-drop" class="mob-pill mob-pill-sugar">＋ Sugar</button>
+    <button id="mob-btn-sleep" class="mob-pill mob-pill-sleep">☾ Sleep</button>
+  </div>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile views">
+    <button class="mob-tab active" data-mob-tab="arena">🪰 Arena</button>
+    <button class="mob-tab" data-mob-tab="controls">🧪 Lab &amp; Save</button>
+    <button class="mob-tab" data-mob-tab="brain">🧠 3D Brain</button>
+  </nav>
 
   <script type="module" src="./src/main.js"></script>
 </body>

@@ -2,10 +2,18 @@
 // Matches fly_brain_engine.cpp physics, closed MBON->Steering loop, and 1.5s phasic Bitter PPL1 burst.
 
 import { SubConnectome, EventDrivenSubBrain } from './brainEngine.js';
+import {
+  encodeFlyBrain,
+  decodeFlyBrain,
+  idbSaveFlyBrain,
+  idbLoadFlyBrain,
+  idbClearFlyBrain,
+} from './brainPersistence.js';
 
 let conn = null;
 let brain = null;
 let loopTimer = null;
+let lastAutoSaveWallMs = 0;
 
 // Mirror of FlyState in fly_brain_engine.cpp
 const state = {
@@ -87,6 +95,133 @@ function resetAll() {
     boutTimerMs: 1200, prevWash: false,
     bitterBurstMs: 0, bitterOdorId: 0, sugarBurstMs: 0, sugarOdorId: 0, castPhase: 0,
   });
+}
+
+function buildSnapshotBuffer() {
+  return encodeFlyBrain(
+    {
+      savedAt: Date.now(),
+      gateMode: brain.gateMode,
+      jitterFrac: brain.jitterFrac,
+      rngState: brain.rng.s >>> 0,
+      state: {
+        x: state.x, y: state.y, z: state.z, heading: state.heading,
+        lh1X: state.lh1X, lh1Y: state.lh1Y, lh2X: state.lh2X, lh2Y: state.lh2Y,
+        swapped: state.swapped,
+        sugarVol: state.sugarVol, respawnTimerMs: state.respawnTimerMs,
+        mealsEaten: state.mealsEaten,
+        energy: state.energy, health: state.health,
+        alive: state.alive, deathCause: state.deathCause,
+        survivalSec: state.survivalSec, simMs: state.simMs,
+        castPhase: state.castPhase,
+      },
+      brainTraces: {
+        rPamDan: brain.rPamDan,
+        rPpl1Dan: brain.rPpl1Dan,
+        dPamSlow: brain.dPamSlow,
+        dPpl1Slow: brain.dPpl1Slow,
+      },
+    },
+    brain.wPlastic
+  );
+}
+
+function runArc3BWakeReplayIfEnabled(_sleptSec) {
+  // Reserved for verified Arc 3B gamma->alpha/beta offline replay burst once G_B1/G_B2 pass — zero fake consolidation.
+}
+
+function applySnapshotBuffer(buf) {
+  const { meta, wPlastic } = decodeFlyBrain(buf, conn.nPlasticEdges);
+  const s = meta.state || {};
+  const tr = meta.brainTraces || {};
+
+  brain.resetActivityOnly();
+  brain.wPlastic.set(wPlastic);
+  if (['local', 'global', 'nogate', 'frozen'].includes(meta.gateMode)) {
+    brain.gateMode = meta.gateMode;
+  }
+  if (Number.isFinite(meta.jitterFrac)) {
+    brain.jitterFrac = Math.max(0, Math.min(0.5, Number(meta.jitterFrac)));
+  }
+  if (Number.isFinite(meta.rngState)) {
+    brain.rng.s = (meta.rngState >>> 0) || 42;
+  }
+  brain.rPamDan = Number.isFinite(tr.rPamDan) ? tr.rPamDan : 0;
+  brain.rPpl1Dan = Number.isFinite(tr.rPpl1Dan) ? tr.rPpl1Dan : 0;
+  brain.dPamSlow = Number.isFinite(tr.dPamSlow) ? tr.dPamSlow : 0;
+  brain.dPpl1Slow = Number.isFinite(tr.dPpl1Slow) ? tr.dPpl1Slow : 0;
+
+  const alive = s.alive !== false;
+  Object.assign(state, {
+    x: Number.isFinite(s.x) ? s.x : 0,
+    y: Number.isFinite(s.y) ? s.y : 0,
+    z: 0,
+    heading: Number.isFinite(s.heading) ? s.heading : 0,
+    speed: 0,
+    proboscis: 0,
+    lh1X: Number.isFinite(s.lh1X) ? s.lh1X : 28,
+    lh1Y: Number.isFinite(s.lh1Y) ? s.lh1Y : 0,
+    lh2X: Number.isFinite(s.lh2X) ? s.lh2X : -28,
+    lh2Y: Number.isFinite(s.lh2Y) ? s.lh2Y : 0,
+    swapped: !!s.swapped,
+    washActive: false,
+    washRemainingMs: 0,
+    reflexMode: 0,
+    reflexTimerMs: 0,
+    sugarVol: Number.isFinite(s.sugarVol) ? Math.max(0, Math.min(1, s.sugarVol)) : 1.0,
+    respawnTimerMs: Number.isFinite(s.respawnTimerMs) ? Math.max(0, s.respawnTimerMs) : 0,
+    mealsEaten: Number.isFinite(s.mealsEaten) ? Math.max(0, Math.floor(s.mealsEaten)) : 0,
+    feeding: false,
+    energy: Number.isFinite(s.energy) ? Math.max(0, Math.min(1, s.energy)) : 1.0,
+    health: Number.isFinite(s.health) ? Math.max(0, Math.min(1, s.health)) : 1.0,
+    alive,
+    deathCause: alive ? '' : String(s.deathCause || 'starvation'),
+    survivalSec: Number.isFinite(s.survivalSec) ? Math.max(0, s.survivalSec) : 0,
+    flying: false,
+    flightMs: 0,
+    flightVx: 0,
+    flightVy: 0,
+    flightCooldownMs: 0,
+    bitterCooldownMs: 0,
+    behavior: alive ? 'pause' : 'dead',
+    boutTimerMs: 900,
+    groomTimerMs: 0,
+    retreatTimerMs: 0,
+    gfBurstMs: 0,
+    prevWash: false,
+    bitterBurstMs: 0,
+    bitterOdorId: 0,
+    sugarBurstMs: 0,
+    sugarOdorId: 0,
+    castPhase: Number.isFinite(s.castPhase) ? s.castPhase : 0,
+    simMs: Number.isFinite(s.simMs) ? Math.max(0, s.simMs) : 0,
+  });
+
+  const savedAt = Number.isFinite(meta.savedAt) ? meta.savedAt : Date.now();
+  const sleptSec = Math.max(0, (Date.now() - savedAt) / 1000.0);
+  runArc3BWakeReplayIfEnabled(sleptSec);
+
+  const mem = brain.computeOdorMemory();
+  return {
+    sleptSec,
+    meals: state.mealsEaten,
+    drift: brain.computeRelDrift(),
+    mem1: mem.mem1,
+    mem2: mem.mem2,
+    gateMode: brain.gateMode,
+    jitterFrac: brain.jitterFrac,
+    alive: state.alive,
+  };
+}
+
+function fireAutoSave() {
+  if (!brain || !conn) return;
+  try {
+    const buf = buildSnapshotBuffer();
+    idbSaveFlyBrain(buf).catch(() => {});
+  } catch {
+    // Non-fatal: keep simulation running even if browser storage is unavailable
+  }
 }
 
 let lastWallMs = performance.now();
@@ -328,6 +463,11 @@ function stepLoop() {
   state.simMs += winMs;
   state.proboscis = state.alive ? Math.max(0, Math.min(1, mn9 / 70.0)) : 0;
 
+  if (state.simMs > 0 && (nowWall - lastAutoSaveWallMs) >= 5000) {
+    lastAutoSaveWallMs = nowWall;
+    fireAutoSave();
+  }
+
   // Map sub-connectome indices back to exact full FlyWire v783 3D indices!
   const s2f = conn.subToFull;
   const spikes = new Array(brain.spikeAccum.length);
@@ -369,12 +509,23 @@ self.onmessage = async (ev) => {
       const buf = await resp.arrayBuffer();
       conn = SubConnectome.fromArrayBuffer(buf);
       brain = new EventDrivenSubBrain(conn);
+      let restoredInfo = null;
+      try {
+        const saved = await idbLoadFlyBrain();
+        if (saved) restoredInfo = applySnapshotBuffer(saved);
+      } catch (err) {
+        console.warn('Ignoring invalid saved fly brain:', err);
+        restoredInfo = null;
+      }
       lastWallMs = performance.now();
+      lastAutoSaveWallMs = lastWallMs;
       self.postMessage({
         type: 'ready',
         nNeurons: conn.nNeurons,
         nStatic: conn.nStaticEdges,
         nPlastic: conn.nPlasticEdges,
+        restored: !!restoredInfo,
+        ...(restoredInfo || {}),
       });
       if (loopTimer) clearTimeout(loopTimer);
       stepLoop();
@@ -387,14 +538,76 @@ self.onmessage = async (ev) => {
   if (!brain) return;
   switch (m.cmd) {
     case 'set_gate':
-      if (['local', 'global', 'nogate', 'frozen'].includes(m.mode)) brain.gateMode = m.mode;
+      if (['local', 'global', 'nogate', 'frozen'].includes(m.mode)) {
+        brain.gateMode = m.mode;
+        fireAutoSave();
+      }
       break;
     case 'set_jitter':
       brain.jitterFrac = Math.max(0, Math.min(0.5, Number(m.value) || 0));
+      fireAutoSave();
       break;
     case 'swap_rules':
       state.swapped = !state.swapped;
+      fireAutoSave();
       break;
+    case 'save_now': {
+      const sleepPause = !!m.sleepPause;
+      if (sleepPause) state.paused = true;
+      try {
+        const snap = buildSnapshotBuffer();
+        await idbSaveFlyBrain(snap);
+        lastAutoSaveWallMs = performance.now();
+        if (!m.silent) {
+          const mem = brain.computeOdorMemory();
+          self.postMessage({
+            type: 'saved',
+            savedAt: Date.now(),
+            drift: brain.computeRelDrift(),
+            meals: state.mealsEaten,
+            mem1: mem.mem1,
+            mem2: mem.mem2,
+            sleepPause,
+          });
+        }
+      } catch (err) {
+        if (!m.silent) {
+          self.postMessage({ type: 'save_error', message: String(err) });
+        }
+      }
+      break;
+    }
+    case 'export_brain': {
+      try {
+        const buffer = buildSnapshotBuffer();
+        self.postMessage(
+          {
+            type: 'export_data',
+            buffer,
+            drift: brain.computeRelDrift(),
+            meals: state.mealsEaten,
+            simSec: state.simMs / 1000.0,
+          },
+          [buffer]
+        );
+      } catch (err) {
+        self.postMessage({ type: 'import_error', message: 'Export failed: ' + String(err) });
+      }
+      break;
+    }
+    case 'import_brain': {
+      try {
+        const info = applySnapshotBuffer(m.buffer);
+        state.paused = false;
+        const persistBuf = buildSnapshotBuffer();
+        await idbSaveFlyBrain(persistBuf).catch(() => {});
+        lastAutoSaveWallMs = performance.now();
+        self.postMessage({ type: 'imported', ...info });
+      } catch (err) {
+        self.postMessage({ type: 'import_error', message: String(err.message || err) });
+      }
+      break;
+    }
     case 'trigger_wash':
       if (state.washActive) { state.washActive = false; state.washRemainingMs = 0; }
       else { state.washActive = true; state.washRemainingMs = 5000; }
@@ -438,6 +651,7 @@ self.onmessage = async (ev) => {
     case 'reset':
     case 'revive':
       resetAll();
+      idbClearFlyBrain().catch(() => {});
       break;
   }
 };

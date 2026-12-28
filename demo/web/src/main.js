@@ -43,6 +43,8 @@ const live = {
 let prevMeals = 0;
 let prevAlive = true;
 let prevFlying = false;
+let isMobileView = window.matchMedia('(max-width: 900px)').matches;
+let activeMobTab = 'arena';
 
 // ============================================================================
 // Synthesized Web Audio API Soundscape (zero external audio files!)
@@ -138,7 +140,7 @@ const arenaCam = new THREE.PerspectiveCamera(42, window.innerWidth / window.inne
 arenaCam.position.set(0, 82, 102);
 
 const arenaRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-arenaRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+arenaRenderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileView ? 1.5 : 2));
 arenaRenderer.setSize(window.innerWidth, window.innerHeight);
 arenaRenderer.toneMapping = THREE.ACESFilmicToneMapping;
 arenaRenderer.toneMappingExposure = 1.18;
@@ -471,7 +473,7 @@ const brainCam = new THREE.PerspectiveCamera(42, brainWrap.clientWidth / Math.ma
 brainCam.position.set(0, 0.15, 1.85);
 
 const brainRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-brainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+brainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileView ? 1.5 : 2));
 brainRenderer.setSize(brainWrap.clientWidth, brainWrap.clientHeight);
 brainWrap.appendChild(brainRenderer.domElement);
 
@@ -751,8 +753,9 @@ arenaRenderer.domElement.addEventListener('pointerdown', (e) => {
   raycaster.setFromCamera(pointer, arenaCam);
   const hit = new THREE.Vector3();
   if (raycaster.ray.intersectPlane(floorPlane, hit)) {
-    if (Math.hypot(hit.x - plume1.position.x, hit.z - plume1.position.z) < 10.5) { dragging = 1; controls.enabled = false; }
-    else if (Math.hypot(hit.x - plume2.position.x, hit.z - plume2.position.z) < 10.5) { dragging = 2; controls.enabled = false; }
+    const hitRad = e.pointerType === 'touch' ? 14.5 : 10.5;
+    if (Math.hypot(hit.x - plume1.position.x, hit.z - plume1.position.z) < hitRad) { dragging = 1; controls.enabled = false; }
+    else if (Math.hypot(hit.x - plume2.position.x, hit.z - plume2.position.z) < hitRad) { dragging = 2; controls.enabled = false; }
   }
 });
 window.addEventListener('pointermove', (e) => {
@@ -774,6 +777,7 @@ window.addEventListener('pointermove', (e) => {
   }
 });
 window.addEventListener('pointerup', () => { if (dragging) { dragging = 0; controls.enabled = true; } });
+window.addEventListener('pointercancel', () => { if (dragging) { dragging = 0; controls.enabled = true; } });
 
 // ============================================================================
 // 4. DUAL-MODE REAL SPIKING ENGINE CLIENT (Native 138K C++17 WS | Browser 8.8K/62K Worker)
@@ -842,6 +846,74 @@ function handleTick(m) {
   onTelemetryTick();
 }
 
+function formatDuration(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ${s % 60}s`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ${m % 60}m`;
+  const d = Math.floor(h / 24);
+  return `${d}d ${h % 24}h`;
+}
+
+function syncGateAndJitterButtons() {
+  document.querySelectorAll('#gate-row .seg').forEach((b) => {
+    b.classList.toggle('active', b.dataset.gate === live.gateMode);
+  });
+  document.querySelectorAll('#jitter-row .seg').forEach((b) => {
+    b.classList.toggle('active', Math.abs(parseFloat(b.dataset.jitter) - live.jitter) < 0.01);
+  });
+}
+
+function syncSleepPauseButtons() {
+  const pb = document.getElementById('btn-pause');
+  const sb = document.getElementById('btn-sleep-save');
+  const msb = document.getElementById('mob-btn-sleep');
+  if (pb) pb.classList.toggle('active', !!live.paused);
+  if (sb) {
+    sb.classList.toggle('active', !!live.paused);
+    sb.textContent = live.paused ? '☀ Wake Fly' : '☾ Sleep & Save Fly';
+  }
+  if (msb) {
+    msb.classList.toggle('active', !!live.paused);
+    msb.textContent = live.paused ? '☀ Wake' : '☾ Sleep';
+  }
+}
+
+function resizeBrainCanvas() {
+  const bw = brainWrap.clientWidth;
+  const bh = brainWrap.clientHeight;
+  if (bw > 10 && bh > 10) {
+    brainCam.aspect = bw / bh;
+    brainCam.updateProjectionMatrix();
+    brainRenderer.setSize(bw, bh);
+  }
+}
+
+document.body.classList.add('mob-tab-arena');
+document.querySelectorAll('#mobile-nav .mob-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.mobTab || 'arena';
+    activeMobTab = tab;
+    document.body.classList.remove('mob-tab-arena', 'mob-tab-controls', 'mob-tab-brain');
+    document.body.classList.add(`mob-tab-${tab}`);
+    document.querySelectorAll('#mobile-nav .mob-tab').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    if (tab === 'brain') {
+      requestAnimationFrame(() => resizeBrainCanvas());
+    }
+  });
+});
+
+document.getElementById('mob-btn-drop')?.addEventListener('click', () => {
+  document.getElementById('btn-drop')?.click();
+});
+document.getElementById('mob-btn-sleep')?.addEventListener('click', () => {
+  document.getElementById('btn-sleep-save')?.click();
+});
+
 function bootBrowserWorker() {
   if (workerBooted) return;
   workerBooted = true;
@@ -853,12 +925,67 @@ function bootBrowserWorker() {
     if (!m) return;
     if (m.type === 'ready') {
       setModeBadge('worker');
-      setStatus(`Live FlyWire v783 spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} real plastic KC→MBON edges, zero backprop)!`);
-      // Sync current UI gate/jitter toggles into freshly booted worker
-      brainWorker.postMessage({ cmd: 'set_gate', mode: live.gateMode });
-      brainWorker.postMessage({ cmd: 'set_jitter', value: live.jitter });
+      if (m.restored) {
+        live.gateMode = m.gateMode || live.gateMode;
+        live.jitter = Number.isFinite(m.jitterFrac) ? m.jitterFrac : live.jitter;
+        live.alive = m.alive !== false;
+        prevAlive = live.alive;
+        prevMeals = m.meals ?? 0;
+        syncGateAndJitterButtons();
+        if (live.alive) document.getElementById('death-overlay').classList.add('hidden');
+        const m1 = (m.mem1 ?? 0) >= 0 ? `+${(m.mem1 ?? 0).toFixed(2)}` : (m.mem1 ?? 0).toFixed(2);
+        const m2 = (m.mem2 ?? 0) >= 0 ? `+${(m.mem2 ?? 0).toFixed(2)}` : (m.mem2 ?? 0).toFixed(2);
+        setStatus(
+          `☀ Woke your saved fly after ${formatDuration(m.sleptSec)} asleep — restored 62,261 KC→MBON weights ` +
+          `(ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals, Odor1 ${m1}, Odor2 ${m2})!`
+        );
+      } else {
+        setStatus(`Live FlyWire v783 spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} real plastic KC→MBON edges, zero backprop)!`);
+        // Sync current UI gate/jitter toggles into freshly booted worker
+        brainWorker.postMessage({ cmd: 'set_gate', mode: live.gateMode });
+        brainWorker.postMessage({ cmd: 'set_jitter', value: live.jitter });
+      }
     } else if (m.type === 'tick') {
       handleTick(m);
+    } else if (m.type === 'saved') {
+      if (m.sleepPause) {
+        live.paused = true;
+        syncSleepPauseButtons();
+        setStatus(
+          `☾ Fly saved & sleeping in browser storage — close tab anytime, it will wake right here! ` +
+          `(ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals)`
+        );
+      } else {
+        setStatus(`💾 Saved fly brain to browser storage (ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals).`);
+      }
+    } else if (m.type === 'save_error') {
+      setStatus('Could not save fly brain: ' + m.message);
+    } else if (m.type === 'export_data') {
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const blob = new Blob([m.buffer], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fly_brain_${stamp}.fly`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus(`⬇ Exported ${(blob.size / 1024).toFixed(1)} KB .fly brain (ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals).`);
+    } else if (m.type === 'imported') {
+      live.gateMode = m.gateMode || live.gateMode;
+      live.jitter = Number.isFinite(m.jitterFrac) ? m.jitterFrac : live.jitter;
+      live.alive = m.alive !== false;
+      live.paused = false;
+      prevAlive = live.alive;
+      prevMeals = m.meals ?? 0;
+      trailCount = 0; trailGeo.setDrawRange(0, 0);
+      syncGateAndJitterButtons();
+      syncSleepPauseButtons();
+      if (live.alive) document.getElementById('death-overlay').classList.add('hidden');
+      setStatus(`⬆ Loaded .fly brain (62,261 KC→MBON weights, ΔL2=${(m.drift ?? 0).toFixed(3)}, ${m.meals ?? 0} meals)!`);
+    } else if (m.type === 'import_error') {
+      setStatus('⚠ ' + m.message);
     } else if (m.type === 'error') {
       console.error('Brain worker error:', m.message);
       setStatus('Failed to load v783 sub-connectome: ' + m.message);
@@ -1096,15 +1223,74 @@ document.getElementById('btn-zoom-mb').addEventListener('click', (e) => {
   brainCtrl.autoRotate = !live.zoomMB;
 });
 
-document.getElementById('btn-pause').addEventListener('click', (e) => {
-  live.paused = !live.paused; e.currentTarget.classList.toggle('active', live.paused);
+document.getElementById('btn-pause').addEventListener('click', () => {
+  live.paused = !live.paused;
+  syncSleepPauseButtons();
   sendCmd({ cmd: 'toggle_pause' });
+});
+
+document.getElementById('btn-sleep-save').addEventListener('click', () => {
+  if (live.mode !== 'worker' || !brainWorker) {
+    setStatus('Browser auto-save & .fly files run in Browser Worker mode (GitHub Pages).');
+    return;
+  }
+  if (!live.paused) {
+    live.paused = true;
+    syncSleepPauseButtons();
+    brainWorker.postMessage({ cmd: 'save_now', sleepPause: true });
+  } else {
+    live.paused = false;
+    syncSleepPauseButtons();
+    brainWorker.postMessage({ cmd: 'toggle_pause' });
+    setStatus('☀ Fly is awake and exploring again!');
+  }
+});
+
+document.getElementById('btn-export-fly').addEventListener('click', () => {
+  if (live.mode !== 'worker' || !brainWorker) {
+    setStatus('Browser auto-save & .fly files run in Browser Worker mode (GitHub Pages).');
+    return;
+  }
+  brainWorker.postMessage({ cmd: 'export_brain' });
+});
+
+const importInput = document.getElementById('input-import-fly');
+document.getElementById('btn-import-fly').addEventListener('click', () => {
+  if (live.mode !== 'worker' || !brainWorker) {
+    setStatus('Browser auto-save & .fly files run in Browser Worker mode (GitHub Pages).');
+    return;
+  }
+  importInput.click();
+});
+importInput.addEventListener('change', async () => {
+  const file = importInput.files && importInput.files[0];
+  if (!file || !brainWorker) return;
+  try {
+    const buffer = await file.arrayBuffer();
+    brainWorker.postMessage({ cmd: 'import_brain', buffer }, [buffer]);
+  } catch (err) {
+    setStatus('⚠ Could not read .fly file: ' + String(err));
+  } finally {
+    importInput.value = '';
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && brainWorker && live.mode === 'worker') {
+    brainWorker.postMessage({ cmd: 'save_now', silent: true });
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (brainWorker && live.mode === 'worker') {
+    brainWorker.postMessage({ cmd: 'save_now', silent: true });
+  }
 });
 
 function doRevive() {
   document.getElementById('death-overlay').classList.add('hidden');
-  Object.assign(live, { x: 0, y: 0, z: 0, heading: 0, drift: 0, mem1: 0, mem2: 0, sim_ms: 0, sugar_vol: 1, meals: 0, energy: 1, health: 1, alive: true, cause: '', surv_s: 0, flying: false, feeding: false, swapped: false, wash: false, reflexMode: 0 });
+  Object.assign(live, { x: 0, y: 0, z: 0, heading: 0, drift: 0, mem1: 0, mem2: 0, sim_ms: 0, sugar_vol: 1, meals: 0, energy: 1, health: 1, alive: true, cause: '', surv_s: 0, flying: false, feeding: false, swapped: false, wash: false, reflexMode: 0, paused: false });
   prevAlive = true; prevMeals = 0; trailCount = 0; trailGeo.setDrawRange(0, 0);
+  syncSleepPauseButtons();
   updatePlumeColors(); sendCmd({ cmd: 'revive' });
   setStatus('New fly spawned with fresh FlyWire v783 weights!');
 }
@@ -1373,19 +1559,22 @@ function animate() {
   wallMat.emissive.set(live.wash ? '#fbbf24' : '#000000');
   wallMat.emissiveIntensity = live.wash ? (0.45 + 0.35 * Math.sin(performance.now() * 0.015)) : 0.0;
 
-  brainCtrl.update();
-  if (composer) composer.render(); else arenaRenderer.render(arenaScene, arenaCam);
-  brainRenderer.render(brainScene, brainCam);
+  if (composer && !isMobileView) composer.render(); else arenaRenderer.render(arenaScene, arenaCam);
+  if (!isMobileView || activeMobTab === 'brain') {
+    brainCtrl.update();
+    brainRenderer.render(brainScene, brainCam);
+  }
 }
 animate();
 
 window.addEventListener('resize', () => {
+  isMobileView = window.matchMedia('(max-width: 900px)').matches;
+  const pr = Math.min(window.devicePixelRatio, isMobileView ? 1.5 : 2);
+  arenaRenderer.setPixelRatio(pr);
+  brainRenderer.setPixelRatio(pr);
   arenaCam.aspect = window.innerWidth / window.innerHeight;
   arenaCam.updateProjectionMatrix();
   arenaRenderer.setSize(window.innerWidth, window.innerHeight);
   if (composer) composer.setSize(window.innerWidth, window.innerHeight);
-  const bw = brainWrap.clientWidth, bh = Math.max(1, brainWrap.clientHeight);
-  brainCam.aspect = bw / bh;
-  brainCam.updateProjectionMatrix();
-  brainRenderer.setSize(bw, bh);
+  resizeBrainCanvas();
 });
