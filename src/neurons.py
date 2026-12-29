@@ -57,6 +57,7 @@ class LIFSimulator:
         plastic_edges: PlasticEdgeSet | None = None,
         device: str | torch.device = "cuda",
         seed: int = 42,
+        tau_m_vec: torch.Tensor | None = None,
     ) -> None:
         self.n_neurons = int(n_neurons)
         self.batch_size = int(batch_size)
@@ -69,12 +70,21 @@ class LIFSimulator:
         #   dv/dt = (v_rest - v + g) / tau_m
         #   dg/dt = -g / tau_syn
         p = self.params
-        self._a_m = math.exp(-p.dt / p.tau_m)
         self._a_s = math.exp(-p.dt / p.tau_syn)
-        if abs(p.tau_m - p.tau_syn) < 1e-9:
-            self._c_gs = (p.dt / p.tau_m) * self._a_m
+        if tau_m_vec is not None:
+            tm = tau_m_vec.to(device=self.device, dtype=torch.float32).view(self.n_neurons, 1).clamp(min=0.5)
+            am = torch.exp(-p.dt / tm)
+            diff_t = (tm - p.tau_syn).abs()
+            c_gs_gen = (p.tau_syn / torch.where(diff_t < 1e-5, torch.ones_like(tm), tm - p.tau_syn)) * (am - self._a_s)
+            c_gs_eq = (p.dt / tm) * am
+            self._a_m = am
+            self._c_gs = torch.where(diff_t < 1e-5, c_gs_eq, c_gs_gen)
         else:
-            self._c_gs = (p.tau_syn / (p.tau_m - p.tau_syn)) * (self._a_m - self._a_s)
+            self._a_m = math.exp(-p.dt / p.tau_m)
+            if abs(p.tau_m - p.tau_syn) < 1e-9:
+                self._c_gs = (p.dt / p.tau_m) * self._a_m
+            else:
+                self._c_gs = (p.tau_syn / (p.tau_m - p.tau_syn)) * (self._a_m - self._a_s)
 
         self.rng = torch.Generator(device=self.device).manual_seed(int(seed))
         self.reset_state()
