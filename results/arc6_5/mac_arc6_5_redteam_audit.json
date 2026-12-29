@@ -1,0 +1,1356 @@
+{
+  "schema_version": "mac_arc6_5_redteam_audit_v1",
+  "job": "Mac Job 37 \u2014 Arc 6.5 Close-Out Red-Team & Cross-Sex Asymmetry Audit",
+  "project": "arc6_5",
+  "thread_id": "t_0850b736",
+  "generated_at_utc": "2026-12-29T23:10:00Z",
+  "auditor": "Mac Antigravity (--model pro, independent CPU audit)",
+  "files_audited": [
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/cx_biophysics.py",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/exp_a6_5_01_nt_hygiene_ring.py",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/exp_a6_5_02_bilateral_goal_steering.py",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/exp_a6_5_03_goal_swap_closed_loop.py",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/exp_a6_5_01_nt_hygiene_ring.json",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/exp_a6_5_02_bilateral_goal_steering.json",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/exp_a6_5_03_goal_swap_closed_loop.json",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/ARC6_5_Master_Lab_Log.md",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6_5/THEORY_ARC6_5.md"
+  ],
+  "code_hygiene": "PASS_WITH_PARITY_NOTES: Zero backprop/autograd/optimizer, zero per-edge connectome weight edits (only NT_HYGIENE sign fix & DA/OA/5HT muting), zero DC offset subtraction or heading override, strict plastic-freeze in Part B (split_diff=0.000671), zero src/ writes in dropped code (note: live PC git diff src/ unverifiable from Mac). Non-fatal parity notes: step_cx() uses Poisson->g, no g-reset on spike, >= thresh vs LIFSimulator.step() (Poisson->v, g-reset, > thresh), Part B duplicates NT_HYGIENE inline and zeroes refractory on EPG/FC2, and tau_glucl_ms=5.0 logged with split_d7_to_epg=False.",
+  "json_consistency": "PASS_WITH_FLAGS: All 3 exp_*.json files are 100% RFC-8259 finite (0 NaN/Inf) and headline metrics match ARC6_5_Master_Lab_Log.md & Welch p-values recompute to <1e-12. Flags: (1) Lab Log rounded DNp01_L p=4.14e-15 & DNp04_L p=6.93e-18 to p=0.0; (2) Stage 2 FC2_SHUF counted -2.6e-18 float zero as negative (6/8 vs 5/8 strict + 3/8 zero); (3) Stage 3 Test 3 controls all gave identically 90.00 deg (sd=0, identical p=1.030e-13, d=-8.94 inflated); (4) Stage 3 Part B post_lh1_vs_lh2 (-1.095 Hz, p=3.27e-11) is smaller and opposite-sign vs pre-training baseline (-1.573 Hz) \u2014 real learning is lh1_post_vs_pre (+0.419 Hz, p=1.05e-5) while lh2 bitter is null (p=0.624).",
+  "scientific_caveats": "8 caveats (4 HIGH, 2 MEDIUM, 2 LOW): (1) Job 36 subnetwork 10/10 antiphase law did not transfer cleanly to whole-brain NoClamp (DNa02 UNIF sinA=+1.88, OFF amp_ratio=0.633, PFL3 silenced ~0 Hz); (2) Closed-loop bypasses DNa02 via raw PFL3(R-L) (k_turn=35) and goal=270 fails (82.66 deg, PFL3 offset +3.10 > sinA +1.39); (3) Part B gate check confounded by pre-training lh1-lh2 offset (-1.573 Hz) and null PPL1/lh2 learning (p=0.624); (4) MBON->FB bridge delta (FB1H 0->49.75 Hz) confounded by p_lit (EPG+FC2) being ON vs p_rest OFF, and MN9=0.0 Hz; (5) PFL3 goal_0 drops 9.4x without the 9 low-conf v783 FC2 5HT cells (MaleCNS shows 0/92 5HT FC2); (6) Stage 1 dark ring persistence & GLNO failed (late_R=0.272, ~84 deg well, GLNO_L p=0.969); (7) lh1 recall p=0.422 is underpowered/context-mismatched; (8) Test 3 sd=0 controls.",
+  "cross_sex_asymmetry_verdict": "SPLIT VERDICT: (a) The +14.41% FC2->PFL3_R bias in FlyWire v783 (min_w>=5: +28.44%) is V783 TEM-SPECIFIC / INDIVIDUAL-FLY VARIANCE \u2014 in MaleCNS v1.0 FIB-SEM it flips to -3.38% (min_w>=5: -3.49%, MW p=0.8625), and 0/92 MaleCNS FC2 cells are serotonin-labeled (100% ACh). (b) PFL3->DNa02 is mildly L->R biased in both sexes (+8.40% v783 vs +6.74% MaleCNS, only 2-3% of DNa02 pos input), while DNb01 flips (+28.66% vs -30.41%). (c) Total DNa02 negative input deficit on L vs R is PARTIALLY CONSERVED (+408 syn / +8.9% in v783 vs +346 syn / +4.3% in MaleCNS; PS059, LAL046, PS049 keep sign), BUT v783's top L>R drivers AOTU019 (+94 -> -8) and LAL051 (+60 -> -15) disappear/flip in MaleCNS, and v783 net signed input is actually -63 (favoring R!), proving the +55 Hz DNa02 L>R DC offset is driven by fly-specific active upstream firing asymmetries rather than a conserved static net imbalance.",
+  "go_nogo_webapp_recommendation": "NO-GO as raw DNa02 / full-360-deg dark-navigation connectome autopilot; CONDITIONAL GO strictly as an honestly labeled research showcase / lit-arena PFL3-readout interactive demo (sun-compass cue ON, raw PFL3(R-L) k_turn=35, zero clamping/DC subtraction) spotlighting 0 vs 180 deg goal-swap reversal (p=1.94e-10 / 5.18e-6), control separation (p=1.03e-13), looming escape (DNp01_L=221.8, DNp04_L=313.5 Hz), post-shadow EPG recovery (R=0.833), and Sugar/lh1 shift (+0.42 Hz, p=1.05e-5) \u2014 while prominently disclosing goal=270 failure, DNa02 +420.55 deg spin, dark-persistence failure, null lh2 bitter shift, silent MN9, and confounded FB1H baseline.",
+  "detailed_code_hygiene": {
+    "verdict": "PASS_WITH_PARITY_NOTES",
+    "zero_backprop_autograd_optimizer": true,
+    "all_sim_entry_points_no_grad": true,
+    "zero_per_edge_connectome_weight_edits": true,
+    "weight_edit_audit_lines": [
+      "cx_biophysics.py:92 counts[inh_bug] = -np.abs(counts[inh_bug]) (NT_HYGIENE sign fix for mislabeled positive GABA/Glut)",
+      "cx_biophysics.py:97 counts[mute_mask] = 0.0 (NT_HYGIENE fast-+1 DA/OA/5HT muting with explicit mute_fc2_5ht flag)",
+      "exp_a6_5_03_goal_swap_closed_loop.py:319,323 duplicate NT_HYGIENE inline inside Part B (same two rules, mute_fc2_5ht=False)"
+    ],
+    "zero_dc_offset_subtraction_in_closed_loop": true,
+    "zero_heading_override_in_closed_loop": true,
+    "closed_loop_update_line": "exp_a6_5_03_goal_swap_closed_loop.py:217-218 dtheta_deg = k_turn_deg_s_hz * diff_hz * blk_s; theta_fly = theta_fly + np.radians(dtheta_deg)",
+    "frozen_src_edits_from_dropped_code": "CLEAN (zero writes to src/; CXBiophysicalSimulator cleanly subclasses LIFSimulator). Limitation: live PC git diff of src/ cannot be run directly from Mac (Mac only holds snapshot ~/eghh_mac_prep/redteam_repo_7aeb989/src/).",
+    "stage3_part_b_plastic_freeze_verified": true,
+    "stage3_part_b_plastic_calls": {
+      "plastic_on_true_lines": [
+        494,
+        497,
+        499,
+        502
+      ],
+      "plastic_on_true_scope": "Strictly inside the 3-cycle paired lh1+PAM / lh2+PPL1 training loop only.",
+      "plastic_on_false_lines": [
+        485,
+        486,
+        487,
+        507,
+        508,
+        515,
+        519,
+        526,
+        534,
+        535
+      ],
+      "plastic_on_false_scope": "All pre-training probes, post-training probes, lit-arena settle, 500 ms looming shadow, 700 ms EPG recovery, and post-shadow lh1/lh2 recall probes.",
+      "split_equiv_diff": 0.00067138671875
+    },
+    "non_fatal_parity_and_hygiene_notes": [
+      {
+        "severity": "MEDIUM",
+        "location": "cx_biophysics.py:222-281 vs src/neurons.py:139-189",
+        "issue": "CXBiophysicalSimulator.step_cx() diverges subtly from LIFSimulator.step() in 4 ways: (1) Poisson input enters syn_main->g (conductance-smoothed, tau_syn=5 ms) instead of directly into v (target_var='v'); (2) g is NOT reset to 0 on spike and decays during refractory; (3) spike threshold is >= instead of >; (4) ref_counter decrements below 0 without clamp (harmless since active = ref_counter <= 0)."
+      },
+      {
+        "severity": "MEDIUM",
+        "location": "exp_a6_5_03_goal_swap_closed_loop.py:299-330,425-470",
+        "issue": "Part B duplicates NT_HYGIENE inline instead of calling build_nt_hygiene_v783(), runs LIFSimulator.step() directly (Poisson->v, g reset on spike, zero_refractory_on_active=True on EPG/FC2/lh1/lh2/PAM/PPL1/LPLC2/LC4) unlike Part A (step_cx, Poisson->g, refractory kept on EPG/FC2), and injects sfa_epg BEFORE sim.step() so it is multiplied by a_m (~0.995)."
+      },
+      {
+        "severity": "LOW",
+        "location": "cx_biophysics.py:42,44,271-273",
+        "issue": "Dead stub if abs(self.bio.v_rest_pfl3_mv - p.v_rest) > 1e-6: pass; unused CXBioParams.clamp_exr6_5 field (clamp_idx passed separately); tau_glucl_ms=5.0 logged in all 3 JSONs while split_d7_to_epg=False (W_glucl=None, n_glucl_edges=0; numerically identical to tau_syn=5.0 ms)."
+      },
+      {
+        "severity": "LOW",
+        "location": "exp_a6_5_02_bilateral_goal_steering.py:217",
+        "issue": "Per-seed FC2_SHUF negative check (fp['sin_amp'] < 0.0) counts seed 4 floating-point zero (-2.60e-18) as negative, reporting 6/8 instead of 5/8 strictly negative + 3/8 zero."
+      },
+      {
+        "severity": "LOW",
+        "location": "exp_a6_5_03_goal_swap_closed_loop.py (welch_or_exact calls)",
+        "issue": "One-sided zero-variance controls (sd_b == 0.0 in Test 3 FC2_OFF/FC2_UNIFORM/Open_Loop and Part B noshadow DNp01_L/DNp04_L/DNp09_L) are not flagged by welch_or_exact (unlike two-sided sd_a==sd_b==0.0 in stats_mn9 which prints 'identical_zero_var'), inflating Cohen's d."
+      }
+    ],
+    "per_file_ast": {
+      "cx_biophysics.py": {
+        "lines": 281,
+        "forbidden_imports": [],
+        "forbidden_attrs": [],
+        "forbidden_names": [],
+        "no_grad_functions": [
+          "__init__",
+          "reset_cx",
+          "step_cx"
+        ],
+        "all_functions": [
+          "build_nt_hygiene_v783",
+          "__init__",
+          "reset_cx",
+          "step_cx"
+        ]
+      },
+      "exp_a6_5_01_nt_hygiene_ring.py": {
+        "lines": 475,
+        "forbidden_imports": [],
+        "forbidden_attrs": [],
+        "forbidden_names": [],
+        "no_grad_functions": [
+          "_run_persistence",
+          "_run_glno_rotation"
+        ],
+        "all_functions": [
+          "_run_persistence",
+          "_run_glno_rotation",
+          "main"
+        ]
+      },
+      "exp_a6_5_02_bilateral_goal_steering.py": {
+        "lines": 458,
+        "forbidden_imports": [],
+        "forbidden_attrs": [],
+        "forbidden_names": [],
+        "no_grad_functions": [
+          "_run_steering_cond"
+        ],
+        "all_functions": [
+          "_run_steering_cond",
+          "_fmt",
+          "main"
+        ]
+      },
+      "exp_a6_5_03_goal_swap_closed_loop.py": {
+        "lines": 856,
+        "forbidden_imports": [],
+        "forbidden_attrs": [],
+        "forbidden_names": [],
+        "no_grad_functions": [
+          "_run_lit_closed_loop",
+          "_run_part_b_controlled_conflict"
+        ],
+        "all_functions": [
+          "_run_lit_closed_loop",
+          "_slice_lanes",
+          "_run_part_b_controlled_conflict",
+          "main",
+          "_set_epg_cue",
+          "_glom",
+          "_mk",
+          "_add_cx",
+          "_step_noclamp",
+          "_probe"
+        ]
+      }
+    }
+  },
+  "detailed_json_consistency": {
+    "verdict": "PASS_WITH_MINOR_ROUNDING_AND_STATS_FLAGS",
+    "all_3_exp_jsons_strictly_finite": true,
+    "files": {
+      "exp_a6_5_01_nt_hygiene_ring.json": {
+        "bytes": 25584,
+        "raw_nonfinite_token": false,
+        "nonfinite_float_count": 0,
+        "schema_version": "arc6_5_stage1_v1",
+        "gate": "G_6_5_1",
+        "verdict": "FAIL",
+        "total_wall_sec": 272.09
+      },
+      "exp_a6_5_02_bilateral_goal_steering.json": {
+        "bytes": 32132,
+        "raw_nonfinite_token": false,
+        "nonfinite_float_count": 0,
+        "schema_version": "arc6_5_stage2_v1",
+        "gate": "G_6_5_2",
+        "verdict": "FAIL",
+        "total_wall_sec": 454.17
+      },
+      "exp_a6_5_03_goal_swap_closed_loop.json": {
+        "bytes": 41544,
+        "raw_nonfinite_token": false,
+        "nonfinite_float_count": 0,
+        "schema_version": "arc6_5_stage3_v1",
+        "gate": "G_6_5_3",
+        "verdict": "PARTIAL",
+        "total_wall_sec": 1066.31
+      }
+    },
+    "independent_stat_rechecks": {
+      "stage1_delta7_contrast_p_json": 8.733296542829167e-24,
+      "stage1_delta7_contrast_p_scipy": 8.73329654282917e-24,
+      "stage3_swap90_p_json": 1.939368608271893e-10,
+      "stage3_swap90_p_scipy": 1.939368608271893e-10,
+      "stage3_swap270_p_json": 5.1799470386978864e-06,
+      "stage3_swap270_p_scipy": 5.179947038697888e-06,
+      "stage3_goal0_vs_ctrl_p_json": 1.0302163506870394e-13,
+      "stage3_goal0_vs_ctrl_p_scipy": 1.0302163506870394e-13,
+      "all_match_within_1e_12": true
+    },
+    "log_and_theory_crosschecks": {
+      "headline_metrics_match_lab_log": true,
+      "discrepancies_or_rounding_notes": [
+        {
+          "item": "Stage 3 Part B escape p-values rounded to p = 0.0 in ARC6_5_Master_Lab_Log.md",
+          "logged": "DNp01_L p = 0.0; DNp04_L p = 0.0",
+          "actual_json": {
+            "DNp01_L_p": 4.1365159894161604e-15,
+            "DNp04_L_p": 6.932316101120233e-18,
+            "DNp01_L_d_inflated_by_zero_sd_noshadow": 125.80068846548815,
+            "DNp04_L_d_inflated_by_zero_sd_noshadow": 313.5
+          }
+        },
+        {
+          "item": "Stage 2 FC2_SHUF per-seed negative sinA count",
+          "logged_json": 6,
+          "actual_strictly_negative": 5,
+          "near_zero_float_seed_4": -2.6020852139652106e-18
+        },
+        {
+          "item": "Blueprint v783 NT hygiene counts match Stage 1/2/3",
+          "blueprint_inh_flipped": 112609,
+          "stage1_inh_flipped": 112609,
+          "blueprint_mod_muted_full": 832432,
+          "stage2_mod_muted_full": 832432,
+          "stage1_mod_muted_keep_fc2_5ht": 831752
+        }
+      ]
+    },
+    "test3_identical_zero_variance_controls_warning": {
+      "flagged": true,
+      "controls": {
+        "FC2_OFF": {
+          "unique_final_abs_err_deg": [
+            90.0
+          ],
+          "unique_total_turn_deg": [
+            0.0
+          ],
+          "sd_b": 0.0,
+          "pfl3_L_mean_hz": 0.0,
+          "pfl3_R_mean_hz": 0.0,
+          "pfl3_diff_mean_hz": 0.0,
+          "welch_diff_vs_goal0": -62.67708232458682,
+          "welch_p_vs_goal0": 1.0302163506870394e-13,
+          "welch_d_vs_goal0": -8.940121305617003
+        },
+        "FC2_UNIFORM": {
+          "unique_final_abs_err_deg": [
+            90.0
+          ],
+          "unique_total_turn_deg": [
+            0.0
+          ],
+          "sd_b": 0.0,
+          "pfl3_L_mean_hz": 0.0,
+          "pfl3_R_mean_hz": 0.0,
+          "pfl3_diff_mean_hz": 0.0,
+          "welch_diff_vs_goal0": -62.67708232458682,
+          "welch_p_vs_goal0": 1.0302163506870394e-13,
+          "welch_d_vs_goal0": -8.940121305617003
+        },
+        "Open_Loop": {
+          "unique_final_abs_err_deg": [
+            90.0
+          ],
+          "unique_total_turn_deg": [
+            0.0
+          ],
+          "sd_b": 0.0,
+          "pfl3_L_mean_hz": 0.7083333134651184,
+          "pfl3_R_mean_hz": 0.581250011920929,
+          "pfl3_diff_mean_hz": -0.12187499560415745,
+          "welch_diff_vs_goal0": -62.67708232458682,
+          "welch_p_vs_goal0": 1.0302163506870394e-13,
+          "welch_d_vs_goal0": -8.940121305617003
+        }
+      },
+      "explanation": "All 3 controls produced identically 90.00 deg final |err| and 0.00 deg total turn on every lane (sd_b=0.0), yielding identical diff=-62.677 deg, p=1.030e-13, d=-8.940. FC2_OFF and FC2_UNIFORM silenced PFL3 to 0.0000 Hz across all 16 lanes x 2.5 s. This genuinely confirms zero false turns under null/uniform drive, but zero control variance inflates |d| and prevents testing robustness against active baseline steering noise."
+    },
+    "part_b_lh1_vs_lh2_baseline_compartment_caveat": {
+      "flagged": true,
+      "pre_lh1_val_mean_hz": -3.1759724617004395,
+      "post_lh1_val_mean_hz": -2.7568750381469727,
+      "lh1_delta_post_minus_pre_hz": 0.4190974235534668,
+      "lh1_post_vs_pre_p": 1.0533987506616244e-05,
+      "lh1_post_vs_pre_d": 1.9047482640770381,
+      "pre_lh2_val_mean_hz": -1.6027652025222778,
+      "post_lh2_val_mean_hz": -1.661882758140564,
+      "lh2_delta_post_minus_pre_hz": -0.05911755561828613,
+      "lh2_post_vs_pre_p": 0.6235356792731526,
+      "pre_lh1_minus_lh2_hz": -1.5732072591781616,
+      "post_lh1_minus_lh2_hz": -1.0949922800064087,
+      "difference_in_differences_hz": 0.47821497917175293,
+      "post_lh1_vs_lh2_p_gate_check": 3.272264245314271e-11,
+      "post_lh1_vs_lh2_d_gate_check": -3.709572180273481,
+      "critique": "The gate flag part_b_learned_lh1_vs_lh2_p_lt_0_01=True compares post_lh1 (-2.757 Hz) vs post_lh2 (-1.662 Hz) = -1.095 Hz (p=3.272e-11, d=-3.71). That gap is OPPOSITE sign from Sugar > Bitter and SMALLER than the pre-training compartment baseline gap (-3.176 vs -1.603 = -1.573 Hz)! Real learning IS demonstrated by lh1_post_vs_pre (+0.419 Hz, p=1.053e-5, d=+1.90) and DiD (+0.478 Hz), whereas PPL1->lh2 bitter shift was null (-0.059 Hz, p=0.624)."
+    },
+    "stage3_lane_level_convergence": {
+      "T1_start90_goal0": {
+        "n_lt_35": 5,
+        "n": 8,
+        "mean": 29.341146712563926,
+        "max": 47.48958434686064
+      },
+      "T1_start90_goal180": {
+        "n_lt_35": 8,
+        "n": 8,
+        "mean": 27.473959649354352,
+        "max": 32.39583512395628
+      },
+      "T1_start270_goal0": {
+        "n_lt_35": 8,
+        "n": 8,
+        "mean": 25.30468863826244,
+        "max": 31.083334529399774
+      },
+      "T1_start270_goal180": {
+        "n_lt_35": 1,
+        "n": 8,
+        "mean": 49.066406314540664,
+        "max": 64.18749795034526
+      },
+      "T2_goal_90": {
+        "n_lt_35": 15,
+        "n": 16,
+        "mean": 24.720050176884826,
+        "max": 80.8854168839754
+      },
+      "T2_goal_270": {
+        "n_lt_35": 3,
+        "n": 16,
+        "mean": 82.65820026630513,
+        "max": 127.59375339522958
+      }
+    }
+  },
+  "detailed_scientific_caveats": [
+    {
+      "id": "SC1",
+      "severity": "HIGH",
+      "area": "Stage 2 / THEORY_ARC6_5.md \u2014 Antiphase-Override Law Transfer",
+      "finding": "THEORY_ARC6_5.md frames G_6_5_2 around the Mac Job 36 isolated-CX 10/10-seed 180-deg antiphase-override law (FC2_UNIFORM/SHUF negative sinA). In whole-brain NoClamp (exp_a6_5_02), this law did NOT cleanly transfer: DNa02 FC2_UNIFORM sinA was +1.882 Hz (wrong sign), DNa02 FC2_SHUF was only 4/8 negative (mean -4.168 Hz), DNa02 FC2_OFF amp_ratio was 0.633 (failed <0.35), and PFL3 was simply silenced to ~0 Hz (amp 0.003-0.059 Hz) rather than flipping antiphase."
+    },
+    {
+      "id": "SC2",
+      "severity": "HIGH",
+      "area": "Stage 3 Part A \u2014 PFL3 Readout Bypass of DNa02 & Goal 270 Offset",
+      "finding": "Closed-loop steering bypasses DNa02 and LAL descending readout via raw PFL3(R-L) scaled by k_turn=35.0 deg/s/Hz because raw DNa02(L-R) carries a +55 to +73 Hz unilateral bias causing +420.55 deg spin. Even on PFL3(R-L), goal_270 has offset=+3.099 Hz > sinA=+1.388 Hz (positive at all 8/8 headings, never crosses zero), directly causing the Stage 3 goal=270 failure (|err|=82.66 deg, total_turn=+263.31 deg). Furthermore, start90_goal0 had 3/8 lanes >=35 deg and start270_goal180 had 7/8 lanes >=35 deg (mean 49.07 deg)."
+    },
+    {
+      "id": "SC3",
+      "severity": "HIGH",
+      "area": "Stage 3 Part B \u2014 Confounded post_lh1_vs_lh2 Gate & Null Bitter Learning",
+      "finding": "pre_lh1 (-3.176 Hz) started -1.573 Hz lower than pre_lh2 (-1.603 Hz). Post-training gap (-1.095 Hz, p=3.272e-11) is SMALLER and opposite-sign from Sugar>Bitter; gate check passed due to pre-existing compartment baseline offset. Real learning is only lh1 (Sugar/PAM): +0.419 Hz (p=1.053e-5, d=+1.90); lh2 (Bitter/PPL1) showed zero significant learning (-0.059 Hz, p=0.624). DiD = +0.478 Hz."
+    },
+    {
+      "id": "SC4",
+      "severity": "HIGH",
+      "area": "Stage 3 Part B \u2014 MBON->FB Bridge Baseline Confound & Silent MN9",
+      "finding": "pre_none uses p_rest (EPG OFF, FC2 OFF, odor OFF) while rec_lh1 uses p_rec_lh1 (EPG 120 Hz + FC2 220 Hz + lh1 150 Hz). Without a p_lit-only (CX ON, no-odor) baseline probe, FB1H: 0.0 -> 49.75 Hz and MBON21: 0.0 -> 2.0 / 1.125 Hz cannot be attributed specifically to lh1 odor recall vs EPG+FC2 drive. MN9 feeding motor neuron remained silent (0.0 Hz, identical_zero_var), so recall is valence-only, not behavioral feeding retention."
+    },
+    {
+      "id": "SC5",
+      "severity": "MEDIUM",
+      "area": "Stage 2 \u2014 Extreme Sensitivity to 9 Low-Confidence FC2 '5HT' Cells",
+      "finding": "Keeping the 9 v783 FC2 cells labeled top_nt='serotonin' (7/9 top_nt_conf 0.3185-0.4783, known_nt='', 232 syn to PFL3, 119 syn to PFL2) boosts PFL3 goal_0 sinA 9.4x (+1.170 vs +0.125 Hz, p=0.0112 vs p=0.0586). Cross-sex MaleCNS v1.0 shows 0/92 FC2 cells labeled serotonin (100% acetylcholine), supporting treating these 9 cells as excitatory in v783, though fragility to just 232 synapses highlights the low near-threshold margin of whole-brain NoClamp PFL3."
+    },
+    {
+      "id": "SC6",
+      "severity": "MEDIUM",
+      "area": "Stage 1 \u2014 Complete Failure of Dark Ring Persistence & GLNO Rotation",
+      "finding": "G_6_5_1=FAIL across all 3 gate checks: NoClamp collapses in darkness (late_R=0.107, pk=25.1 Hz); ExR6/5 Clamp locks all 8 headings into a single ~80.5-94.4 deg well (late_R=0.272, err=89.1 deg); GLNO_L mean (+84.9 deg) is indistinguishable from Control_0Hz (+83.9 deg, p=0.969); GLNO_R is wildly unstable (SD=398.4 deg, range -795 to +566 deg); 3/16 GLNO lanes stalled. Delta7 ablation remains causally significant (diff=+0.089, p=8.733e-24)."
+    },
+    {
+      "id": "SC7",
+      "severity": "LOW",
+      "area": "Stage 3 Part B \u2014 Recall Test Power & Context Mismatch",
+      "finding": "Post-shadow lh1 recall (-2.681 vs -2.525 Hz, p=0.422, d=-0.41, n=8 vs 8) is a non-rejection of the null (underpowered to prove strict equivalence, though consistent with preservation) and was probed with p_lit ON (500 ms) rather than matched directly against pre/post-training p_pr_lh1 (400 ms, p_lit OFF)."
+    },
+    {
+      "id": "SC8",
+      "severity": "LOW",
+      "area": "Stage 3 \u2014 Test 3 Identical Zero-Variance Controls",
+      "finding": "FC2_OFF, FC2_UNIFORM, and Open_Loop all yielded identically 90.00 deg error and 0.00 deg turn (sd=0), inflating Cohen's d (-8.94) and giving identical Welch stats (p=1.030e-13)."
+    }
+  ],
+  "detailed_cross_sex_asymmetry": {
+    "fc2_to_pfl3_R_bias_verdict": "V783_TEM_SPECIFIC_NOT_CONSERVED",
+    "fc2_to_pfl3_summary": "FlyWire v783 has +14.41% FC2->PFL3_R total bias (L=1152, R=1318, MW p=0.2036; min_w>=5 worsens to +28.44%). MaleCNS v1.0 FLIPS sign to -3.38% (L=3911, R=3779, MW p=0.8625; min_w>=5: -3.49%). Only FC2C stays mildly R-biased in both (+30.84% v783 vs +13.27% MaleCNS, p=0.32). Additionally, MaleCNS has 0/92 serotonin-labeled FC2 cells (100% acetylcholine), confirming v783's 9/85 FC2 5HT labels are classifier noise.",
+    "pfl3_to_6_dns_summary": "100% contralateral (ipsi=0) in both sexes across all 6 DNs. PFL3->DNa02 shows a small conserved L->R > R->L edge (+8.40% v783 vs +6.74% MaleCNS, only 2-3% of DNa02 positive input). DNa03 (-14.75% vs -13.55%), DNbe006 (-28.02% vs -18.49%), DNae002 (+20.71% vs +15.86%), and DNpe016 (-1.79% vs -11.16%) preserve sign across sexes; DNb01 flips dramatically (+28.66% vs -30.41%).",
+    "dna02_L_gt_R_bias_verdict": "PARTIALLY_CONSERVED_INHIBITION_DEFICIT_ON_L__SPECIFIC_DRIVERS_NOT_CONSERVED",
+    "dna02_summary": "Total negative input is less on DNa02_L than DNa02_R in BOTH sexes (L-R neg: +408 syn = +8.9% in v783; +346 syn = +4.3% in MaleCNS). PS059 (+70 vs +46), LAL046 (+17 vs +21), and PS049 (+25 vs +36) preserve slight R>L inhibition in both sexes, but v783's largest L>R asymmetry drivers AOTU019 (+94 -> -8) and LAL051 (+60 -> -15) disappear/flip in MaleCNS! In v783, total signed net input is actually -63 (slightly favoring R!), proving the +55 to +73 Hz DNa02 L>R DC offset is driven by active upstream firing-rate asymmetries (e.g., AOTU019, PS059, LAL051, IB068, LAL027), NOT static net synapse sum alone. In MaleCNS, net signed input favors L by +470 syn (+6.14%), so a mild L>R bias could still exist dynamically, though the extreme +55 Hz v783 offset likely reflects fly-specific/TEM asymmetry plus active non-CX background.",
+    "flywire_v783": {
+      "counts": {
+        "PFL3_L": 12,
+        "PFL3_R": 12,
+        "FC2": 85,
+        "EPG": 47
+      },
+      "fc2_nt_labels": {
+        "FC2A": {
+          "acetylcholine": 13,
+          "serotonin": 4
+        },
+        "FC2B": {
+          "acetylcholine": 26,
+          "serotonin": 2
+        },
+        "FC2C": {
+          "acetylcholine": 37,
+          "serotonin": 3
+        }
+      },
+      "fc2_to_pfl3_min_w1": {
+        "L_total": 1152.0,
+        "R_total": 1318.0,
+        "R_minus_L_pct_of_L": 14.409722222222221,
+        "L_per_cell_mean": 96.0,
+        "L_per_cell_sd": 19.34847891601912,
+        "L_per_cell_median": 92.5,
+        "L_per_cell_sorted": [
+          61.0,
+          76.0,
+          84.0,
+          84.0,
+          88.0,
+          90.0,
+          95.0,
+          102.0,
+          109.0,
+          119.0,
+          119.0,
+          125.0
+        ],
+        "R_per_cell_mean": 109.83333333333333,
+        "R_per_cell_sd": 29.73774257292126,
+        "R_per_cell_median": 114.0,
+        "R_per_cell_sorted": [
+          63.0,
+          71.0,
+          87.0,
+          95.0,
+          104.0,
+          114.0,
+          114.0,
+          117.0,
+          121.0,
+          127.0,
+          129.0,
+          176.0
+        ],
+        "mannwhitney_p": 0.20363028847346032,
+        "welch_p": 0.19274660313259495
+      },
+      "fc2_to_pfl3_min_w5": {
+        "L_total": 844.0,
+        "R_total": 1084.0,
+        "R_minus_L_pct_of_L": 28.436018957345972,
+        "L_per_cell_mean": 70.33333333333333,
+        "L_per_cell_sd": 24.125932231949218,
+        "L_per_cell_median": 62.5,
+        "L_per_cell_sorted": [
+          36.0,
+          52.0,
+          54.0,
+          54.0,
+          57.0,
+          61.0,
+          64.0,
+          71.0,
+          84.0,
+          86.0,
+          107.0,
+          118.0
+        ],
+        "R_per_cell_mean": 90.33333333333333,
+        "R_per_cell_sd": 30.392383415865396,
+        "R_per_cell_median": 90.5,
+        "R_per_cell_sorted": [
+          43.0,
+          52.0,
+          68.0,
+          75.0,
+          78.0,
+          87.0,
+          94.0,
+          102.0,
+          105.0,
+          109.0,
+          116.0,
+          155.0
+        ],
+        "mannwhitney_p": 0.1188724256935073,
+        "welch_p": 0.08869641000298237
+      },
+      "fc2_subtypes_to_pfl3": {
+        "FC2A": {
+          "L_total": 422.0,
+          "R_total": 462.0,
+          "R_minus_L_pct_of_L": 9.47867298578199,
+          "L_per_cell_mean": 35.166666666666664,
+          "L_per_cell_sd": 9.133687230480493,
+          "L_per_cell_median": 34.0,
+          "L_per_cell_sorted": [
+            17.0,
+            30.0,
+            31.0,
+            32.0,
+            33.0,
+            33.0,
+            35.0,
+            36.0,
+            37.0,
+            38.0,
+            44.0,
+            56.0
+          ],
+          "R_per_cell_mean": 38.5,
+          "R_per_cell_sd": 12.887626200775266,
+          "R_per_cell_median": 38.5,
+          "R_per_cell_sorted": [
+            15.0,
+            22.0,
+            30.0,
+            33.0,
+            34.0,
+            38.0,
+            39.0,
+            41.0,
+            45.0,
+            53.0,
+            54.0,
+            58.0
+          ],
+          "mannwhitney_p": 0.37021940646353135,
+          "welch_p": 0.47332795259354044
+        },
+        "FC2B": {
+          "L_total": 383.0,
+          "R_total": 402.0,
+          "R_minus_L_pct_of_L": 4.960835509138382,
+          "L_per_cell_mean": 31.916666666666668,
+          "L_per_cell_sd": 9.976867183032898,
+          "L_per_cell_median": 30.0,
+          "L_per_cell_sorted": [
+            16.0,
+            22.0,
+            23.0,
+            25.0,
+            29.0,
+            30.0,
+            30.0,
+            37.0,
+            37.0,
+            41.0,
+            42.0,
+            51.0
+          ],
+          "R_per_cell_mean": 33.5,
+          "R_per_cell_sd": 9.288311325140176,
+          "R_per_cell_median": 31.5,
+          "R_per_cell_sorted": [
+            23.0,
+            24.0,
+            26.0,
+            26.0,
+            27.0,
+            30.0,
+            33.0,
+            36.0,
+            38.0,
+            40.0,
+            49.0,
+            50.0
+          ],
+          "mannwhitney_p": 0.7724930475885966,
+          "welch_p": 0.6913127792386682
+        },
+        "FC2C": {
+          "L_total": 347.0,
+          "R_total": 454.0,
+          "R_minus_L_pct_of_L": 30.835734870317,
+          "L_per_cell_mean": 28.916666666666668,
+          "L_per_cell_sd": 7.879297769048543,
+          "L_per_cell_median": 29.5,
+          "L_per_cell_sorted": [
+            12.0,
+            20.0,
+            22.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0,
+            33.0,
+            35.0,
+            35.0,
+            36.0,
+            40.0
+          ],
+          "R_per_cell_mean": 37.833333333333336,
+          "R_per_cell_sd": 14.050773730447817,
+          "R_per_cell_median": 35.5,
+          "R_per_cell_sorted": [
+            23.0,
+            24.0,
+            25.0,
+            31.0,
+            33.0,
+            35.0,
+            36.0,
+            36.0,
+            42.0,
+            43.0,
+            53.0,
+            73.0
+          ],
+          "mannwhitney_p": 0.09342496644402452,
+          "welch_p": 0.07185242191007057
+        }
+      },
+      "epg_to_pfl3": {
+        "L_total": 347.0,
+        "R_total": 324.0,
+        "R_minus_L_pct_of_L": -6.628242074927954,
+        "L_per_cell_mean": 28.916666666666668,
+        "L_per_cell_sd": 9.885327357740714,
+        "L_per_cell_median": 25.0,
+        "L_per_cell_sorted": [
+          18.0,
+          18.0,
+          23.0,
+          23.0,
+          23.0,
+          25.0,
+          25.0,
+          29.0,
+          31.0,
+          41.0,
+          45.0,
+          46.0
+        ],
+        "R_per_cell_mean": 27.0,
+        "R_per_cell_sd": 9.742129690631865,
+        "R_per_cell_median": 27.5,
+        "R_per_cell_sorted": [
+          11.0,
+          14.0,
+          16.0,
+          24.0,
+          26.0,
+          26.0,
+          29.0,
+          32.0,
+          33.0,
+          34.0,
+          34.0,
+          45.0
+        ],
+        "mannwhitney_p": 0.9769200408080181,
+        "welch_p": 0.6370976840039759
+      },
+      "pfl3_total_inputs": {
+        "PFL3_L": {
+          "n": 12,
+          "pos_signed": 5692.0,
+          "neg_signed": -5044.0,
+          "raw_total": 11027.0
+        },
+        "PFL3_R": {
+          "n": 12,
+          "pos_signed": 6038.0,
+          "neg_signed": -5376.0,
+          "raw_total": 11738.0
+        }
+      },
+      "pfl3_to_6_dns": {
+        "DNa02": {
+          "PFL3_L_to_R": 258.0,
+          "PFL3_R_to_L": 238.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": 8.403361344537815
+        },
+        "DNb01": {
+          "PFL3_L_to_R": 413.0,
+          "PFL3_R_to_L": 321.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": 28.660436137071652
+        },
+        "DNpe016": {
+          "PFL3_L_to_R": 330.0,
+          "PFL3_R_to_L": 336.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": -1.7857142857142858
+        },
+        "DNa03": {
+          "PFL3_L_to_R": 208.0,
+          "PFL3_R_to_L": 244.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": -14.754098360655737
+        },
+        "DNbe006": {
+          "PFL3_L_to_R": 131.0,
+          "PFL3_R_to_L": 182.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": -28.021978021978022
+        },
+        "DNae002": {
+          "PFL3_L_to_R": 169.0,
+          "PFL3_R_to_L": 140.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": 20.714285714285715
+        }
+      },
+      "dna02_ids": {
+        "L": [
+          720575940629327659
+        ],
+        "R": [
+          720575940604737708
+        ]
+      },
+      "dna02_total_inputs": {
+        "DNa02_L": {
+          "pos_signed": 7849.0,
+          "neg_signed": -4388.0,
+          "net_signed": 3461.0,
+          "muted": 31.0,
+          "raw_total": 12268.0
+        },
+        "DNa02_R": {
+          "pos_signed": 8320.0,
+          "neg_signed": -4796.0,
+          "net_signed": 3524.0,
+          "muted": 43.0,
+          "raw_total": 13159.0
+        },
+        "L_minus_R_pos": -471.0,
+        "L_minus_R_neg": 408.0,
+        "L_minus_R_net": -63.0,
+        "pfl3_share_of_L_pos_pct": 3.0322334055293667,
+        "pfl3_share_of_R_pos_pct": 3.1009615384615383
+      },
+      "dna02_named_partners_signed": {
+        "PFL3": {
+          "to_L": 238.0,
+          "to_R": 258.0,
+          "L_minus_R_signed": -20.0
+        },
+        "PS059": {
+          "to_L": -220.0,
+          "to_R": -290.0,
+          "L_minus_R_signed": 70.0
+        },
+        "AOTU019": {
+          "to_L": -122.0,
+          "to_R": -216.0,
+          "L_minus_R_signed": 94.0
+        },
+        "LAL046": {
+          "to_L": -139.0,
+          "to_R": -156.0,
+          "L_minus_R_signed": 17.0
+        },
+        "PS049": {
+          "to_L": -353.0,
+          "to_R": -378.0,
+          "L_minus_R_signed": 25.0
+        },
+        "LAL051": {
+          "to_L": -70.0,
+          "to_R": -130.0,
+          "L_minus_R_signed": 60.0
+        },
+        "LAL121": {
+          "to_L": -7.0,
+          "to_R": -11.0,
+          "L_minus_R_signed": 4.0
+        },
+        "LAL018": {
+          "to_L": 183.0,
+          "to_R": 185.0,
+          "L_minus_R_signed": -2.0
+        },
+        "LAL010": {
+          "to_L": 140.0,
+          "to_R": 132.0,
+          "L_minus_R_signed": 8.0
+        },
+        "PFL2": {
+          "to_L": 1.0,
+          "to_R": 7.0,
+          "L_minus_R_signed": -6.0
+        },
+        "DNp09": {
+          "to_L": 24.0,
+          "to_R": 31.0,
+          "L_minus_R_signed": -7.0
+        }
+      },
+      "dna02_4partner_sum_L_minus_R": 206.0,
+      "dna02_5partner_sum_L_minus_R": 266.0,
+      "dna02_top10_asymmetric_inputs": [
+        {
+          "cell_type": "AOTU019",
+          "to_L": -122.0,
+          "to_R": -216.0,
+          "L_minus_R_signed": 94.0
+        },
+        {
+          "cell_type": "PS059",
+          "to_L": -220.0,
+          "to_R": -290.0,
+          "L_minus_R_signed": 70.0
+        },
+        {
+          "cell_type": "IB068",
+          "to_L": 85.0,
+          "to_R": 17.0,
+          "L_minus_R_signed": 68.0
+        },
+        {
+          "cell_type": "LAL051",
+          "to_L": -70.0,
+          "to_R": -130.0,
+          "L_minus_R_signed": 60.0
+        },
+        {
+          "cell_type": "CB0497",
+          "to_L": -81.0,
+          "to_R": -135.0,
+          "L_minus_R_signed": 54.0
+        },
+        {
+          "cell_type": "LAL126",
+          "to_L": -172.0,
+          "to_R": -224.0,
+          "L_minus_R_signed": 52.0
+        },
+        {
+          "cell_type": "LAL027",
+          "to_L": 104.0,
+          "to_R": 54.0,
+          "L_minus_R_signed": 50.0
+        },
+        {
+          "cell_type": "VES070",
+          "to_L": 65.0,
+          "to_R": 16.0,
+          "L_minus_R_signed": 49.0
+        },
+        {
+          "cell_type": "DNpe024",
+          "to_L": 90.0,
+          "to_R": 136.0,
+          "L_minus_R_signed": -46.0
+        },
+        {
+          "cell_type": "DNae005",
+          "to_L": 196.0,
+          "to_R": 240.0,
+          "L_minus_R_signed": -44.0
+        }
+      ]
+    },
+    "malecns_v1": {
+      "counts": {
+        "PFL3_L": 12,
+        "PFL3_R": 12,
+        "FC2": 92,
+        "EPG": 46
+      },
+      "fc2_nt_labels": {
+        "FC2A": {
+          "acetylcholine": 18
+        },
+        "FC2B": {
+          "acetylcholine": 27
+        },
+        "FC2C": {
+          "acetylcholine": 47
+        }
+      },
+      "fc2_to_pfl3_min_w1": {
+        "L_total": 3911.0,
+        "R_total": 3779.0,
+        "R_minus_L_pct_of_L": -3.3750958834057787,
+        "L_per_cell_mean": 325.9166666666667,
+        "L_per_cell_sd": 69.97591577020474,
+        "L_per_cell_median": 333.0,
+        "L_per_cell_sorted": [
+          225.0,
+          247.0,
+          254.0,
+          273.0,
+          317.0,
+          331.0,
+          335.0,
+          340.0,
+          358.0,
+          374.0,
+          380.0,
+          477.0
+        ],
+        "R_per_cell_mean": 314.9166666666667,
+        "R_per_cell_sd": 60.93283684566644,
+        "R_per_cell_median": 300.0,
+        "R_per_cell_sorted": [
+          253.0,
+          254.0,
+          258.0,
+          262.0,
+          280.0,
+          286.0,
+          314.0,
+          343.0,
+          344.0,
+          361.0,
+          376.0,
+          448.0
+        ],
+        "mannwhitney_p": 0.8624606248902587,
+        "welch_p": 0.6853594615794636
+      },
+      "fc2_to_pfl3_min_w5": {
+        "L_total": 3726.0,
+        "R_total": 3596.0,
+        "R_minus_L_pct_of_L": -3.488996242619431,
+        "L_per_cell_mean": 310.5,
+        "L_per_cell_sd": 71.55862186792284,
+        "L_per_cell_median": 317.0,
+        "L_per_cell_sorted": [
+          201.0,
+          226.0,
+          235.0,
+          259.0,
+          310.0,
+          313.0,
+          321.0,
+          327.0,
+          350.0,
+          364.0,
+          364.0,
+          456.0
+        ],
+        "R_per_cell_mean": 299.6666666666667,
+        "R_per_cell_sd": 64.15086385492664,
+        "R_per_cell_median": 292.5,
+        "R_per_cell_sorted": [
+          222.0,
+          233.0,
+          235.0,
+          245.0,
+          270.0,
+          283.0,
+          302.0,
+          332.0,
+          334.0,
+          351.0,
+          352.0,
+          437.0
+        ],
+        "mannwhitney_p": 0.7289212450202809,
+        "welch_p": 0.6999728764729463
+      },
+      "fc2_subtypes_to_pfl3": {
+        "FC2A": {
+          "L_total": 1371.0,
+          "R_total": 1141.0,
+          "R_minus_L_pct_of_L": -16.77607585703866,
+          "L_per_cell_mean": 114.25,
+          "L_per_cell_sd": 28.575657154616444,
+          "L_per_cell_median": 115.5,
+          "L_per_cell_sorted": [
+            76.0,
+            87.0,
+            88.0,
+            90.0,
+            90.0,
+            106.0,
+            125.0,
+            127.0,
+            132.0,
+            134.0,
+            154.0,
+            162.0
+          ],
+          "R_per_cell_mean": 95.08333333333333,
+          "R_per_cell_sd": 18.836417017591376,
+          "R_per_cell_median": 92.5,
+          "R_per_cell_sorted": [
+            67.0,
+            74.0,
+            79.0,
+            88.0,
+            90.0,
+            91.0,
+            94.0,
+            96.0,
+            101.0,
+            106.0,
+            122.0,
+            133.0
+          ],
+          "mannwhitney_p": 0.1742903994057322,
+          "welch_p": 0.06734475575408941
+        },
+        "FC2B": {
+          "L_total": 1274.0,
+          "R_total": 1204.0,
+          "R_minus_L_pct_of_L": -5.4945054945054945,
+          "L_per_cell_mean": 106.16666666666667,
+          "L_per_cell_sd": 29.088683626996858,
+          "L_per_cell_median": 98.0,
+          "L_per_cell_sorted": [
+            62.0,
+            84.0,
+            88.0,
+            91.0,
+            94.0,
+            96.0,
+            100.0,
+            109.0,
+            116.0,
+            123.0,
+            136.0,
+            175.0
+          ],
+          "R_per_cell_mean": 100.33333333333333,
+          "R_per_cell_sd": 22.170140989970083,
+          "R_per_cell_median": 99.0,
+          "R_per_cell_sorted": [
+            59.0,
+            74.0,
+            85.0,
+            92.0,
+            93.0,
+            96.0,
+            102.0,
+            104.0,
+            113.0,
+            126.0,
+            126.0,
+            134.0
+          ],
+          "mannwhitney_p": 0.8624310005154958,
+          "welch_p": 0.5865632131777784
+        },
+        "FC2C": {
+          "L_total": 1266.0,
+          "R_total": 1434.0,
+          "R_minus_L_pct_of_L": 13.270142180094787,
+          "L_per_cell_mean": 105.5,
+          "L_per_cell_sd": 27.52354364077152,
+          "L_per_cell_median": 106.0,
+          "L_per_cell_sorted": [
+            68.0,
+            73.0,
+            75.0,
+            78.0,
+            98.0,
+            99.0,
+            113.0,
+            122.0,
+            126.0,
+            130.0,
+            136.0,
+            148.0
+          ],
+          "R_per_cell_mean": 119.5,
+          "R_per_cell_sd": 38.742741255621034,
+          "R_per_cell_median": 110.0,
+          "R_per_cell_sorted": [
+            83.0,
+            83.0,
+            87.0,
+            101.0,
+            106.0,
+            106.0,
+            114.0,
+            120.0,
+            124.0,
+            129.0,
+            160.0,
+            221.0
+          ],
+          "mannwhitney_p": 0.4702933594247667,
+          "welch_p": 0.3197787114681523
+        }
+      },
+      "epg_to_pfl3": {
+        "L_total": 562.0,
+        "R_total": 620.0,
+        "R_minus_L_pct_of_L": 10.320284697508896,
+        "L_per_cell_mean": 46.833333333333336,
+        "L_per_cell_sd": 18.67342951085766,
+        "L_per_cell_median": 47.5,
+        "L_per_cell_sorted": [
+          23.0,
+          26.0,
+          29.0,
+          31.0,
+          31.0,
+          44.0,
+          51.0,
+          55.0,
+          61.0,
+          64.0,
+          72.0,
+          75.0
+        ],
+        "R_per_cell_mean": 51.666666666666664,
+        "R_per_cell_sd": 12.54325848148452,
+        "R_per_cell_median": 49.0,
+        "R_per_cell_sorted": [
+          38.0,
+          38.0,
+          41.0,
+          47.0,
+          47.0,
+          49.0,
+          49.0,
+          51.0,
+          54.0,
+          56.0,
+          69.0,
+          81.0
+        ],
+        "mannwhitney_p": 0.5632783993173631,
+        "welch_p": 0.46568465647541885
+      },
+      "pfl3_total_inputs": {
+        "PFL3_L": {
+          "n": 12,
+          "pos_signed": 14215.0,
+          "neg_signed": -14891.0,
+          "raw_total": 30045.0
+        },
+        "PFL3_R": {
+          "n": 12,
+          "pos_signed": 13684.0,
+          "neg_signed": -15005.0,
+          "raw_total": 29640.0
+        }
+      },
+      "pfl3_to_6_dns": {
+        "DNa02": {
+          "PFL3_L_to_R": 380.0,
+          "PFL3_R_to_L": 356.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": 6.741573033707865
+        },
+        "DNb01": {
+          "PFL3_L_to_R": 309.0,
+          "PFL3_R_to_L": 444.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": -30.405405405405407
+        },
+        "DNpe016": {
+          "PFL3_L_to_R": 215.0,
+          "PFL3_R_to_L": 242.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": -11.15702479338843
+        },
+        "DNa03": {
+          "PFL3_L_to_R": 217.0,
+          "PFL3_R_to_L": 251.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": -13.54581673306773
+        },
+        "DNbe006": {
+          "PFL3_L_to_R": 97.0,
+          "PFL3_R_to_L": 119.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": -18.48739495798319
+        },
+        "DNae002": {
+          "PFL3_L_to_R": 168.0,
+          "PFL3_R_to_L": 145.0,
+          "ipsi_L_to_L": 0.0,
+          "ipsi_R_to_R": 0.0,
+          "contra_LtoR_minus_RtoL_pct": 15.862068965517242
+        }
+      },
+      "dna02_ids": {
+        "L": [
+          523769
+        ],
+        "R": [
+          10360
+        ]
+      },
+      "dna02_total_inputs": {
+        "DNa02_L": {
+          "pos_signed": 15987.0,
+          "neg_signed": -7859.0,
+          "net_signed": 8128.0,
+          "muted": 111.0,
+          "raw_total": 23957.0
+        },
+        "DNa02_R": {
+          "pos_signed": 15863.0,
+          "neg_signed": -8205.0,
+          "net_signed": 7658.0,
+          "muted": 100.0,
+          "raw_total": 24168.0
+        },
+        "L_minus_R_pos": 124.0,
+        "L_minus_R_neg": 346.0,
+        "L_minus_R_net": 470.0,
+        "pfl3_share_of_L_pos_pct": 2.2268092825420656,
+        "pfl3_share_of_R_pos_pct": 2.3955115677992813
+      },
+      "dna02_named_partners_signed": {
+        "PFL3": {
+          "to_L": 356.0,
+          "to_R": 380.0,
+          "L_minus_R_signed": -24.0
+        },
+        "PS059": {
+          "to_L": -476.0,
+          "to_R": -522.0,
+          "L_minus_R_signed": 46.0
+        },
+        "AOTU019": {
+          "to_L": -297.0,
+          "to_R": -289.0,
+          "L_minus_R_signed": -8.0
+        },
+        "LAL046": {
+          "to_L": -198.0,
+          "to_R": -219.0,
+          "L_minus_R_signed": 21.0
+        },
+        "PS049": {
+          "to_L": -492.0,
+          "to_R": -528.0,
+          "L_minus_R_signed": 36.0
+        },
+        "LAL051": {
+          "to_L": -125.0,
+          "to_R": -110.0,
+          "L_minus_R_signed": -15.0
+        },
+        "LAL121": {
+          "to_L": -9.0,
+          "to_R": -11.0,
+          "L_minus_R_signed": 2.0
+        },
+        "LAL018": {
+          "to_L": 244.0,
+          "to_R": 319.0,
+          "L_minus_R_signed": -75.0
+        },
+        "LAL010": {
+          "to_L": 190.0,
+          "to_R": 167.0,
+          "L_minus_R_signed": 23.0
+        },
+        "PFL2": {
+          "to_L": 0.0,
+          "to_R": 5.0,
+          "L_minus_R_signed": -5.0
+        },
+        "DNp09": {
+          "to_L": 45.0,
+          "to_R": 9.0,
+          "L_minus_R_signed": 36.0
+        }
+      },
+      "dna02_4partner_sum_L_minus_R": 95.0,
+      "dna02_5partner_sum_L_minus_R": 80.0,
+      "dna02_top10_asymmetric_inputs": [
+        {
+          "cell_type": "LLPC1",
+          "to_L": 193.0,
+          "to_R": 330.0,
+          "L_minus_R_signed": -137.0
+        },
+        {
+          "cell_type": "AN04B003",
+          "to_L": 425.0,
+          "to_R": 339.0,
+          "L_minus_R_signed": 86.0
+        },
+        {
+          "cell_type": "GNG521",
+          "to_L": 311.0,
+          "to_R": 229.0,
+          "L_minus_R_signed": 82.0
+        },
+        {
+          "cell_type": "MBON31",
+          "to_L": -28.0,
+          "to_R": -105.0,
+          "L_minus_R_signed": 77.0
+        },
+        {
+          "cell_type": "PVLP048",
+          "to_L": -197.0,
+          "to_R": -121.0,
+          "L_minus_R_signed": -76.0
+        },
+        {
+          "cell_type": "LAL018",
+          "to_L": 244.0,
+          "to_R": 319.0,
+          "L_minus_R_signed": -75.0
+        },
+        {
+          "cell_type": "CB0431",
+          "to_L": 234.0,
+          "to_R": 307.0,
+          "L_minus_R_signed": -73.0
+        },
+        {
+          "cell_type": "LAL028",
+          "to_L": 103.0,
+          "to_R": 172.0,
+          "L_minus_R_signed": -69.0
+        },
+        {
+          "cell_type": "AVLP712m",
+          "to_L": -58.0,
+          "to_R": -117.0,
+          "L_minus_R_signed": 59.0
+        },
+        {
+          "cell_type": "GNG569",
+          "to_L": 118.0,
+          "to_R": 59.0,
+          "L_minus_R_signed": 59.0
+        }
+      ]
+    }
+  },
+  "next_arc_recommendations": [
+    "Run whole-brain MaleCNS v1.0 FIB-SEM with per-pathway density calibration (symmetric FC2->PFL3 -3.38%, 0/92 5HT FC2 noise, 1.347x vs 1.91x EPG wedge asymmetry).",
+    "Model LAL descending readout / bilateral normalization circuit or probe AOTU019/PS059/LAL051 upstream drive instead of stopping at PFL3(R-L).",
+    "Add a p_lit-only (EPG+FC2 ON, no-odor) baseline probe in Part B to unconfound FB1H/MBON21 bridge deltas, fix PPL1->lh2 learning, and check MN9 drive.",
+    "Unify CXBiophysicalSimulator.step_cx() with LIFSimulator.step() (Poisson target, g reset, > threshold) and attach live PC git diff src/ in close-out archive."
+  ]
+}
