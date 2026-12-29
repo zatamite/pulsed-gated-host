@@ -1,0 +1,721 @@
+{
+  "experiment": "audit_lc4_lc9_pathways_cpu",
+  "connectome": "flywire_v783_minw1",
+  "device": "cpu_local_only",
+  "timestamp": "2026-12-29T12:48:55",
+  "wall_sec": 4.854244700167328,
+  "direct_inputs_per_vpn_left": {
+    "LPLC2": {
+      "n_left_cells": 108,
+      "top_12_inputs": [
+        {
+          "pre_ct": "Tm5f",
+          "pre_nt": "acetylcholine",
+          "edges": 1670,
+          "total_signed": 7285.0,
+          "syn_per_vpn": 67.45370483398438
+        },
+        {
+          "pre_ct": "LPLC2",
+          "pre_nt": "acetylcholine",
+          "edges": 4230,
+          "total_signed": 6436.0,
+          "syn_per_vpn": 59.592594146728516
+        },
+        {
+          "pre_ct": "PVLP011",
+          "pre_nt": "gaba",
+          "edges": 108,
+          "total_signed": -4892.0,
+          "syn_per_vpn": -45.296295166015625
+        },
+        {
+          "pre_ct": "Tm20",
+          "pre_nt": "acetylcholine",
+          "edges": 1313,
+          "total_signed": 3449.0,
+          "syn_per_vpn": 31.935184478759766
+        },
+        {
+          "pre_ct": "T5c",
+          "pre_nt": "acetylcholine",
+          "edges": 1706,
+          "total_signed": 3189.0,
+          "syn_per_vpn": 29.52777862548828
+        },
+        {
+          "pre_ct": "T4c",
+          "pre_nt": "acetylcholine",
+          "edges": 1650,
+          "total_signed": 3132.0,
+          "syn_per_vpn": 29.0
+        },
+        {
+          "pre_ct": "Y3",
+          "pre_nt": "acetylcholine",
+          "edges": 861,
+          "total_signed": 3131.0,
+          "syn_per_vpn": 28.990739822387695
+        },
+        {
+          "pre_ct": "T5b",
+          "pre_nt": "acetylcholine",
+          "edges": 1561,
+          "total_signed": 3030.0,
+          "syn_per_vpn": 28.05555534362793
+        },
+        {
+          "pre_ct": "T4b",
+          "pre_nt": "acetylcholine",
+          "edges": 1350,
+          "total_signed": 2317.0,
+          "syn_per_vpn": 21.453702926635742
+        },
+        {
+          "pre_ct": "TmY5a",
+          "pre_nt": "glutamate",
+          "edges": 1267,
+          "total_signed": -2301.0,
+          "syn_per_vpn": -21.30555534362793
+        },
+        {
+          "pre_ct": "Tm5e",
+          "pre_nt": "glutamate",
+          "edges": 690,
+          "total_signed": -2275.0,
+          "syn_per_vpn": -21.064815521240234
+        },
+        {
+          "pre_ct": "T5a",
+          "pre_nt": "acetylcholine",
+          "edges": 1110,
+          "total_signed": 2144.0,
+          "syn_per_vpn": 19.851852416992188
+        }
+      ]
+    },
+    "LC4": {
+      "n_left_cells": 54,
+      "top_12_inputs": [
+        {
+          "pre_ct": "T2",
+          "pre_nt": "acetylcholine",
+          "edges": 2986,
+          "total_signed": 11108.0,
+          "syn_per_vpn": 205.70370483398438
+        },
+        {
+          "pre_ct": "TmY3",
+          "pre_nt": "acetylcholine",
+          "edges": 1505,
+          "total_signed": 9762.0,
+          "syn_per_vpn": 180.77777099609375
+        },
+        {
+          "pre_ct": "Tm4",
+          "pre_nt": "acetylcholine",
+          "edges": 2209,
+          "total_signed": 7159.0,
+          "syn_per_vpn": 132.57408142089844
+        },
+        {
+          "pre_ct": "Tm2",
+          "pre_nt": "acetylcholine",
+          "edges": 1863,
+          "total_signed": 6248.0,
+          "syn_per_vpn": 115.70370483398438
+        },
+        {
+          "pre_ct": "Tm3",
+          "pre_nt": "acetylcholine",
+          "edges": 1602,
+          "total_signed": 3157.0,
+          "syn_per_vpn": 58.46296310424805
+        },
+        {
+          "pre_ct": "Li22",
+          "pre_nt": "gaba",
+          "edges": 235,
+          "total_signed": -2275.0,
+          "syn_per_vpn": -42.12963104248047
+        },
+        {
+          "pre_ct": "LMa2",
+          "pre_nt": "gaba",
+          "edges": 208,
+          "total_signed": -1334.0,
+          "syn_per_vpn": -24.703702926635742
+        },
+        {
+          "pre_ct": "LC9",
+          "pre_nt": "acetylcholine",
+          "edges": 228,
+          "total_signed": 1227.0,
+          "syn_per_vpn": 22.72222137451172
+        },
+        {
+          "pre_ct": "cL08",
+          "pre_nt": "gaba",
+          "edges": 54,
+          "total_signed": -1201.0,
+          "syn_per_vpn": -22.240739822387695
+        },
+        {
+          "pre_ct": "T5c",
+          "pre_nt": "acetylcholine",
+          "edges": 770,
+          "total_signed": 1094.0,
+          "syn_per_vpn": 20.259260177612305
+        },
+        {
+          "pre_ct": "Li33",
+          "pre_nt": "gaba",
+          "edges": 54,
+          "total_signed": -1006.0,
+          "syn_per_vpn": -18.629629135131836
+        },
+        {
+          "pre_ct": "cM19",
+          "pre_nt": "gaba",
+          "edges": 230,
+          "total_signed": -951.0,
+          "syn_per_vpn": -17.61111068725586
+        }
+      ]
+    },
+    "LC6": {
+      "n_left_cells": 65,
+      "top_12_inputs": [
+        {
+          "pre_ct": "Tm5b",
+          "pre_nt": "acetylcholine",
+          "edges": 613,
+          "total_signed": 3764.0,
+          "syn_per_vpn": 57.907691955566406
+        },
+        {
+          "pre_ct": "PVLP008",
+          "pre_nt": "glutamate",
+          "edges": 804,
+          "total_signed": -2421.0,
+          "syn_per_vpn": -37.24615478515625
+        },
+        {
+          "pre_ct": "Tm37",
+          "pre_nt": "acetylcholine",
+          "edges": 446,
+          "total_signed": 1987.0,
+          "syn_per_vpn": 30.569231033325195
+        },
+        {
+          "pre_ct": "Li33",
+          "pre_nt": "gaba",
+          "edges": 65,
+          "total_signed": -1937.0,
+          "syn_per_vpn": -29.799999237060547
+        },
+        {
+          "pre_ct": "Tm5f",
+          "pre_nt": "acetylcholine",
+          "edges": 750,
+          "total_signed": 1629.0,
+          "syn_per_vpn": 25.061538696289062
+        },
+        {
+          "pre_ct": "LC6",
+          "pre_nt": "acetylcholine",
+          "edges": 1021,
+          "total_signed": 1381.0,
+          "syn_per_vpn": 21.24615478515625
+        },
+        {
+          "pre_ct": "Li28",
+          "pre_nt": "glutamate",
+          "edges": 127,
+          "total_signed": -1025.0,
+          "syn_per_vpn": -15.769230842590332
+        },
+        {
+          "pre_ct": "Y3",
+          "pre_nt": "acetylcholine",
+          "edges": 375,
+          "total_signed": 1009.0,
+          "syn_per_vpn": 15.523077011108398
+        },
+        {
+          "pre_ct": "Tm8b",
+          "pre_nt": "acetylcholine",
+          "edges": 205,
+          "total_signed": 976.0,
+          "syn_per_vpn": 15.015384674072266
+        },
+        {
+          "pre_ct": "TmY5a",
+          "pre_nt": "glutamate",
+          "edges": 529,
+          "total_signed": -942.0,
+          "syn_per_vpn": -14.492307662963867
+        },
+        {
+          "pre_ct": "Tm21",
+          "pre_nt": "acetylcholine",
+          "edges": 526,
+          "total_signed": 819.0,
+          "syn_per_vpn": 12.600000381469727
+        },
+        {
+          "pre_ct": "Tm27",
+          "pre_nt": "acetylcholine",
+          "edges": 427,
+          "total_signed": 727.0,
+          "syn_per_vpn": 11.184615135192871
+        }
+      ]
+    },
+    "LC9": {
+      "n_left_cells": 87,
+      "top_12_inputs": [
+        {
+          "pre_ct": "PVLP004,PVLP005",
+          "pre_nt": "glutamate",
+          "edges": 699,
+          "total_signed": -8496.0,
+          "syn_per_vpn": -97.6551742553711
+        },
+        {
+          "pre_ct": "LC9",
+          "pre_nt": "acetylcholine",
+          "edges": 2695,
+          "total_signed": 6152.0,
+          "syn_per_vpn": 70.712646484375
+        },
+        {
+          "pre_ct": "LT56",
+          "pre_nt": "glutamate",
+          "edges": 87,
+          "total_signed": -2362.0,
+          "syn_per_vpn": -27.149425506591797
+        },
+        {
+          "pre_ct": "Tm5f",
+          "pre_nt": "acetylcholine",
+          "edges": 771,
+          "total_signed": 2185.0,
+          "syn_per_vpn": 25.11494255065918
+        },
+        {
+          "pre_ct": "PVLP012",
+          "pre_nt": "acetylcholine",
+          "edges": 147,
+          "total_signed": 2023.0,
+          "syn_per_vpn": 23.25287437438965
+        },
+        {
+          "pre_ct": "PVLP092",
+          "pre_nt": "acetylcholine",
+          "edges": 119,
+          "total_signed": 1100.0,
+          "syn_per_vpn": 12.643677711486816
+        },
+        {
+          "pre_ct": "T2a",
+          "pre_nt": "acetylcholine",
+          "edges": 714,
+          "total_signed": 1068.0,
+          "syn_per_vpn": 12.275861740112305
+        },
+        {
+          "pre_ct": "PVLP150",
+          "pre_nt": "acetylcholine",
+          "edges": 65,
+          "total_signed": 1016.0,
+          "syn_per_vpn": 11.678160667419434
+        },
+        {
+          "pre_ct": "TmY5a",
+          "pre_nt": "glutamate",
+          "edges": 530,
+          "total_signed": -949.0,
+          "syn_per_vpn": -10.908045768737793
+        },
+        {
+          "pre_ct": "Y3",
+          "pre_nt": "acetylcholine",
+          "edges": 315,
+          "total_signed": 806.0,
+          "syn_per_vpn": 9.264368057250977
+        },
+        {
+          "pre_ct": "cL21",
+          "pre_nt": "gaba",
+          "edges": 140,
+          "total_signed": -614.0,
+          "syn_per_vpn": -7.05747127532959
+        },
+        {
+          "pre_ct": "AN_AVLP_PVLP_9",
+          "pre_nt": "acetylcholine",
+          "edges": 57,
+          "total_signed": 613.0,
+          "syn_per_vpn": 7.0459771156311035
+        }
+      ]
+    },
+    "LC31a": {
+      "n_left_cells": 18,
+      "top_12_inputs": [
+        {
+          "pre_ct": "Tm21",
+          "pre_nt": "acetylcholine",
+          "edges": 466,
+          "total_signed": 863.0,
+          "syn_per_vpn": 47.94444274902344
+        },
+        {
+          "pre_ct": "LMa2",
+          "pre_nt": "gaba",
+          "edges": 59,
+          "total_signed": -571.0,
+          "syn_per_vpn": -31.72222137451172
+        },
+        {
+          "pre_ct": "Tm25",
+          "pre_nt": "acetylcholine",
+          "edges": 194,
+          "total_signed": 529.0,
+          "syn_per_vpn": 29.38888931274414
+        },
+        {
+          "pre_ct": "T2",
+          "pre_nt": "acetylcholine",
+          "edges": 297,
+          "total_signed": 513.0,
+          "syn_per_vpn": 28.5
+        },
+        {
+          "pre_ct": "Tm5e",
+          "pre_nt": "glutamate",
+          "edges": 177,
+          "total_signed": -459.0,
+          "syn_per_vpn": -25.5
+        },
+        {
+          "pre_ct": "T3",
+          "pre_nt": "acetylcholine",
+          "edges": 192,
+          "total_signed": 387.0,
+          "syn_per_vpn": 21.5
+        },
+        {
+          "pre_ct": "CB2853",
+          "pre_nt": "gaba",
+          "edges": 67,
+          "total_signed": -360.0,
+          "syn_per_vpn": -20.0
+        },
+        {
+          "pre_ct": "AN_AVLP_PVLP_8",
+          "pre_nt": "acetylcholine",
+          "edges": 16,
+          "total_signed": 355.0,
+          "syn_per_vpn": 19.72222137451172
+        },
+        {
+          "pre_ct": "T2a",
+          "pre_nt": "acetylcholine",
+          "edges": 215,
+          "total_signed": 334.0,
+          "syn_per_vpn": 18.55555534362793
+        },
+        {
+          "pre_ct": "Tm5f",
+          "pre_nt": "acetylcholine",
+          "edges": 146,
+          "total_signed": 290.0,
+          "syn_per_vpn": 16.11111068725586
+        },
+        {
+          "pre_ct": "TmY3",
+          "pre_nt": "acetylcholine",
+          "edges": 149,
+          "total_signed": 259.0,
+          "syn_per_vpn": 14.38888931274414
+        },
+        {
+          "pre_ct": "MLt3",
+          "pre_nt": "acetylcholine",
+          "edges": 57,
+          "total_signed": 255.0,
+          "syn_per_vpn": 14.166666984558105
+        }
+      ]
+    }
+  },
+  "two_hop_exc_l2_l3_to_vpn_left": {
+    "LPLC2": {
+      "total_2hop_exc_syn_per_vpn": 152.9351851851852,
+      "top_intermediates": [
+        {
+          "mid_ct": "Tm5f",
+          "w_mid_to_vpn": 5584.0,
+          "mean_l2_share": 0.005564720114373694,
+          "syn_per_vpn": 51.7037037037037
+        },
+        {
+          "mid_ct": "Tm20",
+          "w_mid_to_vpn": 3385.0,
+          "mean_l2_share": 0.2966928510102988,
+          "syn_per_vpn": 31.34259259259259
+        },
+        {
+          "mid_ct": "Tm4",
+          "w_mid_to_vpn": 2022.0,
+          "mean_l2_share": 0.9971484321059677,
+          "syn_per_vpn": 18.72222222222222
+        },
+        {
+          "mid_ct": "MLt3",
+          "w_mid_to_vpn": 1552.0,
+          "mean_l2_share": 0.8567509745810732,
+          "syn_per_vpn": 14.37037037037037
+        },
+        {
+          "mid_ct": "TmY3",
+          "w_mid_to_vpn": 1344.0,
+          "mean_l2_share": 0.9761157139549979,
+          "syn_per_vpn": 12.444444444444445
+        },
+        {
+          "mid_ct": "Tm16",
+          "w_mid_to_vpn": 717.0,
+          "mean_l2_share": 0.0,
+          "syn_per_vpn": 6.638888888888889
+        },
+        {
+          "mid_ct": "Tm27",
+          "w_mid_to_vpn": 701.0,
+          "mean_l2_share": 0.00938337801608579,
+          "syn_per_vpn": 6.4907407407407405
+        },
+        {
+          "mid_ct": "Tm8b",
+          "w_mid_to_vpn": 206.0,
+          "mean_l2_share": 0.0,
+          "syn_per_vpn": 1.9074074074074074
+        }
+      ]
+    },
+    "LC4": {
+      "total_2hop_exc_syn_per_vpn": 550.8703703703703,
+      "top_intermediates": [
+        {
+          "mid_ct": "TmY3",
+          "w_mid_to_vpn": 9577.0,
+          "mean_l2_share": 0.9757019187931543,
+          "syn_per_vpn": 177.35185185185185
+        },
+        {
+          "mid_ct": "Tm4",
+          "w_mid_to_vpn": 7123.0,
+          "mean_l2_share": 0.9976240176526204,
+          "syn_per_vpn": 131.90740740740742
+        },
+        {
+          "mid_ct": "Tm2",
+          "w_mid_to_vpn": 6220.0,
+          "mean_l2_share": 0.995384821718253,
+          "syn_per_vpn": 115.18518518518519
+        },
+        {
+          "mid_ct": "T2",
+          "w_mid_to_vpn": 5051.0,
+          "mean_l2_share": 0.901264450867052,
+          "syn_per_vpn": 93.53703703703704
+        },
+        {
+          "mid_ct": "Tm3",
+          "w_mid_to_vpn": 841.0,
+          "mean_l2_share": 0.7303325223033252,
+          "syn_per_vpn": 15.574074074074074
+        },
+        {
+          "mid_ct": "MLt3",
+          "w_mid_to_vpn": 300.0,
+          "mean_l2_share": 0.8779522311012333,
+          "syn_per_vpn": 5.555555555555555
+        },
+        {
+          "mid_ct": "Tm27",
+          "w_mid_to_vpn": 203.0,
+          "mean_l2_share": 0.013422818791946308,
+          "syn_per_vpn": 3.759259259259259
+        },
+        {
+          "mid_ct": "Tm5f",
+          "w_mid_to_vpn": 180.0,
+          "mean_l2_share": 0.00546875,
+          "syn_per_vpn": 3.3333333333333335
+        }
+      ]
+    },
+    "LC6": {
+      "total_2hop_exc_syn_per_vpn": 69.32307692307694,
+      "top_intermediates": [
+        {
+          "mid_ct": "Tm5f",
+          "w_mid_to_vpn": 1279.0,
+          "mean_l2_share": 0.00509679000245038,
+          "syn_per_vpn": 19.676923076923078
+        },
+        {
+          "mid_ct": "Tm5b",
+          "w_mid_to_vpn": 894.0,
+          "mean_l2_share": 0.0,
+          "syn_per_vpn": 13.753846153846155
+        },
+        {
+          "mid_ct": "Tm20",
+          "w_mid_to_vpn": 493.0,
+          "mean_l2_share": 0.3209242205469474,
+          "syn_per_vpn": 7.584615384615384
+        },
+        {
+          "mid_ct": "TmY10",
+          "w_mid_to_vpn": 358.0,
+          "mean_l2_share": 0.004400995439872978,
+          "syn_per_vpn": 5.507692307692308
+        },
+        {
+          "mid_ct": "Tm27",
+          "w_mid_to_vpn": 332.0,
+          "mean_l2_share": 0.008021390374331552,
+          "syn_per_vpn": 5.107692307692307
+        },
+        {
+          "mid_ct": "Tm16",
+          "w_mid_to_vpn": 319.0,
+          "mean_l2_share": 0.0025,
+          "syn_per_vpn": 4.907692307692308
+        },
+        {
+          "mid_ct": "Tm21",
+          "w_mid_to_vpn": 185.0,
+          "mean_l2_share": 0.5608695652173913,
+          "syn_per_vpn": 2.8461538461538463
+        },
+        {
+          "mid_ct": "Tm8b",
+          "w_mid_to_vpn": 123.0,
+          "mean_l2_share": 0.0,
+          "syn_per_vpn": 1.8923076923076922
+        }
+      ]
+    },
+    "LC9": {
+      "total_2hop_exc_syn_per_vpn": 30.471264367816094,
+      "top_intermediates": [
+        {
+          "mid_ct": "Tm5f",
+          "w_mid_to_vpn": 1735.0,
+          "mean_l2_share": 0.010431221392435559,
+          "syn_per_vpn": 19.942528735632184
+        },
+        {
+          "mid_ct": "T2a",
+          "w_mid_to_vpn": 276.0,
+          "mean_l2_share": 0.9634831460674157,
+          "syn_per_vpn": 3.1724137931034484
+        },
+        {
+          "mid_ct": "Tm25",
+          "w_mid_to_vpn": 143.0,
+          "mean_l2_share": 0.9284188034188035,
+          "syn_per_vpn": 1.6436781609195403
+        },
+        {
+          "mid_ct": "TmY3",
+          "w_mid_to_vpn": 137.0,
+          "mean_l2_share": 0.982463518330812,
+          "syn_per_vpn": 1.5747126436781609
+        },
+        {
+          "mid_ct": "Tm5b",
+          "w_mid_to_vpn": 82.0,
+          "mean_l2_share": 0.0,
+          "syn_per_vpn": 0.9425287356321839
+        },
+        {
+          "mid_ct": "Tm27",
+          "w_mid_to_vpn": 56.0,
+          "mean_l2_share": 0.0,
+          "syn_per_vpn": 0.6436781609195402
+        },
+        {
+          "mid_ct": "Tm4",
+          "w_mid_to_vpn": 34.0,
+          "mean_l2_share": 0.9963501447876448,
+          "syn_per_vpn": 0.39080459770114945
+        },
+        {
+          "mid_ct": "Tm21",
+          "w_mid_to_vpn": 25.0,
+          "mean_l2_share": 0.5,
+          "syn_per_vpn": 0.28735632183908044
+        }
+      ]
+    },
+    "LC31a": {
+      "total_2hop_exc_syn_per_vpn": 130.7222222222222,
+      "top_intermediates": [
+        {
+          "mid_ct": "Tm25",
+          "w_mid_to_vpn": 416.0,
+          "mean_l2_share": 0.8609649122807018,
+          "syn_per_vpn": 23.11111111111111
+        },
+        {
+          "mid_ct": "T2",
+          "w_mid_to_vpn": 262.0,
+          "mean_l2_share": 0.8734649122807019,
+          "syn_per_vpn": 14.555555555555555
+        },
+        {
+          "mid_ct": "MLt3",
+          "w_mid_to_vpn": 255.0,
+          "mean_l2_share": 0.8719354373797663,
+          "syn_per_vpn": 14.166666666666666
+        },
+        {
+          "mid_ct": "TmY3",
+          "w_mid_to_vpn": 250.0,
+          "mean_l2_share": 0.9488665980812266,
+          "syn_per_vpn": 13.88888888888889
+        },
+        {
+          "mid_ct": "Tm21",
+          "w_mid_to_vpn": 224.0,
+          "mean_l2_share": 0.5684523809523809,
+          "syn_per_vpn": 12.444444444444445
+        },
+        {
+          "mid_ct": "Tm5f",
+          "w_mid_to_vpn": 218.0,
+          "mean_l2_share": 0.04128440366972477,
+          "syn_per_vpn": 12.11111111111111
+        },
+        {
+          "mid_ct": "Tm20",
+          "w_mid_to_vpn": 197.0,
+          "mean_l2_share": 0.36714395835958885,
+          "syn_per_vpn": 10.944444444444445
+        },
+        {
+          "mid_ct": "Tm16",
+          "w_mid_to_vpn": 132.0,
+          "mean_l2_share": 0.0024875621890547263,
+          "syn_per_vpn": 7.333333333333333
+        }
+      ]
+    }
+  }
+}
