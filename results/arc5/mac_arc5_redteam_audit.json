@@ -1,0 +1,607 @@
+{
+  "audit": "mac_arc5_redteam_audit",
+  "project": "arc5",
+  "job": "Job 29 (Task B)",
+  "timestamp": "2026-12-29T13:16:55",
+  "repo_commit_short": "e89f136",
+  "repo_commit_full": "e89f13696d55c1df5073218ade0597f1f5d0b50d",
+  "repo_clean": true,
+  "1_zero_backprop_and_no_shortcuts": {
+    "all_py_compile_ok": true,
+    "total_banned_autograd_hits": 0,
+    "total_behavioral_shortcut_hits": 0,
+    "all_mains_decorated_no_grad": true,
+    "note_stage1_vs_stage2_3": "exp_a5_01 (Stage 1) intentionally injects Poisson drive into VPNs (LPLC2/LC4/LC6/LC9/LC31a) to test downstream alarm wiring. All Stage 2-3 scripts (exp_a5_02, 02b, 03, 03b, 04) inject visual drive strictly into L2 and L3 pixels only.",
+    "per_file_code_audit": [
+      {
+        "file": "experiments/arc5/audit_lc4_lc9_pathways_cpu.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": false,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/audit_lplc2_quadrants_and_widefield_cpu.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": false,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/audit_optic_lobe_foundation.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": false,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/calibrate_lamina_front_door.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": true,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [
+          "[apl_l, apl_r, ct1_local.CT1_LEFT_OPTIC_IDX, ct1_local.CT1_RIGHT_OPTIC_IDX]"
+        ],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/ct1_local.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": null,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/exp_a5_01_alarm_bells_and_conflict.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": true,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [
+          "[apl_l, apl_r]"
+        ],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/exp_a5_02_moving_stripe_gate.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": true,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [
+          "[apl_l, apl_r]"
+        ],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/exp_a5_02b_column_local_ct1_stripe.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": true,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [
+          "[apl_l, apl_r, ct1_local.CT1_LEFT_IDX, ct1_local.CT1_RIGHT_IDX]"
+        ],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/exp_a5_03_pixel_looming_and_lv.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": true,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [
+          "[apl_l, apl_r, ct1_local.CT1_LEFT_OPTIC_IDX, ct1_local.CT1_RIGHT_OPTIC_IDX]"
+        ],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/exp_a5_03b_shrinking_preadapted_control.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": true,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [
+          "[apl_l, apl_r, ct1_local.CT1_LEFT_OPTIC_IDX, ct1_local.CT1_RIGHT_OPTIC_IDX]"
+        ],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "experiments/arc5/exp_a5_04_sugar_vs_shadow_arena.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": true,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [
+          "[apl_l, apl_r, ct1_local.CT1_LEFT_OPTIC_IDX, ct1_local.CT1_RIGHT_OPTIC_IDX]"
+        ],
+        "behavioral_shortcut_hits": []
+      },
+      {
+        "file": "src/neurons.py",
+        "compile_ok": true,
+        "compile_err": "",
+        "n_banned_autograd_hits": 0,
+        "banned_autograd_hits": [],
+        "main_has_no_grad": null,
+        "w_csr_direct_edits": [],
+        "zero_out_pre_indices": [],
+        "behavioral_shortcut_hits": []
+      }
+    ]
+  },
+  "2_w_csr_untouched_and_front_door_calibration": {
+    "total_w_csr_direct_edits": 0,
+    "front_door_calibration": {
+      "w_csr_modified_everywhere": false,
+      "w_syn_mV": 0.275,
+      "min_w": 1,
+      "calibrate_lamina_front_door": {
+        "w_csr_modified": false,
+        "l2_sustained_hz": 550.0,
+        "l2_edge_gain": 0.8,
+        "l3_hz": 1500.0,
+        "l3_over_l2_rate_ratio": 2.727,
+        "anatomical_L2_Tm1_over_L3_Tm9": 6.063,
+        "n_candidates_in_band": 0,
+        "selection_rule": "FALLBACK_NO_CANDIDATE_MET_TARGET_BAND (max T5_mean_hz)",
+        "selected_T5_mean_hz": 1.904
+      },
+      "disclosed_in_downstream_jsons": {
+        "exp_a5_02b_column_local_ct1_stripe.json": {
+          "present": true,
+          "w_csr_modified": false,
+          "l2_sustained_hz": 550.0,
+          "l2_edge_gain": 0.8,
+          "l3_hz": 1500.0,
+          "l3_over_l2_rate_ratio": 2.727,
+          "anatomical_L2_Tm1_over_L3_Tm9": 6.063
+        },
+        "exp_a5_03_pixel_looming_and_lv.json": {
+          "present": true,
+          "w_csr_modified": false,
+          "l2_sustained_hz": 550.0,
+          "l2_edge_gain": 0.8,
+          "l3_hz": 1500.0,
+          "l3_over_l2_rate_ratio": 2.727,
+          "anatomical_L2_Tm1_over_L3_Tm9": 6.063
+        },
+        "exp_a5_03b_shrinking_preadapted_control.json": {
+          "present": true,
+          "w_csr_modified": false,
+          "l2_sustained_hz": 550.0,
+          "l2_edge_gain": 0.8,
+          "l3_hz": 1500.0,
+          "l3_over_l2_rate_ratio": 2.727,
+          "anatomical_L2_Tm1_over_L3_Tm9": 6.063
+        },
+        "exp_a5_04_sugar_vs_shadow_arena.json": {
+          "present": true,
+          "w_csr_modified": false,
+          "l2_sustained_hz": 550.0,
+          "l2_edge_gain": 0.8,
+          "l3_hz": 1500.0,
+          "l3_over_l2_rate_ratio": 2.727,
+          "anatomical_L2_Tm1_over_L3_Tm9": 6.063
+        }
+      }
+    }
+  },
+  "3_column_local_ct1_bias_and_idx_90883": {
+    "all_use_90883": true,
+    "all_bias_lt_0_005": true,
+    "per_json_checks": {
+      "exp_a5_02b_column_local_ct1_stripe.json": {
+        "ct1_idx": 90883,
+        "uses_90883_not_79529": true,
+        "n_targets": 3671,
+        "n_t5_targets": 3000,
+        "n_tm9_targets": 671,
+        "n_isolated_targets": 0,
+        "kernel_mean_du": -0.0015496266377818724,
+        "kernel_mean_dv": -0.0011100996632896717,
+        "abs_bias_lt_0_005": true
+      },
+      "exp_a5_03_pixel_looming_and_lv.json": {
+        "ct1_idx": 90883,
+        "uses_90883_not_79529": true,
+        "n_targets": 3671,
+        "n_t5_targets": 3000,
+        "n_tm9_targets": 671,
+        "n_isolated_targets": 0,
+        "kernel_mean_du": -0.0015496266377818724,
+        "kernel_mean_dv": -0.0011100996632896717,
+        "abs_bias_lt_0_005": true
+      },
+      "exp_a5_04_sugar_vs_shadow_arena.json": {
+        "ct1_idx": 90883,
+        "uses_90883_not_79529": true,
+        "n_targets": 3671,
+        "n_t5_targets": 3000,
+        "n_tm9_targets": 671,
+        "n_isolated_targets": 0,
+        "kernel_mean_du": -0.0015496266377818724,
+        "kernel_mean_dv": -0.0011100996632896717,
+        "abs_bias_lt_0_005": true
+      }
+    },
+    "ct1_local_stale_docstring_lines": [
+      {
+        "line": 6,
+        "text": "published FlyWire v783 CT1_L (idx 79529) GABAergic outgoing synapse weight."
+      },
+      {
+        "line": 150,
+        "text": "Replaces the giant global point-LIF soma of CT1_L (idx 79529), which otherwise pools"
+      }
+    ]
+  },
+  "4_finite_json_lab_log_and_frozen_baseline": {
+    "all_jsons_finite": true,
+    "finite_json_details": {
+      "audit_lc4_lc9_pathways_cpu.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "audit_lplc2_quadrants_and_widefield_cpu.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "audit_optic_lobe_foundation.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "calibrate_lamina_front_door.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "exp_a5_01_alarm_bells_and_conflict.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "exp_a5_02_moving_stripe_gate.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "exp_a5_02b_column_local_ct1_stripe.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "exp_a5_03_pixel_looming_and_lv.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "exp_a5_03b_shrinking_preadapted_control.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "exp_a5_04_sugar_vs_shadow_arena.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      }
+    },
+    "stat_rechecks_max_abs_diff": 3.3306690738754696e-16,
+    "stat_rechecks": [
+      {
+        "test": "exp_a5_01.gf_lplc2_lc4_vs_base",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 3.58547837190036e-15,
+        "diff_recalc": 229.875
+      },
+      {
+        "test": "exp_a5_01.dnp04_lplc2_lc4_vs_base",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 1.7547145350379e-18,
+        "diff_recalc": 314.25
+      },
+      {
+        "test": "exp_a5_01.dnp09_lc9_lc31a_vs_base",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 1.7773491223039802e-14,
+        "diff_recalc": 196.625
+      },
+      {
+        "test": "exp_a5_01.dnp06_R_vs_L_full",
+        "max_abs_diff_vs_json": 3.308722450212111e-24,
+        "p_recalc": 1.2158838480148979e-08,
+        "diff_recalc": 18.375
+      },
+      {
+        "test": "exp_a5_01.conflict_dna02",
+        "max_abs_diff_vs_json": 3.3881317890172014e-21,
+        "p_recalc": 1.3880292269407724e-05,
+        "diff_recalc": -29.5
+      },
+      {
+        "test": "exp_a5_01.recall_pair",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 0.7644532692215178,
+        "diff_recalc": 0.006391599774360657
+      },
+      {
+        "test": "exp_a5_03.LPLC2_loom_vs_cloud",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 4.659686391590921e-07,
+        "diff_recalc": 0.19868827238678932
+      },
+      {
+        "test": "exp_a5_03.DNp01_loom_vs_cloud",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 0.0034238598155961752,
+        "diff_recalc": 1.3541666492819786
+      },
+      {
+        "test": "exp_a5_03.DNp04_loom_vs_cloud",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 8.497364081760521e-11,
+        "diff_recalc": 9.583333492279053
+      },
+      {
+        "test": "exp_a5_03b.LPLC2_loom_vs_shrink",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 0.013598562218028116,
+        "diff_recalc": -0.033757731318473816
+      },
+      {
+        "test": "exp_a5_04.DNp04_loom_vs_cloud",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 7.643972352734032e-08,
+        "diff_recalc": 3.75
+      },
+      {
+        "test": "exp_a5_04.DNa02_loom_vs_noshadow",
+        "max_abs_diff_vs_json": 0.0,
+        "p_recalc": 0.3395410180546528,
+        "diff_recalc": -2.5
+      },
+      {
+        "test": "exp_a5_04.recall_pair",
+        "max_abs_diff_vs_json": 3.3306690738754696e-16,
+        "p_recalc": 0.5683747649101506,
+        "diff_recalc": 0.014147322624921799
+      }
+    ],
+    "frozen_baseline_violations": [],
+    "files_changed_since_10810df": [
+      "ARC5_Master_Lab_Log.md",
+      "THEORY_ARC5.md",
+      "experiments/arc5/audit_lc4_lc9_pathways_cpu.py",
+      "experiments/arc5/audit_lplc2_quadrants_and_widefield_cpu.py",
+      "experiments/arc5/audit_optic_lobe_foundation.py",
+      "experiments/arc5/calibrate_lamina_front_door.py",
+      "experiments/arc5/ct1_local.py",
+      "experiments/arc5/exp_a5_01_alarm_bells_and_conflict.py",
+      "experiments/arc5/exp_a5_02_moving_stripe_gate.py",
+      "experiments/arc5/exp_a5_02b_column_local_ct1_stripe.py",
+      "experiments/arc5/exp_a5_03_pixel_looming_and_lv.py",
+      "experiments/arc5/exp_a5_03b_shrinking_preadapted_control.py",
+      "experiments/arc5/exp_a5_04_sugar_vs_shadow_arena.py",
+      "results/arc5/audit_lc4_lc9_pathways_cpu.json",
+      "results/arc5/audit_lplc2_quadrants_and_widefield_cpu.json",
+      "results/arc5/audit_optic_lobe_foundation.json",
+      "results/arc5/calibrate_lamina_front_door.json",
+      "results/arc5/exp_a5_01_alarm_bells_and_conflict.json",
+      "results/arc5/exp_a5_01_alarm_bells_and_conflict.png",
+      "results/arc5/exp_a5_02_moving_stripe_gate.json",
+      "results/arc5/exp_a5_02_moving_stripe_gate.png",
+      "results/arc5/exp_a5_02b_column_local_ct1_stripe.json",
+      "results/arc5/exp_a5_02b_column_local_ct1_stripe.png",
+      "results/arc5/exp_a5_03_pixel_looming_and_lv.json",
+      "results/arc5/exp_a5_03_pixel_looming_and_lv.png",
+      "results/arc5/exp_a5_03b_shrinking_preadapted_control.json",
+      "results/arc5/exp_a5_03b_shrinking_preadapted_control.png",
+      "results/arc5/exp_a5_04_sugar_vs_shadow_arena.json",
+      "results/arc5/exp_a5_04_sugar_vs_shadow_arena.png",
+      "src/neurons.py"
+    ],
+    "src_neurons_py_tau_m_vec_backward_compatible": true
+  },
+  "5_red_team_findings": [
+    {
+      "id": "RT_A5_01",
+      "severity": "HIGH",
+      "category": "gate_interpretation_and_biological_claim",
+      "title": "G_5_3c (Sugar-vs-Shadow Arena) marked PASS despite zero GF firing, unchanged DNp06_R, and failed DNa02 odor-steering override",
+      "evidence": {
+        "DNp01_L_hz": {
+          "No_Shadow": 0.0,
+          "Passing_Cloud": 0.0,
+          "Expanding_Loom_20ms": 0.0,
+          "p": 1.0
+        },
+        "DNp09_L_hz": {
+          "No_Shadow": 0.0,
+          "Passing_Cloud": 0.0,
+          "Expanding_Loom_20ms": 0.0
+        },
+        "DNp06_R_hz": {
+          "No_Shadow": 18.625,
+          "Passing_Cloud": 17.875,
+          "Expanding_Loom_20ms": 17.875,
+          "p_vs_noshadow": 0.8,
+          "p_vs_cloud": 1.0
+        },
+        "DNa02_L_minus_R_hz": {
+          "No_Shadow": 30.25,
+          "Passing_Cloud": 29.0,
+          "Expanding_Loom_20ms": 27.75,
+          "p_vs_noshadow": 0.34,
+          "p_vs_cloud": 0.551
+        },
+        "DNp04_L_hz": {
+          "No_Shadow": 0.0,
+          "Passing_Cloud": 0.0,
+          "Expanding_Loom_20ms": 3.75,
+          "p": 7.644e-08
+        },
+        "LPLC2_L_hz": {
+          "No_Shadow": 0.0,
+          "Passing_Cloud": 0.0,
+          "Expanding_Loom_20ms": 0.09
+        }
+      },
+      "critique": "exp_a5_04 sets loom_escape_beats_both=True whenever ANY single DN in (DNp01_L, DNp04_L, DNp06_R) or DNa02(L-R) beats both No_Shadow and Passing_Cloud at p<0.01. Under real L2/L3 pixel input with active 160L/60R odor tracking, only DNp04_L fired weakly (3.75 Hz). The fly did NOT fire Giant Fiber (0.00 Hz), did NOT fire Freeze DNp09 (0.00 Hz), did NOT shift DNp06_R, and did NOT turn away from attractive odor on DNa02. Calling G_5_3c a full-pathway 'Sugar-vs-Shadow Conflict Arena' PASS overstates an isolated weak DNp04_L response as behavioral conflict resolution."
+    },
+    {
+      "id": "RT_A5_02",
+      "severity": "HIGH",
+      "category": "biological_validity_and_temporal_aliasing",
+      "title": "exp_a5_03 Part B LC4 l/v curve is inverted vs biology due to 20 ms frame-step aliasing",
+      "evidence": {
+        "LC4_L_peak_hz_by_lv_ms": {
+          "10ms_fastest": 6.481482028961182,
+          "20ms": 11.458334922790527,
+          "40ms": 25.46295928955078,
+          "80ms_slowest": 46.1805419921875
+        },
+        "LC4_L_mean_hz_by_lv_ms": {
+          "10ms": 0.7716050148010254,
+          "80ms": 7.164350509643555
+        }
+      },
+      "critique": "LC4 is an angular-velocity detector whose firing increases for FAST looms (small l/v). Here LC4_L peak dropped 7x from slow l/v=80 ms (46.2 Hz) to fast l/v=10 ms (6.5 Hz) because stimuli were updated only every 20 ms (CHUNK_STEPS=200). At l/v=10 ms the disk jumped across the eye in 1-2 frames, giving far fewer edge-transient steps for L2."
+    },
+    {
+      "id": "RT_A5_03",
+      "severity": "HIGH",
+      "category": "biological_mechanism",
+      "title": "Zero expansion-vs-contraction selectivity and inverted steering polarity from raw L2/L3 pixels",
+      "evidence": {
+        "exp_a5_03b_LPLC2_loom_vs_shrink": {
+          "Expanding": 0.2093,
+          "Shrinking_PreAdapted": 0.2431,
+          "diff": -0.0338,
+          "p": 0.0136
+        },
+        "exp_a5_03b_DNp04_loom_vs_shrink": {
+          "Expanding": 9.7917,
+          "Shrinking_PreAdapted": 9.6875,
+          "p": 0.6939
+        },
+        "exp_a5_03_DNa02_L_minus_R_Expanding_Loom": 5.104166693985462,
+        "exp_a5_01_DNa02_L_minus_R_LPLC2_LC4": -13.625
+      },
+      "critique": "Two distinct gaps remain open: (1) In exp_a5_03b (once the t=0 onset flash is controlled), LPLC2_L actually fired slightly MORE to a shrinking disk (0.24 Hz) than an expanding loom (0.21 Hz, p=0.0136), and DNs did not distinguish expansion from contraction at all (p=0.69-1.00). (2) In exp_a5_03, pure left-eye pixel looming drove DNa02(L-R) = +5.10 Hz (ipsilateral leftward turn TOWARD the left-eye predator, DNa02_L=6.35 vs DNa02_R=1.25 Hz) \u2014 the opposite sign of Stage 1's contralateral escape turn (-13.6 to -36.4 Hz) \u2014 and the lab log records +5.10 Hz without flagging this polarity inversion."
+    },
+    {
+      "id": "RT_A5_04",
+      "severity": "MEDIUM",
+      "category": "lab_log_metric_inconsistency",
+      "title": "exp_a5_03 lab log mixes max(mean_psth) in Part A with mean(per_lane_peak) in Part B, and omits weak v-axis retinotopy correlation",
+      "evidence": {
+        "exp_a5_03_part_a_DNp01_L": {
+          "lab_log_reported_peak_hz": 18.8,
+          "json_max_trial_mean_psth_hz": 18.75,
+          "json_peak_hz_mean_field": 43.75
+        },
+        "exp_a5_03_part_a_DNp04_L": {
+          "lab_log_reported_peak_hz": 87.5,
+          "json_max_trial_mean_psth_hz": 87.5,
+          "json_peak_hz_mean_field": 100.0
+        },
+        "exp_a5_03_part_b_lv80_DNp01_L": {
+          "lab_log_reported_peak_hz": 87.5,
+          "json_peak_hz_mean_field": 87.5,
+          "json_max_trial_mean_psth_hz": 25.0
+        },
+        "stage0_t5_corr_prop_vs_soma_v": {
+          "T5a": 0.3175,
+          "T5b": 0.3166,
+          "T5c": 0.347,
+          "T5d": 0.2725
+        }
+      },
+      "critique": "ARC5_Master_Lab_Log.md quotes 18.8 Hz / 87.5 Hz for Part A of exp_a5_03 (which is max(psth_hz) across the 8-lane average, whereas the JSON's peak_hz.mean is 43.8 Hz / 100.0 Hz), then quotes 50.0/50.0/50.0/87.5 Hz for Part B (which is peak_hz.mean, where 1 spike in a 20 ms bin = 50 Hz; max(psth_hz) at l/v=80 is 25.0 Hz). Also, Stage 0 reports corr_u=+0.974..+0.979 in the lab log while omitting corr_v=+0.273..+0.347 (the second PCA axis has ~0.3 correlation between propagated column coords and T5 cortex soma coords)."
+    },
+    {
+      "id": "RT_A5_05",
+      "severity": "MEDIUM",
+      "category": "statistical_methodology",
+      "title": "Memory safety uses p >= 0.05 non-rejection at N=8 instead of equivalence testing (TOST); post-hoc best-axis DSI selection & unphysiological lamina rates",
+      "evidence": {
+        "tost_memory_plus_minus_0_03": {
+          "exp_a5_01": {
+            "diff": 0.006391599774360657,
+            "se": 0.02091395001591142,
+            "df": 13.820070729857598,
+            "ci95_low": -0.038519212361270046,
+            "ci95_high": 0.05130241190999136,
+            "margin": 0.03,
+            "tost_p": 0.13909102023475087,
+            "tost_equivalent": false
+          },
+          "exp_a5_04": {
+            "diff": 0.014147322624921799,
+            "se": 0.02410507960771882,
+            "df": 11.750147514994724,
+            "ci95_low": -0.03849726344088035,
+            "ci95_high": 0.06679190869072395,
+            "margin": 0.03,
+            "tost_p": 0.2617192695596348,
+            "tost_equivalent": false
+          }
+        },
+        "calibrate_lamina_front_door_n_in_band": 0,
+        "calibrate_lamina_front_door_max_T5_hz": 1.903543084859848
+      },
+      "critique": "(1) Both exp_a5_01 and exp_a5_04 pass 'memory_safe' on |diff|<0.03 & p>=0.05 at N=8. A formal TOST equivalence test for margin +/-0.03 yields p=0.139 (exp_a5_01, 95% CI [-0.039, +0.051]) and p=0.262 (exp_a5_04, 95% CI [-0.039, +0.067]) \u2014 neither establishes statistical equivalence within +/-0.03 at N=8. (2) exp_a5_02 / exp_a5_02b pick best_axis (u vs v) post-hoc from the larger |mean DSI| without correction (though both gates already failed cleanly). (3) calibrate_lamina_front_door had 0/12 grid candidates meeting its own target band (T5_mean >= 5.0 Hz; max was 1.90 Hz), falling back to (L2=550+0.8*edge, L3=1500 Hz) \u2014 extreme Poisson rates needed to drive spiking Tm9 across only 17.17 syn/cell \u2014 and ColumnLocalCT1 pools only Tm1+Tm9 (omitting Tm2/Tm4) and targets only T5a-d+Tm9 (omitting T4a-d)."
+    },
+    {
+      "id": "RT_A5_06",
+      "severity": "LOW",
+      "category": "documentation_and_repo_hygiene",
+      "title": "Stale CT1 idx 79529 in ct1_local.py docstrings; THEORY_ARC5.md Gate G_5_2b/3 table still says 'Pending'; shared src/neurons.py edited",
+      "evidence": {
+        "ct1_local_docstring_79529_lines": [
+          {
+            "line": 6,
+            "text": "published FlyWire v783 CT1_L (idx 79529) GABAergic outgoing synapse weight."
+          },
+          {
+            "line": 150,
+            "text": "Replaces the giant global point-LIF soma of CT1_L (idx 79529), which otherwise pools"
+          }
+        ],
+        "ct1_local_actual_code_CT1_LEFT_OPTIC_IDX": 90883,
+        "src_neurons_py_modified": true
+      },
+      "critique": "ct1_local.py lines 6 and 150 still say 'CT1_L (idx 79529)' in docstrings even though the code sets CT1_LEFT_OPTIC_IDX = 90883 and CT1_RIGHT_OPTIC_IDX = 79529 (and JSONs confirm ct1_idx = 90883). THEORY_ARC5.md still lists G_5_2b / G_5_3 as 'Pending Stage 1 & 2a data'. Finally, src/neurons.py was modified to add optional tau_m_vec (backward-compatible when tau_m_vec=None, verified by inspection)."
+    }
+  ],
+  "overall_verdict": {
+    "code_integrity": "PASS_WITH_DOC_TYPO (0 backprop, 0 shortcuts, W_csr untouched, CT1 idx 90883 & isotropic bias <0.002 verified; stale docstring 79529 in ct1_local.py)",
+    "data_and_frozen_baseline": "PASS_WITH_LOG_NUANCES (10/10 finite JSON, stats match to 3.3e-16, 0 frozen Arc 1-4.5 violations; exp_a5_03 lab log mixes PSTH-peak vs lane-peak)",
+    "scientific_claims": "MIXED / REQUIRES_CAVEATS (Stage 0-1 & CT1 cloud-suppression 72% solid; G_5_3c PASS overclaims conflict win with GF=0 & DNa02 unshifted; LC4 l/v curve inverted by 20ms aliasing; shrinking=expanding)"
+  }
+}

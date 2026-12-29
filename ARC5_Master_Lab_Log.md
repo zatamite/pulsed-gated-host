@@ -157,3 +157,70 @@
 - **AST zero-backprop scan:** `0` occurrences of `.backward`, `.optim`, or `requires_grad=True` across all `11` scripts.
 - **Finite-JSON check:** `10/10` Arc 5 JSON files free of `NaN`/`Inf`.
 - **Frozen baseline check:** Zero modifications to Arc 1–4.5 docs, `README.md`, or `paper/`.
+
+---
+
+## Mac M4 Cross-Specimen & Red-Team Audits (Direct 1 Gbps Ethernet, `Job 28+29`, 2026-12-29)
+### Job 28 — `MaleCNS v1.0` Optic-Lobe Cross-Check (`results/arc5/audit_malecns_optic_lobe_mac.json`, `5.6 s` CPU)
+- **Dataset:** `164,587` neurons, `25,563,197` edges, `5,918` properly labeled `histamine` neurons (`R1–6` lacks `v783`'s broken ACh/Glut label bug!).
+- **Lamina → Tm fan-in asymmetry (`L2→Tm1 / L3→Tm9`):** `L2→Tm1=115.60`, `L2→Tm2=125.25`, `L2→Tm4=97.60`, `L3→Tm9=27.76` → **`4.165×` ratio** (confirms `v783`'s `6.063×` is conserved real biology!).
+- **Optic-lobe "tiny hairs" (`< 5` syn):** `T5→LPLC2`: `18,322` edges, `66,874` syn, med `3.0`, **`70.4%` edges / `42.8%` syn `< 5`**; `T4→LPLC2`: `15,087` edges, `46,067` syn, med `2.0`, **`79.3%` edges / `55.1%` syn `< 5`** (confirms `min_w = 1` requirement!).
+- **Giant inhibitory hubs conserved (including contralateral `CT1` rule!):**
+  - `CT1`: `n=2, 253,693` syn (`T5=145,361, Tm9=17,277, LPLC2=4`); `CT1_L` (`bodyId 10009, somaSide='L'`) sends `80,978` syn exclusively to **right-eye** `T5a–d`!
+  - `LT33`: `n=2, 36,885` syn (`T5=35,067, Tm9=201`).
+  - `PVLP011`: `n=2, 57,159` syn (`LPLC2=9,657`).
+- **`DN` excitatory inputs conserved:**
+  - `DNp01` (GF): `#1 LC4 = 6,362`, `#2 LPLC2 = 4,862`.
+  - `DNp09` (Freeze): `#1 LC9 = 1,977`, `#2 LC31a = 763`.
+- **`T5a–d → LPLC2` 4-quadrant native hex coordinates (`assignedOlHex1/2`, Right Eye):**
+  - **`T5a` vs `T5b` = `170.2°`** (`p_dhex1 = 7.87e-42`, `p_dhex2 = 1.71e-51`)
+  - **`T5c` vs `T5d` = `178.8°`** (`p_dhex1 = 1.53e-73`, `p_dhex2 = 3.37e-79`)
+  - **`T5a` vs `T5c` = `87.7°`** | **`T5b` vs `T5d` = `79.0°`** (textbook Euclidean orthogonal cross!).
+
+### Job 29 — Independent Mac Red-Team Audit (`results/arc5/mac_arc5_redteam_audit.json`, `e89f136`)
+- **Code integrity:** `PASS_WITH_DOC_TYPO` (`0` backprop, `0` shortcuts, `W_csr` untouched, `CT1 idx 90883` & isotropic bias `<0.002` verified; stale docstring `79529` in `ct1_local.py` fixed post-audit).
+- **Data & frozen baseline:** `PASS_WITH_LOG_NUANCES` (`10/10` finite JSON, stats verified to `3.3e-16`, `0` frozen Arc 1–4.5/`paper/` edits).
+- **All 6 Red-Team Findings Logged Verbatim:**
+  1. **`[HIGH] RT_A5_01`:** `G_5_3c` (`exp_a5_04`) marked `PASS` via `DNp04_L = 3.75 Hz` alone, while `DNp01_L (GF) = 0.00 Hz`, `DNp06_R` flat (`17.88 vs 18.62 Hz`), and `DNa02(L−R)` unshifted (`+27.75 vs +30.25 Hz, p=0.340`) — should not be overclaimed as full behavioral odor-override.
+  2. **`[HIGH] RT_A5_02`:** `exp_a5_03` Part B `LC4` `l/v` peak curve is inverted vs biology (originally suspected `20 ms` aliasing — *tested directly in `exp_a5_03c` at `2 ms` below and found still inverted!*).
+  3. **`[HIGH] RT_A5_03`:** Zero expansion-vs-contraction selectivity and ipsilateral (`+5.10 Hz`) steering polarity from raw `L2/L3` pixels.
+  4. **`[MEDIUM] RT_A5_04`:** Earlier `exp_a5_03` summary mixed `max(mean_psth)` in Part A with `mean(per_lane_peak)` in Part B, and omitted weak `v`-axis retinotopy correlation.
+  5. **`[MEDIUM] RT_A5_05`:** Memory safety uses non-rejection `p >= 0.05` at `N=8` instead of equivalence testing (TOST); post-hoc best-axis `DSI` selection; unphysiological `L2/L3` rates (`550/1500 Hz`).
+  6. **`[LOW] RT_A5_06`:** Stale `CT1 idx 79529` docstring in `ct1_local.py` (fixed!); `THEORY_ARC5.md` table left `Pending` (closed below!); shared `src/neurons.py` gained backwards-compatible optional `tau_m_vec=None`.
+
+---
+
+## Option 1 Step A (`G_5_2a_opt1`) — `2 ms` Fine-Edge, Graded Slow-`L3` & `LT33` Check (`exp_a5_02c_fine_edge_and_slow_tm9_dsi.py`, `1,226.2 s` GPU, 2026-12-29)
+- **JSON / PNG:** `results/arc5/exp_a5_02c_fine_edge_and_slow_tm9_dsi.json` & `.png`
+- **Protocol:** `CHUNK_STEPS = 20` (`2.0 ms` frames, `10×` finer), `BAR_HALF_W = 0.05`, `BAR_SPEED = 0.45`, `DUR_MS = 1500.0`, `B = 8`, uniform `τ_m = 20 ms` (keeps `Tm9` at `5.5–9.1 Hz` alongside `Tm1` at `7.6–13.2 Hz`), zero hand-wired directionality.
+- **Verdict:** **`G_5_2a_opt1 = FAIL`** (`0/4 ≥ 0.20`), **but maps the exact additive point-LIF `DSI` ceiling (`4.2×` amplification, `4/4` statistically directional!):**
+  - `Arm A (RawL3, CT1=0.25)`: `mean |DSI| = 0.0147` (`T5a=−0.0192 p=2.50e-4, T5b=−0.0266 p=3.41e-6, T5c=−0.0084 p=0.030, T5d=−0.0046 p=0.275`).
+  - `Arm B (SlowL3 τ=45 ms, CT1=0.25)`: **`mean |DSI| = 0.0432`** (`T5a=−0.0085 p=0.269, T5b=−0.0626 p=1.21e-8, T5c=−0.0587 p=1.15e-10, T5d=+0.0430 p=7.51e-6`).
+  - `Arm C (SlowL3 + NoLT33)`: `mean |DSI| = 0.0435` (`T5a=−0.0105, T5b=−0.0596, T5c=−0.0589, T5d=+0.0449`) — **identical to Arm B; cleanly rules out `LT33`!**
+  - `Arm D (SlowL3, CT1=0.45)`: **`mean |DSI| = 0.0620` (`4.2×` vs Arm A, ALL `4/4` significant!):**
+    - `T5a`: `best=u`, **`DSI=−0.0575 (p=1.18e-3)`**
+    - `T5b`: `best=v`, **`DSI=−0.0549 (p=2.38e-3)`**
+    - `T5c`: `best=v`, **`DSI=−0.0898 (p=5.56e-7)`**
+    - `T5d`: `best=u`, **`DSI=+0.0458 (p=5.90e-4)`**
+
+---
+
+## Option 1 Step B (`G_5_3a_opt1`) — `2 ms` Looming, `PVLP011` Causal Check & `2 ms` `l/v` Curve (`exp_a5_03c_fine_looming_and_pvlp011_check.py`, `798.5 s` GPU, 2026-12-29)
+- **JSON / PNG:** `results/arc5/exp_a5_03c_fine_looming_and_pvlp011_check.json` & `.png`
+- **Config:** `--slow-l3 --ct1-gain 0.45` (`2.0 ms` frames, `300 ms` pre-adapt hold + `1.2 s` motion window, `B = 8`).
+- **Verdict:** **`FAIL`** (`Intact_PVLP011_pass=False, PVLP011_Zeroed_pass=False`).
+- **Part A (`Passing_Cloud` = `0.00 Hz` on every layer in both arms):**
+  - `Intact_PVLP011`: `Expanding_Loom` `LPLC2=0.1505 (vs Cloud p=6.10e-8)`, `DNp01=1.25, DNp04=6.35, DNp06_R=0.42 Hz` vs `Shrinking` `LPLC2=0.2160 (p=1.81e-6), DNp01=0.73 (p=0.178), DNp04=6.67 (p=0.197), DNp06_R=0.42 Hz`.
+  - `PVLP011_Zeroed`: `Expanding_Loom` `LPLC2=0.2913 (2× gain!)`, `DNp01=1.77, DNp04=6.98, DNp06_R=1.77 (4.2×!)` vs `Shrinking` `LPLC2=0.4475 (p=7.05e-14), DNp01=2.08 (p=0.409), DNp04=8.33 (p=2.73e-4), DNp06_R=2.60 (p=0.019)`. **Clean proof:** `PVLP011` is a real gain brake, NOT the missing expansion-vs-contraction switch.
+- **Part B (`2 ms`-Frame `l/v` Speed Sweep, `Intact_PVLP011`, `mean(per_lane_peak)`):**
+  - `l/v=10 ms`: `LPLC2 pk=0.6 (TTC=−102.75 ms)`, `LC4 pk=5.4`, `DNp01 pk=37.5 (TTC=−84.0 ms)`, `DNp04 pk=0.0`
+  - `l/v=20 ms`: `LPLC2 pk=1.5 (TTC=−6.25 ms)`, `LC4 pk=8.9`, `DNp01 pk=50.0 (TTC=−44.43 ms)`, `DNp04 pk=50.0`
+  - `l/v=40 ms`: `LPLC2 pk=2.1 (TTC=+23.75 ms)`, `LC4 pk=18.6`, `DNp01 pk=31.2 (TTC=−14.5 ms)`, `DNp04 pk=100.0`
+  - `l/v=80 ms`: `LPLC2 pk=3.0 (TTC=+83.0 ms)`, `LC4 pk=28.4`, `DNp01 pk=43.8 (TTC=+69.86 ms)`, `DNp04 pk=106.2`
+  - **Key takeaway:** Monotonic `TTC ∝ l/v` replicated cleanly at `2 ms`. **`LC4` stayed inverted (`5.4 → 28.4 Hz`) even at `2 ms` frames**, cleanly disproving `20 ms` frame aliasing (`RT_A5_02`) — `LC4` integrates sustained dark-edge area under our additive `L2` OFF drive rather than velocity differentiation.
+
+---
+
+## Arc 5 Close-Out Status (2026-12-29)
+- **Arc 5 is CLOSED** (`THEORY_ARC5.md` updated to `CLOSED`).
+- **Next:** Mac Job 30 (`audit_arc6_cx_and_shunting_prep_mac.json`) dispatched over direct 1 Gbps Ethernet (`msg 565`, `thread t_b8a2abd5`, `49.6 ms`) to prepare Arc 6 (Central Complex compass/steering) and optional Arc 5.5 (conductance-based shunting `T5`).

@@ -1,0 +1,2069 @@
+{
+  "audit": "malecns_v1_optic_lobe_cross_check",
+  "project": "arc5",
+  "job": "Job 28 (Task A)",
+  "timestamp": "2026-12-29T13:14:39",
+  "wall_sec": 5.573200915999905,
+  "file_status": {
+    "annotations": {
+      "path": "/Users/peterfarell/eghh_mac_prep/data/malecns_v1/body-annotations-male-cns-v1.0-minconf-0.5.feather",
+      "exists": true,
+      "size_bytes": 14483314
+    },
+    "neurotransmitters": {
+      "path": "/Users/peterfarell/eghh_mac_prep/data/malecns_v1/body-neurotransmitters-male-cns-v1.0.feather",
+      "exists": true,
+      "size_bytes": 43282834
+    },
+    "weights": {
+      "path": "/Users/peterfarell/eghh_mac_prep/data/malecns_v1/connectome-weights-male-cns-v1.0-minconf-0.5-traced-only.feather",
+      "exists": true,
+      "size_bytes": 508025642
+    }
+  },
+  "load_stats": {
+    "n_neurons": 164587,
+    "n_edges_raw_table": 25563197,
+    "n_edges_mapped": 25563197,
+    "n_edges_raw_negative": 0,
+    "n_edges_raw_zero": 0,
+    "n_edges_flipped_inhibitory": 9850960,
+    "n_edges_muted_alln_aminergic": 1988,
+    "n_edges_nonzero_signed": 25561209,
+    "n_kc_to_kc_total": 642933,
+    "n_kc_to_kc_inh_skipped": 0,
+    "nt_used_counts": {
+      "acetylcholine": 104030,
+      "glutamate": 29616,
+      "gaba": 22108,
+      "histamine": 5918,
+      "unclear": 1982,
+      "serotonin": 397,
+      "dopamine": 395,
+      "octopamine": 141
+    }
+  },
+  "1_lamina_to_tm_syn_per_post_cell": {
+    "pathways": {
+      "L2->Tm1": {
+        "bilateral": {
+          "n_pre": 1779,
+          "n_post": 1777,
+          "n_edges": 2073,
+          "total_syn": 205428.0,
+          "total_syn_same_side_pre": 205428.0,
+          "syn_per_post_cell": 115.60382667416995,
+          "syn_per_post_cell_same_side": 115.60382667416995
+        },
+        "L": {
+          "n_pre": 886,
+          "n_post": 887,
+          "n_edges": 1026,
+          "total_syn": 95277.0,
+          "total_syn_same_side_pre": 95277.0,
+          "syn_per_post_cell": 107.41488162344983,
+          "syn_per_post_cell_same_side": 107.41488162344983
+        },
+        "R": {
+          "n_pre": 893,
+          "n_post": 890,
+          "n_edges": 1047,
+          "total_syn": 110151.0,
+          "total_syn_same_side_pre": 110151.0,
+          "syn_per_post_cell": 123.76516853932584,
+          "syn_per_post_cell_same_side": 123.76516853932584
+        }
+      },
+      "L2->Tm2": {
+        "bilateral": {
+          "n_pre": 1779,
+          "n_post": 1766,
+          "n_edges": 3130,
+          "total_syn": 221186.0,
+          "total_syn_same_side_pre": 221186.0,
+          "syn_per_post_cell": 125.24688561721405,
+          "syn_per_post_cell_same_side": 125.24688561721405
+        },
+        "L": {
+          "n_pre": 886,
+          "n_post": 883,
+          "n_edges": 1565,
+          "total_syn": 105720.0,
+          "total_syn_same_side_pre": 105720.0,
+          "syn_per_post_cell": 119.7281993204983,
+          "syn_per_post_cell_same_side": 119.7281993204983
+        },
+        "R": {
+          "n_pre": 893,
+          "n_post": 883,
+          "n_edges": 1565,
+          "total_syn": 115466.0,
+          "total_syn_same_side_pre": 115466.0,
+          "syn_per_post_cell": 130.7655719139298,
+          "syn_per_post_cell_same_side": 130.7655719139298
+        }
+      },
+      "L2->Tm4": {
+        "bilateral": {
+          "n_pre": 1779,
+          "n_post": 1670,
+          "n_edges": 11422,
+          "total_syn": 162989.0,
+          "total_syn_same_side_pre": 162989.0,
+          "syn_per_post_cell": 97.59820359281437,
+          "syn_per_post_cell_same_side": 97.59820359281437
+        },
+        "L": {
+          "n_pre": 886,
+          "n_post": 837,
+          "n_edges": 5451,
+          "total_syn": 65342.0,
+          "total_syn_same_side_pre": 65342.0,
+          "syn_per_post_cell": 78.06690561529271,
+          "syn_per_post_cell_same_side": 78.06690561529271
+        },
+        "R": {
+          "n_pre": 893,
+          "n_post": 833,
+          "n_edges": 5971,
+          "total_syn": 97647.0,
+          "total_syn_same_side_pre": 97647.0,
+          "syn_per_post_cell": 117.22328931572629,
+          "syn_per_post_cell_same_side": 117.22328931572629
+        }
+      },
+      "L3->Tm9": {
+        "bilateral": {
+          "n_pre": 1772,
+          "n_post": 1771,
+          "n_edges": 3353,
+          "total_syn": 49158.0,
+          "total_syn_same_side_pre": 49158.0,
+          "syn_per_post_cell": 27.757199322416714,
+          "syn_per_post_cell_same_side": 27.757199322416714
+        },
+        "L": {
+          "n_pre": 880,
+          "n_post": 884,
+          "n_edges": 1574,
+          "total_syn": 22839.0,
+          "total_syn_same_side_pre": 22839.0,
+          "syn_per_post_cell": 25.835972850678733,
+          "syn_per_post_cell_same_side": 25.835972850678733
+        },
+        "R": {
+          "n_pre": 892,
+          "n_post": 887,
+          "n_edges": 1779,
+          "total_syn": 26319.0,
+          "total_syn_same_side_pre": 26319.0,
+          "syn_per_post_cell": 29.671927846674183,
+          "syn_per_post_cell_same_side": 29.671927846674183
+        }
+      },
+      "L2->Tm9": {
+        "bilateral": {
+          "n_pre": 1779,
+          "n_post": 1771,
+          "n_edges": 144,
+          "total_syn": 197.0,
+          "total_syn_same_side_pre": 197.0,
+          "syn_per_post_cell": 0.11123658949745906,
+          "syn_per_post_cell_same_side": 0.11123658949745906
+        },
+        "L": {
+          "n_pre": 886,
+          "n_post": 884,
+          "n_edges": 63,
+          "total_syn": 85.0,
+          "total_syn_same_side_pre": 85.0,
+          "syn_per_post_cell": 0.09615384615384616,
+          "syn_per_post_cell_same_side": 0.09615384615384616
+        },
+        "R": {
+          "n_pre": 893,
+          "n_post": 887,
+          "n_edges": 81,
+          "total_syn": 112.0,
+          "total_syn_same_side_pre": 112.0,
+          "syn_per_post_cell": 0.1262683201803833,
+          "syn_per_post_cell_same_side": 0.1262683201803833
+        }
+      }
+    },
+    "L2_Tm1_over_L3_Tm9_ratio": {
+      "bilateral": 4.1648231628616905,
+      "L": 4.157570618465329,
+      "R": 4.171119894159429
+    },
+    "flywire_v783_reference": {
+      "L2->Tm1": 104.12,
+      "L2->Tm2": 90.62,
+      "L2->Tm4": 50.86,
+      "L3->Tm9": 17.17,
+      "ratio": 6.063
+    }
+  },
+  "2_t4_t5_to_lplc2_tiny_hairs": {
+    "pathways": {
+      "T5->LPLC2": {
+        "bilateral": {
+          "n_pre_type_cells": 6719,
+          "n_post_lplc2": 185,
+          "edge_count": 18322,
+          "total_syn": 66874.0,
+          "net_signed_syn": 66874.0,
+          "median_weight": 3.0,
+          "mean_weight": 3.6499290470472654,
+          "lt5_edges_count": 12898,
+          "lt5_edges_pct": 70.3962449514245,
+          "lt5_syn_sum": 28610.0,
+          "lt5_syn_pct": 42.781948141280616
+        },
+        "L": {
+          "n_pre_type_cells": 3363,
+          "n_post_lplc2": 94,
+          "edge_count": 8647,
+          "total_syn": 29097.0,
+          "net_signed_syn": 29097.0,
+          "median_weight": 3.0,
+          "mean_weight": 3.3649820747079913,
+          "lt5_edges_count": 6433,
+          "lt5_edges_pct": 74.39574418873597,
+          "lt5_syn_sum": 14077.0,
+          "lt5_syn_pct": 48.37955803003746
+        },
+        "R": {
+          "n_pre_type_cells": 3356,
+          "n_post_lplc2": 91,
+          "edge_count": 9675,
+          "total_syn": 37777.0,
+          "net_signed_syn": 37777.0,
+          "median_weight": 3.0,
+          "mean_weight": 3.904599483204134,
+          "lt5_edges_count": 6465,
+          "lt5_edges_pct": 66.82170542635659,
+          "lt5_syn_sum": 14533.0,
+          "lt5_syn_pct": 38.47049792201604
+        }
+      },
+      "T4->LPLC2": {
+        "bilateral": {
+          "n_pre_type_cells": 6862,
+          "n_post_lplc2": 185,
+          "edge_count": 15087,
+          "total_syn": 46067.0,
+          "net_signed_syn": 46067.0,
+          "median_weight": 2.0,
+          "mean_weight": 3.053423477165772,
+          "lt5_edges_count": 11966,
+          "lt5_edges_pct": 79.3133160999536,
+          "lt5_syn_sum": 25382.0,
+          "lt5_syn_pct": 55.09800942106063
+        },
+        "L": {
+          "n_pre_type_cells": 3424,
+          "n_post_lplc2": 94,
+          "edge_count": 7060,
+          "total_syn": 20102.0,
+          "net_signed_syn": 20102.0,
+          "median_weight": 2.0,
+          "mean_weight": 2.8473087818696885,
+          "lt5_edges_count": 5825,
+          "lt5_edges_pct": 82.5070821529745,
+          "lt5_syn_sum": 12187.0,
+          "lt5_syn_pct": 60.62580837727589
+        },
+        "R": {
+          "n_pre_type_cells": 3438,
+          "n_post_lplc2": 91,
+          "edge_count": 8027,
+          "total_syn": 25965.0,
+          "net_signed_syn": 25965.0,
+          "median_weight": 3.0,
+          "mean_weight": 3.234707860969229,
+          "lt5_edges_count": 6141,
+          "lt5_edges_pct": 76.50429799426934,
+          "lt5_syn_sum": 13195.0,
+          "lt5_syn_pct": 50.818409397265555
+        }
+      }
+    },
+    "flywire_v783_reference": {
+      "T5->LPLC2": {
+        "edges": 3704,
+        "syn": 11116,
+        "median_w": 2.0,
+        "lt5_edges_pct": 91.3,
+        "lt5_syn_pct": 76.6
+      },
+      "T4->LPLC2": {
+        "edges": 3404,
+        "syn": 9434,
+        "median_w": 2.0,
+        "lt5_edges_pct": 93.6,
+        "lt5_syn_pct": 81.7
+      }
+    }
+  },
+  "3_giant_inhibitory_hubs": {
+    "hubs": {
+      "CT1": {
+        "cell_count": 2,
+        "total_outgoing_abs_syn": 253693.0,
+        "total_T5_syn": 145361.0,
+        "total_Tm9_syn": 17277.0,
+        "total_LPLC2_syn": 4.0,
+        "cells": [
+          {
+            "bodyId": 10009,
+            "somaSide": "L",
+            "instance": "CT1_L",
+            "nt_used": "gaba",
+            "n_post_edges": 9636,
+            "total_outgoing_abs_syn": 140897.0,
+            "total_outgoing_signed_syn": -140897.0,
+            "targets_summary": {
+              "T5_total_syn": 80978.0,
+              "T5_n_targets": 3356,
+              "T5_by_subtype": {
+                "T5a": {
+                  "syn": 21646.0,
+                  "n_targets": 838,
+                  "sides": {
+                    "R": 21646.0
+                  }
+                },
+                "T5b": {
+                  "syn": 22146.0,
+                  "n_targets": 852,
+                  "sides": {
+                    "R": 22146.0
+                  }
+                },
+                "T5c": {
+                  "syn": 19289.0,
+                  "n_targets": 858,
+                  "sides": {
+                    "R": 19289.0
+                  }
+                },
+                "T5d": {
+                  "syn": 17897.0,
+                  "n_targets": 808,
+                  "sides": {
+                    "R": 17897.0
+                  }
+                }
+              },
+              "T5_by_side": {
+                "R": 80978.0
+              },
+              "Tm9_total_syn": 8867.0,
+              "Tm9_n_targets": 876,
+              "Tm9_by_side": {
+                "R": 8867.0
+              },
+              "LPLC2_total_syn": 2.0,
+              "LPLC2_n_targets": 2,
+              "LPLC2_by_side": {
+                "R": 2.0
+              }
+            },
+            "top_10_target_types": [
+              {
+                "post_type": "T5b",
+                "post_side": "R",
+                "count": 852,
+                "sum": 22146.0
+              },
+              {
+                "post_type": "T5a",
+                "post_side": "R",
+                "count": 838,
+                "sum": 21646.0
+              },
+              {
+                "post_type": "T5c",
+                "post_side": "R",
+                "count": 858,
+                "sum": 19289.0
+              },
+              {
+                "post_type": "T5d",
+                "post_side": "R",
+                "count": 808,
+                "sum": 17897.0
+              },
+              {
+                "post_type": "T4a",
+                "post_side": "R",
+                "count": 848,
+                "sum": 12790.0
+              },
+              {
+                "post_type": "T4d",
+                "post_side": "R",
+                "count": 858,
+                "sum": 11919.0
+              },
+              {
+                "post_type": "T4b",
+                "post_side": "R",
+                "count": 846,
+                "sum": 11792.0
+              },
+              {
+                "post_type": "T4c",
+                "post_side": "R",
+                "count": 881,
+                "sum": 11631.0
+              },
+              {
+                "post_type": "Tm9",
+                "post_side": "R",
+                "count": 876,
+                "sum": 8867.0
+              },
+              {
+                "post_type": "Mi1",
+                "post_side": "R",
+                "count": 400,
+                "sum": 574.0
+              }
+            ]
+          },
+          {
+            "bodyId": 10157,
+            "somaSide": "R",
+            "instance": "CT1_R",
+            "nt_used": "gaba",
+            "n_post_edges": 9406,
+            "total_outgoing_abs_syn": 112796.0,
+            "total_outgoing_signed_syn": -112796.0,
+            "targets_summary": {
+              "T5_total_syn": 64383.0,
+              "T5_n_targets": 3357,
+              "T5_by_subtype": {
+                "T5a": {
+                  "syn": 17770.0,
+                  "n_targets": 825,
+                  "sides": {
+                    "L": 17770.0
+                  }
+                },
+                "T5b": {
+                  "syn": 18526.0,
+                  "n_targets": 863,
+                  "sides": {
+                    "L": 18526.0
+                  }
+                },
+                "T5c": {
+                  "syn": 14602.0,
+                  "n_targets": 859,
+                  "sides": {
+                    "L": 14602.0
+                  }
+                },
+                "T5d": {
+                  "syn": 13485.0,
+                  "n_targets": 810,
+                  "sides": {
+                    "L": 13485.0
+                  }
+                }
+              },
+              "T5_by_side": {
+                "L": 64383.0
+              },
+              "Tm9_total_syn": 8410.0,
+              "Tm9_n_targets": 824,
+              "Tm9_by_side": {
+                "L": 8410.0
+              },
+              "LPLC2_total_syn": 2.0,
+              "LPLC2_n_targets": 2,
+              "LPLC2_by_side": {
+                "L": 2.0
+              }
+            },
+            "top_10_target_types": [
+              {
+                "post_type": "T5b",
+                "post_side": "L",
+                "count": 863,
+                "sum": 18526.0
+              },
+              {
+                "post_type": "T5a",
+                "post_side": "L",
+                "count": 825,
+                "sum": 17770.0
+              },
+              {
+                "post_type": "T5c",
+                "post_side": "L",
+                "count": 859,
+                "sum": 14602.0
+              },
+              {
+                "post_type": "T5d",
+                "post_side": "L",
+                "count": 810,
+                "sum": 13485.0
+              },
+              {
+                "post_type": "T4a",
+                "post_side": "L",
+                "count": 828,
+                "sum": 10322.0
+              },
+              {
+                "post_type": "T4b",
+                "post_side": "L",
+                "count": 836,
+                "sum": 9691.0
+              },
+              {
+                "post_type": "T4d",
+                "post_side": "L",
+                "count": 846,
+                "sum": 8603.0
+              },
+              {
+                "post_type": "T4c",
+                "post_side": "L",
+                "count": 881,
+                "sum": 8572.0
+              },
+              {
+                "post_type": "Tm9",
+                "post_side": "L",
+                "count": 824,
+                "sum": 8410.0
+              },
+              {
+                "post_type": "Mi1",
+                "post_side": "L",
+                "count": 395,
+                "sum": 571.0
+              }
+            ]
+          }
+        ]
+      },
+      "LT33": {
+        "cell_count": 2,
+        "total_outgoing_abs_syn": 36885.0,
+        "total_T5_syn": 35067.0,
+        "total_Tm9_syn": 201.0,
+        "total_LPLC2_syn": 2.0,
+        "cells": [
+          {
+            "bodyId": 10414,
+            "somaSide": "R",
+            "instance": "LT33_R",
+            "nt_used": "gaba",
+            "n_post_edges": 3732,
+            "total_outgoing_abs_syn": 14857.0,
+            "total_outgoing_signed_syn": -14857.0,
+            "targets_summary": {
+              "T5_total_syn": 14049.0,
+              "T5_n_targets": 3150,
+              "T5_by_subtype": {
+                "T5a": {
+                  "syn": 3297.0,
+                  "n_targets": 772,
+                  "sides": {
+                    "L": 3297.0
+                  }
+                },
+                "T5b": {
+                  "syn": 3613.0,
+                  "n_targets": 798,
+                  "sides": {
+                    "L": 3613.0
+                  }
+                },
+                "T5c": {
+                  "syn": 3728.0,
+                  "n_targets": 816,
+                  "sides": {
+                    "L": 3728.0
+                  }
+                },
+                "T5d": {
+                  "syn": 3411.0,
+                  "n_targets": 764,
+                  "sides": {
+                    "L": 3411.0
+                  }
+                }
+              },
+              "T5_by_side": {
+                "L": 14049.0
+              },
+              "Tm9_total_syn": 88.0,
+              "Tm9_n_targets": 65,
+              "Tm9_by_side": {
+                "L": 88.0
+              },
+              "LPLC2_total_syn": 1.0,
+              "LPLC2_n_targets": 1,
+              "LPLC2_by_side": {
+                "L": 1.0
+              }
+            },
+            "top_10_target_types": [
+              {
+                "post_type": "T5c",
+                "post_side": "L",
+                "count": 816,
+                "sum": 3728.0
+              },
+              {
+                "post_type": "T5b",
+                "post_side": "L",
+                "count": 798,
+                "sum": 3613.0
+              },
+              {
+                "post_type": "T5d",
+                "post_side": "L",
+                "count": 764,
+                "sum": 3411.0
+              },
+              {
+                "post_type": "T5a",
+                "post_side": "L",
+                "count": 772,
+                "sum": 3297.0
+              },
+              {
+                "post_type": "Tm3",
+                "post_side": "L",
+                "count": 215,
+                "sum": 244.0
+              },
+              {
+                "post_type": "Tm2",
+                "post_side": "L",
+                "count": 75,
+                "sum": 93.0
+              },
+              {
+                "post_type": "Tm9",
+                "post_side": "L",
+                "count": 65,
+                "sum": 88.0
+              },
+              {
+                "post_type": "CT1",
+                "post_side": "R",
+                "count": 1,
+                "sum": 80.0
+              },
+              {
+                "post_type": "TmY15",
+                "post_side": "L",
+                "count": 30,
+                "sum": 46.0
+              },
+              {
+                "post_type": "T2",
+                "post_side": "L",
+                "count": 32,
+                "sum": 34.0
+              }
+            ]
+          },
+          {
+            "bodyId": 537032,
+            "somaSide": "L",
+            "instance": "LT33_L",
+            "nt_used": "gaba",
+            "n_post_edges": 3969,
+            "total_outgoing_abs_syn": 22028.0,
+            "total_outgoing_signed_syn": -22028.0,
+            "targets_summary": {
+              "T5_total_syn": 21018.0,
+              "T5_n_targets": 3280,
+              "T5_by_subtype": {
+                "T5a": {
+                  "syn": 4912.0,
+                  "n_targets": 826,
+                  "sides": {
+                    "R": 4912.0
+                  }
+                },
+                "T5b": {
+                  "syn": 5231.0,
+                  "n_targets": 816,
+                  "sides": {
+                    "R": 5231.0
+                  }
+                },
+                "T5c": {
+                  "syn": 5839.0,
+                  "n_targets": 840,
+                  "sides": {
+                    "R": 5839.0
+                  }
+                },
+                "T5d": {
+                  "syn": 5036.0,
+                  "n_targets": 798,
+                  "sides": {
+                    "R": 5036.0
+                  }
+                }
+              },
+              "T5_by_side": {
+                "R": 21018.0
+              },
+              "Tm9_total_syn": 113.0,
+              "Tm9_n_targets": 97,
+              "Tm9_by_side": {
+                "R": 113.0
+              },
+              "LPLC2_total_syn": 1.0,
+              "LPLC2_n_targets": 1,
+              "LPLC2_by_side": {
+                "R": 1.0
+              }
+            },
+            "top_10_target_types": [
+              {
+                "post_type": "T5c",
+                "post_side": "R",
+                "count": 840,
+                "sum": 5839.0
+              },
+              {
+                "post_type": "T5b",
+                "post_side": "R",
+                "count": 816,
+                "sum": 5231.0
+              },
+              {
+                "post_type": "T5d",
+                "post_side": "R",
+                "count": 798,
+                "sum": 5036.0
+              },
+              {
+                "post_type": "T5a",
+                "post_side": "R",
+                "count": 826,
+                "sum": 4912.0
+              },
+              {
+                "post_type": "Tm3",
+                "post_side": "R",
+                "count": 202,
+                "sum": 227.0
+              },
+              {
+                "post_type": "CT1",
+                "post_side": "L",
+                "count": 1,
+                "sum": 126.0
+              },
+              {
+                "post_type": "Tm2",
+                "post_side": "R",
+                "count": 90,
+                "sum": 115.0
+              },
+              {
+                "post_type": "Tm9",
+                "post_side": "R",
+                "count": 97,
+                "sum": 113.0
+              },
+              {
+                "post_type": "T2",
+                "post_side": "R",
+                "count": 45,
+                "sum": 52.0
+              },
+              {
+                "post_type": "TmY15",
+                "post_side": "R",
+                "count": 27,
+                "sum": 42.0
+              }
+            ]
+          }
+        ]
+      },
+      "PVLP011": {
+        "cell_count": 2,
+        "total_outgoing_abs_syn": 57159.0,
+        "total_T5_syn": 0.0,
+        "total_Tm9_syn": 0.0,
+        "total_LPLC2_syn": 9657.0,
+        "cells": [
+          {
+            "bodyId": 16659,
+            "somaSide": "R",
+            "instance": "PVLP011_R",
+            "nt_used": "gaba",
+            "n_post_edges": 1170,
+            "total_outgoing_abs_syn": 28922.0,
+            "total_outgoing_signed_syn": -28922.0,
+            "targets_summary": {
+              "T5_total_syn": 0.0,
+              "T5_n_targets": 0,
+              "T5_by_subtype": {
+                "T5a": {
+                  "syn": 0.0,
+                  "n_targets": 0,
+                  "sides": {}
+                },
+                "T5b": {
+                  "syn": 0.0,
+                  "n_targets": 0,
+                  "sides": {}
+                },
+                "T5c": {
+                  "syn": 0.0,
+                  "n_targets": 0,
+                  "sides": {}
+                },
+                "T5d": {
+                  "syn": 0.0,
+                  "n_targets": 0,
+                  "sides": {}
+                }
+              },
+              "T5_by_side": {},
+              "Tm9_total_syn": 0.0,
+              "Tm9_n_targets": 0,
+              "Tm9_by_side": {},
+              "LPLC2_total_syn": 5314.0,
+              "LPLC2_n_targets": 91,
+              "LPLC2_by_side": {
+                "R": 5314.0
+              }
+            },
+            "top_10_target_types": [
+              {
+                "post_type": "LC17",
+                "post_side": "R",
+                "count": 175,
+                "sum": 15673.0
+              },
+              {
+                "post_type": "LPLC2",
+                "post_side": "R",
+                "count": 91,
+                "sum": 5314.0
+              },
+              {
+                "post_type": "LPLC1",
+                "post_side": "R",
+                "count": 66,
+                "sum": 1975.0
+              },
+              {
+                "post_type": "LLPC1",
+                "post_side": "R",
+                "count": 142,
+                "sum": 1177.0
+              },
+              {
+                "post_type": "LPC1",
+                "post_side": "R",
+                "count": 109,
+                "sum": 945.0
+              },
+              {
+                "post_type": "PLP018",
+                "post_side": "R",
+                "count": 2,
+                "sum": 353.0
+              },
+              {
+                "post_type": "LC4",
+                "post_side": "R",
+                "count": 50,
+                "sum": 342.0
+              },
+              {
+                "post_type": "PLP249",
+                "post_side": "R",
+                "count": 1,
+                "sum": 223.0
+              },
+              {
+                "post_type": "PVLP036",
+                "post_side": "R",
+                "count": 3,
+                "sum": 177.0
+              },
+              {
+                "post_type": "PVLP151",
+                "post_side": "R",
+                "count": 2,
+                "sum": 157.0
+              }
+            ]
+          },
+          {
+            "bodyId": 523564,
+            "somaSide": "L",
+            "instance": "PVLP011_L",
+            "nt_used": "gaba",
+            "n_post_edges": 1217,
+            "total_outgoing_abs_syn": 28237.0,
+            "total_outgoing_signed_syn": -28237.0,
+            "targets_summary": {
+              "T5_total_syn": 0.0,
+              "T5_n_targets": 0,
+              "T5_by_subtype": {
+                "T5a": {
+                  "syn": 0.0,
+                  "n_targets": 0,
+                  "sides": {}
+                },
+                "T5b": {
+                  "syn": 0.0,
+                  "n_targets": 0,
+                  "sides": {}
+                },
+                "T5c": {
+                  "syn": 0.0,
+                  "n_targets": 0,
+                  "sides": {}
+                },
+                "T5d": {
+                  "syn": 0.0,
+                  "n_targets": 0,
+                  "sides": {}
+                }
+              },
+              "T5_by_side": {},
+              "Tm9_total_syn": 0.0,
+              "Tm9_n_targets": 0,
+              "Tm9_by_side": {},
+              "LPLC2_total_syn": 4343.0,
+              "LPLC2_n_targets": 94,
+              "LPLC2_by_side": {
+                "L": 4343.0
+              }
+            },
+            "top_10_target_types": [
+              {
+                "post_type": "LC17",
+                "post_side": "L",
+                "count": 178,
+                "sum": 15780.0
+              },
+              {
+                "post_type": "LPLC2",
+                "post_side": "L",
+                "count": 94,
+                "sum": 4343.0
+              },
+              {
+                "post_type": "LPLC1",
+                "post_side": "L",
+                "count": 68,
+                "sum": 1745.0
+              },
+              {
+                "post_type": "LLPC1",
+                "post_side": "L",
+                "count": 142,
+                "sum": 1389.0
+              },
+              {
+                "post_type": "LPC1",
+                "post_side": "L",
+                "count": 115,
+                "sum": 1055.0
+              },
+              {
+                "post_type": "PLP018",
+                "post_side": "L",
+                "count": 2,
+                "sum": 397.0
+              },
+              {
+                "post_type": "LC4",
+                "post_side": "L",
+                "count": 62,
+                "sum": 331.0
+              },
+              {
+                "post_type": "PLP249",
+                "post_side": "L",
+                "count": 1,
+                "sum": 235.0
+              },
+              {
+                "post_type": "PVLP036",
+                "post_side": "L",
+                "count": 3,
+                "sum": 159.0
+              },
+              {
+                "post_type": "PVLP151",
+                "post_side": "L",
+                "count": 2,
+                "sum": 129.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "flywire_v783_reference": {
+      "CT1_left_optic": {
+        "idx": 90883,
+        "soma_side": "right",
+        "t5_left_syn": 56087
+      },
+      "CT1_total_left_targets": {
+        "n_pre": 1,
+        "total_syn": 68161,
+        "n_post": 4504
+      },
+      "LT33": {
+        "n_pre": 1,
+        "total_syn": 11065
+      },
+      "PVLP011": {
+        "n_pre": 1,
+        "total_syn": 4892
+      }
+    }
+  },
+  "4_dn_excitatory_inputs": {
+    "dns": {
+      "DNp01": {
+        "cell_count": 2,
+        "total_exc_syn_both": 23614.0,
+        "top_20_exc_types_both": [
+          {
+            "pre_type": "LC4",
+            "edges": 126,
+            "syn": 6362.0
+          },
+          {
+            "pre_type": "LPLC2",
+            "edges": 185,
+            "syn": 4862.0
+          },
+          {
+            "pre_type": "DNp70",
+            "edges": 4,
+            "syn": 1416.0
+          },
+          {
+            "pre_type": "PVLP122",
+            "edges": 11,
+            "syn": 1216.0
+          },
+          {
+            "pre_type": "SAD064",
+            "edges": 6,
+            "syn": 1215.0
+          },
+          {
+            "pre_type": "PVLP123",
+            "edges": 16,
+            "syn": 620.0
+          },
+          {
+            "pre_type": "PVLP151",
+            "edges": 8,
+            "syn": 603.0
+          },
+          {
+            "pre_type": "JO-B1_a",
+            "edges": 14,
+            "syn": 545.0
+          },
+          {
+            "pre_type": "DNpe042",
+            "edges": 4,
+            "syn": 494.0
+          },
+          {
+            "pre_type": "PVLP062",
+            "edges": 4,
+            "syn": 486.0
+          },
+          {
+            "pre_type": "CB2664",
+            "edges": 8,
+            "syn": 455.0
+          },
+          {
+            "pre_type": "AN08B098",
+            "edges": 20,
+            "syn": 399.0
+          },
+          {
+            "pre_type": "CB1638",
+            "edges": 11,
+            "syn": 396.0
+          },
+          {
+            "pre_type": "AVLP452",
+            "edges": 4,
+            "syn": 354.0
+          },
+          {
+            "pre_type": "DNp103",
+            "edges": 3,
+            "syn": 283.0
+          },
+          {
+            "pre_type": "AVLP396",
+            "edges": 2,
+            "syn": 259.0
+          },
+          {
+            "pre_type": "SAD053",
+            "edges": 4,
+            "syn": 243.0
+          },
+          {
+            "pre_type": "SAD049",
+            "edges": 2,
+            "syn": 188.0
+          },
+          {
+            "pre_type": "CB1280",
+            "edges": 3,
+            "syn": 186.0
+          },
+          {
+            "pre_type": "AN10B019",
+            "edges": 7,
+            "syn": 177.0
+          }
+        ],
+        "vpn_focus_both": {
+          "LPLC2": {
+            "syn": 4862.0,
+            "edges": 185
+          },
+          "LC4": {
+            "syn": 6362.0,
+            "edges": 126
+          },
+          "LC6": {
+            "syn": 0.0,
+            "edges": 0
+          },
+          "LC9": {
+            "syn": 0.0,
+            "edges": 0
+          },
+          "LC16": {
+            "syn": 0.0,
+            "edges": 0
+          },
+          "LC31a": {
+            "syn": 0.0,
+            "edges": 0
+          },
+          "LC31b": {
+            "syn": 0.0,
+            "edges": 0
+          }
+        },
+        "per_cell": [
+          {
+            "bodyId": 10001,
+            "somaSide": "R",
+            "total_in_edges": 695,
+            "total_exc_syn": 10187.0,
+            "top_15_exc_types": [
+              {
+                "pre_type": "LC4",
+                "edges": 55,
+                "syn": 2580.0
+              },
+              {
+                "pre_type": "LPLC2",
+                "edges": 91,
+                "syn": 2220.0
+              },
+              {
+                "pre_type": "PVLP122",
+                "edges": 5,
+                "syn": 614.0
+              },
+              {
+                "pre_type": "DNp70",
+                "edges": 2,
+                "syn": 597.0
+              },
+              {
+                "pre_type": "SAD064",
+                "edges": 3,
+                "syn": 548.0
+              },
+              {
+                "pre_type": "PVLP123",
+                "edges": 8,
+                "syn": 296.0
+              },
+              {
+                "pre_type": "CB1638",
+                "edges": 5,
+                "syn": 270.0
+              },
+              {
+                "pre_type": "PVLP151",
+                "edges": 4,
+                "syn": 269.0
+              },
+              {
+                "pre_type": "DNpe042",
+                "edges": 2,
+                "syn": 216.0
+              },
+              {
+                "pre_type": "PVLP062",
+                "edges": 2,
+                "syn": 211.0
+              },
+              {
+                "pre_type": "CB2664",
+                "edges": 4,
+                "syn": 211.0
+              },
+              {
+                "pre_type": "AN08B098",
+                "edges": 10,
+                "syn": 208.0
+              },
+              {
+                "pre_type": "AVLP452",
+                "edges": 2,
+                "syn": 147.0
+              },
+              {
+                "pre_type": "DNp103",
+                "edges": 1,
+                "syn": 143.0
+              },
+              {
+                "pre_type": "SAD053",
+                "edges": 2,
+                "syn": 138.0
+              }
+            ],
+            "vpn_focus": {
+              "LPLC2": {
+                "syn": 2220.0,
+                "edges": 91,
+                "by_pre_side": {
+                  "R": 2220.0
+                }
+              },
+              "LC4": {
+                "syn": 2580.0,
+                "edges": 55,
+                "by_pre_side": {
+                  "R": 2580.0
+                }
+              },
+              "LC6": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC9": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC16": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC31a": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC31b": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              }
+            }
+          },
+          {
+            "bodyId": 10010,
+            "somaSide": "L",
+            "total_in_edges": 760,
+            "total_exc_syn": 13427.0,
+            "top_15_exc_types": [
+              {
+                "pre_type": "LC4",
+                "edges": 71,
+                "syn": 3782.0
+              },
+              {
+                "pre_type": "LPLC2",
+                "edges": 94,
+                "syn": 2642.0
+              },
+              {
+                "pre_type": "DNp70",
+                "edges": 2,
+                "syn": 819.0
+              },
+              {
+                "pre_type": "SAD064",
+                "edges": 3,
+                "syn": 667.0
+              },
+              {
+                "pre_type": "PVLP122",
+                "edges": 6,
+                "syn": 602.0
+              },
+              {
+                "pre_type": "JO-B1_a",
+                "edges": 12,
+                "syn": 518.0
+              },
+              {
+                "pre_type": "PVLP151",
+                "edges": 4,
+                "syn": 334.0
+              },
+              {
+                "pre_type": "PVLP123",
+                "edges": 8,
+                "syn": 324.0
+              },
+              {
+                "pre_type": "DNpe042",
+                "edges": 2,
+                "syn": 278.0
+              },
+              {
+                "pre_type": "PVLP062",
+                "edges": 2,
+                "syn": 275.0
+              },
+              {
+                "pre_type": "CB2664",
+                "edges": 4,
+                "syn": 244.0
+              },
+              {
+                "pre_type": "AVLP452",
+                "edges": 2,
+                "syn": 207.0
+              },
+              {
+                "pre_type": "AN08B098",
+                "edges": 10,
+                "syn": 191.0
+              },
+              {
+                "pre_type": "AVLP396",
+                "edges": 1,
+                "syn": 154.0
+              },
+              {
+                "pre_type": "JO-B1_c",
+                "edges": 8,
+                "syn": 146.0
+              }
+            ],
+            "vpn_focus": {
+              "LPLC2": {
+                "syn": 2642.0,
+                "edges": 94,
+                "by_pre_side": {
+                  "L": 2642.0
+                }
+              },
+              "LC4": {
+                "syn": 3782.0,
+                "edges": 71,
+                "by_pre_side": {
+                  "L": 3782.0
+                }
+              },
+              "LC6": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC9": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC16": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC31a": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC31b": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              }
+            }
+          }
+        ]
+      },
+      "DNp09": {
+        "cell_count": 2,
+        "total_exc_syn_both": 9707.0,
+        "top_20_exc_types_both": [
+          {
+            "pre_type": "LC9",
+            "edges": 122,
+            "syn": 1977.0
+          },
+          {
+            "pre_type": "LC31a",
+            "edges": 32,
+            "syn": 763.0
+          },
+          {
+            "pre_type": "AVLP369",
+            "edges": 4,
+            "syn": 305.0
+          },
+          {
+            "pre_type": "PVLP150",
+            "edges": 2,
+            "syn": 289.0
+          },
+          {
+            "pre_type": "LoVP12",
+            "edges": 25,
+            "syn": 258.0
+          },
+          {
+            "pre_type": "ICL012m",
+            "edges": 8,
+            "syn": 253.0
+          },
+          {
+            "pre_type": "(untyped)",
+            "edges": 33,
+            "syn": 183.0
+          },
+          {
+            "pre_type": "LC31b",
+            "edges": 9,
+            "syn": 181.0
+          },
+          {
+            "pre_type": "CB2659",
+            "edges": 5,
+            "syn": 171.0
+          },
+          {
+            "pre_type": "AVLP521",
+            "edges": 5,
+            "syn": 138.0
+          },
+          {
+            "pre_type": "CL270",
+            "edges": 4,
+            "syn": 137.0
+          },
+          {
+            "pre_type": "CL286",
+            "edges": 4,
+            "syn": 130.0
+          },
+          {
+            "pre_type": "AVLP437",
+            "edges": 2,
+            "syn": 128.0
+          },
+          {
+            "pre_type": "LC10c-1",
+            "edges": 17,
+            "syn": 123.0
+          },
+          {
+            "pre_type": "CL261",
+            "edges": 4,
+            "syn": 116.0
+          },
+          {
+            "pre_type": "LPLC2",
+            "edges": 29,
+            "syn": 111.0
+          },
+          {
+            "pre_type": "AVLP442",
+            "edges": 2,
+            "syn": 111.0
+          },
+          {
+            "pre_type": "CB2458",
+            "edges": 3,
+            "syn": 110.0
+          },
+          {
+            "pre_type": "AVLP176_b",
+            "edges": 7,
+            "syn": 107.0
+          },
+          {
+            "pre_type": "AVLP506",
+            "edges": 4,
+            "syn": 88.0
+          }
+        ],
+        "vpn_focus_both": {
+          "LPLC2": {
+            "syn": 111.0,
+            "edges": 29
+          },
+          "LC4": {
+            "syn": 0.0,
+            "edges": 0
+          },
+          "LC6": {
+            "syn": 0.0,
+            "edges": 0
+          },
+          "LC9": {
+            "syn": 1977.0,
+            "edges": 122
+          },
+          "LC16": {
+            "syn": 0.0,
+            "edges": 0
+          },
+          "LC31a": {
+            "syn": 763.0,
+            "edges": 32
+          },
+          "LC31b": {
+            "syn": 181.0,
+            "edges": 9
+          }
+        },
+        "per_cell": [
+          {
+            "bodyId": 10783,
+            "somaSide": "L",
+            "total_in_edges": 977,
+            "total_exc_syn": 5188.0,
+            "top_15_exc_types": [
+              {
+                "pre_type": "LC9",
+                "edges": 63,
+                "syn": 1130.0
+              },
+              {
+                "pre_type": "LC31a",
+                "edges": 16,
+                "syn": 491.0
+              },
+              {
+                "pre_type": "LoVP12",
+                "edges": 14,
+                "syn": 179.0
+              },
+              {
+                "pre_type": "PVLP150",
+                "edges": 1,
+                "syn": 167.0
+              },
+              {
+                "pre_type": "CB2659",
+                "edges": 3,
+                "syn": 143.0
+              },
+              {
+                "pre_type": "AVLP369",
+                "edges": 2,
+                "syn": 137.0
+              },
+              {
+                "pre_type": "ICL012m",
+                "edges": 4,
+                "syn": 134.0
+              },
+              {
+                "pre_type": "(untyped)",
+                "edges": 16,
+                "syn": 114.0
+              },
+              {
+                "pre_type": "LPLC2",
+                "edges": 25,
+                "syn": 104.0
+              },
+              {
+                "pre_type": "LC31b",
+                "edges": 4,
+                "syn": 96.0
+              },
+              {
+                "pre_type": "CL261",
+                "edges": 2,
+                "syn": 84.0
+              },
+              {
+                "pre_type": "AVLP506",
+                "edges": 2,
+                "syn": 76.0
+              },
+              {
+                "pre_type": "AVLP437",
+                "edges": 1,
+                "syn": 76.0
+              },
+              {
+                "pre_type": "AVLP176_b",
+                "edges": 4,
+                "syn": 75.0
+              },
+              {
+                "pre_type": "AVLP521",
+                "edges": 2,
+                "syn": 70.0
+              }
+            ],
+            "vpn_focus": {
+              "LPLC2": {
+                "syn": 104.0,
+                "edges": 25,
+                "by_pre_side": {
+                  "L": 104.0
+                }
+              },
+              "LC4": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC6": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC9": {
+                "syn": 1130.0,
+                "edges": 63,
+                "by_pre_side": {
+                  "L": 1130.0
+                }
+              },
+              "LC16": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC31a": {
+                "syn": 491.0,
+                "edges": 16,
+                "by_pre_side": {
+                  "L": 491.0
+                }
+              },
+              "LC31b": {
+                "syn": 96.0,
+                "edges": 4,
+                "by_pre_side": {
+                  "L": 96.0
+                }
+              }
+            }
+          },
+          {
+            "bodyId": 11177,
+            "somaSide": "R",
+            "total_in_edges": 1073,
+            "total_exc_syn": 4519.0,
+            "top_15_exc_types": [
+              {
+                "pre_type": "LC9",
+                "edges": 59,
+                "syn": 847.0
+              },
+              {
+                "pre_type": "LC31a",
+                "edges": 16,
+                "syn": 272.0
+              },
+              {
+                "pre_type": "AVLP369",
+                "edges": 2,
+                "syn": 168.0
+              },
+              {
+                "pre_type": "LC10c-1",
+                "edges": 17,
+                "syn": 123.0
+              },
+              {
+                "pre_type": "PVLP150",
+                "edges": 1,
+                "syn": 122.0
+              },
+              {
+                "pre_type": "ICL012m",
+                "edges": 4,
+                "syn": 119.0
+              },
+              {
+                "pre_type": "CL286",
+                "edges": 2,
+                "syn": 114.0
+              },
+              {
+                "pre_type": "LC31b",
+                "edges": 5,
+                "syn": 85.0
+              },
+              {
+                "pre_type": "AVLP442",
+                "edges": 1,
+                "syn": 83.0
+              },
+              {
+                "pre_type": "LoVP12",
+                "edges": 11,
+                "syn": 79.0
+              },
+              {
+                "pre_type": "LC10c-2",
+                "edges": 12,
+                "syn": 71.0
+              },
+              {
+                "pre_type": "CL270",
+                "edges": 2,
+                "syn": 71.0
+              },
+              {
+                "pre_type": "(untyped)",
+                "edges": 17,
+                "syn": 69.0
+              },
+              {
+                "pre_type": "PVLP070",
+                "edges": 2,
+                "syn": 68.0
+              },
+              {
+                "pre_type": "AVLP521",
+                "edges": 3,
+                "syn": 68.0
+              }
+            ],
+            "vpn_focus": {
+              "LPLC2": {
+                "syn": 7.0,
+                "edges": 4,
+                "by_pre_side": {
+                  "R": 7.0
+                }
+              },
+              "LC4": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC6": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC9": {
+                "syn": 847.0,
+                "edges": 59,
+                "by_pre_side": {
+                  "R": 847.0
+                }
+              },
+              "LC16": {
+                "syn": 0.0,
+                "edges": 0,
+                "by_pre_side": {}
+              },
+              "LC31a": {
+                "syn": 272.0,
+                "edges": 16,
+                "by_pre_side": {
+                  "R": 272.0
+                }
+              },
+              "LC31b": {
+                "syn": 85.0,
+                "edges": 5,
+                "by_pre_side": {
+                  "R": 85.0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "flywire_v783_reference": {
+      "DNp01": {
+        "LPLC2": 1080,
+        "LC4": 805
+      },
+      "DNp09": {
+        "LC9": 1251,
+        "LC31a": 763,
+        "LPLC2": 64,
+        "LC4": 0
+      }
+    }
+  },
+  "5_t5_lplc2_quadrant_segregation_hex": {
+    "note": "In MaleCNS v1.0, T5a-d cells have 0 direct assignedOlHex1/2 labels, whereas Right-eye L2/L3/Tm1/Tm2/Tm4/Tm9 have 100% native assignedOlHex1/2 (Left eye lacks L3/Tm4 hex). Hex coords are propagated cleanly via real excitatory Tm -> T5 synapses.",
+    "right_eye_primary": {
+      "side": "R",
+      "native_hex_counts": {
+        "L2": 893,
+        "L3": 892,
+        "Tm1": 890,
+        "Tm2": 883,
+        "Tm4": 833,
+        "Tm9": 887,
+        "T5a": 0,
+        "T5b": 0,
+        "T5c": 0,
+        "T5d": 0
+      },
+      "t5_tm_offset_hex": {
+        "T5a": {
+          "n_total": 838,
+          "n_mapped_hex": 838,
+          "n_with_both_fast_and_tm9": 838,
+          "mean_fast_minus_tm9_hex1": -0.4353405059999719,
+          "mean_fast_minus_tm9_hex2": 0.35859678617811086
+        },
+        "T5b": {
+          "n_total": 852,
+          "n_mapped_hex": 852,
+          "n_with_both_fast_and_tm9": 852,
+          "mean_fast_minus_tm9_hex1": 0.15651058401084453,
+          "mean_fast_minus_tm9_hex2": -0.548850133898785
+        },
+        "T5c": {
+          "n_total": 858,
+          "n_mapped_hex": 858,
+          "n_with_both_fast_and_tm9": 858,
+          "mean_fast_minus_tm9_hex1": 0.5099471602469516,
+          "mean_fast_minus_tm9_hex2": 0.3809100087232859
+        },
+        "T5d": {
+          "n_total": 808,
+          "n_mapped_hex": 808,
+          "n_with_both_fast_and_tm9": 808,
+          "mean_fast_minus_tm9_hex1": -0.6423308864054398,
+          "mean_fast_minus_tm9_hex2": -0.724858565126204
+        }
+      },
+      "n_lplc2_total": 91,
+      "n_lplc2_receiving_t5": 91,
+      "subtype_relative_vectors_hex": {
+        "T5a": {
+          "n_lplc2_receiving": 91,
+          "total_syn": 7074.0,
+          "mean_dhex1": -1.6583471377651813,
+          "mean_dhex2": 1.7628193207373293,
+          "sd_dhex1": 0.7479874495187407,
+          "sd_dhex2": 1.1158489259949518,
+          "mean_mag_hex": 2.4202576695258684,
+          "angle_deg": 133.2509019466482
+        },
+        "T5b": {
+          "n_lplc2_receiving": 91,
+          "total_syn": 10269.0,
+          "mean_dhex1": 1.0528887570084042,
+          "mean_dhex2": -1.5957983277852261,
+          "sd_dhex1": 1.1522232853532632,
+          "sd_dhex2": 0.9767856933714526,
+          "mean_mag_hex": 1.9118438842114767,
+          "angle_deg": -56.583646456913236
+        },
+        "T5c": {
+          "n_lplc2_receiving": 91,
+          "total_syn": 9554.0,
+          "mean_dhex1": 2.654138571370405,
+          "mean_dhex2": 2.7063317275877643,
+          "sd_dhex1": 1.061184178543168,
+          "sd_dhex2": 0.8893903856693929,
+          "mean_mag_hex": 3.7906045660005616,
+          "angle_deg": 45.557852745813555
+        },
+        "T5d": {
+          "n_lplc2_receiving": 91,
+          "total_syn": 10880.0,
+          "mean_dhex1": -2.347205915063356,
+          "mean_dhex2": -2.2963448140081,
+          "sd_dhex1": 1.1278983031716345,
+          "sd_dhex2": 1.0736614311102917,
+          "mean_mag_hex": 3.28368316262856,
+          "angle_deg": -135.62753915586492
+        }
+      },
+      "pair_separation_tests": {
+        "T5a_vs_T5b": {
+          "angle_diff_deg": 170.16545159643857,
+          "p_dhex1": 7.870437517086427e-42,
+          "p_dhex2": 1.7059734412723396e-51
+        },
+        "T5c_vs_T5d": {
+          "angle_diff_deg": 178.8146080983217,
+          "p_dhex1": 1.52682482906303e-73,
+          "p_dhex2": 3.369353428773423e-79
+        },
+        "T5a_vs_T5c": {
+          "angle_diff_deg": 87.69304920083466,
+          "p_dhex1": 2.9034386683709808e-71,
+          "p_dhex2": 2.3289874211832793e-09
+        },
+        "T5b_vs_T5d": {
+          "angle_diff_deg": 79.04389269895168,
+          "p_dhex1": 6.525718266473605e-48,
+          "p_dhex2": 7.849671829771762e-06
+        }
+      }
+    },
+    "left_eye_secondary": {
+      "side": "L",
+      "native_hex_counts": {
+        "L2": 874,
+        "L3": 0,
+        "Tm1": 877,
+        "Tm2": 875,
+        "Tm4": 0,
+        "Tm9": 856,
+        "T5a": 0,
+        "T5b": 0,
+        "T5c": 0,
+        "T5d": 0
+      },
+      "t5_tm_offset_hex": {
+        "T5a": {
+          "n_total": 826,
+          "n_mapped_hex": 825,
+          "n_with_both_fast_and_tm9": 825,
+          "mean_fast_minus_tm9_hex1": -0.26901569758328536,
+          "mean_fast_minus_tm9_hex2": 0.36882491154886676
+        },
+        "T5b": {
+          "n_total": 863,
+          "n_mapped_hex": 863,
+          "n_with_both_fast_and_tm9": 862,
+          "mean_fast_minus_tm9_hex1": 0.22745493552037113,
+          "mean_fast_minus_tm9_hex2": -0.33759368357149544
+        },
+        "T5c": {
+          "n_total": 862,
+          "n_mapped_hex": 862,
+          "n_with_both_fast_and_tm9": 862,
+          "mean_fast_minus_tm9_hex1": 0.486616714358353,
+          "mean_fast_minus_tm9_hex2": 0.3823299306845356
+        },
+        "T5d": {
+          "n_total": 812,
+          "n_mapped_hex": 812,
+          "n_with_both_fast_and_tm9": 812,
+          "mean_fast_minus_tm9_hex1": -0.3915299081445429,
+          "mean_fast_minus_tm9_hex2": -0.5168942391463494
+        }
+      },
+      "n_lplc2_total": 94,
+      "n_lplc2_receiving_t5": 94,
+      "subtype_relative_vectors_hex": {
+        "T5a": {
+          "n_lplc2_receiving": 92,
+          "total_syn": 5205.0,
+          "mean_dhex1": -1.7682488492578283,
+          "mean_dhex2": 1.8307249593735364,
+          "sd_dhex1": 0.837529087813346,
+          "sd_dhex2": 0.9260570727066597,
+          "mean_mag_hex": 2.545242202576185,
+          "angle_deg": 134.00547819648745
+        },
+        "T5b": {
+          "n_lplc2_receiving": 94,
+          "total_syn": 7976.0,
+          "mean_dhex1": 1.0095900538878784,
+          "mean_dhex2": -1.5719320802916927,
+          "sd_dhex1": 1.1410543354416187,
+          "sd_dhex2": 0.9470677674616423,
+          "mean_mag_hex": 1.8682190829663148,
+          "angle_deg": -57.28896465276877
+        },
+        "T5c": {
+          "n_lplc2_receiving": 94,
+          "total_syn": 7617.0,
+          "mean_dhex1": 2.660490448064269,
+          "mean_dhex2": 2.7701945314359313,
+          "sd_dhex1": 0.9327148820319628,
+          "sd_dhex2": 1.0783101136752018,
+          "mean_mag_hex": 3.8408576081701797,
+          "angle_deg": 46.15726215321531
+        },
+        "T5d": {
+          "n_lplc2_receiving": 94,
+          "total_syn": 8285.0,
+          "mean_dhex1": -2.4139425479215784,
+          "mean_dhex2": -2.2630749661867484,
+          "sd_dhex1": 1.269184495353399,
+          "sd_dhex2": 1.067455592551192,
+          "mean_mag_hex": 3.308870944483522,
+          "angle_deg": -136.84756191486633
+        }
+      },
+      "pair_separation_tests": {
+        "T5a_vs_T5b": {
+          "angle_diff_deg": 168.7055571507438,
+          "p_dhex1": 7.439542475298796e-44,
+          "p_dhex2": 1.6404891490928684e-60
+        },
+        "T5c_vs_T5d": {
+          "angle_diff_deg": 176.99517593191828,
+          "p_dhex1": 1.6248301001936695e-72,
+          "p_dhex2": 6.712074985947932e-78
+        },
+        "T5a_vs_T5c": {
+          "angle_diff_deg": 87.84821604327215,
+          "p_dhex1": 4.190948257703574e-81,
+          "p_dhex2": 1.4482177963481995e-09
+        },
+        "T5b_vs_T5d": {
+          "angle_diff_deg": 79.55859726209756,
+          "p_dhex1": 1.703323554277003e-46,
+          "p_dhex2": 5.191079454435884e-06
+        }
+      }
+    },
+    "flywire_v783_reference": {
+      "T5a_vs_T5b_deg": 112.1,
+      "T5c_vs_T5d_deg": 169.2
+    }
+  }
+}

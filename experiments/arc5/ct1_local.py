@@ -3,7 +3,7 @@
 Zero hand-wired directionality: ColumnLocalCT1 pools left-eye Tm1 + Tm9 spikes strictly
 within an isotropic (distance-only) circular radius around each target neuron's real
 synapse-propagated (u, v) retinotopic coordinate, then multiplies by that target's real
-published FlyWire v783 CT1_L (idx 79529) GABAergic outgoing synapse weight.
+published FlyWire v783 CT1_L (idx 90883, side='right' soma innervating LEFT optic lobe) GABAergic outgoing synapse weight.
 
 All simulation updates run strictly under @torch.no_grad().
 """
@@ -147,9 +147,9 @@ def build_biophysical_tau_vec(
 class ColumnLocalCT1:
     """Strictly isotropic (direction-blind) compartmentalized CT1_L GABAergic inhibition.
 
-    Replaces the giant global point-LIF soma of CT1_L (idx 79529), which otherwise pools
-    10k+ synapses across the whole eye and blacks out T5a-d and Tm9. For each target
-    (left-eye T5a-d and Tm9 receiving real CT1_L synapses):
+    Replaces the giant global point-LIF soma of CT1 (idx 90883, side='right' soma innervating
+    the LEFT optic lobe), which otherwise pools 10k+ synapses across the whole eye and blacks out
+    T5a-d and Tm9. For each target (left-eye T5a-d and Tm9 receiving real CT1 synapses):
       - Pools local left-eye Tm1 + Tm9 spikes within circular radius r_col using Gaussian
         exp(-d^2 / (2 * sigma^2)), row-normalized so sum_j K_ij = 1 (zero directional bias).
       - Maintains per-target local bouton trace: s <- s * exp(-dt/tau_ct1) + (K @ spk_src).
@@ -197,7 +197,7 @@ class ColumnLocalCT1:
         for i, u, v in zip(tm_uv["Tm9"]["idx"], tm_uv["Tm9"]["u"], tm_uv["Tm9"]["v"]):
             tgt_uv_map[int(i)] = (float(u), float(v), "Tm9")
 
-        # Real v783 CT1_L outgoing edges onto mapped targets
+            # Real v783 CT1_L-optic (idx 90883) outgoing edges onto mapped targets
         m_out = pre_arr == int(ct1_idx)
         w_map: dict[int, float] = {}
         for po, cnt in zip(post_arr[m_out], cnt_arr[m_out]):
