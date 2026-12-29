@@ -234,7 +234,8 @@ class MBKeyedPlasticity:
             valid_policies = {
                 "frozen", "unkeyed_global", "keyed_ltd_norm", "keyed_bidir_nogate",
                 "keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm",
-                "keyed_local_mbon_pe", "shuffled_locks",
+                "keyed_local_mbon_pe", "keyed_local_mbon_pe_full_adapt",
+                "keyed_local_mbon_pe_auto_rhalf", "shuffled_locks",
             }
             bad = [x for x in lane_policy_override if x not in valid_policies]
             assert not bad, f"Unknown lane policy tags: {bad}"
@@ -251,6 +252,8 @@ class MBKeyedPlasticity:
         loc_pe_list: list[bool] = []
         val_pe_list: list[bool] = []
         loc_mbon_pe_list: list[bool] = []
+        loc_mbon_full_adapt_list: list[bool] = []
+        loc_mbon_auto_rhalf_list: list[bool] = []
         osc_list: list[bool] = []
         shuf_lane_list: list[bool] = []
 
@@ -271,9 +274,15 @@ class MBKeyedPlasticity:
 
             beta_list.append(0.0 if pol in ("frozen", "unkeyed_global", "keyed_ltd_norm") else p.beta_rec)
             is_glob_list.append(pol == "unkeyed_global")
-            loc_pe_list.append(pol in ("keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm", "keyed_local_mbon_pe", "shuffled_locks"))
+            loc_pe_list.append(pol in (
+                "keyed_local_pe", "keyed_valence_pe", "keyed_pulsed_norm",
+                "keyed_local_mbon_pe", "keyed_local_mbon_pe_full_adapt",
+                "keyed_local_mbon_pe_auto_rhalf", "shuffled_locks",
+            ))
             val_pe_list.append(pol in ("keyed_valence_pe", "keyed_pulsed_norm", "shuffled_locks"))
             loc_mbon_pe_list.append(pol == "keyed_local_mbon_pe")
+            loc_mbon_full_adapt_list.append(pol == "keyed_local_mbon_pe_full_adapt")
+            loc_mbon_auto_rhalf_list.append(pol == "keyed_local_mbon_pe_auto_rhalf")
             osc_list.append(pol == "keyed_pulsed_norm")
             shuf_lane_list.append(pol == "shuffled_locks")
 
@@ -283,6 +292,8 @@ class MBKeyedPlasticity:
         self.use_local_pe = torch.tensor(loc_pe_list, dtype=torch.bool, device=self.device).view(1, B)
         self.use_val_pe = torch.tensor(val_pe_list, dtype=torch.bool, device=self.device).view(1, B)
         self.use_local_mbon_pe = torch.tensor(loc_mbon_pe_list, dtype=torch.bool, device=self.device).view(1, B)
+        self.use_local_mbon_pe_full_adapt = torch.tensor(loc_mbon_full_adapt_list, dtype=torch.bool, device=self.device).view(1, B)
+        self.use_local_mbon_pe_auto_rhalf = torch.tensor(loc_mbon_auto_rhalf_list, dtype=torch.bool, device=self.device).view(1, B)
         self.use_osc = torch.tensor(osc_list, dtype=torch.bool, device=self.device).view(1, B)
         self.is_shuf_lane = torch.tensor(shuf_lane_list, dtype=torch.bool, device=self.device)
 
@@ -407,6 +418,40 @@ class MBKeyedPlasticity:
             )
             g_local_mbon_mat = torch.maximum(g_local, g_mbon_mis)
             g_eff = torch.where(self.use_local_mbon_pe, g_local_mbon_mat, g_eff)
+
+        # 4c. Full tonic-adapted local per-MBON mismatch gates (1.0 * d_slow, zero 20% tonic leak)
+        if bool((self.use_local_mbon_pe_full_adapt | self.use_local_mbon_pe_auto_rhalf).any().item()):
+            dp_burst_full = (d_pam - self.d_pam_slow).clamp(min=0.0)
+            dl_burst_full = (d_ppl1 - self.d_ppl1_slow).clamp(min=0.0)
+            pam_bf = (dp_burst_full > p.dan_burst_thresh).view(1, B)
+            ppl1_bf = (dl_burst_full > p.dan_burst_thresh).view(1, B)
+            pam_dom_bf = (dp_burst_full >= dl_burst_full).view(1, B)
+            active_mbon_bf = self._is_keyed_mbon_node & (pam_bf | ppl1_bf)
+
+            if bool(self.use_local_mbon_pe_full_adapt.any().item()):
+                a_nb_fa = self.pe.r_fast / (self.pe.r_fast + p.local_mbon_r_half)
+                mis_pam_fa = torch.where(pam_dom_bf, 2.0 * a_nb_fa, 2.0 * (1.0 - a_nb_fa))
+                mis_ppl1_fa = torch.where(pam_dom_bf, 2.0 * (1.0 - a_nb_fa), 2.0 * a_nb_fa)
+                mis_fa = torch.where(self._is_pam_node, mis_pam_fa, mis_ppl1_fa)
+                g_mis_fa = torch.where(
+                    active_mbon_bf,
+                    torch.sigmoid(p.k_pe * (mis_fa - p.pe_thresh)),
+                    torch.zeros_like(g_local),
+                )
+                g_eff = torch.where(self.use_local_mbon_pe_full_adapt, torch.maximum(g_local, g_mis_fa), g_eff)
+
+            if bool(self.use_local_mbon_pe_auto_rhalf.any().item()):
+                r_half_nb = self.pe.r_pred.clamp(min=3.0)
+                a_nb_ar = self.pe.r_fast / (self.pe.r_fast + r_half_nb)
+                mis_pam_ar = torch.where(pam_dom_bf, 2.0 * a_nb_ar, 2.0 * (1.0 - a_nb_ar))
+                mis_ppl1_ar = torch.where(pam_dom_bf, 2.0 * (1.0 - a_nb_ar), 2.0 * a_nb_ar)
+                mis_ar = torch.where(self._is_pam_node, mis_pam_ar, mis_ppl1_ar)
+                g_mis_ar = torch.where(
+                    active_mbon_bf,
+                    torch.sigmoid(p.k_pe * (mis_ar - p.pe_thresh)),
+                    torch.zeros_like(g_local),
+                )
+                g_eff = torch.where(self.use_local_mbon_pe_auto_rhalf, torch.maximum(g_local, g_mis_ar), g_eff)
 
         if oscillatory_window(t_ms, theta_hz=p.theta_hz, gamma_hz=p.gamma_hz) == 0.0:
             g_eff = torch.where(self.use_osc, torch.zeros_like(g_eff), g_eff)

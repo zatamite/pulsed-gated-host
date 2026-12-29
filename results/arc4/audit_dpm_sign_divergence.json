@@ -1,0 +1,1167 @@
+{
+  "experiment": "audit_dpm_sign_divergence_cpu",
+  "timestamp": "2026-12-29T07:59:06",
+  "note": "All counts reflect signed cnt_raw at dpm_sign=+1.0; flipping dpm_sign=-1.0 negates every direct & 2-hop outgoing DPM term.",
+  "flywire_v783": {
+    "specimen": "flywire_v783",
+    "n_neurons": 138639,
+    "dpm_idx": [
+      46609,
+      73972
+    ],
+    "dpm_ids": [
+      "720575940620975696",
+      "720575940625934094"
+    ],
+    "dpm_raw_out_edge_count": 4604,
+    "dpm_raw_in_edge_count": 5650,
+    "total_in_exc_syn": 89878.0,
+    "total_in_inh_syn": -2590.0,
+    "total_in_net_syn": 87288.0,
+    "total_out_syn_plus1": 15716.0,
+    "incoming_by_bucket": {
+      "KC_apbp": {
+        "edges": 921,
+        "exc_syn": 33123.0,
+        "inh_syn": 0,
+        "net_syn": 33123.0
+      },
+      "KC_g": {
+        "edges": 2486,
+        "exc_syn": 30000.0,
+        "inh_syn": -25.0,
+        "net_syn": 29975.0
+      },
+      "KC_ab": {
+        "edges": 1768,
+        "exc_syn": 24903.0,
+        "inh_syn": 0,
+        "net_syn": 24903.0
+      },
+      "APL": {
+        "edges": 2,
+        "exc_syn": 0,
+        "inh_syn": -1937.0,
+        "net_syn": -1937.0
+      },
+      "PAM_other": {
+        "edges": 231,
+        "exc_syn": 554.0,
+        "inh_syn": 0,
+        "net_syn": 554.0
+      },
+      "PPL1_other": {
+        "edges": 14,
+        "exc_syn": 406.0,
+        "inh_syn": 0,
+        "net_syn": 406.0
+      },
+      "MBON_g_PAM": {
+        "edges": 20,
+        "exc_syn": 80.0,
+        "inh_syn": -288.0,
+        "net_syn": -208.0
+      },
+      "PPL1_ab": {
+        "edges": 8,
+        "exc_syn": 328.0,
+        "inh_syn": 0,
+        "net_syn": 328.0
+      },
+      "PAM_ab": {
+        "edges": 87,
+        "exc_syn": 186.0,
+        "inh_syn": 0,
+        "net_syn": 186.0
+      },
+      "MBON_other": {
+        "edges": 31,
+        "exc_syn": 102.0,
+        "inh_syn": -81.0,
+        "net_syn": 21.0
+      },
+      "MBON_ab_PAM": {
+        "edges": 9,
+        "exc_syn": 2.0,
+        "inh_syn": -130.0,
+        "net_syn": -128.0
+      },
+      "MBON_g_PPL1_only": {
+        "edges": 15,
+        "exc_syn": 72.0,
+        "inh_syn": -29.0,
+        "net_syn": 43.0
+      },
+      "MBON_ab_PPL1": {
+        "edges": 11,
+        "exc_syn": 88.0,
+        "inh_syn": 0,
+        "net_syn": 88.0
+      },
+      "other": {
+        "edges": 43,
+        "exc_syn": 34.0,
+        "inh_syn": -52.0,
+        "net_syn": -18.0
+      },
+      "MBON11": {
+        "edges": 4,
+        "exc_syn": 0,
+        "inh_syn": -48.0,
+        "net_syn": -48.0
+      }
+    },
+    "incoming_top_12_neurons": [
+      [
+        "66912:APL",
+        -1276.0
+      ],
+      [
+        "17837:APL",
+        -661.0
+      ],
+      [
+        "135677:PPL105",
+        157.0
+      ],
+      [
+        "58654:PPL105",
+        146.0
+      ],
+      [
+        "83344:PPL103",
+        135.0
+      ],
+      [
+        "105468:PPL103",
+        87.0
+      ],
+      [
+        "98925:MBON05",
+        -79.0
+      ],
+      [
+        "107013:PPL104",
+        73.0
+      ],
+      [
+        "15099:KCapbp-ap1",
+        60.0
+      ],
+      [
+        "113049:KCapbp-m",
+        59.0
+      ],
+      [
+        "60859:KCapbp-ap2",
+        58.0
+      ],
+      [
+        "98583:KCapbp-ap1",
+        56.0
+      ]
+    ],
+    "outgoing_by_pool": {
+      "KC_g": {
+        "pool_size": 2489,
+        "targets_hit": 1763,
+        "sum_w_dpm_plus1": 3333.0,
+        "sum_w_dpm_minus1": -3333.0,
+        "per_dpm_plus1": 1666.5
+      },
+      "KC_ab": {
+        "pool_size": 1771,
+        "targets_hit": 1428,
+        "sum_w_dpm_plus1": 3187.0,
+        "sum_w_dpm_minus1": -3187.0,
+        "per_dpm_plus1": 1593.5
+      },
+      "KC_apbp": {
+        "pool_size": 917,
+        "targets_hit": 864,
+        "sum_w_dpm_plus1": 2760.0,
+        "sum_w_dpm_minus1": -2760.0,
+        "per_dpm_plus1": 1380.0
+      },
+      "APL": {
+        "pool_size": 2,
+        "targets_hit": 2,
+        "sum_w_dpm_plus1": 1738.0,
+        "sum_w_dpm_minus1": -1738.0,
+        "per_dpm_plus1": 869.0
+      },
+      "MBON11": {
+        "pool_size": 2,
+        "targets_hit": 2,
+        "sum_w_dpm_plus1": 103.0,
+        "sum_w_dpm_minus1": -103.0,
+        "per_dpm_plus1": 51.5
+      },
+      "MBON_g_PAM": {
+        "pool_size": 18,
+        "targets_hit": 18,
+        "sum_w_dpm_plus1": 1724.0,
+        "sum_w_dpm_minus1": -1724.0,
+        "per_dpm_plus1": 862.0
+      },
+      "MBON_g_PPL1": {
+        "pool_size": 19,
+        "targets_hit": 14,
+        "sum_w_dpm_plus1": 381.0,
+        "sum_w_dpm_minus1": -381.0,
+        "per_dpm_plus1": 190.5
+      },
+      "MBON_ab_PAM": {
+        "pool_size": 8,
+        "targets_hit": 8,
+        "sum_w_dpm_plus1": 437.0,
+        "sum_w_dpm_minus1": -437.0,
+        "per_dpm_plus1": 218.5
+      },
+      "MBON_ab_PPL1": {
+        "pool_size": 12,
+        "targets_hit": 11,
+        "sum_w_dpm_plus1": 101.0,
+        "sum_w_dpm_minus1": -101.0,
+        "per_dpm_plus1": 50.5
+      },
+      "PAM_ab": {
+        "pool_size": 81,
+        "targets_hit": 55,
+        "sum_w_dpm_plus1": 233.0,
+        "sum_w_dpm_minus1": -233.0,
+        "per_dpm_plus1": 116.5
+      },
+      "PPL1_ab": {
+        "pool_size": 4,
+        "targets_hit": 4,
+        "sum_w_dpm_plus1": 188.0,
+        "sum_w_dpm_minus1": -188.0,
+        "per_dpm_plus1": 94.0
+      },
+      "DPM": {
+        "pool_size": 2,
+        "targets_hit": 0,
+        "sum_w_dpm_plus1": 0,
+        "sum_w_dpm_minus1": 0,
+        "per_dpm_plus1": 0.0
+      }
+    },
+    "outgoing_by_bucket_plus1": {
+      "KC_g": 3333.0,
+      "KC_ab": 3187.0,
+      "KC_apbp": 2760.0,
+      "APL": 1738.0,
+      "MBON_g_PAM": 1724.0,
+      "PAM_other": 723.0,
+      "MBON_ab_PAM": 437.0,
+      "MBON_other": 434.0,
+      "PPL1_other": 367.0,
+      "MBON_g_PPL1_only": 278.0,
+      "PAM_ab": 233.0,
+      "PPL1_ab": 188.0,
+      "other": 110.0,
+      "MBON11": 103.0,
+      "MBON_ab_PPL1": 101.0
+    },
+    "outgoing_top_12_neurons_abs": [
+      [
+        "66912:APL",
+        1058.0
+      ],
+      [
+        "17837:APL",
+        680.0
+      ],
+      [
+        "98925:MBON05",
+        373.0
+      ],
+      [
+        "47684:MBON05",
+        300.0
+      ],
+      [
+        "93462:MBON09",
+        230.0
+      ],
+      [
+        "100958:MBON09",
+        221.0
+      ],
+      [
+        "95630:MBON09",
+        216.0
+      ],
+      [
+        "10231:MBON09",
+        201.0
+      ],
+      [
+        "123856:MBON06",
+        188.0
+      ],
+      [
+        "83344:PPL103",
+        112.0
+      ],
+      [
+        "105468:PPL103",
+        109.0
+      ],
+      [
+        "58654:PPL105",
+        90.0
+      ]
+    ],
+    "twohop_from_dpm": {
+      "DPM": {
+        "total_raw_dpm_plus1": -1610323.0,
+        "total_raw_dpm_minus1": 1610323.0,
+        "total_norm_dpm_plus1": 893.58,
+        "total_norm_dpm_minus1": -893.58,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -1799488.0,
+          "KC_apbp": 101239.0,
+          "MBON_g_PAM": -55873.0,
+          "KC_ab": 49299.0,
+          "KC_g": 43343.0,
+          "PPL1_other": 30365.0,
+          "PPL1_ab": 24729.0,
+          "MBON_ab_PAM": -11644.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_apbp": 415.58,
+          "KC_g": 272.9,
+          "KC_ab": 211.31,
+          "APL": -31.33,
+          "PAM_other": 17.76,
+          "MBON_g_PAM": -15.21,
+          "PPL1_ab": 13.64,
+          "PPL1_other": 9.25
+        }
+      },
+      "APL": {
+        "total_raw_dpm_plus1": 242567.0,
+        "total_raw_dpm_minus1": -242567.0,
+        "total_norm_dpm_plus1": 1134.65,
+        "total_norm_dpm_minus1": -1134.65,
+        "by_relay_bucket_raw_plus1": {
+          "PPL1_other": 111097.0,
+          "KC_ab": 75903.0,
+          "KC_apbp": 75618.0,
+          "KC_g": 71006.0,
+          "MBON11": -59250.0,
+          "MBON_g_PAM": -27067.0,
+          "MBON_ab_PAM": -23340.0,
+          "PPL1_ab": 16093.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 452.2,
+          "KC_ab": 340.12,
+          "KC_apbp": 308.31,
+          "PAM_other": 28.34,
+          "PPL1_other": 25.86,
+          "MBON11": -16.47,
+          "MBON_ab_PAM": -9.33,
+          "PPL1_ab": 8.89
+        }
+      },
+      "MBON11": {
+        "total_raw_dpm_plus1": -134186.0,
+        "total_raw_dpm_minus1": 134186.0,
+        "total_norm_dpm_plus1": 172.05,
+        "total_norm_dpm_minus1": -172.05,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -191180.0,
+          "PPL1_other": 41910.0,
+          "KC_g": 17963.0,
+          "MBON_ab_PAM": -12920.0,
+          "KC_ab": 11029.0,
+          "MBON11": -4310.0,
+          "MBON_g_PAM": 3432.0,
+          "MBON_g_PPL1_only": -765.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 112.1,
+          "KC_ab": 48.75,
+          "PPL1_other": 16.65,
+          "MBON_ab_PAM": -4.3,
+          "APL": -3.41,
+          "MBON_g_PAM": 1.41,
+          "KC_apbp": 1.3,
+          "MBON11": -1.28
+        }
+      },
+      "MBON_g_PAM": {
+        "total_raw_dpm_plus1": -1542498.0,
+        "total_raw_dpm_minus1": 1542498.0,
+        "total_norm_dpm_plus1": 737.22,
+        "total_norm_dpm_minus1": -737.22,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -1358828.0,
+          "MBON_g_PAM": -292880.0,
+          "KC_g": 90156.0,
+          "KC_apbp": 55357.0,
+          "MBON11": -27992.0,
+          "PAM_other": 16093.0,
+          "MBON_g_PPL1_only": -15381.0,
+          "MBON_other": -8800.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 530.91,
+          "KC_apbp": 226.31,
+          "PAM_other": 99.66,
+          "MBON_g_PAM": -79.73,
+          "APL": -24.04,
+          "MBON11": -7.87,
+          "MBON_g_PPL1_only": -5.63,
+          "MBON_other": -2.85
+        }
+      },
+      "MBON_g_PPL1": {
+        "total_raw_dpm_plus1": -440364.0,
+        "total_raw_dpm_minus1": 440364.0,
+        "total_norm_dpm_plus1": 404.65,
+        "total_norm_dpm_minus1": -404.65,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -434132.0,
+          "MBON_g_PAM": -221107.0,
+          "PPL1_other": 158926.0,
+          "KC_g": 47366.0,
+          "KC_apbp": 23046.0,
+          "MBON_ab_PAM": -15499.0,
+          "MBON_other": -13619.0,
+          "MBON_g_PPL1_only": 12385.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 289.4,
+          "KC_apbp": 94.44,
+          "MBON_g_PAM": -55.09,
+          "KC_ab": 48.75,
+          "PPL1_other": 40.47,
+          "APL": -7.6,
+          "MBON_ab_PAM": -5.11,
+          "MBON_other": -3.41
+        }
+      },
+      "PAM_ab": {
+        "total_raw_dpm_plus1": -348037.0,
+        "total_raw_dpm_minus1": 348037.0,
+        "total_norm_dpm_plus1": 276.49,
+        "total_norm_dpm_minus1": -276.49,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -344430.0,
+          "MBON_ab_PAM": -72167.0,
+          "KC_ab": 69287.0,
+          "MBON11": -6202.0,
+          "KC_apbp": 2027.0,
+          "MBON_other": -1380.0,
+          "PAM_ab": 1351.0,
+          "MBON_ab_PPL1": 1325.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_ab": 296.89,
+          "MBON_ab_PAM": -28.19,
+          "KC_apbp": 8.2,
+          "APL": -6.09,
+          "PAM_ab": 4.43,
+          "KC_g": 2.25,
+          "MBON11": -1.7,
+          "MBON_other": -1.22
+        }
+      },
+      "PPL1_ab": {
+        "total_raw_dpm_plus1": -125731.0,
+        "total_raw_dpm_minus1": 125731.0,
+        "total_norm_dpm_plus1": 110.44,
+        "total_norm_dpm_minus1": -110.44,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -145994.0,
+          "KC_ab": 18862.0,
+          "MBON_ab_PAM": -10636.0,
+          "KC_apbp": 7396.0,
+          "MBON_other": 4217.0,
+          "MBON_ab_PPL1": 2513.0,
+          "MBON11": -1842.0,
+          "other": -1803.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_ab": 84.86,
+          "KC_apbp": 29.7,
+          "MBON_ab_PAM": -3.57,
+          "APL": -2.58,
+          "MBON_ab_PPL1": 1.26,
+          "MBON_other": 0.94,
+          "other": -0.55,
+          "MBON11": -0.5
+        }
+      }
+    },
+    "dpm_self_loop_top10_relays_raw_plus1": [
+      [
+        "66912:APL",
+        -1350008.0
+      ],
+      [
+        "17837:APL",
+        -449480.0
+      ],
+      [
+        "98925:MBON05",
+        -29467.0
+      ],
+      [
+        "83344:PPL103",
+        15120.0
+      ],
+      [
+        "58654:PPL105",
+        13140.0
+      ],
+      [
+        "93462:MBON09",
+        -11500.0
+      ],
+      [
+        "135677:PPL105",
+        11304.0
+      ],
+      [
+        "47684:MBON05",
+        11100.0
+      ],
+      [
+        "100958:MBON09",
+        -10166.0
+      ],
+      [
+        "105468:PPL103",
+        9483.0
+      ]
+    ],
+    "dpm_self_loop_top10_relays_norm_plus1": [
+      [
+        "66912:APL",
+        -22.46
+      ],
+      [
+        "17837:APL",
+        -8.87
+      ],
+      [
+        "58654:PPL105",
+        7.64
+      ],
+      [
+        "98925:MBON05",
+        -6.84
+      ],
+      [
+        "135677:PPL105",
+        5.82
+      ],
+      [
+        "93462:MBON09",
+        -3.22
+      ],
+      [
+        "100958:MBON09",
+        -3.12
+      ],
+      [
+        "83344:PPL103",
+        2.79
+      ],
+      [
+        "47684:MBON05",
+        2.73
+      ],
+      [
+        "95630:MBON09",
+        -2.73
+      ]
+    ]
+  },
+  "malecns_v1_w5mod": {
+    "specimen": "malecns_v1_w5mod",
+    "n_neurons": 164587,
+    "dpm_idx": [
+      1618,
+      2403
+    ],
+    "dpm_ids": [
+      "11734",
+      "12569"
+    ],
+    "dpm_raw_out_edge_count": 3651,
+    "dpm_raw_in_edge_count": 4181,
+    "total_in_exc_syn": 98233.0,
+    "total_in_inh_syn": -1910.0,
+    "total_in_net_syn": 96323.0,
+    "total_out_syn_plus1": 44611.0,
+    "incoming_by_bucket": {
+      "KC_g": {
+        "edges": 1555,
+        "exc_syn": 40738.0,
+        "inh_syn": 0,
+        "net_syn": 40738.0
+      },
+      "KC_ab": {
+        "edges": 1634,
+        "exc_syn": 30773.0,
+        "inh_syn": 0,
+        "net_syn": 30773.0
+      },
+      "KC_apbp": {
+        "edges": 706,
+        "exc_syn": 23268.0,
+        "inh_syn": 0,
+        "net_syn": 23268.0
+      },
+      "APL": {
+        "edges": 4,
+        "exc_syn": 0,
+        "inh_syn": -1595.0,
+        "net_syn": -1595.0
+      },
+      "PAM_other": {
+        "edges": 168,
+        "exc_syn": 1311.0,
+        "inh_syn": 0,
+        "net_syn": 1311.0
+      },
+      "PPL1_other": {
+        "edges": 14,
+        "exc_syn": 867.0,
+        "inh_syn": 0,
+        "net_syn": 867.0
+      },
+      "PPL1_ab": {
+        "edges": 8,
+        "exc_syn": 743.0,
+        "inh_syn": 0,
+        "net_syn": 743.0
+      },
+      "PAM_ab": {
+        "edges": 61,
+        "exc_syn": 479.0,
+        "inh_syn": 0,
+        "net_syn": 479.0
+      },
+      "MBON_g_PAM": {
+        "edges": 10,
+        "exc_syn": 0,
+        "inh_syn": -147.0,
+        "net_syn": -147.0
+      },
+      "MBON11": {
+        "edges": 4,
+        "exc_syn": 0,
+        "inh_syn": -60.0,
+        "net_syn": -60.0
+      },
+      "other": {
+        "edges": 6,
+        "exc_syn": 18.0,
+        "inh_syn": -33.0,
+        "net_syn": -15.0
+      },
+      "MBON_ab_PAM": {
+        "edges": 2,
+        "exc_syn": 0,
+        "inh_syn": -50.0,
+        "net_syn": -50.0
+      },
+      "MBON_g_PPL1_only": {
+        "edges": 4,
+        "exc_syn": 15.0,
+        "inh_syn": -11.0,
+        "net_syn": 4.0
+      },
+      "MBON_other": {
+        "edges": 3,
+        "exc_syn": 5.0,
+        "inh_syn": -14.0,
+        "net_syn": -9.0
+      },
+      "MBON_ab_PPL1": {
+        "edges": 2,
+        "exc_syn": 16.0,
+        "inh_syn": 0,
+        "net_syn": 16.0
+      }
+    },
+    "incoming_top_12_neurons": [
+      [
+        "904:APL",
+        -877.0
+      ],
+      [
+        "502:APL",
+        -718.0
+      ],
+      [
+        "3926:PPL105",
+        317.0
+      ],
+      [
+        "124215:PPL105",
+        296.0
+      ],
+      [
+        "3888:PPL103",
+        184.0
+      ],
+      [
+        "1636:PPL103",
+        175.0
+      ],
+      [
+        "1235:PPL101",
+        131.0
+      ],
+      [
+        "125737:PPL104",
+        126.0
+      ],
+      [
+        "1774:PPL101",
+        125.0
+      ],
+      [
+        "10100:PPL104",
+        108.0
+      ],
+      [
+        "7776:KCg-s1",
+        106.0
+      ],
+      [
+        "33227:KCapbp-ap1",
+        79.0
+      ]
+    ],
+    "outgoing_by_pool": {
+      "KC_g": {
+        "pool_size": 1557,
+        "targets_hit": 1461,
+        "sum_w_dpm_plus1": 14818.0,
+        "sum_w_dpm_minus1": -14818.0,
+        "per_dpm_plus1": 7409.0
+      },
+      "KC_ab": {
+        "pool_size": 1810,
+        "targets_hit": 1214,
+        "sum_w_dpm_plus1": 9926.0,
+        "sum_w_dpm_minus1": -9926.0,
+        "per_dpm_plus1": 4963.0
+      },
+      "KC_apbp": {
+        "pool_size": 695,
+        "targets_hit": 598,
+        "sum_w_dpm_plus1": 5911.0,
+        "sum_w_dpm_minus1": -5911.0,
+        "per_dpm_plus1": 2955.5
+      },
+      "APL": {
+        "pool_size": 2,
+        "targets_hit": 2,
+        "sum_w_dpm_plus1": 3521.0,
+        "sum_w_dpm_minus1": -3521.0,
+        "per_dpm_plus1": 1760.5
+      },
+      "MBON11": {
+        "pool_size": 2,
+        "targets_hit": 2,
+        "sum_w_dpm_plus1": 348.0,
+        "sum_w_dpm_minus1": -348.0,
+        "per_dpm_plus1": 174.0
+      },
+      "MBON_g_PAM": {
+        "pool_size": 18,
+        "targets_hit": 18,
+        "sum_w_dpm_plus1": 3667.0,
+        "sum_w_dpm_minus1": -3667.0,
+        "per_dpm_plus1": 1833.5
+      },
+      "MBON_g_PPL1": {
+        "pool_size": 15,
+        "targets_hit": 14,
+        "sum_w_dpm_plus1": 738.0,
+        "sum_w_dpm_minus1": -738.0,
+        "per_dpm_plus1": 369.0
+      },
+      "MBON_ab_PAM": {
+        "pool_size": 10,
+        "targets_hit": 10,
+        "sum_w_dpm_plus1": 1102.0,
+        "sum_w_dpm_minus1": -1102.0,
+        "per_dpm_plus1": 551.0
+      },
+      "MBON_ab_PPL1": {
+        "pool_size": 11,
+        "targets_hit": 10,
+        "sum_w_dpm_plus1": 275.0,
+        "sum_w_dpm_minus1": -275.0,
+        "per_dpm_plus1": 137.5
+      },
+      "PAM_ab": {
+        "pool_size": 70,
+        "targets_hit": 39,
+        "sum_w_dpm_plus1": 511.0,
+        "sum_w_dpm_minus1": -511.0,
+        "per_dpm_plus1": 255.5
+      },
+      "PPL1_ab": {
+        "pool_size": 4,
+        "targets_hit": 4,
+        "sum_w_dpm_plus1": 602.0,
+        "sum_w_dpm_minus1": -602.0,
+        "per_dpm_plus1": 301.0
+      },
+      "DPM": {
+        "pool_size": 2,
+        "targets_hit": 0,
+        "sum_w_dpm_plus1": 0,
+        "sum_w_dpm_minus1": 0,
+        "per_dpm_plus1": 0.0
+      }
+    },
+    "outgoing_by_bucket_plus1": {
+      "KC_g": 14818.0,
+      "KC_ab": 9926.0,
+      "KC_apbp": 5911.0,
+      "MBON_g_PAM": 3667.0,
+      "APL": 3521.0,
+      "PAM_other": 1789.0,
+      "MBON_ab_PAM": 1102.0,
+      "PPL1_other": 881.0,
+      "MBON_other": 729.0,
+      "PPL1_ab": 602.0,
+      "PAM_ab": 511.0,
+      "MBON_g_PPL1_only": 390.0,
+      "MBON11": 348.0,
+      "MBON_ab_PPL1": 275.0,
+      "other": 141.0
+    },
+    "outgoing_top_12_neurons_abs": [
+      [
+        "904:APL",
+        1893.0
+      ],
+      [
+        "502:APL",
+        1628.0
+      ],
+      [
+        "459:MBON05",
+        733.0
+      ],
+      [
+        "128306:MBON05",
+        520.0
+      ],
+      [
+        "8434:MBON09",
+        497.0
+      ],
+      [
+        "7936:MBON09",
+        495.0
+      ],
+      [
+        "129936:MBON09",
+        470.0
+      ],
+      [
+        "10189:MBON09",
+        407.0
+      ],
+      [
+        "66:MBON06",
+        340.0
+      ],
+      [
+        "2515:MBON06",
+        321.0
+      ],
+      [
+        "3888:PPL103",
+        271.0
+      ],
+      [
+        "1636:PPL103",
+        262.0
+      ]
+    ],
+    "twohop_from_dpm": {
+      "DPM": {
+        "total_raw_dpm_plus1": -1775118.0,
+        "total_raw_dpm_minus1": 1775118.0,
+        "total_norm_dpm_plus1": 3381.04,
+        "total_norm_dpm_minus1": -3381.04,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -2829065.0,
+          "KC_g": 415322.0,
+          "KC_ab": 216681.0,
+          "KC_apbp": 216656.0,
+          "PPL1_ab": 152960.0,
+          "PPL1_other": 134517.0,
+          "MBON_g_PAM": -74103.0,
+          "MBON_ab_PAM": -16677.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 1494.96,
+          "KC_ab": 1128.97,
+          "KC_apbp": 571.33,
+          "PAM_other": 114.17,
+          "PPL1_ab": 67.91,
+          "PPL1_other": 31.66,
+          "PAM_ab": 28.4,
+          "APL": -27.16
+        }
+      },
+      "APL": {
+        "total_raw_dpm_plus1": 1947649.0,
+        "total_raw_dpm_minus1": -1947649.0,
+        "total_norm_dpm_plus1": 6835.5,
+        "total_norm_dpm_minus1": -6835.5,
+        "by_relay_bucket_raw_plus1": {
+          "KC_g": 889978.0,
+          "PPL1_other": 492858.0,
+          "KC_ab": 435981.0,
+          "KC_apbp": 349077.0,
+          "MBON11": -228870.0,
+          "PPL1_ab": 153494.0,
+          "MBON_g_PAM": -110752.0,
+          "MBON_ab_PAM": -26577.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 3209.48,
+          "KC_ab": 2397.46,
+          "KC_apbp": 931.59,
+          "PAM_other": 188.61,
+          "PPL1_other": 81.85,
+          "PPL1_ab": 68.17,
+          "PAM_ab": 58.84,
+          "MBON11": -53.05
+        }
+      },
+      "MBON11": {
+        "total_raw_dpm_plus1": -543340.0,
+        "total_raw_dpm_minus1": 543340.0,
+        "total_norm_dpm_plus1": 1322.19,
+        "total_norm_dpm_minus1": -1322.19,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -763263.0,
+          "KC_g": 278537.0,
+          "MBON_g_PAM": -249513.0,
+          "PPL1_other": 235398.0,
+          "MBON_ab_PAM": -89719.0,
+          "KC_ab": 66604.0,
+          "MBON11": -23001.0,
+          "MBON_g_PPL1_only": -3471.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 977.82,
+          "KC_ab": 384.06,
+          "PPL1_other": 63.2,
+          "MBON_g_PAM": -59.69,
+          "MBON_ab_PAM": -36.31,
+          "APL": -7.39,
+          "PAM_ab": 5.4,
+          "MBON11": -5.32
+        }
+      },
+      "MBON_g_PAM": {
+        "total_raw_dpm_plus1": -3752852.0,
+        "total_raw_dpm_minus1": 3752852.0,
+        "total_norm_dpm_plus1": 5958.77,
+        "total_norm_dpm_minus1": -5958.77,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -3846031.0,
+          "MBON_g_PAM": -1325554.0,
+          "KC_g": 1310279.0,
+          "KC_apbp": 279973.0,
+          "MBON11": -181641.0,
+          "PAM_other": 116549.0,
+          "MBON_other": -71768.0,
+          "MBON_g_PPL1_only": -36502.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 4562.5,
+          "PAM_other": 1204.23,
+          "KC_apbp": 699.62,
+          "MBON_g_PAM": -396.86,
+          "MBON11": -42.06,
+          "APL": -37.06,
+          "MBON_other": -19.44,
+          "MBON_g_PPL1_only": -9.03
+        }
+      },
+      "MBON_g_PPL1": {
+        "total_raw_dpm_plus1": -564816.0,
+        "total_raw_dpm_minus1": 564816.0,
+        "total_norm_dpm_plus1": 2315.05,
+        "total_norm_dpm_minus1": -2315.05,
+        "by_relay_bucket_raw_plus1": {
+          "MBON_g_PAM": -1109044.0,
+          "APL": -987207.0,
+          "PPL1_other": 977771.0,
+          "KC_g": 561389.0,
+          "MBON_ab_PAM": -96631.0,
+          "KC_apbp": 93712.0,
+          "KC_ab": 66604.0,
+          "MBON_other": -47377.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_g": 1896.09,
+          "KC_ab": 384.06,
+          "MBON_g_PAM": -282.24,
+          "KC_apbp": 239.96,
+          "PPL1_other": 143.29,
+          "MBON_ab_PAM": -39.14,
+          "MBON_other": -18.49,
+          "APL": -9.58
+        }
+      },
+      "PAM_ab": {
+        "total_raw_dpm_plus1": -290286.0,
+        "total_raw_dpm_minus1": 290286.0,
+        "total_norm_dpm_plus1": 156.17,
+        "total_norm_dpm_minus1": -156.17,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -204824.0,
+          "MBON_ab_PAM": -148575.0,
+          "KC_ab": 59871.0,
+          "MBON11": -11124.0,
+          "PAM_ab": 7179.0,
+          "PPL1_other": 2988.0,
+          "MBON_other": 2129.0,
+          "MBON_ab_PPL1": 1932.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_ab": 202.47,
+          "MBON_ab_PAM": -62.69,
+          "PAM_ab": 18.1,
+          "MBON11": -2.57,
+          "APL": -1.98,
+          "MBON_ab_PPL1": 1.48,
+          "PPL1_other": 0.79,
+          "MBON_other": 0.54
+        }
+      },
+      "PPL1_ab": {
+        "total_raw_dpm_plus1": -331615.0,
+        "total_raw_dpm_minus1": 331615.0,
+        "total_norm_dpm_plus1": 272.9,
+        "total_norm_dpm_minus1": -272.9,
+        "by_relay_bucket_raw_plus1": {
+          "APL": -325787.0,
+          "MBON_ab_PAM": -63739.0,
+          "KC_ab": 41957.0,
+          "KC_apbp": 23194.0,
+          "MBON11": -15443.0,
+          "PPL1_ab": 8331.0,
+          "other": -2884.0,
+          "MBON_other": 1373.0
+        },
+        "by_relay_bucket_norm_plus1": {
+          "KC_ab": 232.63,
+          "KC_apbp": 66.37,
+          "MBON_ab_PAM": -26.1,
+          "PPL1_ab": 5.31,
+          "MBON11": -3.58,
+          "APL": -3.13,
+          "MBON_other": 1.1,
+          "other": -0.78
+        }
+      }
+    },
+    "dpm_self_loop_top10_relays_raw_plus1": [
+      [
+        "904:APL",
+        -1660161.0
+      ],
+      [
+        "502:APL",
+        -1168904.0
+      ],
+      [
+        "3926:PPL105",
+        76080.0
+      ],
+      [
+        "124215:PPL105",
+        68376.0
+      ],
+      [
+        "3888:PPL103",
+        49864.0
+      ],
+      [
+        "1636:PPL103",
+        45850.0
+      ],
+      [
+        "459:MBON05",
+        -32252.0
+      ],
+      [
+        "1235:PPL101",
+        15720.0
+      ],
+      [
+        "7776:KCg-s1",
+        14098.0
+      ],
+      [
+        "66:MBON06",
+        -11220.0
+      ]
+    ],
+    "dpm_self_loop_top10_relays_norm_plus1": [
+      [
+        "3926:PPL105",
+        32.31
+      ],
+      [
+        "124215:PPL105",
+        27.72
+      ],
+      [
+        "904:APL",
+        -15.6
+      ],
+      [
+        "502:APL",
+        -11.56
+      ],
+      [
+        "125737:PPL104",
+        10.1
+      ],
+      [
+        "7776:KCg-s1",
+        8.39
+      ],
+      [
+        "459:MBON05",
+        -7.28
+      ],
+      [
+        "108453:PAM01",
+        6.19
+      ],
+      [
+        "109446:PAM12",
+        5.21
+      ],
+      [
+        "10100:PPL104",
+        5.17
+      ]
+    ]
+  }
+}

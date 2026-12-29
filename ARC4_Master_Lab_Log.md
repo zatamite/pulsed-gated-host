@@ -728,3 +728,46 @@ BITTER_MC_CLEAN = [
   - Discrepancies `> 1e-4`: **`0`** across ALL `exp_a4_04a` metrics (`HCos1/2`, `PI_dist1/2`, `PI_dwell1/2`, `FC_c1/2`, `C0/C1`, `clone_same_sign`, `cc`, `max_loo_p`) and ALL `exp_a4_03b` metrics (`Part A FB1H` + `Part B` all 8 `DAN_ab` pools vs `Frozen`/`NoMBON11`/`NoMBONgOut`/`Trained_DPM_Pos`).
   - `ARC4_Master_Lab_Log.md` spot-checks: **`31 / 31 PASS`** (`0` failures).
   - `exp_a4_04a` saturation / resultant `R` verified: `Intact dW1/dW2 = 0.5098 / 0.5656`, `SatLo2/Hi2 = 5.08% / 10.15%`, `fc2_R1→R2 = 0.2892 → 0.3265`.
+
+
+---
+
+## Arc 4.5 Addendum — Scientific Clean-Up Closures (Local RTX 5070 Ti + CPU, 2026-12-29)
+
+All 3 pre-registered clean-up jobs executed 100% locally with zero backpropagation (`@torch.no_grad()`), zero proxy bridges, and zero moved goalposts. Local self-audit (`py_compile` + AST scan + finite-JSON check): **`PASS`** (`0` banned AST nodes, all JSON floats finite across `src/mb_plasticity.py`, `audit_dpm_sign_divergence_cpu.py`, `exp_a4_02e_v783_wake2_softeinorm_fix.py`, and `exp_a4_05_cross_specimen_local_adapt.py`).
+
+### 1. Structural `DPM` Sign-Divergence Audit (`audit_dpm_sign_divergence_cpu.py`, `24 s` CPU)
+- **JSON:** `results/arc4/audit_dpm_sign_divergence.json`
+- **FlyWire `v783` (`DPM=[46609, 73972]`, `OUT=+15,716.0` at `DPM=+1`):**
+  - `APL_L/R` are the **#1 and #2 single-neuron `DPM → X → DPM` self-loops** (`-22.46 / -8.87`, total `-31.33`).
+  - `DPM → APL = 1,738` (`11.1%` of total output); `DPM → MBON_g_PAM = 1,724` (`11.0%`); `DPM → KC = 9,280` (`KC_g 3,333 + KC_ab 3,187 + KC_apbp 2,760`); `DPM → KC → DPM` norm = `+893.58`; `DPM → PPL1_ab = 188`.
+  - Flipping `DPM = −1` disinhibits `DPM` via `APL` (`108–146 Hz`) and suppresses `MBON_g_PAM` & `MBON11`.
+- **MaleCNS `v1.0 W5_mod` (`DPM=[1618, 2403]`, `OUT=+44,611.0` at `DPM=+1`):**
+  - `DPM → KC = 30,655` (**`3.3×` stronger** than `v783`: `KC_g 14,818 + KC_ab 9,926 + KC_apbp 5,911`).
+  - `DPM → KC → DPM` norm = `+3,381.04` (**`3.78×` stronger** stabilizing negative feedback than `v783`); `DPM → PPL1_ab = 602` (**`3.2×` stronger**).
+- **Methodological note:** Because `FlyWire v783` (`N=1` TEM) and `MaleCNS v1.0` (`N=1` FIB-SEM) were imaged and traced with different pipelines, this divergence reflects reconstruction/pipeline + individual variance rather than a proven biological sex difference.
+
+### 2. Full-Brain `v783` Wake-2 `SoftEINormBank` Surgical Fix (`exp_a4_02e_v783_wake2_softeinorm_fix.py`, `3,115.0 s` GPU)
+- **JSON / PNG:** `results/arc4/exp_a4_02e_v783_wake2_softeinorm_fix.json` & `.png` (`paper/figures/fig10_arc45_wake2_fix.png`)
+- **Single-variable change vs `exp_a4_02c`:** Stage-4 `norm_a2` set to `ALPHA_NORM_WAKE = 0.02`, per-lane post-sleep `S_exc_post` (`N, 48`) anchor, and current-10ms-window `win_active_w2` masking (all seeds `42/142/242/342/442` and strict gates unchanged).
+- **`G_4_2a` (Post-Wipe `E_γ == 0.0`):** `Sleep_Intact M_ab = +0.7515 (C0=+1.492 / C1=+0.011)`, `dVal = +0.9562`, `drate = +14.48 Hz`. Beats `Naive γ` on **both** clones (`M_ab c=8.65e-9`, `dVal c=2.16e-6`, `drate c=7.11e-5`); strict raw-`drate` `G_4_2a = FAIL` persists due to innate `B > A` asymmetry (`Naive γ C0=+17.01 / C1=-16.44 Hz`).
+- **`G_4_2b` (Unlocked Wake-2, `eta_ab_wake=0.0012` LEFT ON) — `02c → 02e` comparison:**
+  - `Consol_NoInterference`: `M_ab = +0.7428 → +0.7515`, `ab_dVal = +0.7975 → +0.7894`, `ab_dr = +14.02 → +14.29 Hz`.
+  - `Consol_Wake2_CD_Unlocked`: `M_ab = +0.7077 → +0.7182` (**`95.3% → 95.6%`** retention), `ab_dr = +14.00 → +14.44 Hz` (`r=7.74e-3, d=+1.02`), `dVal r=2.16e-2 (d=+0.91)`, `γ(CD) Δ=+6.66 Hz (p=8.24e-14)` **`PASS`**.
+  - `Consol_Wake2_AB_Rev_Unlocked`: `M_ab = +0.3658 → +0.3811` (**`49.2% → 50.7%`** retention vs `NoSleep = -0.0459`), `|Δw2| = 0.43716 → 0.42549`, `ab_dVal = +0.1389 → +0.1488` (`r=4.33e-4, d=+1.46, c=3.86e-3`), `ab_dr = +3.94 → +4.21 Hz` (`r=0.262, c=4.81e-3`), `γ(AB) Δ=-26.44 Hz (p=7.42e-28)` **`PASS`**.
+- **Verdict:** **`G_4_2a = False | G_4_2b = False | OVERALL = False`** (honest). Fixing `SoftEINormBank` gave a clean modest gain (`+1.5 pp` `ABRev` retention, `-2.7%` `|Δw2|`), **disproving** the earlier assumption that `SoftEINormBank` alone caused `G_4_2b = FAIL`: roughly half of direct-`ABRev` overwrite is genuine active `LocalPhasicDANPlasticity` updating at `eta_ab_wake = 0.0012`.
+
+### 3. Cross-Specimen Unsupervised Local Baseline Adaptation (`exp_a4_05_cross_specimen_local_adapt.py`)
+Additive policies in `src/mb_plasticity.py`: `keyed_local_mbon_pe_full_adapt` (`1.0 * d_slow`, eliminating the 20% tonic leak of legacy `0.8 * d_slow`) and `keyed_local_mbon_pe_auto_rhalf` (`1.0 * d_slow` + local per-MBON `r_half = clamp(r_pred, min=3.0)`).
+
+- **`MaleCNS v1.0 r2_f5_parity` (`3,934.6 s`, `886.3 MB` VRAM, `PPL1 = 55.19 Hz` wash):**
+  - `keyed_bidir_nogate`: `P1=+1.103, P2=+1.021, RevM=+1.028, Ret=92.5%, B2dL2=0.2189, G_B2=1.000, |dF|P2=0.499`.
+  - `keyed_local_mbon_pe` *(legacy `0.8·ds`)*: `P1=+0.942, P2=+1.044, RevM=+0.857, Ret=110.8%, B2dL2=0.1265, G_B2=0.224, |dF|P2=0.378`.
+  - **`keyed_local_mbon_pe_full_adapt` *(`1.0·ds`)*:** `P1=+0.994, P2=+0.924, RevM=+0.901, Ret=93.0%, B2dL2=0.1058, G_B2=0.114, |dF|P2=0.348` (`vs nogate: p=2.786e-11, d=-9.32, −51.7%`; `vs legacy: p=2.579e-3, d=-1.84, max_loo_p=7.055e-3`; `RevM vs legacy: +0.0447, p=0.634`).
+  - `keyed_local_mbon_pe_auto_rhalf` *(`1.0·ds+rp`)*: `P1=+0.982, P2=+0.970, RevM=+0.888, Ret=98.7%, B2dL2=0.1156, G_B2=0.122, |dF|P2=0.389` (`vs nogate: p=8.342e-11, d=-8.60`).
+  - **Gates:** Original `eghh04` `G_M2` (`< 0.5 × nogate = 0.1095, p < 0.01`): **`full_adapt PASS` (`0.1058 < 0.1095`)**. Stricter Arc 4.5 absolute cutoff (`< 0.08`): **`FAIL`** on both (`0.1058` / `0.1156` vs `0.08`) due to finite-sample Poisson variance around `d_slow` + `g_local`.
+- **`FlyWire v783` zero-regression check (`4,018.3 s`, `926.7 MB` VRAM, `PPL1 = 8.44 Hz` wash):**
+  - `keyed_bidir_nogate`: `P1=+0.208, P2=+0.176, RevM=+0.217, Ret=84.7%, B2dL2=0.1394, G_B2=1.000, MN9_L=72.0 Hz (97.7% supp)`.
+  - `keyed_local_mbon_pe` *(legacy `0.8·ds`)*: `P1=+0.216, P2=+0.205, RevM=+0.199, Ret=94.8%, B2dL2=0.0294, G_B2=0.041, MN9_L=68.2 Hz (95.9% supp)`.
+  - **`keyed_local_mbon_pe_full_adapt` *(`1.0·ds`)*:** `P1=+0.181, P2=+0.205, RevM=+0.202, Ret=113.6%, B2dL2=0.0298, G_B2=0.039, MN9_L=70.4 Hz (99.5% supp)` — **`4/4 ALL_PASS`** (`vs nogate: p=1.654e-6, d=-6.04`; `vs legacy: p=0.909`).
+  - **`keyed_local_mbon_pe_auto_rhalf` *(`1.0·ds+rp`)*:** `P1=+0.239, P2=+0.207, RevM=+0.198, Ret=86.4%, B2dL2=0.0326, G_B2=0.039, MN9_L=71.5 Hz (98.4% supp)` — **`4/4 ALL_PASS`** (`vs nogate: p=1.500e-6, d=-5.80`; `vs legacy: p=0.393`).

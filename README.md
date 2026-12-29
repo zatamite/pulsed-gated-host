@@ -1,9 +1,9 @@
-# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–4 Complete)
+# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–4.5 Complete)
 
 Computational neuroscience falsification lab testing zero-backpropagation learning, surprise gating, Central Complex compass steering, continuous spatial goal reversal, and zero-bypass sleep consolidation on real published adult *Drosophila* connectomes (**FlyWire `v630` / `v783`**, **Hemibrain `v1.2`**, and **MaleCNS `v1.0 r2_floor5 / W5_mod`**) using pure PyTorch CUDA sparse matrix-matrix (`SpMM`) simulation.
 
 - **GitHub Repository (Public):** `https://github.com/zatamite/pulsed-gated-host`
-- **Preprint v2.0 (Arcs 1–4 Complete):** [paper/River_in_the_Riverbed_Zenodo_Preprint.md](paper/River_in_the_Riverbed_Zenodo_Preprint.md) · [Release `v4.0` PDF Download](https://github.com/zatamite/pulsed-gated-host/releases/tag/v4.0)
+- **Preprint v2.1 (Arcs 1–4.5 Complete):** [paper/River_in_the_Riverbed_Zenodo_Preprint.md](paper/River_in_the_Riverbed_Zenodo_Preprint.md) · [Release `v4.1` PDF Download](https://github.com/zatamite/pulsed-gated-host/releases/tag/v4.1)
 - **Zenodo Preprint Record:** `https://zenodo.org/records/25674035`
 - **Live Browser Observatory (`v4.0`, Zero-Backend):** `https://zatamite.github.io/pulsed-gated-host/`
 - **NotebookLM Workspace:** [Pulsed Gated-Host Connectome Research (PGHH v2.0)](https://notebook.google.com/notebook/b011a16d-eb46-4282-a3a0-4eab50f92b7e)
@@ -23,6 +23,7 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
 | **Arc 3A (Compass & Goal Memory)** | `EPG/FC2 → PFL3/DNa03 → DNa02` steering (`exp_a3_04–07`) & endogenous `FB1H` 2D homing (`exp_a3_08–12`) | `v783`, `MaleCNS v1.0` | 3-route steering bias **`PASS`** (`+5.12 Hz, p=0.0041`); `MaleCNS` bypass closure **`PASS`** (`p=0.254`); `exp_a3_12` Stage-1 zero-bridge homing **`PASS`** (`8/8 FC2 cos=+0.959, PI_dwell=+0.750, p=3.39e-3`); Stage-2 1s reversal & `MaleCNS FB1H` silence **`FAIL`** | **COMPLETE** *(Connectome-Routed)* |
 | **Arc 3B (Sleep Replay & `γ → α/β`)** | Unlabeled `DAN_αβ` replay (`G_B1`), `DPM+MBON11` consolidation (`G_B2–B4`), unlocked Wake-2 test (`exp_b3_05`) | `v783`, `MaleCNS v1.0` | `G_B1` **`FAIL`** (uniform `w_syn`); `exp_b3_04a` `MaleCNS` clone-centered `PPL106` hit (`p=3.78e-4`, raw null); **`Proxy Bridge`** `exp_b3_03b` **`G_B3 PASS`** (`η_αβ=0` coexistence, `p≤2.26e-5`); `G_B2` (`exp_b3_02/02b`), `G_B4` (`exp_b3_04b`, neg `drate_ab`), & `exp_b3_05` (`dpm110_protected=False`, Wake-2 `DPM=111–113 Hz`) **`FAIL`** — proxy retired | **CLOSED** *(see [ARC3_Summary.md](ARC3_Summary.md))* |
 | **Arc 4 (Zero-Bypass Riverbed)** | Clean `20+20` ACh GRNs (`RT-H2`), `FullConnectomeGradedAPL` (`RT-H3`), zero-bypass `DAN_αβ` sleep consolidation (`G_4_2c/d`), `MaleCNS W5_mod` (`G_4_3/3b`), 2D continuous reversal (`G_4_4`) | `v783`, `MaleCNS v1.0 W5_mod` | **`G_4_4 PASS`** (`strict_all3_cs_loo`, `HCos2=+0.478, p=5.29e-5`); **`G_4_3b MaleCNS DPM=−1 PASS`** (`7/8 DAN_ab` pools + `FB1H p=1.12e-19`); `G_4_2c` unanimous `M_ab`/`dVal`/cc-`drate PASS` after exact `E_γ` wipe (`SoftEINorm` Wake-2 bug caught); `G_4_2d v783 DPM=−1` **`FAIL`**; **Mac Job 27 audit `PASS`** (`0` bypasses, `31/31` stats) | **COMPLETE** *(see [ARC4_Summary.md](ARC4_Summary.md))* |
+| **Arc 4.5 (Clean-Up Closures)** | `DPM` sign-divergence CPU audit, `exp_a4_02e` Wake-2 `SoftEINormBank` surgical fix, `exp_a4_05` `1.0·d_slow` cross-pipeline local adaptation | `v783`, `MaleCNS v1.0` | `DPM` feedback loop ratio (`v783 APL 11.1%` vs `MC KC 3.3×`) mapped; `02e` `CD 95.6% / ABRev 50.7%` (active Wake-2 plasticity, not `SoftEINorm` alone); `05` `full_adapt` **halved `MaleCNS G_B2` (`0.224→0.114`)**, **cleared orig `eghh04 G_M2` (`0.1058 < 0.1095`)**, strict `< 0.08 FAIL`, **`v783 4/4 ALL_PASS`** | **COMPLETE** *(Release `v4.1`)* |
 
 ## Non-Negotiable Anti-Cheating Lab Charter
 
@@ -45,6 +46,7 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
 4. **Zero-bridge continuous 180° spatial goal reversal (`G_4_4 PASS`, `strict_all3_cs_loo`):** Clean `20+20` 100%-ACh GRNs (`RT-H2`, boosting `BITTER → FB1H` 3-hop drive **`2.71×`**) paired with `FullConnectomeGradedAPL(0.0008)` (`RT-H3`) cleared Stage-1 homing (`HCos1 = +0.524, PI_ds1 = +0.280, FC_c1 = +0.927`) and continuous 180° Stage-2 reversal (`HCos2 = +0.478, PI_ds2 = +0.226, FC_c2 = +0.834`, `p < 6e-04` vs all 3 controls, `max_loo_p < 1.3e-03`). *Caveat: driven primarily by the Bitter-burst anti-goal gate (`dgP = 0.993–0.999`) because `APL = 0.0008` suppressed Col 1 `FB1H` baseline to `1.25/0.94 Hz`.*
 5. **Zero-bypass `γ → α/β` sleep consolidation (`G_4_2c`, `v783`, `DPM = +1`):** Turning off food/taste inputs, loosening `APL`, and replaying learned odors drives real `DAN_αβ` neurons through actual connectome wires to stamp a lasting copy into `α/β` that survives **exact `E_γ` wipe (`max|ΔE_γ| == 0.0`)** — clearing all 4 controls (`p < 0.01`, `12/12` `clone_same_sign = True`) on `M_ab`, `dVal`, and clone-centered `drate`.
 6. **Independent cross-machine audit (`Mac Job 27 #557 PASS`):** Across all `12` scripts in `experiments/arc4/*.py`: `12/12` compile cleanly, **`0` hidden backprop / proxy bypasses / direct `FB1H` or `FC2AB` Poisson writes**, **`0` numerical discrepancies `> 1e-4`**, and **`31/31` lab-log spot-checks matched**.
+7. **Coarse-riverbed sufficiency & `0.8 → 1.0` tonic-leak fix (Arc 4.5):** Treating `MaleCNS v1.0` (`N=1` FIB-SEM) as an **out-of-distribution cross-pipeline stress test** against `FlyWire v783` (`N=1` TEM) exposed a real 20% tonic leak in `keyed_local_mbon_pe` (`d - 0.8·d_slow`). Upgrading to `full_adapt` (`1.0·d_slow`) halved `MaleCNS` wash gate-open fraction (`0.224 → 0.114`), cut wash drift **`−51.7%` vs `nogate`** (`0.1058 < 0.1095`, clearing the original `eghh04` `G_M2` bar; strict `< 0.08` logged honestly as `FAIL`), and passed **`4/4 ALL_PASS`** on `v783` (`99.5%` `MN9_L` suppression). Pruning 76% of 1–4 synapse edges (`min_w = 5.0`) demonstrates **coarse-riverbed sufficiency for point-LIF / neuromorphic builds** (combining reduced FIB-SEM weak-edge static with point-LIF's lack of dendritic cable decay) rather than claiming real flies ignore fine contacts.
 
 ## What Got Falsified (Honest Cuts Across Arcs 1–4)
 
@@ -95,11 +97,11 @@ pulsed-gated-host/
 │   └── sandbox/                                  # Scratch audits (unlogged)
 ├── results/                                      # Verified JSON metrics & Arc 4 figures
 ├── paper/
-│   ├── River_in_the_Riverbed_Zenodo_Preprint.md  # Preprint v2.0 (Arcs 1–4 Complete)
-│   ├── River_in_the_Riverbed_Zenodo_Preprint.pdf # Rebuilt 21-page PDF (Release v4.0)
+│   ├── River_in_the_Riverbed_Zenodo_Preprint.md  # Preprint v2.1 (Arcs 1–4.5 Complete)
+│   ├── River_in_the_Riverbed_Zenodo_Preprint.pdf # Rebuilt PDF (Release v4.1)
 │   ├── build_pdf.py                              # Markdown -> HTML -> Edge headless PDF
 │   ├── generate_figures.py
-│   └── figures/fig1..fig9*.png
+│   └── figures/fig1..fig11*.png
 └── demo/
     ├── assets/                                   # Exported FLYSUB subconnectomes
     ├── scripts/

@@ -213,7 +213,7 @@ CSS = """
   size: letter;
   margin: 0.62in 0.65in 0.68in 0.65in;
   @bottom-center {
-    content: "Putting the River in the Riverbed — Preprint v2.0 (CC BY 4.0)  •  Page " counter(page) " of " counter(pages);
+    content: "Putting the River in the Riverbed — Preprint v2.1 (CC BY 4.0)  •  Page " counter(page) " of " counter(pages);
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 7.5pt;
     color: #64748B;
@@ -385,14 +385,14 @@ def main() -> None:
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Putting the River in the Riverbed — Zenodo Preprint v2.0</title>
+<title>Putting the River in the Riverbed — Zenodo Preprint v2.1</title>
 <style>{CSS}</style>
 </head>
 <body>
 <div class="container">
   <div class="banner-tag">
     <span>ZENODO OPEN-ACCESS PREPRINT  •  COMPUTATIONAL NEUROSCIENCE</span>
-    <span>ARCS 1–4 COMPLETE  •  PREPRINT v2.0  •  DEC 2026</span>
+    <span>ARCS 1–4.5 COMPLETE  •  PREPRINT v2.1  •  DEC 2026</span>
   </div>
   {body}
 </div>
