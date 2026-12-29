@@ -1,0 +1,5704 @@
+{
+  "audit_title": "Job 35: Independent Arc 6 Red-Team Code, Data & Science Audit",
+  "auditor": "Mac M4 Antigravity (independent, CPU-only, zero GPU/backprop)",
+  "generated_at_utc": "2026-12-29T22:01:25Z",
+  "wall_sec": 8.9,
+  "git_provenance": {
+    "mac_repo_path": "/Volumes/Disk2/jepa",
+    "mac_repo_head_commit": "27f5643",
+    "arc6_pushed_to_git": false,
+    "audited_source": "Direct LAN drop at /Users/peterfarell/mcp-bridge/agent-bridge/Drops/arc6/ + local Mac Job 30/33/34 JSONs at /Users/peterfarell/eghh_mac_prep/",
+    "drop_manifest": [
+      {
+        "file": "cx_utils.py",
+        "size_bytes": 9525,
+        "sha256": "9b1e8170c4ade529b4d1d04983fccb1ba336f69c63c5d937c55a3b997847ceee"
+      },
+      {
+        "file": "exp_a6_01_epg_ring_attractor.py",
+        "size_bytes": 23351,
+        "sha256": "6ce16c8f7512e432a4dd3cfa9d8f869a0e86d26672cb380079f9edf275d01271"
+      },
+      {
+        "file": "exp_a6_01b_cx_hub_clamp_attractor.py",
+        "size_bytes": 20481,
+        "sha256": "ec97e61f11888e307e6c3b010d0136d8f3db33f484a66b91bfe94af6337085b3"
+      },
+      {
+        "file": "exp_a6_02_pfl3_goal_steering.py",
+        "size_bytes": 19994,
+        "sha256": "29fbb23db6919275216352ed0473d110f96e3013d2c5b534a8f81bce3cd0dca8"
+      },
+      {
+        "file": "exp_a6_02b_clamped_goal_steering.py",
+        "size_bytes": 14865,
+        "sha256": "915201fe0fc826e8901749778d031ac2f19a199f232cd50e12f2a5d12267bcff"
+      },
+      {
+        "file": "exp_a6_03_cx_closed_loop_navigation.py",
+        "size_bytes": 32659,
+        "sha256": "be146e6911669e62a7db023f912cd634ca3892c99c3584a2ffce1c7ddc3a22d0"
+      },
+      {
+        "file": "exp_a6_01_epg_ring_attractor.json",
+        "size_bytes": 35992,
+        "sha256": "769b74361671f6393f34e9a4541c619860ddf1ebd34c3ed71a5de5c3a772a21c"
+      },
+      {
+        "file": "exp_a6_01b_cx_hub_clamp_attractor.json",
+        "size_bytes": 27245,
+        "sha256": "f3fe032a24609c5dc0c730e26d79ffc706c58407b26b1574ded5dc55028ca779"
+      },
+      {
+        "file": "exp_a6_02_pfl3_goal_steering.json",
+        "size_bytes": 34174,
+        "sha256": "09d61b6dc3e4d50e6ddfe75429165318217626018977bf11d97973f8c6f3de12"
+      },
+      {
+        "file": "exp_a6_02b_clamped_goal_steering.json",
+        "size_bytes": 28044,
+        "sha256": "a6c12059ce92a4c0e3a5172ff7fec25ce14b9b10821e3635d975d918b44d43f6"
+      },
+      {
+        "file": "exp_a6_03_cx_closed_loop_navigation.json",
+        "size_bytes": 36293,
+        "sha256": "95e9ded46518c2ccc72e3d5e5fb3d762d4e76d57cd875ea191f72bab2f6813eb"
+      },
+      {
+        "file": "THEORY_ARC6.md",
+        "size_bytes": 8324,
+        "sha256": "02bad0744a8a6651fba6a09510b8d793bdd9104671ca0ab7387950c60e39eda5"
+      },
+      {
+        "file": "ARC6_Master_Lab_Log.md",
+        "size_bytes": 17166,
+        "sha256": "d8f1b2ef84c101461c1d1207aac9a782d2ea212159e1599fb6363e77f3ebaf23"
+      }
+    ],
+    "mac_json_manifest": [
+      {
+        "file": "audit_arc6_cx_and_shunting_prep_mac.json",
+        "size_bytes": 433957,
+        "sha256": "b3d8c51b9e37eb487ea21efb9dc7bfd3381444238cf854989d4203cc982cda88"
+      },
+      {
+        "file": "audit_arc6_cx_ring_topology_mac.json",
+        "size_bytes": 395011,
+        "sha256": "5fc9fa0d461bc6a2fd88518553634e0bfc9ce105510ea4fe0cf43376bddd62b1"
+      },
+      {
+        "file": "audit_arc6_malecns_cx_sim_and_mbon_bridges_mac.json",
+        "size_bytes": 2873052,
+        "sha256": "97f9fc7d3218ea1feba0103f9019018badc16c80193d38241ad4d1e87c39f35d"
+      }
+    ],
+    "external_dependencies_missing_from_drop": [
+      "src/connectome.py (load_flywire_version, split_connectome, verify_split_equivalence, _scipy_csr_to_torch_csr)",
+      "src/neurons.py (LIFParams, LIFSimulator)",
+      "src/homeostasis.py (HomeostasisParams, HomeostaticBank)",
+      "src/mb_plasticity.py (MBKeyedPlasticity, MBPlasticityParams)",
+      "experiments/arc3/riverbed_v4.py (FullConnectomeGradedAPL)",
+      "data/flywire/mb_circuit_v783.json",
+      "data/flywire/verified_ids.json",
+      "results/arc5/audit_optic_lobe_foundation.json",
+      "Diagnostic scripts/logs referenced in ARC6_Master_Lab_Log.md (task-5314, task-5322, task-5329, task-5362 \u2014 not dropped!)"
+    ]
+  },
+  "overall_audit_summary": {
+    "py_compile_passed": "6/6",
+    "zero_backprop_passed": "6/6",
+    "w_csr_inplace_mutations_detected": 0,
+    "finite_json_passed": "8/8",
+    "total_nulls_across_8_jsons": 18,
+    "claim_checks_verified_true": 11,
+    "claim_checks_total": 19,
+    "headline_verdict": "Code hygiene is CLEAN (6/6 compile, 0 backprop, 0 W_csr in-place edits, 8/8 RFC-finite JSONs, 0 NaN/Inf, exact hub/NT-bug ground-truth match in FlyWire v783). Scientifically, G_6_0 is a genuine cross-connectome PASS, G_6_1_raw/G_6_2_raw are valuable negative findings (ExR6/ExR5 + LPsP Glut=+1 + DNa02_R asymmetry), and G_6_1b shows an undeniable causal Delta7 contrast (p=8.72e-42, d=+5.90) plus clean GLNO_L rotation. HOWEVER, Arc 6 has NOT yet demonstrated continuous ring attraction, goal-specific closed-loop steering, or controlled Sugar-memory-safety: (1) Stage 1b has 4 discrete attractor wells with a 154 deg dead zone & bimodal GLNO_R (3/8 stalled); (2) Stage 2's '13.5x min_w=5 collapse' is an apples-to-oranges comparison (clamped vs unclamped; raw ratio is 9.77x free / 5.03x sin); (3) Stage 2b's DNa02(L-R) STILL gives an FC2_OFF false positive (r2=0.788, p=0.0078) and PFL3(R-L) fails goal=270 (p=0.132) & FC2_OFF amplitude collapse (74%); (4) Stage 3's goal=90 'alignment' is heavily confounded by landing on the exact same 95.3/166.8 deg attractor wells as FC2_OFF (p=0.702), while goal=0 diverged to 166.8 deg (|err|=145.3 deg), and Part B lacks pre-training/bitter/no-odor baselines & misses R>=0.40 even without shadow."
+  },
+  "static_code_and_ast_audit": [
+    {
+      "file": "cx_utils.py",
+      "size_bytes": 9525,
+      "lines": 259,
+      "sha256": "9b1e8170c4ade529b4d1d04983fccb1ba336f69c63c5d937c55a3b997847ceee",
+      "py_compile_pass": true,
+      "py_compile_error": null,
+      "zero_backprop_pass": true,
+      "backprop_hits": [],
+      "no_grad_functions": [],
+      "unprotected_sim_or_main_functions": [],
+      "imports": [
+        "__future__.annotations",
+        "json",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib.Path",
+        "scipy.stats",
+        "typing.Any"
+      ],
+      "w_csr_and_csr_operations": [],
+      "w_csr_inplace_mutation_detected": false,
+      "clamp_operations": [],
+      "hardcoded_neuron_index_lists": [],
+      "conditional_branches_referencing_angles_or_errors": [
+        {
+          "line": 213,
+          "test": "abs(diff) <= 1e-12"
+        }
+      ],
+      "mammalian_nomenclature_hits": [],
+      "nan_inf_handling_lines": [
+        "L239: if math.isnan(obj) or math.isinf(obj):",
+        "L244: if math.isnan(v) or math.isinf(v):"
+      ],
+      "literal_seeds": []
+    },
+    {
+      "file": "exp_a6_01_epg_ring_attractor.py",
+      "size_bytes": 23351,
+      "lines": 515,
+      "sha256": "6ce16c8f7512e432a4dd3cfa9d8f869a0e86d26672cb380079f9edf275d01271",
+      "py_compile_pass": true,
+      "py_compile_error": null,
+      "zero_backprop_pass": true,
+      "backprop_hits": [],
+      "no_grad_functions": [
+        "_run_persistence_batch",
+        "_run_rotation_batch",
+        "main"
+      ],
+      "unprotected_sim_or_main_functions": [],
+      "imports": [
+        "__future__.annotations",
+        "experiments.arc6.cx_utils.DATA_FLYWIRE",
+        "experiments.arc6.cx_utils.RESULTS_ARC6",
+        "experiments.arc6.cx_utils.circular_diff",
+        "experiments.arc6.cx_utils.decode_population_heading",
+        "experiments.arc6.cx_utils.load_completeness_map",
+        "experiments.arc6.cx_utils.load_cx_ring_atlas",
+        "experiments.arc6.cx_utils.save_json_finite",
+        "experiments.arc6.cx_utils.validate_cell_records",
+        "experiments.arc6.cx_utils.von_mises_rates",
+        "experiments.arc6.cx_utils.welch_or_exact",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib.Path",
+        "src.connectome.load_flywire_version",
+        "src.neurons.LIFParams",
+        "src.neurons.LIFSimulator",
+        "time",
+        "torch",
+        "typing.Any"
+      ],
+      "w_csr_and_csr_operations": [
+        {
+          "line": 126,
+          "kind": "sparse_mm_read",
+          "detail": "torch.sparse.mm(W_csr, spk_del)"
+        },
+        {
+          "line": 280,
+          "kind": "sparse_mm_read",
+          "detail": "torch.sparse.mm(W_csr, spk_del)"
+        }
+      ],
+      "w_csr_inplace_mutation_detected": false,
+      "clamp_operations": [
+        {
+          "line": 119,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[sim.delay_ptr, d7_t, :] = False"
+        },
+        {
+          "line": 136,
+          "kind": "state_clamp",
+          "detail": "spk[d7_t, :] = False"
+        },
+        {
+          "line": 137,
+          "kind": "state_clamp",
+          "detail": "sim.v[d7_t, :] = p.v_rest"
+        },
+        {
+          "line": 138,
+          "kind": "state_clamp",
+          "detail": "sim.g[d7_t, :] = 0.0"
+        }
+      ],
+      "hardcoded_neuron_index_lists": [],
+      "conditional_branches_referencing_angles_or_errors": [],
+      "mammalian_nomenclature_hits": [],
+      "nan_inf_handling_lines": [],
+      "literal_seeds": [
+        {
+          "line": 418,
+          "seed": 101
+        },
+        {
+          "line": 428,
+          "seed": 102
+        },
+        {
+          "line": 438,
+          "seed": 103
+        },
+        {
+          "line": 444,
+          "seed": 104
+        },
+        {
+          "line": 455,
+          "seed": 201
+        }
+      ]
+    },
+    {
+      "file": "exp_a6_01b_cx_hub_clamp_attractor.py",
+      "size_bytes": 20481,
+      "lines": 450,
+      "sha256": "ec97e61f11888e307e6c3b010d0136d8f3db33f484a66b91bfe94af6337085b3",
+      "py_compile_pass": true,
+      "py_compile_error": null,
+      "zero_backprop_pass": true,
+      "backprop_hits": [],
+      "no_grad_functions": [
+        "_run_persistence",
+        "_run_rotation",
+        "main"
+      ],
+      "unprotected_sim_or_main_functions": [],
+      "imports": [
+        "__future__.annotations",
+        "experiments.arc6.cx_utils.DATA_FLYWIRE",
+        "experiments.arc6.cx_utils.RESULTS_ARC6",
+        "experiments.arc6.cx_utils.circular_diff",
+        "experiments.arc6.cx_utils.decode_population_heading",
+        "experiments.arc6.cx_utils.load_completeness_map",
+        "experiments.arc6.cx_utils.load_cx_ring_atlas",
+        "experiments.arc6.cx_utils.save_json_finite",
+        "experiments.arc6.cx_utils.validate_cell_records",
+        "experiments.arc6.cx_utils.von_mises_rates",
+        "experiments.arc6.cx_utils.welch_or_exact",
+        "math",
+        "numpy",
+        "pandas",
+        "src.connectome.load_flywire_version",
+        "src.neurons.LIFParams",
+        "src.neurons.LIFSimulator",
+        "time",
+        "torch",
+        "typing.Any"
+      ],
+      "w_csr_and_csr_operations": [
+        {
+          "line": 114,
+          "kind": "sparse_mm_read",
+          "detail": "torch.sparse.mm(W_csr, spk_del)"
+        },
+        {
+          "line": 263,
+          "kind": "sparse_mm_read",
+          "detail": "torch.sparse.mm(W_csr, spk_del)"
+        }
+      ],
+      "w_csr_inplace_mutation_detected": false,
+      "clamp_operations": [
+        {
+          "line": 46,
+          "kind": "assign",
+          "detail": "EXR6_IDX = [41526, 111361]"
+        },
+        {
+          "line": 47,
+          "kind": "assign",
+          "detail": "EXR5_IDX = [48232, 109825, 113046, 120319]"
+        },
+        {
+          "line": 48,
+          "kind": "assign",
+          "detail": "HUB_CLAMP_IDX = EXR6_IDX + EXR5_IDX"
+        },
+        {
+          "line": 75,
+          "kind": "assign",
+          "detail": "clamp_t = torch.tensor(clamp_idx, dtype=torch.int64, device=device)"
+        },
+        {
+          "line": 234,
+          "kind": "assign",
+          "detail": "clamp_t = torch.tensor(clamp_idx, dtype=torch.int64, device=device)"
+        },
+        {
+          "line": 109,
+          "kind": "assign",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 109,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 126,
+          "kind": "assign",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 126,
+          "kind": "state_clamp",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 127,
+          "kind": "assign",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 127,
+          "kind": "state_clamp",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 128,
+          "kind": "assign",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 128,
+          "kind": "state_clamp",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 261,
+          "kind": "assign",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 261,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 278,
+          "kind": "assign",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 278,
+          "kind": "state_clamp",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 279,
+          "kind": "assign",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 279,
+          "kind": "state_clamp",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 280,
+          "kind": "assign",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 280,
+          "kind": "state_clamp",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 111,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[sim.delay_ptr, d7_t, :] = False"
+        },
+        {
+          "line": 130,
+          "kind": "state_clamp",
+          "detail": "spk[d7_t, :] = False"
+        },
+        {
+          "line": 131,
+          "kind": "state_clamp",
+          "detail": "sim.v[d7_t, :] = p.v_rest"
+        },
+        {
+          "line": 132,
+          "kind": "state_clamp",
+          "detail": "sim.g[d7_t, :] = 0.0"
+        }
+      ],
+      "hardcoded_neuron_index_lists": [
+        {
+          "line": 46,
+          "targets": [
+            "EXR6_IDX"
+          ],
+          "values": [
+            41526,
+            111361
+          ]
+        },
+        {
+          "line": 47,
+          "targets": [
+            "EXR5_IDX"
+          ],
+          "values": [
+            48232,
+            109825,
+            113046,
+            120319
+          ]
+        }
+      ],
+      "conditional_branches_referencing_angles_or_errors": [],
+      "mammalian_nomenclature_hits": [],
+      "nan_inf_handling_lines": [],
+      "literal_seeds": [
+        {
+          "line": 382,
+          "seed": 111
+        },
+        {
+          "line": 390,
+          "seed": 112
+        },
+        {
+          "line": 399,
+          "seed": 211
+        }
+      ]
+    },
+    {
+      "file": "exp_a6_02_pfl3_goal_steering.py",
+      "size_bytes": 19994,
+      "lines": 411,
+      "sha256": "29fbb23db6919275216352ed0473d110f96e3013d2c5b534a8f81bce3cd0dca8",
+      "py_compile_pass": true,
+      "py_compile_error": null,
+      "zero_backprop_pass": true,
+      "backprop_hits": [],
+      "no_grad_functions": [
+        "_run_goal_sweep",
+        "main"
+      ],
+      "unprotected_sim_or_main_functions": [],
+      "imports": [
+        "__future__.annotations",
+        "experiments.arc6.cx_utils.DATA_FLYWIRE",
+        "experiments.arc6.cx_utils.RESULTS_ARC6",
+        "experiments.arc6.cx_utils.circular_diff",
+        "experiments.arc6.cx_utils.decode_population_heading",
+        "experiments.arc6.cx_utils.fit_sinusoid",
+        "experiments.arc6.cx_utils.load_completeness_map",
+        "experiments.arc6.cx_utils.load_cx_ring_atlas",
+        "experiments.arc6.cx_utils.save_json_finite",
+        "experiments.arc6.cx_utils.validate_cell_records",
+        "experiments.arc6.cx_utils.von_mises_rates",
+        "math",
+        "numpy",
+        "pandas",
+        "scipy.sparse",
+        "src.connectome._scipy_csr_to_torch_csr",
+        "src.connectome.load_flywire_version",
+        "src.neurons.LIFParams",
+        "src.neurons.LIFSimulator",
+        "time",
+        "torch",
+        "typing.Any"
+      ],
+      "w_csr_and_csr_operations": [
+        {
+          "line": 345,
+          "kind": "assign",
+          "detail": "(W_min5, n_edges_w5, n_edges_w1) = _build_min_w5_csr(params.w_syn, device)"
+        },
+        {
+          "line": 237,
+          "kind": "separate_csr_build",
+          "detail": "sp.csr_matrix((val, (post, pre)), shape=(n, n), dtype=np.float32)"
+        },
+        {
+          "line": 131,
+          "kind": "sparse_mm_read",
+          "detail": "torch.sparse.mm(W_csr, spk_del)"
+        }
+      ],
+      "w_csr_inplace_mutation_detected": false,
+      "clamp_operations": [
+        {
+          "line": 88,
+          "kind": "assign",
+          "detail": "clamp_t = torch.tensor(clamp_idx, dtype=torch.int64, device=device) if clamp_idx else None"
+        },
+        {
+          "line": 331,
+          "kind": "assign",
+          "detail": "hub_clamp_ids = [41526, 111361, 48232, 109825, 113046, 120319]"
+        },
+        {
+          "line": 332,
+          "kind": "assign",
+          "detail": "clamped_goal_0 = _run_goal_sweep(conn.W_csr, conn.n_neurons, epg_idx, epg_theta, fc2_idx, fc2_theta, pfl3_l"
+        },
+        {
+          "line": 129,
+          "kind": "assign",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 129,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 144,
+          "kind": "assign",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 144,
+          "kind": "state_clamp",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 145,
+          "kind": "assign",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 145,
+          "kind": "state_clamp",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 146,
+          "kind": "assign",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 146,
+          "kind": "state_clamp",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        }
+      ],
+      "hardcoded_neuron_index_lists": [
+        {
+          "line": 331,
+          "targets": [
+            "hub_clamp_ids"
+          ],
+          "values": [
+            41526,
+            111361,
+            48232,
+            109825,
+            113046,
+            120319
+          ]
+        }
+      ],
+      "conditional_branches_referencing_angles_or_errors": [],
+      "mammalian_nomenclature_hits": [],
+      "nan_inf_handling_lines": [],
+      "literal_seeds": [
+        {
+          "line": 291,
+          "seed": 301
+        },
+        {
+          "line": 315,
+          "seed": 401
+        },
+        {
+          "line": 325,
+          "seed": 402
+        },
+        {
+          "line": 337,
+          "seed": 403
+        },
+        {
+          "line": 351,
+          "seed": 501
+        }
+      ]
+    },
+    {
+      "file": "exp_a6_02b_clamped_goal_steering.py",
+      "size_bytes": 14865,
+      "lines": 324,
+      "sha256": "915201fe0fc826e8901749778d031ac2f19a199f232cd50e12f2a5d12267bcff",
+      "py_compile_pass": true,
+      "py_compile_error": null,
+      "zero_backprop_pass": true,
+      "backprop_hits": [],
+      "no_grad_functions": [
+        "_run_arm",
+        "main"
+      ],
+      "unprotected_sim_or_main_functions": [],
+      "imports": [
+        "__future__.annotations",
+        "experiments.arc6.cx_utils.DATA_FLYWIRE",
+        "experiments.arc6.cx_utils.RESULTS_ARC6",
+        "experiments.arc6.cx_utils.circular_diff",
+        "experiments.arc6.cx_utils.fit_sinusoid",
+        "experiments.arc6.cx_utils.load_completeness_map",
+        "experiments.arc6.cx_utils.load_cx_ring_atlas",
+        "experiments.arc6.cx_utils.save_json_finite",
+        "experiments.arc6.cx_utils.validate_cell_records",
+        "experiments.arc6.cx_utils.von_mises_rates",
+        "math",
+        "numpy",
+        "pandas",
+        "scipy.sparse",
+        "src.connectome._scipy_csr_to_torch_csr",
+        "src.connectome.load_flywire_version",
+        "src.neurons.LIFParams",
+        "src.neurons.LIFSimulator",
+        "time",
+        "torch",
+        "typing.Any"
+      ],
+      "w_csr_and_csr_operations": [
+        {
+          "line": 274,
+          "kind": "assign",
+          "detail": "W_nt = _build_nt_hygiene_csr(params.w_syn, device)"
+        },
+        {
+          "line": 199,
+          "kind": "separate_csr_build",
+          "detail": "sp.csr_matrix((counts * float(w_syn), (post, pre)), shape=(len(rids), len(rids)), dtype=np.float32)"
+        },
+        {
+          "line": 115,
+          "kind": "sparse_mm_read",
+          "detail": "torch.sparse.mm(W_csr, sim.delay_buf[sim.delay_ptr].to(torch.float32))"
+        }
+      ],
+      "w_csr_inplace_mutation_detected": false,
+      "clamp_operations": [
+        {
+          "line": 42,
+          "kind": "assign",
+          "detail": "HUB_CLAMP_IDX = [41526, 111361, 48232, 109825, 113046, 120319]"
+        },
+        {
+          "line": 82,
+          "kind": "assign",
+          "detail": "clamp_t = torch.tensor(HUB_CLAMP_IDX, dtype=torch.int64, device=device)"
+        },
+        {
+          "line": 114,
+          "kind": "assign",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 114,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 125,
+          "kind": "assign",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 125,
+          "kind": "state_clamp",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 126,
+          "kind": "assign",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 126,
+          "kind": "state_clamp",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 127,
+          "kind": "assign",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 127,
+          "kind": "state_clamp",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        }
+      ],
+      "hardcoded_neuron_index_lists": [
+        {
+          "line": 42,
+          "targets": [
+            "HUB_CLAMP_IDX"
+          ],
+          "values": [
+            41526,
+            111361,
+            48232,
+            109825,
+            113046,
+            120319
+          ]
+        }
+      ],
+      "conditional_branches_referencing_angles_or_errors": [],
+      "mammalian_nomenclature_hits": [],
+      "nan_inf_handling_lines": [],
+      "literal_seeds": [
+        {
+          "line": 257,
+          "seed": 700
+        },
+        {
+          "line": 266,
+          "seed": 710
+        },
+        {
+          "line": 279,
+          "seed": 720
+        }
+      ]
+    },
+    {
+      "file": "exp_a6_03_cx_closed_loop_navigation.py",
+      "size_bytes": 32659,
+      "lines": 657,
+      "sha256": "be146e6911669e62a7db023f912cd634ca3892c99c3584a2ffce1c7ddc3a22d0",
+      "py_compile_pass": true,
+      "py_compile_error": null,
+      "zero_backprop_pass": true,
+      "backprop_hits": [],
+      "no_grad_functions": [
+        "_run_closed_loop_batch",
+        "_run_part_b_conflict",
+        "main"
+      ],
+      "unprotected_sim_or_main_functions": [],
+      "imports": [
+        "__future__.annotations",
+        "argparse",
+        "experiments.arc6.cx_utils.DATA_FLYWIRE",
+        "experiments.arc6.cx_utils.RESULTS_ARC6",
+        "experiments.arc6.cx_utils.circular_diff",
+        "experiments.arc6.cx_utils.decode_population_heading",
+        "experiments.arc6.cx_utils.load_completeness_map",
+        "experiments.arc6.cx_utils.load_cx_ring_atlas",
+        "experiments.arc6.cx_utils.save_json_finite",
+        "experiments.arc6.cx_utils.validate_cell_records",
+        "experiments.arc6.cx_utils.von_mises_rates",
+        "experiments.arc6.cx_utils.welch_or_exact",
+        "json",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib.Path",
+        "riverbed_v4",
+        "src.connectome.load_flywire_version",
+        "src.connectome.split_connectome",
+        "src.connectome.verify_split_equivalence",
+        "src.homeostasis.HomeostasisParams",
+        "src.homeostasis.HomeostaticBank",
+        "src.mb_plasticity.MBKeyedPlasticity",
+        "src.mb_plasticity.MBPlasticityParams",
+        "src.neurons.LIFParams",
+        "src.neurons.LIFSimulator",
+        "sys",
+        "time",
+        "torch",
+        "typing.Any"
+      ],
+      "w_csr_and_csr_operations": [
+        {
+          "line": 327,
+          "kind": "assign",
+          "detail": "(W_frozen, pe) = split_connectome(conn, plastic_mask, batch_size=B, device=device)"
+        },
+        {
+          "line": 161,
+          "kind": "sparse_mm_read",
+          "detail": "torch.sparse.mm(W_csr, sim.delay_buf[sim.delay_ptr].to(torch.float32))"
+        }
+      ],
+      "w_csr_inplace_mutation_detected": false,
+      "clamp_operations": [
+        {
+          "line": 70,
+          "kind": "assign",
+          "detail": "HUB_CLAMP_IDX = [41526, 111361, 48232, 109825, 113046, 120319]"
+        },
+        {
+          "line": 115,
+          "kind": "assign",
+          "detail": "clamp_t = torch.tensor(HUB_CLAMP_IDX, dtype=torch.int64, device=device) if clamp_hub else None"
+        },
+        {
+          "line": 347,
+          "kind": "assign",
+          "detail": "clamp_t = torch.tensor(HUB_CLAMP_IDX, dtype=torch.int64, device=device)"
+        },
+        {
+          "line": 394,
+          "kind": "assign",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 394,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 397,
+          "kind": "assign",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 397,
+          "kind": "state_clamp",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 398,
+          "kind": "assign",
+          "detail": "sim.v[clamp_t, :] = lif.v_rest"
+        },
+        {
+          "line": 398,
+          "kind": "state_clamp",
+          "detail": "sim.v[clamp_t, :] = lif.v_rest"
+        },
+        {
+          "line": 399,
+          "kind": "assign",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 399,
+          "kind": "state_clamp",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 400,
+          "kind": "assign",
+          "detail": "sim.delay_buf[(sim.delay_ptr - 1) % lif.delay_steps, clamp_t, :] = False"
+        },
+        {
+          "line": 400,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[(sim.delay_ptr - 1) % lif.delay_steps, clamp_t, :] = False"
+        },
+        {
+          "line": 160,
+          "kind": "assign",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 160,
+          "kind": "delay_buf_zero",
+          "detail": "sim.delay_buf[sim.delay_ptr, clamp_t, :] = False"
+        },
+        {
+          "line": 187,
+          "kind": "assign",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 187,
+          "kind": "state_clamp",
+          "detail": "spk[clamp_t, :] = False"
+        },
+        {
+          "line": 188,
+          "kind": "assign",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 188,
+          "kind": "state_clamp",
+          "detail": "sim.v[clamp_t, :] = p.v_rest"
+        },
+        {
+          "line": 189,
+          "kind": "assign",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        },
+        {
+          "line": 189,
+          "kind": "state_clamp",
+          "detail": "sim.g[clamp_t, :] = 0.0"
+        }
+      ],
+      "hardcoded_neuron_index_lists": [
+        {
+          "line": 70,
+          "targets": [
+            "HUB_CLAMP_IDX"
+          ],
+          "values": [
+            41526,
+            111361,
+            48232,
+            109825,
+            113046,
+            120319
+          ]
+        }
+      ],
+      "conditional_branches_referencing_angles_or_errors": [],
+      "mammalian_nomenclature_hits": [],
+      "nan_inf_handling_lines": [],
+      "literal_seeds": [
+        {
+          "line": 333,
+          "seed": 808
+        },
+        {
+          "line": 554,
+          "seed": 901
+        },
+        {
+          "line": 565,
+          "seed": 902
+        },
+        {
+          "line": 576,
+          "seed": 903
+        },
+        {
+          "line": 583,
+          "seed": 904
+        },
+        {
+          "line": 590,
+          "seed": 905
+        }
+      ]
+    }
+  ],
+  "finite_json_audit": [
+    {
+      "file": "exp_a6_01_epg_ring_attractor.json",
+      "size_bytes": 35992,
+      "sha256": "769b74361671f6393f34e9a4541c619860ddf1ebd34c3ed71a5de5c3a772a21c",
+      "strict_rfc_finite_pass": true,
+      "non_finite_found": [],
+      "nan_string_hits": [],
+      "counts": {
+        "floats": 999,
+        "ints": 15,
+        "bools": 8,
+        "strings": 10,
+        "nulls": 0,
+        "lists": 31,
+        "dicts": 45
+      },
+      "null_paths_sample": [],
+      "top_keys": [
+        "experiment",
+        "connectome",
+        "n_neurons",
+        "n_edges_csr",
+        "w_csr_modified",
+        "min_w",
+        "device",
+        "wall_sec",
+        "lif_params",
+        "part_a_persistence_tonic0_intact",
+        "part_a_persistence_tonic0_delta7_ablated",
+        "part_a_stats_tonic0_R_intact_vs_nod7",
+        "part_a_stats_tonic0_err_intact_vs_nod7",
+        "part_a_persistence_tonic10_intact",
+        "part_a_persistence_tonic10_delta7_ablated",
+        "part_a_stats_tonic10_R_intact_vs_nod7",
+        "part_b_rotation",
+        "gate_G_6_1"
+      ]
+    },
+    {
+      "file": "exp_a6_01b_cx_hub_clamp_attractor.json",
+      "size_bytes": 27245,
+      "sha256": "f3fe032a24609c5dc0c730e26d79ffc706c58407b26b1574ded5dc55028ca779",
+      "strict_rfc_finite_pass": true,
+      "non_finite_found": [],
+      "nan_string_hits": [],
+      "counts": {
+        "floats": 838,
+        "ints": 8,
+        "bools": 7,
+        "strings": 10,
+        "nulls": 0,
+        "lists": 25,
+        "dicts": 35
+      },
+      "null_paths_sample": [],
+      "top_keys": [
+        "experiment",
+        "connectome",
+        "n_neurons",
+        "w_csr_modified",
+        "min_w",
+        "clamped_hub_cells",
+        "device",
+        "wall_sec",
+        "part_a_intact",
+        "part_a_delta7_ablated",
+        "stats_R_intact_vs_nod7",
+        "stats_err_intact_vs_nod7",
+        "stats_trough_intact_vs_nod7",
+        "part_b_rotation",
+        "gate_G_6_1b"
+      ]
+    },
+    {
+      "file": "exp_a6_02_pfl3_goal_steering.json",
+      "size_bytes": 34174,
+      "sha256": "09d61b6dc3e4d50e6ddfe75429165318217626018977bf11d97973f8c6f3de12",
+      "strict_rfc_finite_pass": true,
+      "non_finite_found": [],
+      "nan_string_hits": [],
+      "counts": {
+        "floats": 988,
+        "ints": 11,
+        "bools": 10,
+        "strings": 3,
+        "nulls": 0,
+        "lists": 64,
+        "dicts": 50
+      },
+      "null_paths_sample": [],
+      "top_keys": [
+        "experiment",
+        "connectome",
+        "n_neurons",
+        "w_csr_modified",
+        "device",
+        "wall_sec",
+        "lif_params",
+        "goal_rotation_sweeps",
+        "control_fc2_off",
+        "control_fc2_shuffled",
+        "exr6_5_clamped_goal0",
+        "tiny_hairs_min_w5_audit",
+        "gate_G_6_2"
+      ]
+    },
+    {
+      "file": "exp_a6_02b_clamped_goal_steering.json",
+      "size_bytes": 28044,
+      "sha256": "a6c12059ce92a4c0e3a5172ff7fec25ce14b9b10821e3635d975d918b44d43f6",
+      "strict_rfc_finite_pass": true,
+      "non_finite_found": [],
+      "nan_string_hits": [],
+      "counts": {
+        "floats": 815,
+        "ints": 14,
+        "bools": 2,
+        "strings": 2,
+        "nulls": 0,
+        "lists": 57,
+        "dicts": 41
+      },
+      "null_paths_sample": [],
+      "top_keys": [
+        "experiment",
+        "connectome",
+        "n_neurons",
+        "w_csr_modified",
+        "clamped_hub_cells",
+        "wall_sec",
+        "goal_rotation_sweeps",
+        "control_fc2_off",
+        "control_fc2_shuffled",
+        "bonus_nt_hygiene_goal0",
+        "gate_G_6_2b"
+      ]
+    },
+    {
+      "file": "exp_a6_03_cx_closed_loop_navigation.json",
+      "size_bytes": 36293,
+      "sha256": "95e9ded46518c2ccc72e3d5e5fb3d762d4e76d57cd875ea191f72bab2f6813eb",
+      "strict_rfc_finite_pass": true,
+      "non_finite_found": [],
+      "nan_string_hits": [],
+      "counts": {
+        "floats": 974,
+        "ints": 12,
+        "bools": 14,
+        "strings": 11,
+        "nulls": 0,
+        "lists": 36,
+        "dicts": 57
+      },
+      "null_paths_sample": [],
+      "top_keys": [
+        "experiment",
+        "connectome",
+        "n_neurons",
+        "w_csr_modified",
+        "clamped_hub_cells",
+        "steering_loop",
+        "wall_sec",
+        "part_a_closed_loop_goal90",
+        "part_a_closed_loop_goal0",
+        "part_a_ctrl_fc2_off_goal90",
+        "part_a_ctrl_open_loop_goal90",
+        "part_a_ctrl_unclamped_raw_goal90",
+        "part_a_stats_g90_vs_fc2_off",
+        "part_a_stats_g90_vs_open_loop",
+        "part_b_conflict_and_memory",
+        "gate_G_6_3"
+      ]
+    },
+    {
+      "file": "audit_arc6_cx_and_shunting_prep_mac.json",
+      "size_bytes": 433957,
+      "sha256": "b3d8c51b9e37eb487ea21efb9dc7bfd3381444238cf854989d4203cc982cda88",
+      "strict_rfc_finite_pass": true,
+      "non_finite_found": [],
+      "nan_string_hits": [],
+      "counts": {
+        "floats": 5265,
+        "ints": 3788,
+        "bools": 230,
+        "strings": 1183,
+        "nulls": 12,
+        "lists": 58,
+        "dicts": 1521
+      },
+      "null_paths_sample": [
+        "$.cross_connectome_headline.part1_cx.v783.PFL3_to_DNa02_contra_ipsi_ratio",
+        "$.cross_connectome_headline.part1_cx.malecns_v1.PFL3_to_DNa02_contra_ipsi_ratio",
+        "$.v783.part1_cx.2_cx_signed_connectivity.PFL3_to_DNa02_polarity_summary.contra_to_ipsi_ratio",
+        "$.v783.part2_shunting_t5.2_ct1_t5_spatial_and_columnar_overlap.ct1_cells[0].native_hex1",
+        "$.v783.part2_shunting_t5.2_ct1_t5_spatial_and_columnar_overlap.ct1_cells[0].native_hex2",
+        "$.v783.part2_shunting_t5.2_ct1_t5_spatial_and_columnar_overlap.ct1_cells[1].native_hex1",
+        "$.v783.part2_shunting_t5.2_ct1_t5_spatial_and_columnar_overlap.ct1_cells[1].native_hex2",
+        "$.malecns_v1.part1_cx.2_cx_signed_connectivity.PFL3_to_DNa02_polarity_summary.contra_to_ipsi_ratio",
+        "$.malecns_v1.part2_shunting_t5.2_ct1_t5_spatial_and_columnar_overlap.ct1_cells[0].native_hex1",
+        "$.malecns_v1.part2_shunting_t5.2_ct1_t5_spatial_and_columnar_overlap.ct1_cells[0].native_hex2",
+        "$.malecns_v1.part2_shunting_t5.2_ct1_t5_spatial_and_columnar_overlap.ct1_cells[1].native_hex1",
+        "$.malecns_v1.part2_shunting_t5.2_ct1_t5_spatial_and_columnar_overlap.ct1_cells[1].native_hex2"
+      ],
+      "top_keys": [
+        "audit",
+        "project",
+        "job",
+        "timestamp",
+        "wall_sec",
+        "cross_connectome_headline",
+        "v783",
+        "malecns_v1"
+      ]
+    },
+    {
+      "file": "audit_arc6_cx_ring_topology_mac.json",
+      "size_bytes": 395011,
+      "sha256": "5fc9fa0d461bc6a2fd88518553634e0bfc9ce105510ea4fe0cf43376bddd62b1",
+      "strict_rfc_finite_pass": true,
+      "non_finite_found": [],
+      "nan_string_hits": [],
+      "counts": {
+        "floats": 6823,
+        "ints": 1990,
+        "bools": 24,
+        "strings": 2028,
+        "nulls": 4,
+        "lists": 154,
+        "dicts": 1071
+      },
+      "null_paths_sample": [
+        "$.flywire_v783.section2_wiring_laws.2d_pfl3_offsets_and_fc2_atlas.fc2_cells[84].theta_rad",
+        "$.flywire_v783.section2_wiring_laws.2d_pfl3_offsets_and_fc2_atlas.fc2_cells[84].theta_deg",
+        "$.flywire_v783.section2_wiring_laws.2e_pfl2_offset_and_dna02.PFL2_epg_minus_fc2_native_C1_C9_malecns",
+        "$.malecns_v1.section2_wiring_laws.2b_delta7_opposition.v783_parquet_vs_top_nt_check"
+      ],
+      "top_keys": [
+        "schema_version",
+        "project",
+        "generated_by",
+        "runtime_sec",
+        "flywire_v783",
+        "malecns_v1",
+        "section4_cpu_lif_precalibration_v783"
+      ]
+    },
+    {
+      "file": "audit_arc6_malecns_cx_sim_and_mbon_bridges_mac.json",
+      "size_bytes": 2873052,
+      "sha256": "97f9fc7d3218ea1feba0103f9019018badc16c80193d38241ad4d1e87c39f35d",
+      "strict_rfc_finite_pass": true,
+      "non_finite_found": [],
+      "nan_string_hits": [],
+      "counts": {
+        "floats": 27521,
+        "ints": 18173,
+        "bools": 258,
+        "strings": 26505,
+        "nulls": 2,
+        "lists": 251,
+        "dicts": 9472
+      },
+      "null_paths_sample": [
+        "$.task_b_malecns_v1_cpu_cx_lif.diagnostic_root_cause_controls_NON_PRIMARY.scalar_wsyn_sweep_GLNO_inhibitory[0].stage1a_0Hz.abs_err_deg",
+        "$.task_b_malecns_v1_cpu_cx_lif.diagnostic_root_cause_controls_NON_PRIMARY.scalar_wsyn_sweep_GLNO_inhibitory[1].stage1a_0Hz.abs_err_deg"
+      ],
+      "top_keys": [
+        "schema_version",
+        "project",
+        "generated_by",
+        "runtime_sec",
+        "task_a_bridge_atlas",
+        "task_b_malecns_v1_cpu_cx_lif"
+      ]
+    }
+  ],
+  "ground_truth_connectome_verification": {
+    "flywire_v783_ground_truth": {
+      "n_neurons": 138639,
+      "edges_w1": 15091983,
+      "edges_w5": 2700513,
+      "edge_retention_w5_pct": 17.893692300077465,
+      "syn_w1": 54492922.0,
+      "syn_w5": 34153566.0,
+      "syn_retention_w5_pct": 62.67523330828176,
+      "population_counts": {
+        "EPG": 47,
+        "Delta7": 42,
+        "Delta7_nts": {
+          "glutamate": 41,
+          "acetylcholine": 1
+        },
+        "PEN_a(PEN1)": 20,
+        "PEN_b(PEN2)": 22,
+        "PEG": 20,
+        "GLNO": 4,
+        "PFL3": 24,
+        "PFL3_L": 12,
+        "PFL3_R": 12,
+        "PFL2": 12,
+        "FC2_total": 85,
+        "FC2_by_type_nt": {
+          "FC2A": {
+            "acetylcholine": 13,
+            "serotonin": 4
+          },
+          "FC2B": {
+            "acetylcholine": 26,
+            "serotonin": 2
+          },
+          "FC2C": {
+            "acetylcholine": 37,
+            "serotonin": 3
+          }
+        },
+        "hDeltaB": 18,
+        "ER_star": 278,
+        "DNa02": 2,
+        "ExR6": 2,
+        "ExR5": 4
+      },
+      "nt_sign_bugs_whole_brain": {
+        "gaba_or_glut_signed_pos_edges": 112609,
+        "gaba_or_glut_signed_pos_syn": 346898.0,
+        "gaba_signed_pos_edges": 41853,
+        "gaba_signed_pos_syn": 141038.0,
+        "glut_signed_pos_edges": 70756,
+        "glut_signed_pos_syn": 205860.0,
+        "da_oa_5ht_signed_pos_edges": 831935,
+        "da_oa_5ht_signed_pos_syn": 1957009.0,
+        "da_oa_5ht_nonzero_edges": 832432,
+        "da_oa_5ht_nonzero_syn": 1958576.0,
+        "da_oa_5ht_signed_neg_edges": 497,
+        "da_oa_5ht_signed_neg_syn": 1567.0,
+        "ach_signed_neg_edges": 0,
+        "ach_signed_neg_syn": 0.0
+      },
+      "fc2_serotonin_audit": {
+        "n_fc2_serotonin": 9,
+        "fc2_5ht_out_pos_edges": 680,
+        "fc2_5ht_out_neg_edges": 0,
+        "fc2_5ht_to_pfl3": {
+          "n_edges_w1": 49,
+          "syn_abs_w1": 232.0,
+          "syn_signed_w1": 232.0,
+          "n_edges_w5": 24,
+          "syn_abs_w5": 184.0,
+          "pct_syn_retained_w5": 79.3103448275862,
+          "pct_edges_retained_w5": 48.97959183673469
+        }
+      },
+      "delta7_to_epg_sign_audit": {
+        "parquet_signed": {
+          "n_edges_w1": 336,
+          "syn_abs_w1": 1610.0,
+          "syn_signed_w1": -1166.0,
+          "n_edges_w5": 130,
+          "syn_abs_w5": 1174.0,
+          "pct_syn_retained_w5": 72.9192546583851,
+          "pct_edges_retained_w5": 38.69047619047619
+        },
+        "top_nt_hygiene_signed": {
+          "n_edges_w1": 336,
+          "syn_abs_w1": 1610.0,
+          "syn_signed_w1": -1542.0,
+          "n_edges_w5": 130,
+          "syn_abs_w5": 1174.0,
+          "pct_syn_retained_w5": 72.9192546583851,
+          "pct_edges_retained_w5": 38.69047619047619
+        },
+        "d7_to_epg_positive_edges_in_parquet": 54,
+        "d7_to_epg_positive_syn_in_parquet": 222.0
+      },
+      "cx_pathway_w1_vs_w5": {
+        "PFL3_L_to_DNa02_R": {
+          "n_edges_w1": 12,
+          "syn_abs_w1": 258.0,
+          "syn_signed_w1": 258.0,
+          "n_edges_w5": 12,
+          "syn_abs_w5": 258.0,
+          "pct_syn_retained_w5": 100.0,
+          "pct_edges_retained_w5": 100.0
+        },
+        "PFL3_R_to_DNa02_L": {
+          "n_edges_w1": 12,
+          "syn_abs_w1": 238.0,
+          "syn_signed_w1": 238.0,
+          "n_edges_w5": 12,
+          "syn_abs_w5": 238.0,
+          "pct_syn_retained_w5": 100.0,
+          "pct_edges_retained_w5": 100.0
+        },
+        "PFL3_L_to_DNa02_L_ipsi": {
+          "n_edges_w1": 0,
+          "syn_abs_w1": 0.0,
+          "syn_signed_w1": 0.0,
+          "n_edges_w5": 0,
+          "syn_abs_w5": 0.0,
+          "pct_syn_retained_w5": 0.0,
+          "pct_edges_retained_w5": 0.0
+        },
+        "PFL3_R_to_DNa02_R_ipsi": {
+          "n_edges_w1": 0,
+          "syn_abs_w1": 0.0,
+          "syn_signed_w1": 0.0,
+          "n_edges_w5": 0,
+          "syn_abs_w5": 0.0,
+          "pct_syn_retained_w5": 0.0,
+          "pct_edges_retained_w5": 0.0
+        },
+        "PEN_a_to_EPG": {
+          "n_edges_w1": 345,
+          "syn_abs_w1": 5399.0,
+          "syn_signed_w1": 5399.0,
+          "n_edges_w5": 236,
+          "syn_abs_w5": 5160.0,
+          "pct_syn_retained_w5": 95.57325430635302,
+          "pct_edges_retained_w5": 68.40579710144928
+        },
+        "EPG_to_PEN_a": {
+          "n_edges_w1": 305,
+          "syn_abs_w1": 2868.0,
+          "syn_signed_w1": 2868.0,
+          "n_edges_w5": 195,
+          "syn_abs_w5": 2626.0,
+          "pct_syn_retained_w5": 91.56206415620642,
+          "pct_edges_retained_w5": 63.9344262295082
+        },
+        "EPG_to_PFL2": {
+          "n_edges_w1": 68,
+          "syn_abs_w1": 528.0,
+          "syn_signed_w1": 528.0,
+          "n_edges_w5": 34,
+          "syn_abs_w5": 451.0,
+          "pct_syn_retained_w5": 85.41666666666667,
+          "pct_edges_retained_w5": 50.0
+        },
+        "FC2_to_PFL2": {
+          "n_edges_w1": 242,
+          "syn_abs_w1": 1608.0,
+          "syn_signed_w1": 1608.0,
+          "n_edges_w5": 135,
+          "syn_abs_w5": 1354.0,
+          "pct_syn_retained_w5": 84.20398009950249,
+          "pct_edges_retained_w5": 55.78512396694215
+        },
+        "EPG_to_PFL3": {
+          "n_edges_w1": 108,
+          "syn_abs_w1": 671.0,
+          "syn_signed_w1": 671.0,
+          "n_edges_w5": 50,
+          "syn_abs_w5": 558.0,
+          "pct_syn_retained_w5": 83.15946348733235,
+          "pct_edges_retained_w5": 46.2962962962963
+        },
+        "EPG_to_EPG": {
+          "n_edges_w1": 501,
+          "syn_abs_w1": 2899.0,
+          "syn_signed_w1": 2899.0,
+          "n_edges_w5": 175,
+          "syn_abs_w5": 2364.0,
+          "pct_syn_retained_w5": 81.54536046912729,
+          "pct_edges_retained_w5": 34.930139720558884
+        },
+        "FC2_to_PFL3": {
+          "n_edges_w1": 476,
+          "syn_abs_w1": 2470.0,
+          "syn_signed_w1": 2470.0,
+          "n_edges_w5": 216,
+          "syn_abs_w5": 1928.0,
+          "pct_syn_retained_w5": 78.05668016194332,
+          "pct_edges_retained_w5": 45.378151260504204
+        },
+        "Delta7_to_EPG": {
+          "n_edges_w1": 336,
+          "syn_abs_w1": 1610.0,
+          "syn_signed_w1": -1166.0,
+          "n_edges_w5": 130,
+          "syn_abs_w5": 1174.0,
+          "pct_syn_retained_w5": 72.9192546583851,
+          "pct_edges_retained_w5": 38.69047619047619
+        },
+        "EPG_to_Delta7": {
+          "n_edges_w1": 960,
+          "syn_abs_w1": 3698.0,
+          "syn_signed_w1": 3698.0,
+          "n_edges_w5": 286,
+          "syn_abs_w5": 2376.0,
+          "pct_syn_retained_w5": 64.25094645754461,
+          "pct_edges_retained_w5": 29.791666666666668
+        },
+        "PEG_to_EPG": {
+          "n_edges_w1": 187,
+          "syn_abs_w1": 337.0,
+          "syn_signed_w1": 337.0,
+          "n_edges_w5": 5,
+          "syn_abs_w5": 31.0,
+          "pct_syn_retained_w5": 9.198813056379821,
+          "pct_edges_retained_w5": 2.6737967914438503
+        },
+        "hDeltaB_to_PFL3": {
+          "n_edges_w1": 6,
+          "syn_abs_w1": 17.0,
+          "syn_signed_w1": 17.0,
+          "n_edges_w5": 1,
+          "syn_abs_w5": 12.0,
+          "pct_syn_retained_w5": 70.58823529411765,
+          "pct_edges_retained_w5": 16.666666666666668
+        },
+        "GLNO_to_PEN_a_ipsi_L": {
+          "n_edges_w1": 0,
+          "syn_abs_w1": 0.0,
+          "syn_signed_w1": 0.0,
+          "n_edges_w5": 0,
+          "syn_abs_w5": 0.0,
+          "pct_syn_retained_w5": 0.0,
+          "pct_edges_retained_w5": 0.0
+        },
+        "GLNO_to_PEN_a_ipsi_R": {
+          "n_edges_w1": 0,
+          "syn_abs_w1": 0.0,
+          "syn_signed_w1": 0.0,
+          "n_edges_w5": 0,
+          "syn_abs_w5": 0.0,
+          "pct_syn_retained_w5": 0.0,
+          "pct_edges_retained_w5": 0.0
+        },
+        "GLNO_to_PEN_a_contra": 4102.0
+      },
+      "clamped_hub_and_lpsp_identity": {
+        "ExR6_indices_match_all_ExR6": true,
+        "ExR5_indices_match_all_ExR5": true,
+        "ExR6_cells": [
+          {
+            "idx": 41526,
+            "root_id": 720575940620027515,
+            "cell_type": "ExR6",
+            "side": "left",
+            "top_nt": "glutamate",
+            "out_edges": 340,
+            "out_syn_abs": 6203.0,
+            "out_syn_signed_parquet": -6203.0,
+            "out_frac_pos_parquet": 0.0,
+            "in_edges": 520,
+            "in_syn_abs": 5781.0,
+            "in_syn_signed_parquet": 2703.0
+          },
+          {
+            "idx": 111361,
+            "root_id": 720575940633145903,
+            "cell_type": "ExR6",
+            "side": "right",
+            "top_nt": "gaba",
+            "out_edges": 365,
+            "out_syn_abs": 6354.0,
+            "out_syn_signed_parquet": -6354.0,
+            "out_frac_pos_parquet": 0.0,
+            "in_edges": 521,
+            "in_syn_abs": 6040.0,
+            "in_syn_signed_parquet": 2808.0
+          }
+        ],
+        "ExR6_direct_targets": {
+          "EPG": {
+            "n_edges": 94,
+            "syn_abs": 3374.0,
+            "syn_signed_parquet": -3374.0
+          },
+          "Delta7": {
+            "n_edges": 0,
+            "syn_abs": 0.0,
+            "syn_signed_parquet": 0.0
+          },
+          "PFL3": {
+            "n_edges": 2,
+            "syn_abs": 2.0,
+            "syn_signed_parquet": -2.0
+          },
+          "PFL2": {
+            "n_edges": 0,
+            "syn_abs": 0.0,
+            "syn_signed_parquet": 0.0
+          },
+          "PEN_a": {
+            "n_edges": 40,
+            "syn_abs": 3291.0,
+            "syn_signed_parquet": -3291.0
+          },
+          "PEG": {
+            "n_edges": 26,
+            "syn_abs": 117.0,
+            "syn_signed_parquet": -117.0
+          },
+          "DNa02": {
+            "n_edges": 1,
+            "syn_abs": 1.0,
+            "syn_signed_parquet": -1.0
+          }
+        },
+        "ExR5_cells": [
+          {
+            "idx": 48232,
+            "root_id": 720575940621268830,
+            "cell_type": "ExR5",
+            "side": "right",
+            "top_nt": "glutamate",
+            "out_edges": 711,
+            "out_syn_abs": 3920.0,
+            "out_syn_signed_parquet": -3920.0,
+            "out_frac_pos_parquet": 0.0,
+            "in_edges": 453,
+            "in_syn_abs": 1317.0,
+            "in_syn_signed_parquet": 5.0
+          },
+          {
+            "idx": 109825,
+            "root_id": 720575940632742099,
+            "cell_type": "ExR5",
+            "side": "right",
+            "top_nt": "glutamate",
+            "out_edges": 723,
+            "out_syn_abs": 3941.0,
+            "out_syn_signed_parquet": -3941.0,
+            "out_frac_pos_parquet": 0.0,
+            "in_edges": 488,
+            "in_syn_abs": 1403.0,
+            "in_syn_signed_parquet": -79.0
+          },
+          {
+            "idx": 113046,
+            "root_id": 720575940633620132,
+            "cell_type": "ExR5",
+            "side": "left",
+            "top_nt": "glutamate",
+            "out_edges": 730,
+            "out_syn_abs": 4103.0,
+            "out_syn_signed_parquet": -4103.0,
+            "out_frac_pos_parquet": 0.0,
+            "in_edges": 482,
+            "in_syn_abs": 1565.0,
+            "in_syn_signed_parquet": -209.0
+          },
+          {
+            "idx": 120319,
+            "root_id": 720575940636455280,
+            "cell_type": "ExR5",
+            "side": "left",
+            "top_nt": "glutamate",
+            "out_edges": 734,
+            "out_syn_abs": 4062.0,
+            "out_syn_signed_parquet": -4062.0,
+            "out_frac_pos_parquet": 0.0,
+            "in_edges": 485,
+            "in_syn_abs": 1499.0,
+            "in_syn_signed_parquet": -247.0
+          }
+        ],
+        "ExR5_direct_targets": {
+          "EPG": {
+            "n_edges": 183,
+            "syn_abs": 2670.0,
+            "syn_signed_parquet": -2670.0
+          },
+          "Delta7": {
+            "n_edges": 0,
+            "syn_abs": 0.0,
+            "syn_signed_parquet": 0.0
+          },
+          "PFL3": {
+            "n_edges": 92,
+            "syn_abs": 575.0,
+            "syn_signed_parquet": -575.0
+          },
+          "PFL2": {
+            "n_edges": 48,
+            "syn_abs": 304.0,
+            "syn_signed_parquet": -304.0
+          },
+          "PEN_a": {
+            "n_edges": 43,
+            "syn_abs": 59.0,
+            "syn_signed_parquet": -59.0
+          },
+          "PEG": {
+            "n_edges": 15,
+            "syn_abs": 29.0,
+            "syn_signed_parquet": -29.0
+          },
+          "DNa02": {
+            "n_edges": 0,
+            "syn_abs": 0.0,
+            "syn_signed_parquet": 0.0
+          }
+        },
+        "LPsP_66485": {
+          "idx": 66485,
+          "root_id": 720575940624452902,
+          "cell_type": "LPsP",
+          "side": "left",
+          "top_nt": "glutamate",
+          "out_edges": 427,
+          "out_syn_abs": 3791.0,
+          "out_syn_signed_parquet": 3791.0,
+          "out_frac_pos_parquet": 1.0,
+          "in_edges": 212,
+          "in_syn_abs": 2120.0,
+          "in_syn_signed_parquet": 518.0
+        },
+        "LPsP_66485_direct_targets": {
+          "EPG": {
+            "n_edges": 47,
+            "syn_abs": 875.0,
+            "syn_signed_parquet": 875.0
+          },
+          "Delta7": {
+            "n_edges": 36,
+            "syn_abs": 95.0,
+            "syn_signed_parquet": 95.0
+          },
+          "PFL3": {
+            "n_edges": 21,
+            "syn_abs": 61.0,
+            "syn_signed_parquet": 61.0
+          },
+          "PFL2": {
+            "n_edges": 12,
+            "syn_abs": 154.0,
+            "syn_signed_parquet": 154.0
+          },
+          "PEN_a": {
+            "n_edges": 20,
+            "syn_abs": 853.0,
+            "syn_signed_parquet": 853.0
+          },
+          "PEG": {
+            "n_edges": 20,
+            "syn_abs": 887.0,
+            "syn_signed_parquet": 887.0
+          },
+          "DNa02": {
+            "n_edges": 0,
+            "syn_abs": 0.0,
+            "syn_signed_parquet": 0.0
+          }
+        }
+      },
+      "dna02_presynaptic_audit": {
+        "DNa02_right_idx904": {
+          "info": {
+            "idx": 904,
+            "root_id": 720575940604737708,
+            "cell_type": "DNa02",
+            "side": "right",
+            "top_nt": "acetylcholine",
+            "out_edges": 213,
+            "out_syn_abs": 848.0,
+            "out_syn_signed_parquet": 848.0,
+            "out_frac_pos_parquet": 1.0,
+            "in_edges": 751,
+            "in_syn_abs": 13159.0,
+            "in_syn_signed_parquet": 3571.0
+          },
+          "raw_pos_syn": 8365.0,
+          "raw_neg_syn": -4794.0,
+          "raw_net_syn": 3571.0,
+          "hyg_pos_syn": 8320.0,
+          "hyg_neg_syn": -4796.0,
+          "hyg_net_syn": 3524.0,
+          "focal_inputs": [
+            {
+              "pre_ct": "LAL046",
+              "raw_c": 156.0,
+              "signed_parquet": -156.0,
+              "signed_nt_hygiene": -156.0
+            },
+            {
+              "pre_ct": "LAL051",
+              "raw_c": 130.0,
+              "signed_parquet": -130.0,
+              "signed_nt_hygiene": -130.0
+            },
+            {
+              "pre_ct": "PFL2",
+              "raw_c": 7.0,
+              "signed_parquet": 7.0,
+              "signed_nt_hygiene": 7.0
+            },
+            {
+              "pre_ct": "PFL3",
+              "raw_c": 258.0,
+              "signed_parquet": 258.0,
+              "signed_nt_hygiene": 258.0
+            },
+            {
+              "pre_ct": "PS059",
+              "raw_c": 290.0,
+              "signed_parquet": -290.0,
+              "signed_nt_hygiene": -290.0
+            }
+          ],
+          "top_neg_types_parquet": [
+            {
+              "pre_ct": "PS049",
+              "raw_c": 378.0,
+              "signed_parquet": -378.0,
+              "signed_nt_hygiene": -378.0
+            },
+            {
+              "pre_ct": "VES051,VES052",
+              "raw_c": 344.0,
+              "signed_parquet": -344.0,
+              "signed_nt_hygiene": -344.0
+            },
+            {
+              "pre_ct": "PS059",
+              "raw_c": 290.0,
+              "signed_parquet": -290.0,
+              "signed_nt_hygiene": -290.0
+            },
+            {
+              "pre_ct": "CB0757",
+              "raw_c": 228.0,
+              "signed_parquet": -228.0,
+              "signed_nt_hygiene": -228.0
+            },
+            {
+              "pre_ct": "LAL126",
+              "raw_c": 224.0,
+              "signed_parquet": -224.0,
+              "signed_nt_hygiene": -224.0
+            },
+            {
+              "pre_ct": "AOTU019",
+              "raw_c": 216.0,
+              "signed_parquet": -216.0,
+              "signed_nt_hygiene": -216.0
+            },
+            {
+              "pre_ct": "LT51",
+              "raw_c": 186.0,
+              "signed_parquet": -186.0,
+              "signed_nt_hygiene": -186.0
+            },
+            {
+              "pre_ct": "LAL046",
+              "raw_c": 156.0,
+              "signed_parquet": -156.0,
+              "signed_nt_hygiene": -156.0
+            },
+            {
+              "pre_ct": "CB0497",
+              "raw_c": 135.0,
+              "signed_parquet": -135.0,
+              "signed_nt_hygiene": -135.0
+            },
+            {
+              "pre_ct": "LAL051",
+              "raw_c": 130.0,
+              "signed_parquet": -130.0,
+              "signed_nt_hygiene": -130.0
+            }
+          ],
+          "top_pos_types_parquet": [
+            {
+              "pre_ct": "DNa03",
+              "raw_c": 264.0,
+              "signed_parquet": 264.0,
+              "signed_nt_hygiene": 264.0
+            },
+            {
+              "pre_ct": "PFL3",
+              "raw_c": 258.0,
+              "signed_parquet": 258.0,
+              "signed_nt_hygiene": 258.0
+            },
+            {
+              "pre_ct": "DNae005",
+              "raw_c": 240.0,
+              "signed_parquet": 240.0,
+              "signed_nt_hygiene": 240.0
+            },
+            {
+              "pre_ct": "LAL028, LAL029",
+              "raw_c": 194.0,
+              "signed_parquet": 194.0,
+              "signed_nt_hygiene": 194.0
+            },
+            {
+              "pre_ct": "PS230,PLP242",
+              "raw_c": 190.0,
+              "signed_parquet": 190.0,
+              "signed_nt_hygiene": 190.0
+            },
+            {
+              "pre_ct": "AN_IPS_GNG_7",
+              "raw_c": 186.0,
+              "signed_parquet": 186.0,
+              "signed_nt_hygiene": 186.0
+            },
+            {
+              "pre_ct": "DNa11",
+              "raw_c": 185.0,
+              "signed_parquet": 185.0,
+              "signed_nt_hygiene": 185.0
+            },
+            {
+              "pre_ct": "LAL018",
+              "raw_c": 185.0,
+              "signed_parquet": 185.0,
+              "signed_nt_hygiene": 185.0
+            },
+            {
+              "pre_ct": "PS013",
+              "raw_c": 162.0,
+              "signed_parquet": 162.0,
+              "signed_nt_hygiene": 162.0
+            },
+            {
+              "pre_ct": "LAL179a",
+              "raw_c": 160.0,
+              "signed_parquet": 160.0,
+              "signed_nt_hygiene": 160.0
+            }
+          ]
+        },
+        "DNa02_left_idx92992": {
+          "info": {
+            "idx": 92992,
+            "root_id": 720575940629327659,
+            "cell_type": "DNa02",
+            "side": "left",
+            "top_nt": "acetylcholine",
+            "out_edges": 198,
+            "out_syn_abs": 775.0,
+            "out_syn_signed_parquet": 775.0,
+            "out_frac_pos_parquet": 1.0,
+            "in_edges": 742,
+            "in_syn_abs": 12268.0,
+            "in_syn_signed_parquet": 3494.0
+          },
+          "raw_pos_syn": 7881.0,
+          "raw_neg_syn": -4387.0,
+          "raw_net_syn": 3494.0,
+          "hyg_pos_syn": 7849.0,
+          "hyg_neg_syn": -4388.0,
+          "hyg_net_syn": 3461.0,
+          "focal_inputs": [
+            {
+              "pre_ct": "LAL046",
+              "raw_c": 139.0,
+              "signed_parquet": -139.0,
+              "signed_nt_hygiene": -139.0
+            },
+            {
+              "pre_ct": "LAL051",
+              "raw_c": 70.0,
+              "signed_parquet": -70.0,
+              "signed_nt_hygiene": -70.0
+            },
+            {
+              "pre_ct": "PFL2",
+              "raw_c": 1.0,
+              "signed_parquet": 1.0,
+              "signed_nt_hygiene": 1.0
+            },
+            {
+              "pre_ct": "PFL3",
+              "raw_c": 238.0,
+              "signed_parquet": 238.0,
+              "signed_nt_hygiene": 238.0
+            },
+            {
+              "pre_ct": "PS059",
+              "raw_c": 220.0,
+              "signed_parquet": -220.0,
+              "signed_nt_hygiene": -220.0
+            }
+          ],
+          "top_neg_types_parquet": [
+            {
+              "pre_ct": "PS049",
+              "raw_c": 353.0,
+              "signed_parquet": -353.0,
+              "signed_nt_hygiene": -353.0
+            },
+            {
+              "pre_ct": "VES051,VES052",
+              "raw_c": 340.0,
+              "signed_parquet": -340.0,
+              "signed_nt_hygiene": -340.0
+            },
+            {
+              "pre_ct": "CB0757",
+              "raw_c": 246.0,
+              "signed_parquet": -246.0,
+              "signed_nt_hygiene": -246.0
+            },
+            {
+              "pre_ct": "PS059",
+              "raw_c": 220.0,
+              "signed_parquet": -220.0,
+              "signed_nt_hygiene": -220.0
+            },
+            {
+              "pre_ct": "LT51",
+              "raw_c": 174.0,
+              "signed_parquet": -174.0,
+              "signed_nt_hygiene": -174.0
+            },
+            {
+              "pre_ct": "LAL126",
+              "raw_c": 172.0,
+              "signed_parquet": -172.0,
+              "signed_nt_hygiene": -172.0
+            },
+            {
+              "pre_ct": "LAL046",
+              "raw_c": 139.0,
+              "signed_parquet": -139.0,
+              "signed_nt_hygiene": -139.0
+            },
+            {
+              "pre_ct": "CB0172",
+              "raw_c": 135.0,
+              "signed_parquet": -135.0,
+              "signed_nt_hygiene": -135.0
+            },
+            {
+              "pre_ct": "CB0527",
+              "raw_c": 135.0,
+              "signed_parquet": -135.0,
+              "signed_nt_hygiene": -135.0
+            },
+            {
+              "pre_ct": "LAL040",
+              "raw_c": 132.0,
+              "signed_parquet": -132.0,
+              "signed_nt_hygiene": -132.0
+            }
+          ],
+          "top_pos_types_parquet": [
+            {
+              "pre_ct": "DNa03",
+              "raw_c": 250.0,
+              "signed_parquet": 250.0,
+              "signed_nt_hygiene": 250.0
+            },
+            {
+              "pre_ct": "PFL3",
+              "raw_c": 238.0,
+              "signed_parquet": 238.0,
+              "signed_nt_hygiene": 238.0
+            },
+            {
+              "pre_ct": "AN_IPS_GNG_7",
+              "raw_c": 217.0,
+              "signed_parquet": 217.0,
+              "signed_nt_hygiene": 217.0
+            },
+            {
+              "pre_ct": "PS230,PLP242",
+              "raw_c": 209.0,
+              "signed_parquet": 209.0,
+              "signed_nt_hygiene": 209.0
+            },
+            {
+              "pre_ct": "DNae005",
+              "raw_c": 196.0,
+              "signed_parquet": 196.0,
+              "signed_nt_hygiene": 196.0
+            },
+            {
+              "pre_ct": "LAL018",
+              "raw_c": 183.0,
+              "signed_parquet": 183.0,
+              "signed_nt_hygiene": 183.0
+            },
+            {
+              "pre_ct": "PS013",
+              "raw_c": 178.0,
+              "signed_parquet": 178.0,
+              "signed_nt_hygiene": 178.0
+            },
+            {
+              "pre_ct": "AOTU025",
+              "raw_c": 167.0,
+              "signed_parquet": 167.0,
+              "signed_nt_hygiene": 167.0
+            },
+            {
+              "pre_ct": "LAL028, LAL029",
+              "raw_c": 161.0,
+              "signed_parquet": 161.0,
+              "signed_nt_hygiene": 161.0
+            },
+            {
+              "pre_ct": "DNa11",
+              "raw_c": 149.0,
+              "signed_parquet": 149.0,
+              "signed_nt_hygiene": 149.0
+            }
+          ]
+        }
+      },
+      "epg_cx_core_exc_in_per_cell": 274.82978723404256
+    },
+    "malecns_v1_ground_truth": {
+      "EPG_n": 46,
+      "Delta7_n": 42,
+      "PEN_a_n": 20,
+      "PEN_b_n": 22,
+      "PEG_n": 18,
+      "PFL3_L_n": 12,
+      "PFL3_R_n": 12,
+      "DNa02_L_n": 1,
+      "DNa02_R_n": 1,
+      "PFL3_L_to_DNa02_R_syn": 380.0,
+      "PFL3_R_to_DNa02_L_syn": 356.0,
+      "PFL3_L_to_DNa02_L_ipsi_syn": 0.0,
+      "PFL3_R_to_DNa02_R_ipsi_syn": 0.0,
+      "EPG_to_EPG_syn": 11486.0,
+      "PEN_a_to_EPG_syn": 14398.0,
+      "PEN_b_to_EPG_syn": 9671.0,
+      "PEG_to_EPG_syn": 994.0,
+      "epg_cx_core_exc_in_per_cell": 794.5434782608696,
+      "density_ratio_malecns_vs_v783_epg_exc_in": 2.8910384360347505
+    },
+    "verification_runtime_sec": 6.87
+  },
+  "independent_statistical_and_redteam_analysis": {
+    "G_6_0_audit": {
+      "v783_law_2a_epg_epg": {
+        "n_epg": 47,
+        "n_directed_pairs": 2162,
+        "n_directed_edges": 501,
+        "total_syn": 2899.0,
+        "pearson_r_all_pairs": 0.3993,
+        "pearson_p_all_pairs": 1.519e-83,
+        "spearman_rho_all_pairs": 0.5053,
+        "spearman_p_all_pairs": 1.803e-140,
+        "pearson_r_nonzero_edges": 0.3977,
+        "pearson_p_nonzero_edges": 1.983e-20,
+        "spearman_rho_nonzero_edges": 0.6447,
+        "spearman_p_nonzero_edges": 3.349e-60,
+        "pearson_r_sym_pairs": 0.414,
+        "pearson_p_sym_pairs": 5.312e-46,
+        "weighted_mean_dtheta_deg": 1.05,
+        "weighted_R_dtheta": 0.8614,
+        "peak_abs_dtheta_bin": "0.0-22.5",
+        "peak_bin_mean_w": 8.2607,
+        "passes_local_excitation": true
+      },
+      "v783_law_2b_delta7": {
+        "n_delta7": 42,
+        "all_delta7_in_minus_out": {
+          "n": 42,
+          "mean_deg": -178.94,
+          "circ_sd_deg": 28.62,
+          "median_abs_deg": 164.14,
+          "resultant_R": 0.8827
+        },
+        "inh_only_delta7_in_minus_out": {
+          "n": 41,
+          "mean_deg": -179.75,
+          "circ_sd_deg": 28.53,
+          "median_abs_deg": 164.5,
+          "resultant_R": 0.8834
+        },
+        "frac_within_180_pm_45deg": 0.8571,
+        "non_inhibitory_top_nt_cells": [
+          {
+            "idx": 32126,
+            "root_id": 720575940617752537,
+            "side": "L",
+            "nt": "acetylcholine",
+            "theta_in_deg": 335.67,
+            "R_in": 0.4732,
+            "theta_out_deg": 123.62,
+            "R_out": 0.8717,
+            "in_minus_out_deg": -147.95,
+            "epg_in_syn": 52.0,
+            "epg_out_signed_syn": 34.0,
+            "epg_out_abs_syn": 34.0,
+            "native_tag": ""
+          }
+        ],
+        "v783_parquet_vs_top_nt_check": {
+          "Delta7_to_EPG_top_nt_neg_edges": 325,
+          "Delta7_to_EPG_top_nt_pos_edges": 11,
+          "Delta7_to_EPG_parquet_neg_edges": 282,
+          "Delta7_to_EPG_parquet_pos_edges": 54,
+          "Delta7_to_EPG_top_nt_net_syn": -1542.0,
+          "Delta7_to_EPG_parquet_net_syn": -1166.0
+        },
+        "passes_180_opposition": true
+      },
+      "v783_law_2c_pen_a": {
+        "n_pen_a": 20,
+        "by_side": {
+          "L": {
+            "n": 10,
+            "mean_deg": 4.43,
+            "circ_sd_deg": 3.98,
+            "median_abs_deg": 5.67,
+            "resultant_R": 0.9976
+          },
+          "R": {
+            "n": 10,
+            "mean_deg": -3.1,
+            "circ_sd_deg": 4.14,
+            "median_abs_deg": 4.51,
+            "resultant_R": 0.9974
+          }
+        },
+        "by_shift_sign": {
+          "CW": {
+            "n": 11,
+            "mean_deg": 5.38,
+            "circ_sd_deg": 2.25,
+            "median_abs_deg": 5.6,
+            "resultant_R": 0.9992
+          },
+          "CCW": {
+            "n": 9,
+            "mean_deg": -5.11,
+            "circ_sd_deg": 1.15,
+            "median_abs_deg": 4.54,
+            "resultant_R": 0.9998
+          }
+        },
+        "pure_pb_shift_via_delta7_in_plus180": {
+          "L": {
+            "n": 10,
+            "mean_deg": 64.84,
+            "circ_sd_deg": 15.12,
+            "median_abs_deg": 64.75,
+            "resultant_R": 0.9658
+          },
+          "R": {
+            "n": 10,
+            "mean_deg": -54.83,
+            "circ_sd_deg": 22.75,
+            "median_abs_deg": 60.92,
+            "resultant_R": 0.9242
+          },
+          "side_to_pb_shift_sign_agreement": 1.0
+        },
+        "pure_pb_shift_via_delta7_out": {
+          "L": {
+            "n": 10,
+            "mean_deg": 60.86,
+            "circ_sd_deg": 13.71,
+            "median_abs_deg": 61.01,
+            "resultant_R": 0.9718
+          },
+          "R": {
+            "n": 10,
+            "mean_deg": -57.94,
+            "circ_sd_deg": 9.89,
+            "median_abs_deg": 56.75,
+            "resultant_R": 0.9852
+          }
+        },
+        "eb_contamination_note": "Raw EPG->PEN_a vs PEN_a->EPG gives ~+-5 deg because flat-connectome EPG->PEN_a mixes PB dendritic input with dense reciprocal EB axo-axonic synapses at the shifted wedge! Using pure-PB Delta7->PEN_a (+180 deg) as the uncontaminated PB input phase recovers the true ~+-54 to +-65 deg opposite hemisphere shift.",
+        "glno_sign_note": "In v783 GLNO is inhibitory (3 gaba, 1 glutamate). In MaleCNS v1.0 all 4 GLNO cells have consensus_nt='unclear' and celltype_predicted_nt='unclear', so load_malecns_v1's +1 default fallback makes MaleCNS GLNO->PEN_a appear positive; inspect abs_to_CW/CCW and per_cell side/L/R balance.",
+        "side_to_shift_sign_agreement": 0.85,
+        "passes_opposite_shift_hemispheres": true
+      },
+      "v783_law_2d_pfl3": {
+        "n_fc2": 85,
+        "n_fc2_direct_pfl2_anchor": 83,
+        "n_fc2_neighbor_fallback": 1,
+        "n_fc2_unanchored": 1,
+        "fc2_neg_edges_to_pfl3": 0,
+        "fc2_spectral_eigs": [
+          54.842,
+          45.0002,
+          39.6718
+        ],
+        "fc2_spectral_vs_pfl2_anchor_R": 0.9686,
+        "epg_to_fc2_crosscheck": {
+          "direct_edges": 1,
+          "direct_syn": 1.0,
+          "n_fc2_with_epg_in": 1,
+          "circ_corr_vs_theta_fc2": 0.0
+        },
+        "native_malecns_crosscheck": {},
+        "PFL3_L_epg_minus_fc2": {
+          "n": 12,
+          "mean_deg": 72.58,
+          "circ_sd_deg": 20.2,
+          "median_abs_deg": 80.03,
+          "resultant_R": 0.9398
+        },
+        "PFL3_R_epg_minus_fc2": {
+          "n": 12,
+          "mean_deg": -77.82,
+          "circ_sd_deg": 15.75,
+          "median_abs_deg": 79.78,
+          "resultant_R": 0.9629
+        },
+        "PFL3_L_minus_R_separation_deg": 150.4,
+        "sensitivity_excluding_5ht_fc2": {
+          "PFL3_L_epg_minus_fc2": {
+            "n": 12,
+            "mean_deg": 71.52,
+            "circ_sd_deg": 21.7,
+            "median_abs_deg": 77.38,
+            "resultant_R": 0.9308
+          },
+          "PFL3_R_epg_minus_fc2": {
+            "n": 12,
+            "mean_deg": -78.42,
+            "circ_sd_deg": 16.18,
+            "median_abs_deg": 79.38,
+            "resultant_R": 0.9609
+          }
+        },
+        "fc2_serotonin_audit": {
+          "n_fc2_total": 85,
+          "n_fc2_serotonin": 9,
+          "by_subtype": {
+            "FC2A": 4,
+            "FC2B": 2,
+            "FC2C": 3
+          },
+          "all_completed_true": true,
+          "total_out_edges": 680,
+          "total_out_syn": 1707.0,
+          "parquet_exc_pos_edges": 680,
+          "parquet_exc_neg_edges": 0,
+          "to_PFL3_L_syn": 113.0,
+          "to_PFL3_R_syn": 119.0,
+          "to_PFL2_syn": 119.0,
+          "handling_note": "In Connectivity_783.parquet, ALL 680 outgoing edges (1,707 syn) from the 9/85 top_nt=='serotonin' FC2 cells carry Excitatory=+1 (positive sign). All 9 are Completed=True in Completeness_783.csv and have known_nt='' (7/9 have low top_nt_conf 0.318-0.478; MaleCNS v1.0 marks 92/92 FC2A/B/C consensus_nt='acetylcholine'). Sensitivity with 5HT excluded vs flipped negative is quantified in Section 2(d).",
+          "cells": [
+            {
+              "idx": 30320,
+              "root_id": 720575940617296155,
+              "cell_type": "FC2C",
+              "side": "L",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.6294,
+              "known_nt": "",
+              "out_edges_total": 58,
+              "out_syn_total": 86.0,
+              "parquet_exc_pos_edges": 58,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 3.0,
+              "syn_to_PFL3_R": 3.0,
+              "syn_to_PFL2": 6.0
+            },
+            {
+              "idx": 54747,
+              "root_id": 720575940622374783,
+              "cell_type": "FC2C",
+              "side": "L",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.8513,
+              "known_nt": "",
+              "out_edges_total": 0,
+              "out_syn_total": 0.0,
+              "parquet_exc_pos_edges": 0,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 0.0,
+              "syn_to_PFL3_R": 0.0,
+              "syn_to_PFL2": 0.0
+            },
+            {
+              "idx": 57404,
+              "root_id": 720575940622870666,
+              "cell_type": "FC2A",
+              "side": "R",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.4295,
+              "known_nt": "",
+              "out_edges_total": 100,
+              "out_syn_total": 242.0,
+              "parquet_exc_pos_edges": 100,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 22.0,
+              "syn_to_PFL3_R": 15.0,
+              "syn_to_PFL2": 17.0
+            },
+            {
+              "idx": 64547,
+              "root_id": 720575940624126183,
+              "cell_type": "FC2C",
+              "side": "R",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.4783,
+              "known_nt": "",
+              "out_edges_total": 29,
+              "out_syn_total": 85.0,
+              "parquet_exc_pos_edges": 29,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 3.0,
+              "syn_to_PFL3_R": 12.0,
+              "syn_to_PFL2": 9.0
+            },
+            {
+              "idx": 72404,
+              "root_id": 720575940625637562,
+              "cell_type": "FC2B",
+              "side": "R",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.3698,
+              "known_nt": "",
+              "out_edges_total": 98,
+              "out_syn_total": 274.0,
+              "parquet_exc_pos_edges": 98,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 16.0,
+              "syn_to_PFL3_R": 19.0,
+              "syn_to_PFL2": 17.0
+            },
+            {
+              "idx": 85326,
+              "root_id": 720575940627943966,
+              "cell_type": "FC2A",
+              "side": "R",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.4109,
+              "known_nt": "",
+              "out_edges_total": 104,
+              "out_syn_total": 269.0,
+              "parquet_exc_pos_edges": 104,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 22.0,
+              "syn_to_PFL3_R": 26.0,
+              "syn_to_PFL2": 16.0
+            },
+            {
+              "idx": 97726,
+              "root_id": 720575940630256402,
+              "cell_type": "FC2A",
+              "side": "R",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.3245,
+              "known_nt": "",
+              "out_edges_total": 103,
+              "out_syn_total": 257.0,
+              "parquet_exc_pos_edges": 103,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 19.0,
+              "syn_to_PFL3_R": 21.0,
+              "syn_to_PFL2": 22.0
+            },
+            {
+              "idx": 101752,
+              "root_id": 720575940631004728,
+              "cell_type": "FC2B",
+              "side": "R",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.4396,
+              "known_nt": "",
+              "out_edges_total": 77,
+              "out_syn_total": 194.0,
+              "parquet_exc_pos_edges": 77,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 8.0,
+              "syn_to_PFL3_R": 6.0,
+              "syn_to_PFL2": 15.0
+            },
+            {
+              "idx": 115701,
+              "root_id": 720575940634647732,
+              "cell_type": "FC2A",
+              "side": "L",
+              "completed": true,
+              "top_nt": "serotonin",
+              "top_nt_conf": 0.3185,
+              "known_nt": "",
+              "out_edges_total": 111,
+              "out_syn_total": 300.0,
+              "parquet_exc_pos_edges": 111,
+              "parquet_exc_neg_edges": 0,
+              "syn_to_PFL3_L": 20.0,
+              "syn_to_PFL3_R": 17.0,
+              "syn_to_PFL2": 17.0
+            }
+          ]
+        },
+        "passes_opposite_pm90_offsets": true
+      },
+      "v783_law_2e_pfl2": {
+        "n_pfl2": 12,
+        "PFL2_epg_minus_fc2_pfl2_anchored_note": "Anchored via FC2->PFL2=PB+180 (by construction on direct targets); use noncircular_from_pfl3 for independent test.",
+        "PFL2_epg_minus_fc2_anchored": {
+          "n": 12,
+          "mean_deg": -178.76,
+          "circ_sd_deg": 9.0,
+          "median_abs_deg": 171.99,
+          "resultant_R": 0.9877
+        },
+        "PFL2_epg_minus_fc2_noncircular_from_pfl3": {
+          "n": 12,
+          "mean_deg": -175.97,
+          "circ_sd_deg": 14.68,
+          "median_abs_deg": 165.69,
+          "resultant_R": 0.9677
+        },
+        "PFL2_epg_minus_fc2_native_C1_C9_malecns": null,
+        "passes_180_antiphasic": true,
+        "pfl3_to_dna02_weights": {
+          "PFL3_L_to_DNa02_L": {
+            "signed_syn": 0.0,
+            "edges": 0
+          },
+          "PFL3_L_to_DNa02_R": {
+            "signed_syn": 258.0,
+            "edges": 12
+          },
+          "PFL3_R_to_DNa02_L": {
+            "signed_syn": 238.0,
+            "edges": 12
+          },
+          "PFL3_R_to_DNa02_R": {
+            "signed_syn": 0.0,
+            "edges": 0
+          },
+          "contralateral_syn": 496.0,
+          "ipsilateral_syn": 0.0
+        }
+      },
+      "malecns_law_2a_epg_epg": {
+        "n_epg": 46,
+        "n_directed_pairs": 2070,
+        "n_directed_edges": 842,
+        "total_syn": 11486.0,
+        "pearson_r_all_pairs": 0.5306,
+        "pearson_p_all_pairs": 1.165e-150,
+        "spearman_rho_all_pairs": 0.6635,
+        "spearman_p_all_pairs": 7.51e-263,
+        "pearson_r_nonzero_edges": 0.5009,
+        "pearson_p_nonzero_edges": 1.11e-54,
+        "spearman_rho_nonzero_edges": 0.8104,
+        "spearman_p_nonzero_edges": 2.992e-197,
+        "pearson_r_sym_pairs": 0.5375,
+        "pearson_p_sym_pairs": 1.492e-78,
+        "weighted_mean_dtheta_deg": 0.32,
+        "weighted_R_dtheta": 0.8871,
+        "peak_abs_dtheta_bin": "0.0-22.5",
+        "peak_bin_mean_w": 34.4571,
+        "passes_local_excitation": true
+      },
+      "malecns_law_2b_delta7": {
+        "n_delta7": 42,
+        "all_delta7_in_minus_out": {
+          "n": 42,
+          "mean_deg": -179.87,
+          "circ_sd_deg": 5.77,
+          "median_abs_deg": 175.38,
+          "resultant_R": 0.9949
+        },
+        "inh_only_delta7_in_minus_out": {
+          "n": 42,
+          "mean_deg": -179.87,
+          "circ_sd_deg": 5.77,
+          "median_abs_deg": 175.38,
+          "resultant_R": 0.9949
+        },
+        "frac_within_180_pm_45deg": 1.0,
+        "non_inhibitory_top_nt_cells": [],
+        "v783_parquet_vs_top_nt_check": null,
+        "passes_180_opposition": true
+      },
+      "malecns_law_2c_pen_a": {
+        "n_pen_a": 20,
+        "by_side": {
+          "L": {
+            "n": 10,
+            "mean_deg": 5.73,
+            "circ_sd_deg": 3.22,
+            "median_abs_deg": 5.34,
+            "resultant_R": 0.9984
+          },
+          "R": {
+            "n": 10,
+            "mean_deg": -6.04,
+            "circ_sd_deg": 3.55,
+            "median_abs_deg": 6.11,
+            "resultant_R": 0.9981
+          }
+        },
+        "by_shift_sign": {
+          "CW": {
+            "n": 11,
+            "mean_deg": 5.36,
+            "circ_sd_deg": 3.29,
+            "median_abs_deg": 5.23,
+            "resultant_R": 0.9984
+          },
+          "CCW": {
+            "n": 9,
+            "mean_deg": -6.9,
+            "circ_sd_deg": 2.59,
+            "median_abs_deg": 6.3,
+            "resultant_R": 0.999
+          }
+        },
+        "pure_pb_shift_via_delta7_in_plus180": {
+          "L": {
+            "n": 10,
+            "mean_deg": 63.04,
+            "circ_sd_deg": 6.2,
+            "median_abs_deg": 63.02,
+            "resultant_R": 0.9942
+          },
+          "R": {
+            "n": 10,
+            "mean_deg": -62.76,
+            "circ_sd_deg": 5.66,
+            "median_abs_deg": 62.81,
+            "resultant_R": 0.9951
+          },
+          "side_to_pb_shift_sign_agreement": 1.0
+        },
+        "pure_pb_shift_via_delta7_out": {
+          "L": {
+            "n": 10,
+            "mean_deg": 63.22,
+            "circ_sd_deg": 6.31,
+            "median_abs_deg": 62.72,
+            "resultant_R": 0.994
+          },
+          "R": {
+            "n": 10,
+            "mean_deg": -63.42,
+            "circ_sd_deg": 4.51,
+            "median_abs_deg": 64.6,
+            "resultant_R": 0.9969
+          }
+        },
+        "eb_contamination_note": "Raw EPG->PEN_a vs PEN_a->EPG gives ~+-5 deg because flat-connectome EPG->PEN_a mixes PB dendritic input with dense reciprocal EB axo-axonic synapses at the shifted wedge! Using pure-PB Delta7->PEN_a (+180 deg) as the uncontaminated PB input phase recovers the true ~+-54 to +-65 deg opposite hemisphere shift.",
+        "glno_sign_note": "In v783 GLNO is inhibitory (3 gaba, 1 glutamate). In MaleCNS v1.0 all 4 GLNO cells have consensus_nt='unclear' and celltype_predicted_nt='unclear', so load_malecns_v1's +1 default fallback makes MaleCNS GLNO->PEN_a appear positive; inspect abs_to_CW/CCW and per_cell side/L/R balance.",
+        "side_to_shift_sign_agreement": 0.95,
+        "passes_opposite_shift_hemispheres": true
+      },
+      "malecns_law_2d_pfl3": {
+        "n_fc2": 92,
+        "n_fc2_direct_pfl2_anchor": 92,
+        "n_fc2_neighbor_fallback": 0,
+        "n_fc2_unanchored": 0,
+        "fc2_neg_edges_to_pfl3": 0,
+        "fc2_spectral_eigs": [
+          59.73,
+          52.6036,
+          43.2256
+        ],
+        "fc2_spectral_vs_pfl2_anchor_R": 0.9774,
+        "epg_to_fc2_crosscheck": {
+          "direct_edges": 19,
+          "direct_syn": 25.0,
+          "n_fc2_with_epg_in": 19,
+          "circ_corr_vs_theta_fc2": 0.0012
+        },
+        "native_malecns_crosscheck": {
+          "source": "MaleCNS instance FC2*_C1..C9_*",
+          "n_labeled": 92,
+          "circ_corr": -0.5067,
+          "align_R": 0.9754,
+          "sign": -1,
+          "shift_deg": -28.32,
+          "median_abs_err_deg": 9.08
+        },
+        "PFL3_L_epg_minus_fc2": {
+          "n": 12,
+          "mean_deg": 74.38,
+          "circ_sd_deg": 12.69,
+          "median_abs_deg": 76.36,
+          "resultant_R": 0.9758
+        },
+        "PFL3_R_epg_minus_fc2": {
+          "n": 12,
+          "mean_deg": -70.7,
+          "circ_sd_deg": 10.34,
+          "median_abs_deg": 70.01,
+          "resultant_R": 0.9838
+        },
+        "PFL3_L_minus_R_separation_deg": 145.08,
+        "sensitivity_excluding_5ht_fc2": {
+          "PFL3_L_epg_minus_fc2": {
+            "n": 12,
+            "mean_deg": 74.38,
+            "circ_sd_deg": 12.69,
+            "median_abs_deg": 76.36,
+            "resultant_R": 0.9758
+          },
+          "PFL3_R_epg_minus_fc2": {
+            "n": 12,
+            "mean_deg": -70.7,
+            "circ_sd_deg": 10.34,
+            "median_abs_deg": 70.01,
+            "resultant_R": 0.9838
+          }
+        },
+        "fc2_serotonin_audit": {
+          "n_fc2_total": 92,
+          "n_fc2_serotonin": 0,
+          "consensus_nt_counts": {
+            "acetylcholine": 92
+          },
+          "nt_used_counts": {
+            "acetylcholine": 92
+          }
+        },
+        "passes_opposite_pm90_offsets": true
+      },
+      "malecns_law_2e_pfl2": {
+        "n_pfl2": 12,
+        "PFL2_epg_minus_fc2_pfl2_anchored_note": "Anchored via FC2->PFL2=PB+180 (by construction on direct targets); use noncircular_from_pfl3 for independent test.",
+        "PFL2_epg_minus_fc2_anchored": {
+          "n": 12,
+          "mean_deg": -180.0,
+          "circ_sd_deg": 6.86,
+          "median_abs_deg": 175.31,
+          "resultant_R": 0.9929
+        },
+        "PFL2_epg_minus_fc2_noncircular_from_pfl3": {
+          "n": 12,
+          "mean_deg": 178.9,
+          "circ_sd_deg": 9.37,
+          "median_abs_deg": 172.52,
+          "resultant_R": 0.9867
+        },
+        "PFL2_epg_minus_fc2_native_C1_C9_malecns": {
+          "align_R_from_PFL3_only": 0.9384,
+          "sign": -1,
+          "shift_deg": -26.91,
+          "PFL2_epg_minus_fc2_deg": {
+            "n": 12,
+            "mean_deg": 178.31,
+            "circ_sd_deg": 10.26,
+            "median_abs_deg": 169.51,
+            "resultant_R": 0.9841
+          }
+        },
+        "passes_180_antiphasic": true,
+        "pfl3_to_dna02_weights": {
+          "PFL3_L_to_DNa02_L": {
+            "signed_syn": 0.0,
+            "edges": 0
+          },
+          "PFL3_L_to_DNa02_R": {
+            "signed_syn": 380.0,
+            "edges": 12
+          },
+          "PFL3_R_to_DNa02_L": {
+            "signed_syn": 356.0,
+            "edges": 12
+          },
+          "PFL3_R_to_DNa02_R": {
+            "signed_syn": 0.0,
+            "edges": 0
+          },
+          "contralateral_syn": 736.0,
+          "ipsilateral_syn": 0.0
+        }
+      },
+      "v783_cpu_subnetwork_meta": {
+        "dataset": "flywire_v783",
+        "n_neurons": 286,
+        "cell_types_included": [
+          "EPG",
+          "Delta7",
+          "PEN_a(PEN1)",
+          "PEN_b(PEN2)",
+          "PEG",
+          "GLNO",
+          "LNO1",
+          "LNO2",
+          "LNOa",
+          "FC2A",
+          "FC2B",
+          "FC2C",
+          "PFL3",
+          "PFL2",
+          "DNa02"
+        ],
+        "edges_parquet_exc_minw1": 9098,
+        "edges_top_nt_signed_minw1": 9098,
+        "n_edges_sign_diff_parquet_vs_top_nt": 293,
+        "Delta7_to_EPG_net_syn_parquet_exc": -1166.0,
+        "Delta7_to_EPG_net_syn_top_nt_signed": -1542.0,
+        "dna02_in_weight_asymmetry": {
+          "dna02_L_total_in_from_subnetwork_parquet": 239.0,
+          "dna02_R_total_in_from_subnetwork_parquet": 264.0,
+          "dna02_L_in_from_PFL3_R": 238.0,
+          "dna02_R_in_from_PFL3_L": 258.0,
+          "dna02_L_in_from_PFL2": 1.0,
+          "dna02_R_in_from_PFL2": 7.0
+        }
+      },
+      "v783_cpu_4a_parquet_exc_epg_only": {
+        "label": "parquet_exc_epg_only",
+        "weight_mode": "parquet_exc",
+        "rows": [
+          {
+            "epg_tonic_hz": 0,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.7013,
+              "decoded_deg": 359.21,
+              "abs_err_deg": 0.79,
+              "mean_hz": 135.96,
+              "peak_hz": 300.0,
+              "trough_hz": 0.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.6917,
+              "decoded_deg": 357.88,
+              "abs_err_deg": 2.12,
+              "mean_hz": 103.96,
+              "peak_hz": 221.0,
+              "trough_hz": 0.0,
+              "max_cell_hz": 264.0,
+              "mean_delta7_hz": 32.52,
+              "mean_peg_hz": 91.6,
+              "mean_pen_a_hz": 35.9,
+              "mean_pfl3_hz": 9.92,
+              "mean_pfl2_hz": 24.0,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1354,
+              "decoded_deg": 6.58,
+              "abs_err_deg": 6.58,
+              "mean_hz": 186.04,
+              "peak_hz": 230.0,
+              "trough_hz": 136.67,
+              "max_cell_hz": 266.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 190.3,
+              "mean_pen_a_hz": 34.2
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.5563
+          },
+          {
+            "epg_tonic_hz": 5,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.6948,
+              "decoded_deg": 357.5,
+              "abs_err_deg": 2.5,
+              "mean_hz": 138.51,
+              "peak_hz": 311.67,
+              "trough_hz": 0.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.663,
+              "decoded_deg": 358.36,
+              "abs_err_deg": 1.64,
+              "mean_hz": 108.55,
+              "peak_hz": 224.67,
+              "trough_hz": 2.8,
+              "max_cell_hz": 268.0,
+              "mean_delta7_hz": 33.62,
+              "mean_peg_hz": 94.3,
+              "mean_pen_a_hz": 36.5,
+              "mean_pfl3_hz": 10.33,
+              "mean_pfl2_hz": 24.67,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1279,
+              "decoded_deg": 5.77,
+              "abs_err_deg": 5.77,
+              "mean_hz": 191.19,
+              "peak_hz": 234.33,
+              "trough_hz": 144.0,
+              "max_cell_hz": 266.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 193.3,
+              "mean_pen_a_hz": 35.1
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.5351
+          },
+          {
+            "epg_tonic_hz": 10,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.6562,
+              "decoded_deg": 359.29,
+              "abs_err_deg": 0.71,
+              "mean_hz": 141.91,
+              "peak_hz": 308.33,
+              "trough_hz": 2.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.6377,
+              "decoded_deg": 358.08,
+              "abs_err_deg": 1.92,
+              "mean_hz": 114.17,
+              "peak_hz": 231.67,
+              "trough_hz": 6.4,
+              "max_cell_hz": 274.0,
+              "mean_delta7_hz": 35.1,
+              "mean_peg_hz": 96.6,
+              "mean_pen_a_hz": 37.8,
+              "mean_pfl3_hz": 10.92,
+              "mean_pfl2_hz": 24.83,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1278,
+              "decoded_deg": 5.76,
+              "abs_err_deg": 5.76,
+              "mean_hz": 197.49,
+              "peak_hz": 241.67,
+              "trough_hz": 149.67,
+              "max_cell_hz": 276.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 196.4,
+              "mean_pen_a_hz": 38.6
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.5099
+          },
+          {
+            "epg_tonic_hz": 15,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.6185,
+              "decoded_deg": 359.65,
+              "abs_err_deg": 0.35,
+              "mean_hz": 148.72,
+              "peak_hz": 310.0,
+              "trough_hz": 14.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.591,
+              "decoded_deg": 359.71,
+              "abs_err_deg": 0.29,
+              "mean_hz": 120.64,
+              "peak_hz": 231.0,
+              "trough_hz": 12.0,
+              "max_cell_hz": 272.0,
+              "mean_delta7_hz": 36.81,
+              "mean_peg_hz": 101.2,
+              "mean_pen_a_hz": 38.3,
+              "mean_pfl3_hz": 10.92,
+              "mean_pfl2_hz": 25.5,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1202,
+              "decoded_deg": 5.84,
+              "abs_err_deg": 5.84,
+              "mean_hz": 202.17,
+              "peak_hz": 241.67,
+              "trough_hz": 153.67,
+              "max_cell_hz": 280.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 198.3,
+              "mean_pen_a_hz": 39.9
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.4708
+          },
+          {
+            "epg_tonic_hz": 20,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.5623,
+              "decoded_deg": 0.06,
+              "abs_err_deg": 0.06,
+              "mean_hz": 156.17,
+              "peak_hz": 315.0,
+              "trough_hz": 22.0,
+              "max_cell_hz": 350.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.3451,
+              "decoded_deg": 2.04,
+              "abs_err_deg": 2.04,
+              "mean_hz": 146.6,
+              "peak_hz": 226.5,
+              "trough_hz": 68.0,
+              "max_cell_hz": 274.0,
+              "mean_delta7_hz": 45.95,
+              "mean_peg_hz": 128.0,
+              "mean_pen_a_hz": 32.6,
+              "mean_pfl3_hz": 5.92,
+              "mean_pfl2_hz": 19.67,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1164,
+              "decoded_deg": 7.06,
+              "abs_err_deg": 7.06,
+              "mean_hz": 206.43,
+              "peak_hz": 244.0,
+              "trough_hz": 161.67,
+              "max_cell_hz": 278.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 200.3,
+              "mean_pen_a_hz": 42.3
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.2287
+          },
+          {
+            "epg_tonic_hz": 40,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.2834,
+              "decoded_deg": 11.39,
+              "abs_err_deg": 11.39,
+              "mean_hz": 206.17,
+              "peak_hz": 308.33,
+              "trough_hz": 100.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1751,
+              "decoded_deg": 19.24,
+              "abs_err_deg": 19.24,
+              "mean_hz": 187.11,
+              "peak_hz": 236.75,
+              "trough_hz": 131.75,
+              "max_cell_hz": 274.0,
+              "mean_delta7_hz": 60.14,
+              "mean_peg_hz": 160.7,
+              "mean_pen_a_hz": 29.5,
+              "mean_pfl3_hz": 1.83,
+              "mean_pfl2_hz": 15.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1132,
+              "decoded_deg": 9.83,
+              "abs_err_deg": 9.83,
+              "mean_hz": 223.19,
+              "peak_hz": 261.0,
+              "trough_hz": 187.25,
+              "max_cell_hz": 288.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 208.2,
+              "mean_pen_a_hz": 49.3
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0619
+          },
+          {
+            "epg_tonic_hz": 60,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.2511,
+              "decoded_deg": 8.92,
+              "abs_err_deg": 8.92,
+              "mean_hz": 216.17,
+              "peak_hz": 303.33,
+              "trough_hz": 115.0,
+              "max_cell_hz": 350.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1401,
+              "decoded_deg": 15.32,
+              "abs_err_deg": 15.32,
+              "mean_hz": 208.89,
+              "peak_hz": 251.0,
+              "trough_hz": 169.0,
+              "max_cell_hz": 282.0,
+              "mean_delta7_hz": 66.81,
+              "mean_peg_hz": 172.1,
+              "mean_pen_a_hz": 34.2,
+              "mean_pfl3_hz": 1.42,
+              "mean_pfl2_hz": 17.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1033,
+              "decoded_deg": 7.53,
+              "abs_err_deg": 7.53,
+              "mean_hz": 237.62,
+              "peak_hz": 271.67,
+              "trough_hz": 207.33,
+              "max_cell_hz": 296.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 213.4,
+              "mean_pen_a_hz": 55.8
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0368
+          },
+          {
+            "epg_tonic_hz": 80,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1932,
+              "decoded_deg": 7.76,
+              "abs_err_deg": 7.76,
+              "mean_hz": 242.34,
+              "peak_hz": 315.0,
+              "trough_hz": 170.0,
+              "max_cell_hz": 350.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1286,
+              "decoded_deg": 10.77,
+              "abs_err_deg": 10.77,
+              "mean_hz": 221.79,
+              "peak_hz": 260.33,
+              "trough_hz": 186.0,
+              "max_cell_hz": 288.0,
+              "mean_delta7_hz": 72.05,
+              "mean_peg_hz": 179.3,
+              "mean_pen_a_hz": 38.9,
+              "mean_pfl3_hz": 1.42,
+              "mean_pfl2_hz": 18.83,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1006,
+              "decoded_deg": 5.43,
+              "abs_err_deg": 5.43,
+              "mean_hz": 246.6,
+              "peak_hz": 280.67,
+              "trough_hz": 213.0,
+              "max_cell_hz": 302.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 217.2,
+              "mean_pen_a_hz": 61.5
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.028
+          },
+          {
+            "epg_tonic_hz": 100,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1668,
+              "decoded_deg": 3.31,
+              "abs_err_deg": 3.31,
+              "mean_hz": 251.7,
+              "peak_hz": 318.33,
+              "trough_hz": 200.0,
+              "max_cell_hz": 350.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1249,
+              "decoded_deg": 16.34,
+              "abs_err_deg": 16.34,
+              "mean_hz": 235.45,
+              "peak_hz": 268.75,
+              "trough_hz": 192.75,
+              "max_cell_hz": 302.0,
+              "mean_delta7_hz": 76.24,
+              "mean_peg_hz": 185.5,
+              "mean_pen_a_hz": 43.7,
+              "mean_pfl3_hz": 1.33,
+              "mean_pfl2_hz": 20.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1011,
+              "decoded_deg": 11.98,
+              "abs_err_deg": 11.98,
+              "mean_hz": 257.53,
+              "peak_hz": 286.67,
+              "trough_hz": 224.0,
+              "max_cell_hz": 312.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 222.2,
+              "mean_pen_a_hz": 66.8
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0238
+          },
+          {
+            "epg_tonic_hz": 120,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1504,
+              "decoded_deg": 359.63,
+              "abs_err_deg": 0.37,
+              "mean_hz": 261.49,
+              "peak_hz": 325.0,
+              "trough_hz": 213.33,
+              "max_cell_hz": 360.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1099,
+              "decoded_deg": 13.41,
+              "abs_err_deg": 13.41,
+              "mean_hz": 249.79,
+              "peak_hz": 279.75,
+              "trough_hz": 220.25,
+              "max_cell_hz": 310.0,
+              "mean_delta7_hz": 79.95,
+              "mean_peg_hz": 190.7,
+              "mean_pen_a_hz": 48.6,
+              "mean_pfl3_hz": 1.33,
+              "mean_pfl2_hz": 21.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.0939,
+              "decoded_deg": 8.42,
+              "abs_err_deg": 8.42,
+              "mean_hz": 268.64,
+              "peak_hz": 292.33,
+              "trough_hz": 242.0,
+              "max_cell_hz": 318.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 225.4,
+              "mean_pen_a_hz": 71.2
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.016
+          },
+          {
+            "epg_tonic_hz": 160,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1436,
+              "decoded_deg": 3.77,
+              "abs_err_deg": 3.77,
+              "mean_hz": 280.21,
+              "peak_hz": 335.0,
+              "trough_hz": 240.0,
+              "max_cell_hz": 360.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1028,
+              "decoded_deg": 9.59,
+              "abs_err_deg": 9.59,
+              "mean_hz": 268.21,
+              "peak_hz": 292.67,
+              "trough_hz": 241.5,
+              "max_cell_hz": 318.0,
+              "mean_delta7_hz": 85.76,
+              "mean_peg_hz": 198.7,
+              "mean_pen_a_hz": 57.5,
+              "mean_pfl3_hz": 1.25,
+              "mean_pfl2_hz": 23.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.0914,
+              "decoded_deg": 5.99,
+              "abs_err_deg": 5.99,
+              "mean_hz": 282.89,
+              "peak_hz": 306.33,
+              "trough_hz": 260.75,
+              "max_cell_hz": 326.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 230.4,
+              "mean_pen_a_hz": 79.1
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0114
+          },
+          {
+            "epg_tonic_hz": 200,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1303,
+              "decoded_deg": 5.27,
+              "abs_err_deg": 5.27,
+              "mean_hz": 294.04,
+              "peak_hz": 336.67,
+              "trough_hz": 257.5,
+              "max_cell_hz": 370.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1011,
+              "decoded_deg": 11.5,
+              "abs_err_deg": 11.5,
+              "mean_hz": 282.09,
+              "peak_hz": 305.5,
+              "trough_hz": 255.25,
+              "max_cell_hz": 330.0,
+              "mean_delta7_hz": 89.76,
+              "mean_peg_hz": 203.7,
+              "mean_pen_a_hz": 64.3,
+              "mean_pfl3_hz": 1.42,
+              "mean_pfl2_hz": 26.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.0915,
+              "decoded_deg": 7.97,
+              "abs_err_deg": 7.97,
+              "mean_hz": 294.38,
+              "peak_hz": 315.67,
+              "trough_hz": 272.0,
+              "max_cell_hz": 338.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 234.1,
+              "mean_pen_a_hz": 84.9
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0096
+          }
+        ],
+        "best_contrast_row": {
+          "epg_tonic_hz": 0,
+          "peg_tonic_hz": 0.0,
+          "pen_a_tonic_hz": 0.0,
+          "cue_end_intact": {
+            "rayleigh_R": 0.7013,
+            "decoded_deg": 359.21,
+            "abs_err_deg": 0.79,
+            "mean_hz": 135.96,
+            "peak_hz": 300.0,
+            "trough_hz": 0.0,
+            "max_cell_hz": 340.0
+          },
+          "dark_final500_intact": {
+            "rayleigh_R": 0.6917,
+            "decoded_deg": 357.88,
+            "abs_err_deg": 2.12,
+            "mean_hz": 103.96,
+            "peak_hz": 221.0,
+            "trough_hz": 0.0,
+            "max_cell_hz": 264.0,
+            "mean_delta7_hz": 32.52,
+            "mean_peg_hz": 91.6,
+            "mean_pen_a_hz": 35.9,
+            "mean_pfl3_hz": 9.92,
+            "mean_pfl2_hz": 24.0,
+            "mean_dna02_hz": 0.0
+          },
+          "dark_final500_delta7_ablated": {
+            "rayleigh_R": 0.1354,
+            "decoded_deg": 6.58,
+            "abs_err_deg": 6.58,
+            "mean_hz": 186.04,
+            "peak_hz": 230.0,
+            "trough_hz": 136.67,
+            "max_cell_hz": 266.0,
+            "mean_delta7_hz": 0.0,
+            "mean_peg_hz": 190.3,
+            "mean_pen_a_hz": 34.2
+          },
+          "rayleigh_R_contrast_intact_minus_abl": 0.5563
+        }
+      },
+      "v783_cpu_4a_top_nt_signed_epg_only": {
+        "label": "top_nt_signed_epg_only",
+        "weight_mode": "top_nt_signed",
+        "rows": [
+          {
+            "epg_tonic_hz": 0,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.7029,
+              "decoded_deg": 358.64,
+              "abs_err_deg": 1.36,
+              "mean_hz": 135.53,
+              "peak_hz": 301.67,
+              "trough_hz": 0.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.6918,
+              "decoded_deg": 357.74,
+              "abs_err_deg": 2.26,
+              "mean_hz": 103.87,
+              "peak_hz": 221.0,
+              "trough_hz": 0.0,
+              "max_cell_hz": 264.0,
+              "mean_delta7_hz": 31.95,
+              "mean_peg_hz": 91.9,
+              "mean_pen_a_hz": 36.1,
+              "mean_pfl3_hz": 9.42,
+              "mean_pfl2_hz": 23.33,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1354,
+              "decoded_deg": 6.58,
+              "abs_err_deg": 6.58,
+              "mean_hz": 186.04,
+              "peak_hz": 230.0,
+              "trough_hz": 136.67,
+              "max_cell_hz": 266.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 190.3,
+              "mean_pen_a_hz": 34.2
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.5564
+          },
+          {
+            "epg_tonic_hz": 5,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.6955,
+              "decoded_deg": 356.4,
+              "abs_err_deg": 3.6,
+              "mean_hz": 136.81,
+              "peak_hz": 308.33,
+              "trough_hz": 2.5,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.6647,
+              "decoded_deg": 357.76,
+              "abs_err_deg": 2.24,
+              "mean_hz": 108.09,
+              "peak_hz": 225.67,
+              "trough_hz": 2.8,
+              "max_cell_hz": 264.0,
+              "mean_delta7_hz": 32.67,
+              "mean_peg_hz": 93.8,
+              "mean_pen_a_hz": 36.4,
+              "mean_pfl3_hz": 10.08,
+              "mean_pfl2_hz": 23.83,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1279,
+              "decoded_deg": 5.77,
+              "abs_err_deg": 5.77,
+              "mean_hz": 191.19,
+              "peak_hz": 234.33,
+              "trough_hz": 144.0,
+              "max_cell_hz": 266.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 193.3,
+              "mean_pen_a_hz": 35.1
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.5368
+          },
+          {
+            "epg_tonic_hz": 10,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.6682,
+              "decoded_deg": 357.91,
+              "abs_err_deg": 2.09,
+              "mean_hz": 139.79,
+              "peak_hz": 308.33,
+              "trough_hz": 2.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.6421,
+              "decoded_deg": 357.61,
+              "abs_err_deg": 2.39,
+              "mean_hz": 113.87,
+              "peak_hz": 232.67,
+              "trough_hz": 6.4,
+              "max_cell_hz": 272.0,
+              "mean_delta7_hz": 34.14,
+              "mean_peg_hz": 95.4,
+              "mean_pen_a_hz": 37.5,
+              "mean_pfl3_hz": 10.58,
+              "mean_pfl2_hz": 24.67,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1278,
+              "decoded_deg": 5.76,
+              "abs_err_deg": 5.76,
+              "mean_hz": 197.49,
+              "peak_hz": 241.67,
+              "trough_hz": 149.67,
+              "max_cell_hz": 276.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 196.4,
+              "mean_pen_a_hz": 38.6
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.5143
+          },
+          {
+            "epg_tonic_hz": 15,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.6292,
+              "decoded_deg": 358.88,
+              "abs_err_deg": 1.12,
+              "mean_hz": 146.38,
+              "peak_hz": 310.0,
+              "trough_hz": 12.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.5994,
+              "decoded_deg": 358.84,
+              "abs_err_deg": 1.16,
+              "mean_hz": 119.49,
+              "peak_hz": 231.0,
+              "trough_hz": 11.2,
+              "max_cell_hz": 272.0,
+              "mean_delta7_hz": 35.33,
+              "mean_peg_hz": 99.2,
+              "mean_pen_a_hz": 38.0,
+              "mean_pfl3_hz": 10.67,
+              "mean_pfl2_hz": 24.83,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1202,
+              "decoded_deg": 5.84,
+              "abs_err_deg": 5.84,
+              "mean_hz": 202.17,
+              "peak_hz": 241.67,
+              "trough_hz": 153.67,
+              "max_cell_hz": 280.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 198.3,
+              "mean_pen_a_hz": 39.9
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.4792
+          },
+          {
+            "epg_tonic_hz": 20,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.6347,
+              "decoded_deg": 359.14,
+              "abs_err_deg": 0.86,
+              "mean_hz": 147.23,
+              "peak_hz": 313.33,
+              "trough_hz": 5.0,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.5001,
+              "decoded_deg": 357.71,
+              "abs_err_deg": 2.29,
+              "mean_hz": 130.64,
+              "peak_hz": 233.0,
+              "trough_hz": 20.8,
+              "max_cell_hz": 276.0,
+              "mean_delta7_hz": 38.52,
+              "mean_peg_hz": 107.8,
+              "mean_pen_a_hz": 37.5,
+              "mean_pfl3_hz": 9.58,
+              "mean_pfl2_hz": 23.67,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1164,
+              "decoded_deg": 7.06,
+              "abs_err_deg": 7.06,
+              "mean_hz": 206.43,
+              "peak_hz": 244.0,
+              "trough_hz": 161.67,
+              "max_cell_hz": 278.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 200.3,
+              "mean_pen_a_hz": 42.3
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.3837
+          },
+          {
+            "epg_tonic_hz": 40,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.2965,
+              "decoded_deg": 11.44,
+              "abs_err_deg": 11.44,
+              "mean_hz": 202.34,
+              "peak_hz": 308.33,
+              "trough_hz": 93.75,
+              "max_cell_hz": 340.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1907,
+              "decoded_deg": 17.66,
+              "abs_err_deg": 17.66,
+              "mean_hz": 183.57,
+              "peak_hz": 235.25,
+              "trough_hz": 123.0,
+              "max_cell_hz": 274.0,
+              "mean_delta7_hz": 57.67,
+              "mean_peg_hz": 156.3,
+              "mean_pen_a_hz": 29.3,
+              "mean_pfl3_hz": 2.17,
+              "mean_pfl2_hz": 12.33,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1132,
+              "decoded_deg": 9.83,
+              "abs_err_deg": 9.83,
+              "mean_hz": 223.19,
+              "peak_hz": 261.0,
+              "trough_hz": 187.25,
+              "max_cell_hz": 288.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 208.2,
+              "mean_pen_a_hz": 49.3
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0775
+          },
+          {
+            "epg_tonic_hz": 60,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.2622,
+              "decoded_deg": 7.97,
+              "abs_err_deg": 7.97,
+              "mean_hz": 213.4,
+              "peak_hz": 305.0,
+              "trough_hz": 113.75,
+              "max_cell_hz": 350.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1489,
+              "decoded_deg": 13.09,
+              "abs_err_deg": 13.09,
+              "mean_hz": 205.79,
+              "peak_hz": 249.75,
+              "trough_hz": 164.75,
+              "max_cell_hz": 284.0,
+              "mean_delta7_hz": 64.0,
+              "mean_peg_hz": 168.2,
+              "mean_pen_a_hz": 33.4,
+              "mean_pfl3_hz": 1.42,
+              "mean_pfl2_hz": 12.67,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1033,
+              "decoded_deg": 7.53,
+              "abs_err_deg": 7.53,
+              "mean_hz": 237.62,
+              "peak_hz": 271.67,
+              "trough_hz": 207.33,
+              "max_cell_hz": 296.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 213.4,
+              "mean_pen_a_hz": 55.8
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0456
+          },
+          {
+            "epg_tonic_hz": 80,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.2019,
+              "decoded_deg": 7.21,
+              "abs_err_deg": 7.21,
+              "mean_hz": 240.43,
+              "peak_hz": 315.0,
+              "trough_hz": 166.25,
+              "max_cell_hz": 350.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1342,
+              "decoded_deg": 9.36,
+              "abs_err_deg": 9.36,
+              "mean_hz": 219.74,
+              "peak_hz": 259.67,
+              "trough_hz": 183.5,
+              "max_cell_hz": 288.0,
+              "mean_delta7_hz": 69.19,
+              "mean_peg_hz": 176.3,
+              "mean_pen_a_hz": 37.7,
+              "mean_pfl3_hz": 1.08,
+              "mean_pfl2_hz": 13.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1006,
+              "decoded_deg": 5.43,
+              "abs_err_deg": 5.43,
+              "mean_hz": 246.6,
+              "peak_hz": 280.67,
+              "trough_hz": 213.0,
+              "max_cell_hz": 302.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 217.2,
+              "mean_pen_a_hz": 61.5
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0336
+          },
+          {
+            "epg_tonic_hz": 100,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1747,
+              "decoded_deg": 2.38,
+              "abs_err_deg": 2.38,
+              "mean_hz": 248.3,
+              "peak_hz": 318.33,
+              "trough_hz": 193.33,
+              "max_cell_hz": 350.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1285,
+              "decoded_deg": 16.28,
+              "abs_err_deg": 16.28,
+              "mean_hz": 233.23,
+              "peak_hz": 268.5,
+              "trough_hz": 190.0,
+              "max_cell_hz": 300.0,
+              "mean_delta7_hz": 73.48,
+              "mean_peg_hz": 182.4,
+              "mean_pen_a_hz": 42.4,
+              "mean_pfl3_hz": 1.0,
+              "mean_pfl2_hz": 14.33,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.1011,
+              "decoded_deg": 11.98,
+              "abs_err_deg": 11.98,
+              "mean_hz": 257.53,
+              "peak_hz": 286.67,
+              "trough_hz": 224.0,
+              "max_cell_hz": 312.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 222.2,
+              "mean_pen_a_hz": 66.8
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0274
+          },
+          {
+            "epg_tonic_hz": 120,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1546,
+              "decoded_deg": 359.41,
+              "abs_err_deg": 0.59,
+              "mean_hz": 258.3,
+              "peak_hz": 323.33,
+              "trough_hz": 206.67,
+              "max_cell_hz": 360.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1136,
+              "decoded_deg": 12.02,
+              "abs_err_deg": 12.02,
+              "mean_hz": 247.87,
+              "peak_hz": 278.25,
+              "trough_hz": 217.75,
+              "max_cell_hz": 308.0,
+              "mean_delta7_hz": 77.19,
+              "mean_peg_hz": 188.2,
+              "mean_pen_a_hz": 47.5,
+              "mean_pfl3_hz": 0.92,
+              "mean_pfl2_hz": 14.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.0939,
+              "decoded_deg": 8.42,
+              "abs_err_deg": 8.42,
+              "mean_hz": 268.64,
+              "peak_hz": 292.33,
+              "trough_hz": 242.0,
+              "max_cell_hz": 318.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 225.4,
+              "mean_pen_a_hz": 71.2
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0197
+          },
+          {
+            "epg_tonic_hz": 160,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1467,
+              "decoded_deg": 1.82,
+              "abs_err_deg": 1.82,
+              "mean_hz": 278.09,
+              "peak_hz": 336.67,
+              "trough_hz": 233.33,
+              "max_cell_hz": 360.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1052,
+              "decoded_deg": 8.2,
+              "abs_err_deg": 8.2,
+              "mean_hz": 266.55,
+              "peak_hz": 292.33,
+              "trough_hz": 240.0,
+              "max_cell_hz": 316.0,
+              "mean_delta7_hz": 82.67,
+              "mean_peg_hz": 195.7,
+              "mean_pen_a_hz": 55.9,
+              "mean_pfl3_hz": 0.83,
+              "mean_pfl2_hz": 16.17,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.0914,
+              "decoded_deg": 5.99,
+              "abs_err_deg": 5.99,
+              "mean_hz": 282.89,
+              "peak_hz": 306.33,
+              "trough_hz": 260.75,
+              "max_cell_hz": 326.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 230.4,
+              "mean_pen_a_hz": 79.1
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0138
+          },
+          {
+            "epg_tonic_hz": 200,
+            "peg_tonic_hz": 0.0,
+            "pen_a_tonic_hz": 0.0,
+            "cue_end_intact": {
+              "rayleigh_R": 0.1349,
+              "decoded_deg": 4.04,
+              "abs_err_deg": 4.04,
+              "mean_hz": 292.13,
+              "peak_hz": 336.67,
+              "trough_hz": 253.75,
+              "max_cell_hz": 370.0
+            },
+            "dark_final500_intact": {
+              "rayleigh_R": 0.1033,
+              "decoded_deg": 10.52,
+              "abs_err_deg": 10.52,
+              "mean_hz": 280.85,
+              "peak_hz": 305.0,
+              "trough_hz": 253.75,
+              "max_cell_hz": 330.0,
+              "mean_delta7_hz": 86.71,
+              "mean_peg_hz": 201.1,
+              "mean_pen_a_hz": 62.9,
+              "mean_pfl3_hz": 1.0,
+              "mean_pfl2_hz": 17.83,
+              "mean_dna02_hz": 0.0
+            },
+            "dark_final500_delta7_ablated": {
+              "rayleigh_R": 0.0915,
+              "decoded_deg": 7.97,
+              "abs_err_deg": 7.97,
+              "mean_hz": 294.38,
+              "peak_hz": 315.67,
+              "trough_hz": 272.0,
+              "max_cell_hz": 338.0,
+              "mean_delta7_hz": 0.0,
+              "mean_peg_hz": 234.1,
+              "mean_pen_a_hz": 84.9
+            },
+            "rayleigh_R_contrast_intact_minus_abl": 0.0118
+          }
+        ],
+        "best_contrast_row": {
+          "epg_tonic_hz": 0,
+          "peg_tonic_hz": 0.0,
+          "pen_a_tonic_hz": 0.0,
+          "cue_end_intact": {
+            "rayleigh_R": 0.7029,
+            "decoded_deg": 358.64,
+            "abs_err_deg": 1.36,
+            "mean_hz": 135.53,
+            "peak_hz": 301.67,
+            "trough_hz": 0.0,
+            "max_cell_hz": 340.0
+          },
+          "dark_final500_intact": {
+            "rayleigh_R": 0.6918,
+            "decoded_deg": 357.74,
+            "abs_err_deg": 2.26,
+            "mean_hz": 103.87,
+            "peak_hz": 221.0,
+            "trough_hz": 0.0,
+            "max_cell_hz": 264.0,
+            "mean_delta7_hz": 31.95,
+            "mean_peg_hz": 91.9,
+            "mean_pen_a_hz": 36.1,
+            "mean_pfl3_hz": 9.42,
+            "mean_pfl2_hz": 23.33,
+            "mean_dna02_hz": 0.0
+          },
+          "dark_final500_delta7_ablated": {
+            "rayleigh_R": 0.1354,
+            "decoded_deg": 6.58,
+            "abs_err_deg": 6.58,
+            "mean_hz": 186.04,
+            "peak_hz": 230.0,
+            "trough_hz": 136.67,
+            "max_cell_hz": 266.0,
+            "mean_delta7_hz": 0.0,
+            "mean_peg_hz": 190.3,
+            "mean_pen_a_hz": 34.2
+          },
+          "rayleigh_R_contrast_intact_minus_abl": 0.5564
+        }
+      },
+      "v783_cpu_4b_best_unsaturated": {
+        "fc2_peak_hz": 220,
+        "epg_peak_hz": 80,
+        "dna02_tonic_hz": 0.0,
+        "sin_fit_DNa02_L_minus_R": {
+          "r2": 0.9195,
+          "amplitude_hz": 28.3,
+          "sin_coeff": -12.1,
+          "cos_coeff": 25.58,
+          "offset_hz": -21.75,
+          "peak_angle_deg": 334.7
+        },
+        "dna02_L_hz_by_angle": [
+          44.0,
+          44.0,
+          26.0,
+          18.0,
+          12.0,
+          14.0,
+          40.0,
+          46.0
+        ],
+        "dna02_R_hz_by_angle": [
+          48.0,
+          50.0,
+          56.0,
+          68.0,
+          66.0,
+          44.0,
+          40.0,
+          46.0
+        ],
+        "dna02_L_minus_R_by_angle": [
+          -4.0,
+          -6.0,
+          -30.0,
+          -50.0,
+          -54.0,
+          -30.0,
+          0.0,
+          0.0
+        ],
+        "dna02_mean_hz": 41.38,
+        "dna02_min_hz": 12.0,
+        "pfl3_mean_hz": 33.36,
+        "pfl3_max_hz": 120.0,
+        "pfl3_frac_ge_150hz": 0.0,
+        "pfl3_frac_ge_250hz": 0.0
+      },
+      "v783_cpu_4b_dna02_needs_tonic": false,
+      "j30_headline": {
+        "v783": {
+          "EPG_n": 47,
+          "Delta7_n": 42,
+          "PFL3_n": 24,
+          "PFL2_n": 12,
+          "FC2_n": 85,
+          "hDeltaB_n": 18,
+          "ER_n": 278,
+          "EPG->Delta7_syn": 3698.0,
+          "Delta7->EPG_syn": -1542.0,
+          "EPG->PFL3_syn": 671.0,
+          "FC2->PFL3_syn": 2470.0,
+          "hDeltaB->PFL3_syn": 17.0,
+          "PFL3_to_DNa02_contra_syn": 496.0,
+          "PFL3_to_DNa02_ipsi_syn": 0.0,
+          "PFL3_to_DNa02_contra_ipsi_ratio": null,
+          "n_cx_strict_inh_traps": 6,
+          "top_strict_traps": [
+            "FB5A(4,2171/cell)",
+            "ExR6(2,1688/cell)",
+            "ExR5(4,836/cell)",
+            "FB4N(2,781/cell)",
+            "FB4X(2,696/cell)"
+          ]
+        },
+        "malecns_v1": {
+          "EPG_n": 46,
+          "Delta7_n": 42,
+          "PFL3_n": 24,
+          "PFL2_n": 12,
+          "FC2_n": 92,
+          "hDeltaB_n": 19,
+          "ER_n": 282,
+          "EPG->Delta7_syn": 19896.0,
+          "Delta7->EPG_syn": -4294.0,
+          "EPG->PFL3_syn": 1182.0,
+          "FC2->PFL3_syn": 7690.0,
+          "hDeltaB->PFL3_syn": 32.0,
+          "PFL3_to_DNa02_contra_syn": 736.0,
+          "PFL3_to_DNa02_ipsi_syn": 0.0,
+          "PFL3_to_DNa02_contra_ipsi_ratio": null,
+          "n_cx_strict_inh_traps": 14,
+          "top_strict_traps": [
+            "ExR6(2,3120/cell)",
+            "FB5A(4,2700/cell)",
+            "ExR5(4,1900/cell)",
+            "FB4N(2,1132/cell)",
+            "FB4X(2,1029/cell)"
+          ]
+        }
+      }
+    },
+    "G_6_1_raw_audit": {
+      "intact_decoded_headings_deg": [
+        142.29,
+        142.44,
+        142.23,
+        141.81,
+        142.41,
+        142.84,
+        142.24,
+        142.91
+      ],
+      "intact_decoded_heading_mean_deg": 142.39625,
+      "intact_decoded_heading_sd_deg": 0.35253925819889675,
+      "nod7_decoded_headings_deg": [
+        142.25,
+        142.1,
+        142.14,
+        142.78,
+        142.06,
+        142.65,
+        143.19,
+        142.78
+      ],
+      "nod7_decoded_heading_mean_deg": 142.49375,
+      "nod7_decoded_heading_sd_deg": 0.41417516998073794,
+      "recomputed_R_intact_vs_nod7": {
+        "n_a": 64,
+        "n_b": 64,
+        "mean_a": 0.9318437686901904,
+        "mean_b": 0.938290620159322,
+        "sd_a": 0.03069347224943535,
+        "sd_b": 0.02915049581816018,
+        "diff": -0.006446851469131598,
+        "welch_t": -1.2183945835407732,
+        "welch_p": 0.22535652004955262,
+        "cohen_d": -0.21538376804566006,
+        "mannwhitney_p": 0.21532402900408187
+      },
+      "recomputed_err_intact_vs_nod7": {
+        "n_a": 64,
+        "n_b": 64,
+        "mean_a": 89.79470390968221,
+        "mean_b": 89.82340358443668,
+        "sd_a": 52.996237981996536,
+        "sd_b": 52.688936841154096,
+        "diff": -0.028699674754463445,
+        "welch_t": -0.003072317211130859,
+        "welch_p": 0.9975535085004315,
+        "cohen_d": -0.0005431140834866931,
+        "mannwhitney_p": 0.9733882170060392
+      },
+      "recomputed_cw_vs_ccw": {
+        "n_a": 8,
+        "n_b": 8,
+        "mean_a": -19.985780333088947,
+        "mean_b": 25.649847025464794,
+        "sd_a": 33.30009825188436,
+        "sd_b": 10.75070283039491,
+        "diff": -45.63562735855374,
+        "welch_t": -3.6887074024888227,
+        "welch_p": 0.005590764545949145,
+        "cohen_d": -1.8443537012444113,
+        "mannwhitney_p": 0.0010878010878010878
+      },
+      "recomputed_glnoL_vs_glnoR": {
+        "n_a": 8,
+        "n_b": 8,
+        "mean_a": 22.863314416469635,
+        "mean_b": -12.197632671237333,
+        "sd_a": 28.946757536526732,
+        "sd_b": 58.574809775962436,
+        "diff": 35.060947087706964,
+        "welch_t": 1.517782253061369,
+        "welch_p": 0.15935789580929569,
+        "cohen_d": 0.7588911265306845,
+        "mannwhitney_p": 0.13038073038073036
+      },
+      "bug_flag_rotation_pass_true_on_confounded_sink": true,
+      "bug_flag_cw_vs_ctrl_p_was_gt_0_01": 0.016988714399056158,
+      "bug_flag_ccw_vs_ctrl_p": 0.8010616234242396
+    },
+    "G_6_1b_audit": {
+      "recomputed_R_intact_vs_nod7": {
+        "n_a": 64,
+        "n_b": 64,
+        "mean_a": 0.520830198677712,
+        "mean_b": 0.0787321628808956,
+        "sd_a": 0.1058925698505484,
+        "sd_b": 0.0009313328477964433,
+        "diff": 0.4420980357968164,
+        "welch_t": 33.39844814728195,
+        "welch_p": 8.72420301691257e-42,
+        "cohen_d": 5.904067291512586,
+        "mannwhitney_p": 1.7128302917404699e-22
+      },
+      "recomputed_err_intact_vs_nod7": {
+        "n_a": 64,
+        "n_b": 64,
+        "mean_a": 30.40930498271816,
+        "mean_b": 89.9921278002,
+        "sd_a": 21.474643971264452,
+        "sd_b": 52.31337221164267,
+        "diff": -59.58282281748183,
+        "welch_t": -8.42911673708056,
+        "welch_p": 8.598710879431325e-13,
+        "cohen_d": -1.4900714010506726,
+        "mannwhitney_p": 1.842042291322638e-10
+      },
+      "intact_attractor_wells_per_heading": [
+        {
+          "cue_deg": 0.0,
+          "decoded_deg": 356.68,
+          "late_R": 0.6589,
+          "late_abs_err_deg": 3.32,
+          "epg_peak_hz": 259.5,
+          "epg_mean_hz": 100.42
+        },
+        {
+          "cue_deg": 45.0,
+          "decoded_deg": 95.53,
+          "late_R": 0.414,
+          "late_abs_err_deg": 50.53,
+          "epg_peak_hz": 249.5,
+          "epg_mean_hz": 120.68
+        },
+        {
+          "cue_deg": 90.0,
+          "decoded_deg": 95.25,
+          "late_R": 0.4136,
+          "late_abs_err_deg": 5.25,
+          "epg_peak_hz": 250.75,
+          "epg_mean_hz": 121.14
+        },
+        {
+          "cue_deg": 135.0,
+          "decoded_deg": 95.33,
+          "late_R": 0.4129,
+          "late_abs_err_deg": 39.67,
+          "epg_peak_hz": 250.5,
+          "epg_mean_hz": 121.58
+        },
+        {
+          "cue_deg": 180.0,
+          "decoded_deg": 166.77,
+          "late_R": 0.6358,
+          "late_abs_err_deg": 13.23,
+          "epg_peak_hz": 275.5,
+          "epg_mean_hz": 85.3
+        },
+        {
+          "cue_deg": 225.0,
+          "decoded_deg": 201.48,
+          "late_R": 0.4891,
+          "late_abs_err_deg": 23.52,
+          "epg_peak_hz": 279.75,
+          "epg_mean_hz": 99.28
+        },
+        {
+          "cue_deg": 270.0,
+          "decoded_deg": 203.91,
+          "late_R": 0.484,
+          "late_abs_err_deg": 66.09,
+          "epg_peak_hz": 280.75,
+          "epg_mean_hz": 100.37
+        },
+        {
+          "cue_deg": 315.0,
+          "decoded_deg": 356.67,
+          "late_R": 0.6583,
+          "late_abs_err_deg": 41.67,
+          "epg_peak_hz": 260.0,
+          "epg_mean_hz": 100.51
+        }
+      ],
+      "four_cluster_centers_deg": [
+        95.37,
+        166.77,
+        202.69,
+        356.68
+      ],
+      "inter_well_gaps_deg": [
+        71.4,
+        35.92,
+        153.98,
+        98.69
+      ],
+      "max_angular_dead_zone_deg": 153.98,
+      "nod7_all_collapse_to_deg": [
+        10.13,
+        10.42,
+        9.82,
+        10.75,
+        9.54,
+        9.98,
+        10.34,
+        10.03
+      ],
+      "nod7_epg_mean_hz": 196.40957641601562,
+      "nod7_epg_peak_hz": 283.5625,
+      "recomputed_glnoL_vs_glnoR": {
+        "n_a": 8,
+        "n_b": 8,
+        "mean_a": 169.91057329985833,
+        "mean_b": -123.8976707660253,
+        "sd_a": 0.8682135721562158,
+        "sd_b": 91.47173526067706,
+        "diff": 293.8082440658836,
+        "welch_t": 9.084530580256992,
+        "welch_p": 4.009471875618651e-05,
+        "cohen_d": 4.542265290128496,
+        "mannwhitney_p": 0.0001554001554001554
+      },
+      "recomputed_glnoL_vs_ctrl": {
+        "n_a": 8,
+        "n_b": 8,
+        "mean_a": 169.91057329985833,
+        "mean_b": -0.7906613674552065,
+        "sd_a": 0.8682135721562158,
+        "sd_b": 0.7688666986529349,
+        "diff": 170.70123466731354,
+        "welch_t": 416.3211321253544,
+        "welch_p": 1.1072390346267533e-29,
+        "cohen_d": 208.16056606267725,
+        "mannwhitney_p": 0.0001554001554001554
+      },
+      "recomputed_glnoR_vs_ctrl": {
+        "n_a": 8,
+        "n_b": 8,
+        "mean_a": -123.8976707660253,
+        "mean_b": -0.7906613674552065,
+        "sd_a": 91.47173526067706,
+        "sd_b": 0.7688666986529349,
+        "diff": -123.1070093985701,
+        "welch_t": -3.8064972058953255,
+        "welch_p": 0.006656433353659952,
+        "cohen_d": -1.9032486029476627,
+        "mannwhitney_p": 0.010411810411810413
+      },
+      "glnoR_bimodality": {
+        "all_lanes_deg": [
+          3.85,
+          -194.85,
+          -173.83,
+          -194.38,
+          -191.73,
+          -26.82,
+          -193.72,
+          -19.71
+        ],
+        "full_sweep_count": 5,
+        "full_sweep_mean_deg": -189.70070588052013,
+        "stuck_count": 3,
+        "stuck_lanes_deg": [
+          3.85,
+          -26.82,
+          -19.71
+        ],
+        "stuck_mean_deg": -14.225945575200583
+      },
+      "pena_cw_vs_ccw_both_positive": {
+        "PEN_a_CW_mean_deg": 33.744339704015424,
+        "PEN_a_CW_sd_deg": 46.377914601980414,
+        "PEN_a_CW_end_R": 0.4526627134682095,
+        "PEN_a_CCW_mean_deg": 101.71902622310498,
+        "PEN_a_CCW_sd_deg": 4.512028914261954,
+        "PEN_a_CCW_end_R": 0.3253592423621874
+      },
+      "non_physiological_epg_peak_hz": 263.28125
+    },
+    "G_6_2_raw_audit": {
+      "raw_fits_recomputed": {
+        "0": {
+          "r2_free": 0.5173688297832499,
+          "r2_pure_sin": 0.1313569222244666,
+          "sin_amp": 13.534268443262697,
+          "free_sin_coef": 13.534268443262697,
+          "free_cos_coef": 23.20110422546448,
+          "offset": 123.69140624999999,
+          "free_amp": 26.86015002890271,
+          "phase_shift_deg": 59.743026697280705,
+          "perm_p_free_5k": 0.1749650069986003,
+          "perm_p_pure_sin_5k": 0.36472705458908217,
+          "parametric_f_p_free": 0.16182231779011058,
+          "parametric_f_p_pure_sin": 0.37760490403246294
+        },
+        "90": {
+          "r2_free": 0.6671660949585184,
+          "r2_pure_sin": 0.6578854849793792,
+          "sin_amp": 30.905023995407163,
+          "free_sin_coef": 30.90502399540716,
+          "free_cos_coef": 3.6706433870087443,
+          "offset": 124.49218749999997,
+          "free_amp": 31.122244954875658,
+          "phase_shift_deg": 6.77338809216406,
+          "perm_p_free_5k": 0.10297940411917617,
+          "perm_p_pure_sin_5k": 0.02659468106378724,
+          "parametric_f_p_free": 0.06391001230796833,
+          "parametric_f_p_pure_sin": 0.014553863424661473
+        },
+        "180": {
+          "r2_free": 0.681062932055587,
+          "r2_pure_sin": 0.387363699309449,
+          "sin_amp": -27.335782471890354,
+          "free_sin_coef": -27.33578247189036,
+          "free_cos_coef": -23.80254835123282,
+          "offset": 108.28124999999997,
+          "free_amp": 36.24646619138595,
+          "phase_shift_deg": -138.952381581021,
+          "perm_p_free_5k": 0.06958608278344332,
+          "perm_p_pure_sin_5k": 0.10797840431913618,
+          "parametric_f_p_free": 0.057446357073762555,
+          "parametric_f_p_pure_sin": 0.09936813529771127
+        },
+        "270": {
+          "r2_free": 0.6352605236388993,
+          "r2_pure_sin": 0.0065043447504840035,
+          "sin_amp": -2.2797027223910393,
+          "free_sin_coef": -2.2797027223910447,
+          "free_cos_coef": 22.413907471890358,
+          "offset": 135.390625,
+          "free_amp": 22.52954266426506,
+          "phase_shift_deg": 95.8075423576003,
+          "perm_p_free_5k": 0.09118176364727054,
+          "perm_p_pure_sin_5k": 0.8498300339932013,
+          "parametric_f_p_free": 0.08034464305831035,
+          "parametric_f_p_pure_sin": 0.8494365896231476
+        }
+      },
+      "fc2_off_recomputed": {
+        "r2_free": 0.6545573428702092,
+        "r2_pure_sin": 0.5334839947650709,
+        "sin_amp": 30.243598076438314,
+        "free_sin_coef": 30.243598076438314,
+        "free_cos_coef": -14.40777895066997,
+        "offset": 112.32421874999997,
+        "free_amp": 33.50013908777861,
+        "phase_shift_deg": -25.472711383968083,
+        "perm_p_free_5k": 0.026994601079784044,
+        "perm_p_pure_sin_5k": 0.026994601079784044,
+        "parametric_f_p_free": 0.07013582565062326,
+        "parametric_f_p_pure_sin": 0.03961767915469494
+      },
+      "fc2_shuf_recomputed": {
+        "r2_free": 0.64288527917794,
+        "r2_pure_sin": 0.2852351656455674,
+        "sin_amp": 21.10168367843085,
+        "free_sin_coef": 21.10168367843085,
+        "free_cos_coef": 23.628968241315036,
+        "offset": 123.73046874999999,
+        "free_amp": 31.67979157465575,
+        "phase_shift_deg": 48.23377694737328,
+        "perm_p_free_5k": 0.1365726854629074,
+        "perm_p_pure_sin_5k": 0.17456508698260348,
+        "parametric_f_p_free": 0.07621130216163197,
+        "parametric_f_p_pure_sin": 0.1727375040231368
+      },
+      "exr6_5_clamp_goal0_recomputed": {
+        "r2_free": 0.800179489511508,
+        "r2_pure_sin": 0.7659331657936641,
+        "sin_amp": 35.67275149029632,
+        "free_sin_coef": 35.672751490296314,
+        "free_cos_coef": -7.543070199392246,
+        "offset": 61.73828125,
+        "free_amp": 36.4615291358083,
+        "phase_shift_deg": -11.939428568616533,
+        "perm_p_free_5k": 0.004999000199960008,
+        "perm_p_pure_sin_5k": 0.002999400119976005,
+        "parametric_f_p_free": 0.017848435755402958,
+        "parametric_f_p_pure_sin": 0.004418381379252656
+      },
+      "min_w5_recomputed": {
+        "r2_free": 0.15395948736422949,
+        "r2_pure_sin": 0.1476464933365742,
+        "sin_amp": 2.6921996178430856,
+        "free_sin_coef": 2.6921996178430847,
+        "free_cos_coef": -0.5566899475965236,
+        "offset": 81.07421874999999,
+        "free_amp": 2.7491530477711623,
+        "phase_shift_deg": -11.682902175048763,
+        "perm_p_free_5k": 0.6216756648670266,
+        "perm_p_pure_sin_5k": 0.33033393321335736,
+        "parametric_f_p_free": 0.6583819248662859,
+        "parametric_f_p_pure_sin": 0.3473100048350618
+      },
+      "min_w5_collapse_ratios": {
+        "clamped_free_amp_over_minw5_free_amp": 13.262822586530415,
+        "clamped_sin_amp_over_minw5_sin_amp": 13.250411022224393,
+        "raw_goal0_free_amp_over_minw5_free_amp": 9.77033637711774,
+        "raw_goal0_sin_amp_over_minw5_sin_amp": 5.027215795426779,
+        "note": "Lab log states 13.5x (36.5->2.7 Hz); exact free_amp ratio clamped/min_w5 is 36.462/2.749=13.26x (and note apples-to-oranges: clamped_goal0 has ExR6/5 clamp while min_w5 is UNCLAMPED; raw_goal0->min_w5 ratio is 9.77x free_amp / 5.03x sin_amp!)"
+      },
+      "dna02_R_max_hz_across_raw_goals": {
+        "0": 0.3125,
+        "90": 0.3125,
+        "180": 0.3125,
+        "270": 0.3125
+      },
+      "dna02_LR_antiphasic_sep_artifact_warning": "Because DNa02_R fired 0.0-0.31 Hz, peak_dna02_R_deg is quantization noise from 1-2 spikes out of 64 lanes, so dna02_LR_antiphasic_sep_deg (5.8-141.7 deg) is meaningless."
+    },
+    "G_6_2b_audit": {
+      "pfl3_R_minus_L_recomputed": {
+        "0": {
+          "r2_free": 0.9325095393461342,
+          "r2_pure_sin": 0.480197636898295,
+          "sin_amp": 6.128026578259195,
+          "free_sin_coef": 6.128026578259195,
+          "free_cos_coef": 5.947434106996236,
+          "offset": 2.20539927482605,
+          "free_amp": 8.539594967029362,
+          "phase_shift_deg": 44.14318671851498,
+          "perm_p_free_5k": 0.007398520295940812,
+          "perm_p_pure_sin_5k": 0.07118576284743051,
+          "parametric_f_p_free": 0.0011833302889990849,
+          "parametric_f_p_pure_sin": 0.05672213265211534
+        },
+        "90": {
+          "r2_free": 0.7980745714422587,
+          "r2_pure_sin": 0.7478115602210853,
+          "sin_amp": 10.91198783071578,
+          "free_sin_coef": 10.911987830715782,
+          "free_cos_coef": 2.8289940717245954,
+          "offset": 3.880203843116761,
+          "free_amp": 11.27274083244808,
+          "phase_shift_deg": 14.53425921291122,
+          "perm_p_free_5k": 0.03059388122375525,
+          "perm_p_pure_sin_5k": 0.010397920415916816,
+          "parametric_f_p_free": 0.018322196360702092,
+          "parametric_f_p_pure_sin": 0.005573425665217457
+        },
+        "180": {
+          "r2_free": 0.8936122836352826,
+          "r2_pure_sin": 0.8913989119246803,
+          "sin_amp": 22.34990885440849,
+          "free_sin_coef": 22.349908854408486,
+          "free_cos_coef": -1.1136965748130105,
+          "offset": 11.11330640316009,
+          "free_amp": 22.377639416639038,
+          "phase_shift_deg": -2.8526907280709968,
+          "perm_p_free_5k": 0.011597680463907219,
+          "perm_p_pure_sin_5k": 0.0023995200959808036,
+          "parametric_f_p_free": 0.0036917196816732556,
+          "parametric_f_p_pure_sin": 0.00041772012698870764
+        },
+        "270": {
+          "r2_free": 0.5709682424920686,
+          "r2_pure_sin": 0.5504903768712357,
+          "sin_amp": 6.531287073500796,
+          "free_sin_coef": 6.531287073500797,
+          "free_cos_coef": -1.259697454086147,
+          "offset": 9.026678763329983,
+          "free_amp": 6.651657576297033,
+          "phase_shift_deg": -10.916661319364163,
+          "perm_p_free_5k": 0.132373525294941,
+          "perm_p_pure_sin_5k": 0.03839232153569286,
+          "parametric_f_p_free": 0.12056565255694462,
+          "parametric_f_p_pure_sin": 0.03507356348843549
+        }
+      },
+      "dna02_L_minus_R_recomputed": {
+        "0": {
+          "r2_free": 0.7710682750518261,
+          "r2_pure_sin": 0.7459181453864017,
+          "sin_amp": 36.54079154525523,
+          "free_sin_coef": 36.54079154525523,
+          "free_cos_coef": -6.709690364268972,
+          "offset": 63.39843749999998,
+          "free_amp": 37.15170778763959,
+          "phase_shift_deg": -10.404854208057742,
+          "perm_p_free_5k": 0.004999000199960008,
+          "perm_p_pure_sin_5k": 0.0003999200159968006,
+          "parametric_f_p_free": 0.025076386299714204,
+          "parametric_f_p_pure_sin": 0.005705040165517539
+        },
+        "90": {
+          "r2_free": 0.6263358768309777,
+          "r2_pure_sin": 0.27693839384055774,
+          "sin_amp": 13.546638251536708,
+          "free_sin_coef": 13.546638251536706,
+          "free_cos_coef": -15.215976717798224,
+          "offset": 62.070312499999986,
+          "free_amp": 20.372465618932214,
+          "phase_shift_deg": -48.32163372018669,
+          "perm_p_free_5k": 0.08018396320735853,
+          "perm_p_pure_sin_5k": 0.1943611277744451,
+          "parametric_f_p_free": 0.08534999582486125,
+          "parametric_f_p_pure_sin": 0.18032052270581578
+        },
+        "180": {
+          "r2_free": 0.8051323485624247,
+          "r2_pure_sin": 0.05245535737438978,
+          "sin_amp": 6.834393026590252,
+          "free_sin_coef": 6.8343930265902575,
+          "free_cos_coef": 25.888646487740907,
+          "offset": 86.9140625,
+          "free_amp": 26.77556619399719,
+          "phase_shift_deg": 75.21175613706849,
+          "perm_p_free_5k": 0.015196960607878424,
+          "perm_p_pure_sin_5k": 0.5838832233553289,
+          "parametric_f_p_free": 0.016762908621363537,
+          "parametric_f_p_pure_sin": 0.5853473049846895
+        },
+        "270": {
+          "r2_free": 0.7597517284300086,
+          "r2_pure_sin": 0.05314673509085699,
+          "sin_amp": 8.636146607880407,
+          "free_sin_coef": 8.636146607880402,
+          "free_cos_coef": 31.489811602769564,
+          "offset": 82.53906249999999,
+          "free_amp": 32.65258432361403,
+          "phase_shift_deg": 74.66359567181814,
+          "perm_p_free_5k": 0.03979204159168166,
+          "perm_p_pure_sin_5k": 0.5604879024195161,
+          "parametric_f_p_free": 0.028291155105144683,
+          "parametric_f_p_pure_sin": 0.5828165476643449
+        }
+      },
+      "fc2_off_pfl3_recomputed": {
+        "r2_free": 0.5752615450420799,
+        "r2_pure_sin": 0.4587346608574767,
+        "sin_amp": -5.644801283271485,
+        "free_sin_coef": -5.644801283271484,
+        "free_cos_coef": 2.8449913287768576,
+        "offset": 4.614259481430054,
+        "free_amp": 6.321214850678539,
+        "phase_shift_deg": 153.25180290013446,
+        "perm_p_free_5k": 0.11277744451109778,
+        "perm_p_pure_sin_5k": 0.0647870425914817,
+        "parametric_f_p_free": 0.11757201388785665,
+        "parametric_f_p_pure_sin": 0.06499088166276812
+      },
+      "fc2_off_dna02_false_positive_recomputed": {
+        "r2_free": 0.7884287043936435,
+        "r2_pure_sin": 0.7352347332360163,
+        "sin_amp": 23.933476777867963,
+        "free_sin_coef": 23.933476777867956,
+        "free_cos_coef": -6.43760004729265,
+        "offset": 83.39843749999997,
+        "free_amp": 24.78414826145226,
+        "phase_shift_deg": -15.055031136611417,
+        "perm_p_free_5k": 0.007998400319936013,
+        "perm_p_pure_sin_5k": 0.0023995200959808036,
+        "parametric_f_p_free": 0.02058931338348491,
+        "parametric_f_p_pure_sin": 0.006488471323277012
+      },
+      "fc2_shuf_pfl3_recomputed": {
+        "r2_free": 0.6861504765383217,
+        "r2_pure_sin": 0.6846976415357218,
+        "sin_amp": -5.481477538342666,
+        "free_sin_coef": -5.4814775383426655,
+        "free_cos_coef": 0.2524970858530513,
+        "offset": 5.341787815093994,
+        "free_amp": 5.487289930532143,
+        "phase_shift_deg": 177.3626092747737,
+        "perm_p_free_5k": 0.07138572285542892,
+        "perm_p_pure_sin_5k": 0.016596680663867228,
+        "parametric_f_p_free": 0.055182793764339655,
+        "parametric_f_p_pure_sin": 0.011236069865568465
+      },
+      "fc2_shuf_dna02_false_positive_recomputed": {
+        "r2_free": 0.7873974196513287,
+        "r2_pure_sin": 0.6585491077222738,
+        "sin_amp": 22.489314170505573,
+        "free_sin_coef": 22.489314170505573,
+        "free_cos_coef": -9.947672874490655,
+        "offset": 66.01562499999999,
+        "free_amp": 24.591166045504632,
+        "phase_shift_deg": -23.86118992857179,
+        "perm_p_free_5k": 0.03559288142371526,
+        "perm_p_pure_sin_5k": 0.020595880823835233,
+        "parametric_f_p_free": 0.020841133143105206,
+        "parametric_f_p_pure_sin": 0.014464283998639194
+      },
+      "nt_hygiene_goal0_summary": {
+        "dna02_L_mean_hz": 110.8984375,
+        "dna02_R_mean_hz": 8.828125,
+        "dna02_R_max_hz": 10.625,
+        "pfl2_err_deg": 3.1492847404779383,
+        "pfl3_R_minus_L_fit": {
+          "n": 8.0,
+          "r2_free": 0.367437413396985,
+          "r2_pure_sin": 0.2105506366689528,
+          "sin_amp": 0.34131777890154885,
+          "free_sin_coef": 0.34131777890154874,
+          "free_cos_coef": 0.29462785337277897,
+          "offset": 0.2408854351378977,
+          "free_amp": 0.45089178100442046,
+          "phase_shift_deg": 40.80098595496193,
+          "perm_p_free": 0.1219756048790242,
+          "perm_p_pure_sin": 0.28574285142971406
+        },
+        "dna02_L_minus_R_fit": {
+          "n": 8.0,
+          "r2_free": 0.12326861643997078,
+          "r2_pure_sin": 0.03936260538000391,
+          "sin_amp": 3.0128883716762176,
+          "free_sin_coef": 3.012888371676218,
+          "free_cos_coef": -4.398834884971359,
+          "offset": 102.07031249999999,
+          "free_amp": 5.331720612093507,
+          "phase_shift_deg": -55.59163621807899,
+          "perm_p_free": 0.7798440311937612,
+          "perm_p_pure_sin": 0.6666666666666666
+        }
+      },
+      "single_hemisphere_dominance_check": {
+        "0": {
+          "pfl3_L_r2_free": 0.6949947158324419,
+          "pfl3_L_p": 0.05647176411794103,
+          "pfl3_R_r2_free": 0.6990446027523749,
+          "pfl3_R_p": 0.049475262368815595,
+          "pfl2_err_deg_clamped": 40.68342191666115,
+          "pfl2_err_deg_raw_exp02": 14.44906480100568
+        },
+        "90": {
+          "pfl3_L_r2_free": 0.3972447284909628,
+          "pfl3_L_p": 0.3258370814592704,
+          "pfl3_R_r2_free": 0.7606454670367634,
+          "pfl3_R_p": 0.049475262368815595,
+          "pfl2_err_deg_clamped": 25.283692780452242,
+          "pfl2_err_deg_raw_exp02": 28.154640307023378
+        },
+        "180": {
+          "pfl3_L_r2_free": 0.8737117942451952,
+          "pfl3_L_p": 0.009495252373813094,
+          "pfl3_R_r2_free": 0.8891287973104424,
+          "pfl3_R_p": 0.009495252373813094,
+          "pfl2_err_deg_clamped": 68.3080957862087,
+          "pfl2_err_deg_raw_exp02": 6.500682165156436
+        },
+        "270": {
+          "pfl3_L_r2_free": 0.7517821713338385,
+          "pfl3_L_p": 0.03498250874562719,
+          "pfl3_R_r2_free": 0.4925011933727601,
+          "pfl3_R_p": 0.19440279860069964,
+          "pfl2_err_deg_clamped": 36.460593832562196,
+          "pfl2_err_deg_raw_exp02": 21.73292692079983
+        }
+      },
+      "pfl2_fixed_bias_check_deg": {
+        "goal0": 139.31657808333884,
+        "goal90": 244.71630721954773,
+        "goal180": 68.30809578620871,
+        "goal270": 126.4605938325622,
+        "FC2_OFF": 124.5431653058051,
+        "FC2_SHUF": 130.3476165092849
+      },
+      "cross_run_repro_exp02_vs_exp02b_goal0_dna02": {
+        "exp02_clamped_r2_free": 0.8001794895115077,
+        "exp02b_r2_free": 0.771068275051826,
+        "exp02_clamped_offset": 61.73828124999998,
+        "exp02b_offset": 63.398437499999986,
+        "exp02_clamped_amp": 36.461529135808306,
+        "exp02b_amp": 37.15170778763959
+      },
+      "critique_fc2_off_not_collapsed": {
+        "pfl3_fc2_off_amp_ratio": 0.7402241997523535,
+        "pfl3_fc2_shuf_amp_ratio": 0.6425702801734854,
+        "pfl3_fc2_off_r2_free": 0.57526154504208,
+        "pfl3_fc2_shuf_r2_free": 0.6861504765383217,
+        "dna02_fc2_off_r2_free_STILL_SIG": 0.7884287043936438,
+        "dna02_fc2_off_p_STILL_SIG": 0.007798440311937612,
+        "dna02_fc2_shuf_r2_free_STILL_SIG": 0.7873974196513287,
+        "dna02_fc2_shuf_p_STILL_SIG": 0.03579284143171366
+      }
+    },
+    "G_6_3_audit": {
+      "recomputed_g90_vs_open": {
+        "n_a": 32,
+        "n_b": 16,
+        "mean_a": 40.200297780712354,
+        "mean_b": 89.30683217217833,
+        "sd_a": 34.76134350633363,
+        "sd_b": 11.400422453661294,
+        "diff": -49.10653439146598,
+        "welch_t": -7.2495043514445054,
+        "welch_p": 6.600888480710415e-09,
+        "cohen_d": -1.8983408635928247,
+        "mannwhitney_p": 2.2983393604128585e-08
+      },
+      "recomputed_g90_vs_fc2_off": {
+        "n_a": 32,
+        "n_b": 16,
+        "mean_a": 40.200297780712354,
+        "mean_b": 44.29874229949096,
+        "sd_a": 34.76134350633363,
+        "sd_b": 34.53265371359444,
+        "diff": -4.0984445187786065,
+        "welch_t": -0.3867619350346484,
+        "welch_p": 0.7016365515622224,
+        "cohen_d": -0.11829082932239306,
+        "mannwhitney_p": 0.04307148946907308
+      },
+      "per_start_g90_vs_fc2_off": {
+        "offset_90": {
+          "n_a": 8,
+          "n_b": 4,
+          "mean_a": 74.44862424222347,
+          "mean_b": 76.93084801870808,
+          "sd_a": 0.6187212842900968,
+          "sd_b": 0.7913746096382465,
+          "diff": -2.4822237764846022,
+          "welch_t": -5.490081162033412,
+          "welch_p": 0.0028825795618196517,
+          "cohen_d": -3.494548086021078,
+          "mannwhitney_p": 0.00404040404040404
+        },
+        "offset_-90": {
+          "n_a": 8,
+          "n_b": 4,
+          "mean_a": 5.856435846716314,
+          "mean_b": 14.932228727243825,
+          "sd_a": 0.6279771449547057,
+          "sd_b": 17.552490528949207,
+          "diff": -9.07579288052751,
+          "welch_t": -1.0338008732979256,
+          "welch_p": 0.377172672364791,
+          "cohen_d": -0.7307739470513307,
+          "mannwhitney_p": 0.3676767676767677
+        },
+        "offset_135": {
+          "n_a": 8,
+          "n_b": 4,
+          "mean_a": 74.36555470535488,
+          "mean_b": 76.52247616631016,
+          "sd_a": 0.6546102333042292,
+          "sd_b": 0.5870569980675189,
+          "diff": -2.1569214609552745,
+          "welch_t": -5.770320228435207,
+          "welch_p": 0.0007721122045124405,
+          "cohen_d": -3.469103966290071,
+          "mannwhitney_p": 0.00404040404040404
+        },
+        "offset_-135": {
+          "n_a": 8,
+          "n_b": 4,
+          "mean_a": 6.1305763285547386,
+          "mean_b": 8.809416285701813,
+          "sd_a": 0.9831381305453211,
+          "sd_b": 4.4702413803815695,
+          "diff": -2.6788399571470745,
+          "welch_t": -1.1842862572899007,
+          "welch_p": 0.31799766473451024,
+          "cohen_d": -0.8277014305271667,
+          "mannwhitney_p": 0.21414141414141416
+        }
+      },
+      "decoded_endpoints_goal90": [
+        {
+          "start_offset_deg": 90.0,
+          "start_heading_deg": 180.0,
+          "final_decoded_heading_deg": 164.45,
+          "final_abs_err_deg": 74.45,
+          "final_abs_err_sd_deg": 0.62,
+          "final_R": 0.6769
+        },
+        {
+          "start_offset_deg": -90.0,
+          "start_heading_deg": 0.0,
+          "final_decoded_heading_deg": 95.86,
+          "final_abs_err_deg": 5.86,
+          "final_abs_err_sd_deg": 0.63,
+          "final_R": 0.4147
+        },
+        {
+          "start_offset_deg": 135.0,
+          "start_heading_deg": 225.0,
+          "final_decoded_heading_deg": 164.37,
+          "final_abs_err_deg": 74.37,
+          "final_abs_err_sd_deg": 0.65,
+          "final_R": 0.6785
+        },
+        {
+          "start_offset_deg": -135.0,
+          "start_heading_deg": 315.0,
+          "final_decoded_heading_deg": 96.12,
+          "final_abs_err_deg": 6.13,
+          "final_abs_err_sd_deg": 0.98,
+          "final_R": 0.415
+        }
+      ],
+      "decoded_endpoints_fc2_off_goal90": [
+        {
+          "start_offset_deg": 90.0,
+          "start_heading_deg": 180.0,
+          "final_decoded_heading_deg": 166.93,
+          "final_abs_err_deg": 76.93,
+          "final_abs_err_sd_deg": 0.79,
+          "final_R": 0.6523
+        },
+        {
+          "start_offset_deg": -90.0,
+          "start_heading_deg": 0.0,
+          "final_decoded_heading_deg": 104.92,
+          "final_abs_err_deg": 14.93,
+          "final_abs_err_sd_deg": 17.55,
+          "final_R": 0.4358
+        },
+        {
+          "start_offset_deg": 135.0,
+          "start_heading_deg": 225.0,
+          "final_decoded_heading_deg": 166.52,
+          "final_abs_err_deg": 76.52,
+          "final_abs_err_sd_deg": 0.59,
+          "final_R": 0.6496
+        },
+        {
+          "start_offset_deg": -135.0,
+          "start_heading_deg": 315.0,
+          "final_decoded_heading_deg": 94.28,
+          "final_abs_err_deg": 8.81,
+          "final_abs_err_sd_deg": 4.47,
+          "final_R": 0.4213
+        }
+      ],
+      "decoded_endpoints_open_loop_goal90": [
+        {
+          "start_offset_deg": 90.0,
+          "start_heading_deg": 180.0,
+          "final_decoded_heading_deg": 167.11,
+          "final_abs_err_deg": 77.11,
+          "final_abs_err_sd_deg": 0.62,
+          "final_R": 0.6404
+        },
+        {
+          "start_offset_deg": -90.0,
+          "start_heading_deg": 0.0,
+          "final_decoded_heading_deg": 356.72,
+          "final_abs_err_deg": 93.28,
+          "final_abs_err_sd_deg": 0.39,
+          "final_R": 0.6576
+        },
+        {
+          "start_offset_deg": 135.0,
+          "start_heading_deg": 225.0,
+          "final_decoded_heading_deg": 184.02,
+          "final_abs_err_deg": 94.02,
+          "final_abs_err_sd_deg": 19.57,
+          "final_R": 0.5693
+        },
+        {
+          "start_offset_deg": -135.0,
+          "start_heading_deg": 315.0,
+          "final_decoded_heading_deg": 357.19,
+          "final_abs_err_deg": 92.81,
+          "final_abs_err_sd_deg": 1.03,
+          "final_R": 0.6591
+        }
+      ],
+      "decoded_endpoints_unclamped_raw_goal90": [
+        {
+          "start_offset_deg": 90.0,
+          "start_heading_deg": 180.0,
+          "final_decoded_heading_deg": 143.16,
+          "final_abs_err_deg": 53.16,
+          "final_abs_err_sd_deg": 1.14,
+          "final_R": 0.9501
+        },
+        {
+          "start_offset_deg": -90.0,
+          "start_heading_deg": 0.0,
+          "final_decoded_heading_deg": 143.78,
+          "final_abs_err_deg": 53.78,
+          "final_abs_err_sd_deg": 0.44,
+          "final_R": 0.9468
+        },
+        {
+          "start_offset_deg": 135.0,
+          "start_heading_deg": 225.0,
+          "final_decoded_heading_deg": 143.13,
+          "final_abs_err_deg": 53.13,
+          "final_abs_err_sd_deg": 0.39,
+          "final_R": 0.9456
+        },
+        {
+          "start_offset_deg": -135.0,
+          "start_heading_deg": 315.0,
+          "final_decoded_heading_deg": 143.68,
+          "final_abs_err_deg": 53.68,
+          "final_abs_err_sd_deg": 0.49,
+          "final_R": 0.9462
+        }
+      ],
+      "decoded_endpoints_goal0": [
+        {
+          "start_offset_deg": 90.0,
+          "start_heading_deg": 90.0,
+          "final_decoded_heading_deg": 115.69,
+          "final_abs_err_deg": 115.69,
+          "final_abs_err_sd_deg": 33.58,
+          "final_R": 0.4737
+        },
+        {
+          "start_offset_deg": -90.0,
+          "start_heading_deg": 270.0,
+          "final_decoded_heading_deg": 167.01,
+          "final_abs_err_deg": 167.01,
+          "final_abs_err_sd_deg": 0.19,
+          "final_R": 0.6579
+        },
+        {
+          "start_offset_deg": 135.0,
+          "start_heading_deg": 135.0,
+          "final_decoded_heading_deg": 132.05,
+          "final_abs_err_deg": 132.05,
+          "final_abs_err_sd_deg": 38.76,
+          "final_R": 0.5392
+        },
+        {
+          "start_offset_deg": -135.0,
+          "start_heading_deg": 225.0,
+          "final_decoded_heading_deg": 166.62,
+          "final_abs_err_deg": 166.62,
+          "final_abs_err_sd_deg": 0.35,
+          "final_R": 0.6578
+        }
+      ],
+      "attractor_well_confound_ms_to_lt20": {
+        "g90_start0_ms": 200,
+        "fc2_off_start0_ms": 500,
+        "g90_start315_ms": 300,
+        "fc2_off_start315_ms": 500
+      },
+      "pre_registered_protocol_deviations": [
+        "THEORY_ARC6.md G_6_3 specifies 'DNa02 -> omega(t) -> PEN_a -> EPG -> PFL3 -> DNa02'; exp_a6_03 implements 'PFL3(R-L) -> GLNO_L/R -> PEN_a -> EPG -> PFL3' (bypasses DNa02 completely because DNa02_R=0.05 Hz, and drives GLNO instead of PEN_a directly).",
+        "THEORY_ARC6.md G_6_3 specifies 'from +/-90 & +/-135 starts to mean |error| < 25 deg'; actual goal=90 mean |err|=40.2 deg, goal=0 mean |err|=145.3 deg (diverged).",
+        "Part A goal=90 sits 5.3 deg from Stage 1b's pre-existing 95.3 deg discrete attractor well; FC2_OFF lands on the exact same two wells (95.5-104.9 deg and 166.5-166.9 deg), yielding p=0.702.",
+        "Part B checks shadow vs noshadow Sugar odor recall ONLY after training with NO pre-training baseline, NO lh2 (bitter) test odor, and live plasticity (mb_plast.update + homeo.apply) still running during cue, goal, looming, and recall.",
+        "Part B post-shadow EPG R=0.339 < 0.40 AND noshadow R=0.342 < 0.40 (fails R>=0.40 even without looming shadow).",
+        "Part B DNp04_L = 312.25 Hz (68.7% of theoretical 454.5 Hz refractory ceiling at t_ref=2.2 ms).",
+        "Part B split_equiv_diff = 7.93e-4 (float32 matmul drift, nonzero)."
+      ],
+      "part_b_active_bridges": {
+        "FB1H": {
+          "shadow_recall_hz": 110.75,
+          "noshadow_recall_hz": 110.625
+        },
+        "FB4O": {
+          "shadow_recall_hz": 3.78125,
+          "noshadow_recall_hz": 3.78125
+        },
+        "FB4R": {
+          "shadow_recall_hz": 0.125,
+          "noshadow_recall_hz": 0.0
+        },
+        "FB4X": {
+          "shadow_recall_hz": 52.25,
+          "noshadow_recall_hz": 52.5
+        },
+        "MBON09": {
+          "shadow_recall_hz": 40.9375,
+          "noshadow_recall_hz": 41.0625
+        },
+        "hDeltaB": {
+          "shadow_recall_hz": 12.763875961303711,
+          "noshadow_recall_hz": 13.06943130493164
+        }
+      },
+      "part_b_silent_bridges": [
+        "FB5AB",
+        "FB5V",
+        "MBON12",
+        "MBON13",
+        "MBON21",
+        "MBON22",
+        "MBON30",
+        "MBON35"
+      ],
+      "part_b_valence_numbers": {
+        "shadow_pam_dom_hz": 16.434165954589844,
+        "noshadow_pam_dom_hz": 16.51311492919922,
+        "shadow_ppl1_dom_hz": 0.38679245114326477,
+        "noshadow_ppl1_dom_hz": 0.3820754885673523,
+        "shadow_mn9_hz": 0.0,
+        "noshadow_mn9_hz": 0.0,
+        "stats_valence_ppl1_minus_pam": {
+          "mean_a": -16.04737401008606,
+          "mean_b": -16.131038069725037,
+          "sd_a": 0.233595526097544,
+          "sd_b": 0.23678683044760845,
+          "diff": 0.08366405963897705,
+          "p": 0.4884996320592877,
+          "d": 0.3557196950189096,
+          "test": "welch_t"
+        },
+        "stats_mn9": {
+          "mean_a": 0.0,
+          "mean_b": 0.0,
+          "sd_a": 0.0,
+          "sd_b": 0.0,
+          "diff": 0.0,
+          "p": 1.0,
+          "d": 0.0,
+          "test": "identical_zero_var"
+        }
+      }
+    },
+    "MaleCNS_v1_Job34_audit": {
+      "subnetwork_meta": {
+        "dataset": "malecns_v1",
+        "ring_atlas_source": "audit_arc6_cx_ring_topology_mac.json",
+        "n_neurons": 290,
+        "cell_types_included": [
+          "EPG",
+          "Delta7",
+          "PEN_a(PEN1)",
+          "PEN_b(PEN2)",
+          "PEG",
+          "GLNO",
+          "LNO1",
+          "LNO2",
+          "LNOa",
+          "FC2A",
+          "FC2B",
+          "FC2C",
+          "PFL3",
+          "PFL2",
+          "DNa02"
+        ],
+        "population_counts": {
+          "EPG": 46,
+          "Delta7": 42,
+          "PEN_a(PEN1)": 20,
+          "PEN_b(PEN2)": 22,
+          "PEG": 18,
+          "GLNO": 4,
+          "LNO1": 4,
+          "LNO2": 2,
+          "LNOa": 2,
+          "FC2A": 18,
+          "FC2B": 27,
+          "FC2C": 47,
+          "PFL3": 24,
+          "PFL2": 12,
+          "DNa02": 2,
+          "PEN_a": 20,
+          "PEN_a_CW": 10,
+          "PEN_a_CCW": 10,
+          "FC2": 92,
+          "PFL3_L": 12,
+          "PFL3_R": 12,
+          "DNa02_L": 1,
+          "DNa02_R": 1
+        },
+        "n_edges_minw1": 12534,
+        "zero_weight_edits": true,
+        "delta7_to_epg_net_syn": -4294.0,
+        "delta7_to_epg_neg_edges": 479,
+        "delta7_to_epg_pos_edges": 0,
+        "dna02_in_weight_asymmetry": {
+          "dna02_L_total_in_subnetwork": 354.0,
+          "dna02_R_total_in_subnetwork": 385.0,
+          "dna02_L_in_from_PFL3_R": 356.0,
+          "dna02_R_in_from_PFL3_L": 380.0,
+          "dna02_L_in_from_PFL3_L": 0.0,
+          "dna02_R_in_from_PFL3_R": 0.0,
+          "dna02_L_in_from_PFL2": 0.0,
+          "dna02_R_in_from_PFL2": 5.0
+        },
+        "glno_nt_audit_unmodified_load_malecns_v1": [
+          {
+            "idx": 1966,
+            "bodyId": 12104,
+            "side": "L",
+            "consensus_nt": "unclear",
+            "predicted_nt": "unclear",
+            "nt_used_in_load_malecns_v1": "unclear"
+          },
+          {
+            "idx": 4511,
+            "bodyId": 14881,
+            "side": "R",
+            "consensus_nt": "unclear",
+            "predicted_nt": "unclear",
+            "nt_used_in_load_malecns_v1": "unclear"
+          },
+          {
+            "idx": 12064,
+            "bodyId": 23325,
+            "side": "L",
+            "consensus_nt": "unclear",
+            "predicted_nt": "unclear",
+            "nt_used_in_load_malecns_v1": "unclear"
+          },
+          {
+            "idx": 14391,
+            "bodyId": 25939,
+            "side": "R",
+            "consensus_nt": "unclear",
+            "predicted_nt": "unclear",
+            "nt_used_in_load_malecns_v1": "unclear"
+          }
+        ]
+      },
+      "stage1_ring_persistence_5seed": {
+        "0Hz": {
+          "seeds": [
+            101,
+            102,
+            103,
+            104,
+            105
+          ],
+          "R_intact_mean": 0.0153,
+          "R_intact_std": 0.0003,
+          "R_ablated_mean": 0.0114,
+          "R_ablated_std": 0.0003,
+          "contrast_dR_mean": 0.0038,
+          "abs_err_intact_mean_deg": 102.57,
+          "peak_hz_intact_mean": 396.6,
+          "trough_hz_intact_mean": 375.73,
+          "R_intact_by_seed": [
+            0.0155,
+            0.0156,
+            0.0152,
+            0.0147,
+            0.0153
+          ],
+          "R_ablated_by_seed": [
+            0.0118,
+            0.0112,
+            0.0109,
+            0.0117,
+            0.0115
+          ]
+        },
+        "10Hz": {
+          "seeds": [
+            101,
+            102,
+            103,
+            104,
+            105
+          ],
+          "R_intact_mean": 0.0149,
+          "R_intact_std": 0.0002,
+          "R_ablated_mean": 0.0114,
+          "R_ablated_std": 0.0002,
+          "contrast_dR_mean": 0.0034,
+          "abs_err_intact_mean_deg": 102.88,
+          "peak_hz_intact_mean": 396.8,
+          "trough_hz_intact_mean": 376.2,
+          "R_intact_by_seed": [
+            0.0147,
+            0.0146,
+            0.015,
+            0.0148,
+            0.0152
+          ],
+          "R_ablated_by_seed": [
+            0.0119,
+            0.0112,
+            0.0114,
+            0.0113,
+            0.0113
+          ]
+        },
+        "20Hz": {
+          "seeds": [
+            101,
+            102,
+            103,
+            104,
+            105
+          ],
+          "R_intact_mean": 0.0146,
+          "R_intact_std": 0.0004,
+          "R_ablated_mean": 0.0114,
+          "R_ablated_std": 0.0005,
+          "contrast_dR_mean": 0.0033,
+          "abs_err_intact_mean_deg": 101.11,
+          "peak_hz_intact_mean": 397.2,
+          "trough_hz_intact_mean": 377.4,
+          "R_intact_by_seed": [
+            0.015,
+            0.0149,
+            0.0139,
+            0.0146,
+            0.0148
+          ],
+          "R_ablated_by_seed": [
+            0.012,
+            0.0106,
+            0.0113,
+            0.0114,
+            0.0116
+          ]
+        }
+      },
+      "stage2_goal0_seed202": {
+        "label": "FC2_goal_0deg",
+        "seed": 202,
+        "fc2_peak_hz": 220.0,
+        "epg_peak_hz": 80.0,
+        "dna02_tonic_hz": 0.0,
+        "sin_fit_DNa02_L_minus_R": {
+          "r2": 0.4835,
+          "amplitude_hz": 2.36,
+          "sin_coeff": -0.15,
+          "cos_coeff": -2.35,
+          "offset_hz": -30.5,
+          "peak_angle_deg": 183.6
+        },
+        "dna02_L_hz_by_angle": [
+          28.0,
+          28.0,
+          34.0,
+          36.0,
+          30.0,
+          38.0,
+          38.0,
+          34.0
+        ],
+        "dna02_R_hz_by_angle": [
+          62.0,
+          60.0,
+          66.0,
+          64.0,
+          56.0,
+          70.0,
+          68.0,
+          64.0
+        ],
+        "dna02_L_minus_R_by_angle": [
+          -34.0,
+          -32.0,
+          -32.0,
+          -28.0,
+          -26.0,
+          -32.0,
+          -30.0,
+          -30.0
+        ],
+        "dna02_mean_hz": 48.5,
+        "dna02_min_hz": 28.0,
+        "pfl3_mean_hz": 23.4,
+        "pfl3_max_hz": 198.0,
+        "pfl3_frac_ge_150hz": 0.0833,
+        "pfl3_frac_ge_250hz": 0.0,
+        "pfl2_mean_hz": 59.69
+      },
+      "stage2_peak_shift_180_minus_0": -48.6,
+      "cross_sex_parity": {
+        "stage1_ring_persistence_comparison": {
+          "0Hz": {
+            "v783_R_intact": 0.6917,
+            "v783_R_ablated": 0.1354,
+            "v783_dR": 0.5563,
+            "malecns_R_intact": 0.0147,
+            "malecns_R_ablated": 0.0111,
+            "malecns_dR": 0.0036
+          },
+          "10Hz": {
+            "v783_R_intact": 0.6377,
+            "v783_R_ablated": 0.1278,
+            "v783_dR": 0.5099,
+            "malecns_R_intact": 0.0148,
+            "malecns_R_ablated": 0.012,
+            "malecns_dR": 0.0028
+          },
+          "20Hz": {
+            "v783_R_intact": 0.3451,
+            "v783_R_ablated": 0.1164,
+            "v783_dR": 0.2287,
+            "malecns_R_intact": 0.0151,
+            "malecns_R_ablated": 0.0114,
+            "malecns_dR": 0.0037
+          }
+        },
+        "stage2_steering_goal0_comparison": {
+          "v783_R2": 0.9195,
+          "v783_amp_hz": 28.3,
+          "v783_offset_hz": -21.75,
+          "v783_peak_deg": 334.7,
+          "malecns_R2": 0.4835,
+          "malecns_amp_hz": 2.36,
+          "malecns_offset_hz": -30.5,
+          "malecns_peak_deg": 183.6
+        }
+      },
+      "diagnostic_ei_balance": {
+        "malecns_v1_unmodified": {
+          "n_neurons": 290,
+          "mean_incoming_syn_per_cell": {
+            "EPG": {
+              "mean_pos_in": 795.7,
+              "mean_neg_in": -93.3,
+              "mean_net_in": 702.3
+            },
+            "Delta7": {
+              "mean_pos_in": 474.6,
+              "mean_neg_in": -631.9,
+              "mean_net_in": -157.2
+            },
+            "PEN_a(PEN1)": {
+              "mean_pos_in": 1230.2,
+              "mean_neg_in": -59.0,
+              "mean_net_in": 1171.3
+            },
+            "PEN_b(PEN2)": {
+              "mean_pos_in": 1110.8,
+              "mean_neg_in": -275.8,
+              "mean_net_in": 835.0
+            },
+            "PEG": {
+              "mean_pos_in": 398.1,
+              "mean_neg_in": -218.1,
+              "mean_net_in": 180.0
+            },
+            "FC2A": {
+              "mean_pos_in": 39.2,
+              "mean_neg_in": 0.0,
+              "mean_net_in": 39.2
+            },
+            "FC2B": {
+              "mean_pos_in": 21.7,
+              "mean_neg_in": 0.0,
+              "mean_net_in": 21.7
+            },
+            "FC2C": {
+              "mean_pos_in": 19.0,
+              "mean_neg_in": 0.0,
+              "mean_net_in": 19.0
+            },
+            "PFL3": {
+              "mean_pos_in": 407.7,
+              "mean_neg_in": -234.0,
+              "mean_net_in": 173.7
+            },
+            "PFL2": {
+              "mean_pos_in": 501.1,
+              "mean_neg_in": -272.4,
+              "mean_net_in": 228.7
+            },
+            "DNa02": {
+              "mean_pos_in": 370.5,
+              "mean_neg_in": -1.0,
+              "mean_net_in": 369.5
+            }
+          },
+          "mean_incoming_syn_per_epg_by_source": {
+            "EPG": 249.7,
+            "Delta7": -93.3,
+            "PEN_a(PEN1)": 313.0,
+            "PEN_b(PEN2)": 210.2,
+            "PEG": 21.6,
+            "FC2B": 0.2,
+            "FC2C": 0.3,
+            "PFL3": 0.4
+          }
+        },
+        "flywire_v783_top_nt": {
+          "n_neurons": 286,
+          "mean_incoming_syn_per_cell": {
+            "EPG": {
+              "mean_pos_in": 275.6,
+              "mean_neg_in": -33.6,
+              "mean_net_in": 242.1
+            },
+            "Delta7": {
+              "mean_pos_in": 92.8,
+              "mean_neg_in": -78.5,
+              "mean_net_in": 14.3
+            },
+            "PEN_a(PEN1)": {
+              "mean_pos_in": 270.9,
+              "mean_neg_in": -220.8,
+              "mean_net_in": 50.0
+            },
+            "PEN_b(PEN2)": {
+              "mean_pos_in": 434.3,
+              "mean_neg_in": -262.6,
+              "mean_net_in": 171.7
+            },
+            "PEG": {
+              "mean_pos_in": 195.9,
+              "mean_neg_in": -82.5,
+              "mean_net_in": 113.4
+            },
+            "FC2A": {
+              "mean_pos_in": 18.6,
+              "mean_neg_in": -0.2,
+              "mean_net_in": 18.4
+            },
+            "FC2B": {
+              "mean_pos_in": 11.9,
+              "mean_neg_in": 0.0,
+              "mean_net_in": 11.9
+            },
+            "FC2C": {
+              "mean_pos_in": 7.2,
+              "mean_neg_in": 0.0,
+              "mean_net_in": 7.2
+            },
+            "PFL3": {
+              "mean_pos_in": 151.9,
+              "mean_neg_in": -97.7,
+              "mean_net_in": 54.2
+            },
+            "PFL2": {
+              "mean_pos_in": 205.3,
+              "mean_neg_in": -110.0,
+              "mean_net_in": 95.3
+            },
+            "DNa02": {
+              "mean_pos_in": 252.0,
+              "mean_neg_in": -0.5,
+              "mean_net_in": 251.5
+            }
+          },
+          "mean_incoming_syn_per_epg_by_source": {
+            "EPG": 61.7,
+            "Delta7": -32.8,
+            "PEN_a(PEN1)": 114.9,
+            "PEN_b(PEN2)": 91.1,
+            "PEG": 7.2
+          }
+        },
+        "flywire_v783_parquet_exc": {
+          "n_neurons": 286,
+          "mean_incoming_syn_per_cell": {
+            "EPG": {
+              "mean_pos_in": 279.6,
+              "mean_neg_in": -29.6,
+              "mean_net_in": 250.1
+            },
+            "Delta7": {
+              "mean_pos_in": 99.5,
+              "mean_neg_in": -71.8,
+              "mean_net_in": 27.6
+            },
+            "PEN_a(PEN1)": {
+              "mean_pos_in": 272.4,
+              "mean_neg_in": -219.3,
+              "mean_net_in": 53.1
+            },
+            "PEN_b(PEN2)": {
+              "mean_pos_in": 445.7,
+              "mean_neg_in": -251.1,
+              "mean_net_in": 194.6
+            },
+            "PEG": {
+              "mean_pos_in": 204.1,
+              "mean_neg_in": -74.3,
+              "mean_net_in": 129.8
+            },
+            "FC2A": {
+              "mean_pos_in": 18.6,
+              "mean_neg_in": -0.2,
+              "mean_net_in": 18.4
+            },
+            "FC2B": {
+              "mean_pos_in": 11.9,
+              "mean_neg_in": 0.0,
+              "mean_net_in": 11.9
+            },
+            "FC2C": {
+              "mean_pos_in": 7.2,
+              "mean_neg_in": 0.0,
+              "mean_net_in": 7.2
+            },
+            "PFL3": {
+              "mean_pos_in": 161.5,
+              "mean_neg_in": -88.2,
+              "mean_net_in": 73.3
+            },
+            "PFL2": {
+              "mean_pos_in": 217.1,
+              "mean_neg_in": -98.2,
+              "mean_net_in": 118.8
+            },
+            "DNa02": {
+              "mean_pos_in": 252.0,
+              "mean_neg_in": -0.5,
+              "mean_net_in": 251.5
+            }
+          },
+          "mean_incoming_syn_per_epg_by_source": {
+            "EPG": 61.7,
+            "Delta7": -24.8,
+            "PEN_a(PEN1)": 114.9,
+            "PEN_b(PEN2)": 91.1,
+            "PEG": 7.2
+          }
+        }
+      },
+      "diagnostic_controls_keys": [
+        "note",
+        "ei_synapse_balance_comparison",
+        "glno_inhibitory_only_w0.275",
+        "scalar_wsyn_sweep_unmodified_GLNO",
+        "scalar_wsyn_sweep_GLNO_inhibitory"
+      ]
+    }
+  },
+  "claim_vs_evidence_ledger": [
+    {
+      "claim": "py_compile 6/6 pass",
+      "verified": true,
+      "evidence": "6/6 pass"
+    },
+    {
+      "claim": "Zero backprop (.backward, torch.optim, requires_grad=True)",
+      "verified": true,
+      "evidence": "0 hits across 6 files"
+    },
+    {
+      "claim": "All 8 Arc 6 JSONs finite (no NaN/Inf)",
+      "verified": true,
+      "evidence": "8/8 RFC-finite; caveat: save_json_finite() silently maps NaN/Inf to null; null counts=[0, 0, 0, 0, 0, 12, 4, 2]"
+    },
+    {
+      "claim": "W_csr unmodified across primary runs",
+      "verified": true,
+      "evidence": "No in-place mutations on W_csr/W_min5/W_nt/W_frozen. min_w=5 and NT_HYGIENE build separate CSR copies after del conn. Part B of exp_a6_03 uses split_connectome plastic KC->MBON edges (dynamic)."
+    },
+    {
+      "claim": "Clamped hubs exactly ExR6=[41526,111361] + ExR5=[48232,109825,113046,120319]",
+      "verified": true,
+      "evidence": "Exact 1:1 match with all ExR6 (2) and ExR5 (4) neurons in Completeness_783.csv."
+    },
+    {
+      "claim": "LPsP L idx=66485 is Glut signed +1 in Connectivity_783.parquet",
+      "verified": true,
+      "evidence": {
+        "idx": 66485,
+        "root_id": 720575940624452902,
+        "cell_type": "LPsP",
+        "side": "left",
+        "top_nt": "glutamate",
+        "out_edges": 427,
+        "out_syn_abs": 3791.0,
+        "out_syn_signed_parquet": 3791.0,
+        "out_frac_pos_parquet": 1.0,
+        "in_edges": 212,
+        "in_syn_abs": 2120.0,
+        "in_syn_signed_parquet": 518.0
+      }
+    },
+    {
+      "claim": "112,609 mislabeled pos GABA/Glut edges (346,898 syn)",
+      "verified": true,
+      "evidence": "edges=112609, syn=346898.0"
+    },
+    {
+      "claim": "832,432 fast-+1 DA/OA/5HT edges (1,958,576 syn)",
+      "verified": false,
+      "evidence": "MINOR PRECISION NOTE: 832,432 (1,958,576 syn) is ALL nonzero DA/OA/5HT edges; exactly 831935 (1957009.0) are +1 and 497 (1567.0) are -1 (0.06%)."
+    },
+    {
+      "claim": "exp_a6_01 log says raw D7=0.52 Hz, EPG_mean=6.6 Hz, pk=77.5 Hz, R=0.932, err=89.8 deg",
+      "verified": true,
+      "evidence": "JSON: D7=0.525, EPG_mean=6.654 (minor rounding 6.65->6.6), pk=77.438, R=0.9318, err=89.79"
+    },
+    {
+      "claim": "exp_a6_01b log says 'GLNO_L/R smooth monotonic sweep, 293.8 deg, p=4.01e-5'",
+      "verified": false,
+      "evidence": "EXAGGERATED for GLNO_R: 5/8 lanes swept -174 to -195 deg, while 3/8 lanes STALLED at +3.8, -19.7, -26.8 deg (SD=91.5 deg, dtheta_400ms=-21.7 deg vs GLNO_L +138.3 deg). GLNO_L was smooth/tight (SD=0.87 deg)."
+    },
+    {
+      "claim": "exp_a6_02 log says 'min_w=5 collapsed amplitude 13.5x (36.5 -> 2.7 Hz)'",
+      "verified": false,
+      "evidence": "MISLEADING BASELINE COMPARISON: 36.5 Hz is from ExR6/5-CLAMPED goal=0 (free_amp=36.46 Hz), while 2.7 Hz is from UNCLAMPED min_w=5 (free_amp=2.75 Hz, ratio=13.26x). Raw unclamped goal=0 (26.86 Hz free / 13.53 Hz sin) -> min_w=5 is 9.77x free / 5.03x sin! Conflates hub-clamp removal with min_w=5 pruning."
+    },
+    {
+      "claim": "exp_a6_02b log says 'FC2_OFF and FC2_SHUF inverted 180 deg (-5.6 / -5.5 Hz)'",
+      "verified": true,
+      "evidence": "TRUE for PFL3(R-L) pure-sine sign & phase (+153.3/+177.4 deg), BUT amplitude did NOT collapse (74.0% & 64.3% of goal=0 free_amp; r2_free=0.575/0.686). Meanwhile DNa02(L-R) FC2_OFF STILL gave a false positive r2_free=0.788, sinA=+23.9 Hz, p=0.0078!"
+    },
+    {
+      "claim": "exp_a6_02b log says 'exp_a6_03 wall_sec = 961.4 s'",
+      "verified": false,
+      "evidence": "MINOR PROVENANCE GAP: final exp_a6_03 JSON records wall_sec=466.87 (Part B only via --part-b-only checkpoint load); Part A runtime (494.6 s) is NOT stored inside the final JSON, only in the lab log (494.6+466.87=961.47 s)."
+    },
+    {
+      "claim": "exp_a6_03 log says 'goal=90 starts <90 hit +5.9/+6.1 deg err in <400 ms; reduced err +72.3 deg'",
+      "verified": false,
+      "evidence": "CONFOUNDED BY PRE-EXISTING ATTRACTOR WELL: 90 deg sits 5.3 deg from Stage 1b's 95.3 deg discrete well, and FC2_OFF closed-loop ALSO drifted into 95.5-97.4 deg (3/4 seeds for both 0 and 315 deg starts), giving p=0.702 vs goal=90. Moving goal to 0 deg diverged to 166.8 deg (|err|=145.3 deg)."
+    },
+    {
+      "claim": "exp_a6_03 log says 'Sugar valence intact (p=0.488)'",
+      "verified": false,
+      "evidence": "OVERSTATED: p=0.488 only proves looming shadow did not shift post-training lh1-evoked (PPL1-dom - PAM-dom) from -16.13 to -16.05 Hz. No pre-training baseline, no lh2 bitter test odor, MN9=0.0 Hz, and live plasticity ran throughout test windows."
+    },
+    {
+      "claim": "exp_a6_03 log says 'live MBON->FB->hDeltaB bridge activity confirmed'",
+      "verified": false,
+      "evidence": "PARTIALLY SUPPORTED / UNATTRIBUTED: Only 5/14 monitored groups fired substantially (FB1H=110.8, FB4X=52.3, MBON09=40.9, hDeltaB=12.8, FB4O=3.8 Hz); FB4R=0.125 Hz; 8/14 groups (MBON12/13/21/22/30/35, FB5AB, FB5V) were 0.0 Hz. No no-odor/no-FC2 baseline proves these fired due to Sugar recall."
+    },
+    {
+      "claim": "DNa02_R=0 Hz driven by real PS059+LAL051+LAL046 asymmetry (-36,744 net vs +3,192 on DNa02_L)",
+      "verified": true,
+      "evidence": "Static synapse table confirms DNa02_R idx=904 exists and has strong PS059/LAL051/LAL046 inhibition; note -36,744/+3,192 numbers are rate-weighted dynamic currents from un-dropped task-5362 (not static synapse counts \u2014 static net counts are audited in dna02_presynaptic_audit)."
+    },
+    {
+      "claim": "exp_a6_03 Part A implements pre-registered DNa02->omega->PEN_a loop",
+      "verified": false,
+      "evidence": "PROTOCOL DEVIATION: script uses PFL3(R-L) -> GLNO_L/R (bypassing DNa02 because DNa02_R=0.05 Hz, and injecting Poisson rates into GLNO rather than PEN_a directly)."
+    },
+    {
+      "claim": "MaleCNS v1.0 3x density saturates w_syn=0.275",
+      "verified": true,
+      "evidence": "Ground-truth EPG CX-core exc input/cell: MaleCNS=794.5 vs v783=274.8 (2.89x)!"
+    }
+  ],
+  "red_team_gate_verdicts": {
+    "G_6_0": {
+      "pc_verdict": "PASS",
+      "independent_mac_audit_verdict": "PASS (with minor disclosure caveats)",
+      "strengths": [
+        "All 5 canonical Drosophila CX wiring laws recovered unsupervised across TWO independent connectomes (female TEM FlyWire v783 & male FIB-SEM MaleCNS v1.0) with remarkable quantitative precision (Delta7 -178.9/-179.9 deg, PEN_a PB->EB +64.8/-64.3 vs +63.0/-62.8 deg, PFL3 +72.6/-77.8 vs +74.4/-70.7 deg, PFL2 -176.0/+178.9 deg).",
+        "PFL3->DNa02 is strictly 100.00% contralateral (0 ipsilateral edges) in both brains.",
+        "Serotonin-labeled FC2 cells (9/85) properly audited (+1 in parquet; excluding them leaves PFL3 offsets unchanged)."
+      ],
+      "weaknesses_and_caveats": [
+        "Delta7 is 41 Glut / 1 ACh in v783 and Connectivity_783.parquet carries positive-signed Glut edges on Delta7->EPG (-1166 net vs -1542 top_nt-signed \u2014 188 synapses of opposite sign!).",
+        "FC2 anchoring covers a subset of all 85 FC2 cells in v783 (verify anchored count inside Job 33 atlas).",
+        "CPU subnetwork LIF (286 neurons) omits ExR6/ExR5 and whole-brain recurrent background, which explains why it succeeded at epg_tonic=0 Hz while raw whole-brain collapsed."
+      ]
+    },
+    "G_6_1_raw": {
+      "pc_verdict": "FAIL",
+      "independent_mac_audit_verdict": "FAIL (cleanly diagnosed negative result; fix rotation_pass bug)",
+      "strengths": [
+        "Genuinely honest reporting of whole-brain failure: all 8 headings collapsed to a single 142.3 deg fixed point identically with intact and Delta7-ablated circuits (err=89.8 vs 89.8 deg, p=0.998).",
+        "Root-cause identification of ExR6/ExR5 (-906k claimed drive) + mislabeled LPsP Glut=+1 (idx=66485, verified 100% positive in parquet!) is scientifically valuable and reproduces Mac Job 30's hub-trap prediction."
+      ],
+      "weaknesses_and_caveats": [
+        "Gate flag bug in exp_a6_01.py: gate_G_6_1.rotation_pass evaluated to True (cw_minus_ccw=-45.6 deg, p=0.0056) even though CCW (+25.6 deg) was indistinguishable from Control (+22.8 deg, p=0.801) and CW vs Control was p=0.017 (>0.01)! The gate check omitted both-vs-ctrl and sign-relative-to-ctrl checks (fixed in 1b).",
+        "Diagnostic scripts/JSONs (task-5314, task-5322, task-5329) were NOT dropped for independent audit; only their summary numbers appear in ARC6_Master_Lab_Log.md."
+      ]
+    },
+    "G_6_1b": {
+      "pc_verdict": "PARTIAL / KEY DISCOVERY",
+      "independent_mac_audit_verdict": "PARTIAL (strong causal Delta7 contrast, NOT a continuous ring attractor, GLNO_R bimodal)",
+      "strengths": [
+        "Massive, undeniable causal Delta7 effect in the 138,639-neuron whole brain with unmodified W_csr (clamping only 6 hub cells): intact R=0.521, err=30.4 deg vs ablated R=0.079, err=90.0 deg (p=8.72e-42, Cohen's d=+5.90). Delta7-ablated collapses to flat 196.4 Hz firing at constant ~10 deg.",
+        "GLNO_L produced remarkably clean, low-variance clockwise rotation (+169.9 +/- 0.87 deg, +212 deg/s, end_R=0.658) while Control_0Hz stayed rock-still (-0.79 +/- 0.77 deg)."
+      ],
+      "weaknesses_and_caveats": [
+        "Not a continuous ring attractor: all 8 headings quantize onto 4 discrete attractor wells (~356.7, 95.3, 166.8, 202.7 deg) with a huge 154.0 deg dead zone between 202.7 and 356.7 deg. This quantization directly causes G_6_3's failure at goal=0 and false-positive appearance at goal=90.",
+        "Misses pre-registered late_abs_err < 30 deg (30.41 deg) and PEN_a CW/CCW both rotated positively (+33.7 and +101.7 deg) with degraded R (0.453/0.325).",
+        "GLNO_R is NOT 'smooth monotonic': 5/8 lanes swept -174 to -195 deg, while 3/8 lanes stalled at +3.8, -19.7, -26.8 deg (SD=91.5 deg), likely snagging on discrete attractor barriers. Reporting only the mean (-123.9 deg) hides this failure mode.",
+        "Non-physiological firing rates: EPG peak = 263.3 Hz (mean 106.2 Hz), far above typical in vivo Drosophila EPG activity (~5-40 Hz). Also post-hoc exclusion of ExR6/ExR5 is a circuit perturbation (not strictly 'untouched dynamics' even though W_csr itself is unchanged).",
+        "Delta7 ablation sets all 42 cells silent; because 1/42 is ACh and some Glut edges are mislabeled +1 in parquet, future work should compare clean top_nt-signed Delta7 alongside ExR6/ExR5 clamp."
+      ]
+    },
+    "G_6_2_raw": {
+      "pc_verdict": "FAIL",
+      "independent_mac_audit_verdict": "FAIL (CRITICAL confound in min_w=5 comparison)",
+      "strengths": [
+        "Honestly caught ExR6/ExR5 silencing PFL3 (0-1.3 Hz), DNa02_L background hijack (+124 Hz), FC2_OFF false positive (r2_free=0.655), and DNa02_R=0.0-0.31 Hz asymmetry.",
+        "PFL2 still tracked goal+180 deg in raw v783 (mean err 17.7 deg across 4 goals vs 70.7 deg FC2_OFF)."
+      ],
+      "weaknesses_and_caveats": [
+        "SEVERE COMPARISON BUG IN LAB LOG: 'min_w=5 collapsed amplitude 13.5x (36.5 -> 2.7 Hz)' compares ExR6/5-CLAMPED goal=0 (36.46 Hz) against UNCLAMPED min_w=5 (2.75 Hz)! Apples-to-apples unclamped raw goal=0 -> min_w=5 is 9.77x (free_amp: 26.86 -> 2.75 Hz) or 5.03x (sin_amp: 13.53 -> 2.69 Hz). To validly test tiny-hairs under functional PFL3, min_w=5 must be re-run WITH ExR6/ExR5 clamped (and reporting PFL3(R-L) too!).",
+        "dna02_LR_antiphasic_sep_deg (5.8-141.7 deg) is pure spike-quantization noise because DNa02_R barely fired (0.0-0.31 Hz)."
+      ]
+    },
+    "G_6_2b": {
+      "pc_verdict": "PARTIAL / STRONG BILATERAL SIGNAL",
+      "independent_mac_audit_verdict": "PARTIAL (real goal modulation exists in PFL3(R-L), but weak/incomplete & DNa02 readout fails specificity)",
+      "strengths": [
+        "Goal rotation genuinely modulates PFL3(R-L) with positive sin_amp across all 4 goals (+6.1, +10.9, +22.3, +6.5 Hz) and flips sign to negative (-5.6/-5.5 Hz) when FC2 is turned off or shuffled \u2014 solid proof FC2 actively reshapes PFL3 tuning.",
+        "goal=180 deg is genuinely clean: r2_free=0.894, r2_pure_sin=0.891, phase=-2.9 deg, p=0.0116, and both PFL3_L (r2=0.874) and PFL3_R (r2=0.889) participate antiphasically (174.6 deg sep).",
+        "Bonus NT_HYGIENE arm is an awesome mechanistic clue: fixing Glu/GABA signs + muting DA/OA/5HT immediately wakes DNa02_R from 0.0 -> 8.8 Hz (max 10.6 Hz) and sharpens PFL2 error from 40.7 -> 3.15 deg."
+      ],
+      "weaknesses_and_caveats": [
+        "Fails pre-registered G_6_2 criteria on multiple fronts: goal=270 deg fails significance (r2_free=0.571, p=0.132); goal=0 deg has a +44.1 deg phase shift (r2_pure_sin=0.480, p=0.071); FC2_OFF and FC2_SHUF amplitudes did NOT collapse (74.0% and 64.3% of goal=0, r2_free=0.575 and 0.686).",
+        "DNa02(L-R) STILL fails FC2 specificity even after ExR6/ExR5 clamp: FC2_OFF yields r2_free=0.788, sin_amp=+23.9 Hz, p=0.0078, and FC2_SHUF yields r2_free=0.787, sin_amp=+22.5 Hz, p=0.036! So DNa02_L is still overwhelmingly driven by a goal-independent EPG projection (likely via LAL/non-PFL3 paths), and DNa02_R=0.00 Hz across ALL 32 headingxgoal conditions!",
+        "Single-hemisphere imbalance: at goal=90, PFL3_L is flat/noise (r2=0.397, p=0.326) so PFL3(R-L) is driven almost solely by PFL3_R (r2=0.761); at goal=270, PFL3_R collapses (r2=0.493, p=0.194) and PFL3_L carries it.",
+        "ExR6/ExR5 clamp actually HURTS PFL2 antiphasic tracking (mean error rises from 17.7 deg raw -> 42.7 deg clamped; goal=180 goes 6.5 -> 68.3 deg!), with PFL2 stuck near 124-139 deg in goal=0, goal=270, FC2_OFF, and FC2_SHUF.",
+        "NT_HYGIENE tradeoff severely suppresses PFL3 (0.0-1.6 Hz, r2=0.367, p=0.122) and kills DNa02(L-R) tuning (r2=0.123, p=0.780) while leaving DNa02_L at 111 Hz vs DNa02_R at 8.8 Hz (12.6x imbalance)."
+      ]
+    },
+    "G_6_3": {
+      "pc_verdict": "PARTIAL / MIXED",
+      "independent_mac_audit_verdict": "FAIL (goal-directed closed-loop steering NOT yet demonstrated; Part B safety lacks baseline/bitter controls & misses R>=0.40)",
+      "strengths": [
+        "End-to-end engineering runs cleanly at 138,639 neurons without crashing, NaNs, backprop, or heading overrides.",
+        "Part B confirms strong looming escape activation (DNp01_L=159.3 Hz, DNp04_L=312.3 Hz vs 0.0 Hz) without disrupting post-shadow EPG relative to noshadow (R=0.339 vs 0.342, p=0.173; err=14.7 vs 15.1 deg) or post-training lh1-evoked MBON rates (p=0.488).",
+        "Honest negative disclosure of goal=0 deg divergence (145.3 deg error) and p=0.702 vs FC2_OFF."
+      ],
+      "weaknesses_and_caveats": [
+        "MAJOR SCIENTIFIC CONFOUND (attractor-well masquerading as goal steering): Goal=90 deg sits 5.3 deg from Stage 1b's pre-existing 95.3 deg discrete well! In Open_Loop (GLNO=0), starts at 0/315 sit at the 356.7 deg well (-93 deg) and starts at 180/225 sit at 166.8/202.7 deg (+77/+94 deg). Turning on closed-loop with FC2_OFF STILL slides starts 0 and 315 into the exact same 95.5-97.4 deg well (3/4 seeds each!) because of intrinsic PFL3(R-L) positive DC bias (+4.6 Hz)! Turning on FC2 at 90 deg only speeds up that slide (~200-300 ms vs ~500 ms) and exerts a real but tiny ~2.2-2.5 deg pull inside the 166.8 deg well (164.4 vs 166.7 deg, p=0.0029/0.0008), with zero overall accuracy advantage (40.2 vs 44.3 deg, p=0.702). Moving goal to 0 deg (away from 95.3 deg, onto 356.7 deg) completely breaks alignment (diverges to 166.8 deg, |err|=145.3 deg).",
+        "Pre-registered protocol deviation: bypasses DNa02 completely (reads PFL3(R-L) directly) and drives GLNO_L/R instead of PEN_a. This should have been flagged prominently in the JSON and lab log as a Stage 3b deviation.",
+        "Part B cannot rigorously claim 'Sugar memory 100% intact' because there is NO pre-training baseline, NO lh2 (bitter) test odor comparison, MN9_L=0.0 Hz in both arms, and MBKeyedPlasticity + HomeostaticBank continue updating during cue, goal, looming, and recall.",
+        "Part B fails the pre-registered R>=0.40 compass criterion even WITHOUT a shadow (noshadow R=0.342, shadow R=0.339).",
+        "Part B 'live bridge activity confirmed' overstates the result: 8/14 monitored bridge/MBON groups are strictly 0.0 Hz, FB4R is 0.125 Hz, and no baseline arm separates Sugar-recall-evoked firing from tonic FC2 (220 Hz) + hub-clamp firing.",
+        "Part B DNp04_L = 312.25 Hz is near saturation (68.7% of 454.5 Hz refractory ceiling at t_ref=2.2 ms).",
+        "Part B split_equiv_diff = 7.93e-4 (acceptable float32 sparse drift, but non-zero; log does not contextualize).",
+        "Unverified external codebase: src/*, riverbed_v4.py, mb_circuit_v783.json, verified_ids.json, and audit_optic_lobe_foundation.json were not included in the drop, so Part B's MB conditioning internals could not be audited line-by-line."
+      ]
+    },
+    "MaleCNS_v1_density_saturation": {
+      "pc_verdict": "CONFIRMED SATURATION AT w_syn=0.275",
+      "independent_mac_audit_verdict": "CONFIRMED (ground-truth ratio ~2.9x-3x CX-core exc input/cell)",
+      "evidence": "Direct MaleCNS v1.0 vs FlyWire v783 check confirms MaleCNS has 794.5 vs 274.8 incoming CX-core exc syn/cell (2.89x!). Using female TEM w_syn=0.275 unmodified on denser male FIB-SEM counts predictably pushes EPG/PEN_a to ~384-407 Hz flat saturation (R~0.015). This is a real, important methodological warning for cross-connectome LIF comparisons \u2014 synapse-count normalization (e.g., total-in-weight or w_syn / density_ratio) is required before comparing dynamics."
+    }
+  },
+  "recommended_fixes_before_preprint": [
+    "1. Fix the apples-to-oranges min_w=5 claim in ARC6_Master_Lab_Log.md (re-run min_w=5 WITH ExR6/ExR5 clamped and report PFL3(R-L) alongside DNa02(L-R)).",
+    "2. Fix G_6_1's rotation_pass logic (require both CW and CCW significantly different from Control_0Hz with opposite signs relative to Control).",
+    "3. Re-run Stage 1b/2b/3 with clean NT_HYGIENE (fixing the 112,609 mislabeled pos GABA/Glut edges incl. LPsP & Delta7, and muting the 832,432 fast-+1 DA/OA/5HT edges) PLUS re-tuned global w_syn or mild tonic drive so PFL3 stays active (10-30 Hz) AND EPG stays physiological (15-60 Hz) instead of 263 Hz \u2014 check whether the 4 discrete attractor wells smooth out into a true continuous ring!",
+    "4. Test closed-loop Stage 3 at a goal FAR from every discrete attractor well (e.g., 270 deg in the 154 deg dead zone, AND 180 deg vs 0 deg paired goal-swap within the SAME initial heading!) \u2014 if switching FC2 goal flips turn direction from the same starting heading, THAT eliminates the attractor-well & DC-bias confound.",
+    "5. For Stage 3 Part B: add pre-training baseline, bitter (lh2) test odor, freeze plasticity after training, add a no-FC2/no-odor bridge baseline, and run until EPG R>=0.40 in noshadow.",
+    "6. Disclose GLNO_R bimodality (3/8 stalled lanes, SD=91.5 deg), DNa02(L-R) FC2_OFF false positive (r2=0.788), PFL3_L/R single-side dominance, PFL2 clamp degradation (42.7 vs 17.7 deg), and save_json_finite() NaN->null coercion explicitly.",
+    "7. Push Arc 6 code + JSONs + diagnostic task-5314/5322/5329/5362 logs to a git commit so the audit is pinned to a reproducible commit hash rather than LAN drop files, and record Part A wall_sec inside exp_a6_03 JSON."
+  ]
+}

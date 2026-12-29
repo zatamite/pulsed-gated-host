@@ -56,3 +56,9 @@
 - **Zero hardcoded subtype check:** `0` occurrences of `"T5a"`, `"T5b"`, `"T5c"`, or `"T5d"` inside `ColumnLocalCT1T5Split`.
 - **Finite-JSON check:** `3/3` Arc 5.5 JSON files free of `NaN`/`Inf`.
 - **Frozen baseline check:** Zero modifications to Arc 1–5 docs, `src/neurons.py`, `README.md`, or `paper/`.
+
+---
+
+## Mac Job 32 — Independent Close-Out Red-Team Audit (`results/arc5_5/mac_arc5_5_redteam_audit.json`, 2026-12-29)
+- **Code & Integrity Verdict:** **`PASS`** — `0` backprop, `0` behavioral shortcuts, `@torch.no_grad()` on all entrypoints, `W_csr` untouched, `T5` split conservation `5.10e-8`, `0` subtype strings in `ColumnLocalCT1T5Split`, frozen Arc 1–5/`src/`/`README`/`paper/` 100% intact, all `3/3` JSONs finite (`repo_commit_short: e6e9f5c`).
+- **Scientific Verdict (Verbatim Caveats):** *"MIXED / BLUNT CAVEATS REQUIRED: AdaptingL2Filter genuinely cures Shrinking_Shadow false alarms on LC4/DNp01/DNp04 (9.69->0.00 Hz) and boosts Arm 0 DSI 2.8x. However: (1) G_5_5_1 failed, and Arm 3's 3/4 >= 0.20 depends on post-hoc axis picking with T5b flipping +u->-v, noisy upper-half-plane (fast-Tm9) shifts collapsing to 2 directions (+u, -v) with zero +v tuning, and ultra-sparse T5 firing (0.03-0.14 Hz); (2) G_5_5_2b passed solely on 1 neuron (DNp04_L, 2 identical spikes SD=0.00, Welch p=0.0 artifact) while GF failed (p=0.351), DNp06_R=0 Hz, and DNa02 steering stayed inverted; (3) G_5_5_2a failed (LPLC2 0.65x via L3), LC4 l/v inversion persisted at 2 ms frames, and TTC proportional to l/v across 'ALL 4 layers' is overstated since DNp01 missed l/v=40 ms completely."*

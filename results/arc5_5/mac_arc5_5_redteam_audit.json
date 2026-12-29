@@ -1,0 +1,489 @@
+{
+  "audit": "mac_arc5_5_redteam_audit",
+  "project": "arc5_5",
+  "job": "Job 32",
+  "timestamp": "2026-12-29T14:42:27",
+  "repo_commit_short": "e6e9f5c",
+  "repo_commit_full": "e6e9f5c7c8d73bf898aae27f8b452abadeab7816",
+  "repo_clean": true,
+  "1_zero_backprop_and_no_shortcuts": {
+    "all_py_compile_ok": true,
+    "total_banned_autograd_hits": 0,
+    "all_sim_entrypoints_no_grad": true,
+    "visual_drive_strictly_l2_l3_only": true,
+    "per_file_code_audit": [
+      {
+        "file": "experiments/arc5_5/exp_a5_5_01_shunting_moving_stripe.py",
+        "py_compile_ok": true,
+        "banned_autograd_hits": [],
+        "no_grad_decorated_functions": [
+          "_run_condition",
+          "main"
+        ]
+      },
+      {
+        "file": "experiments/arc5_5/exp_a5_5_02_shunting_pixel_looming.py",
+        "py_compile_ok": true,
+        "banned_autograd_hits": [],
+        "no_grad_decorated_functions": [
+          "_run_seq",
+          "main"
+        ]
+      },
+      {
+        "file": "experiments/arc5_5/t5_shunting_engine.py",
+        "py_compile_ok": true,
+        "banned_autograd_hits": [],
+        "no_grad_decorated_functions": [
+          "apply_to_sim",
+          "reset",
+          "reset_state",
+          "set_t5_external_inh",
+          "step",
+          "update"
+        ]
+      }
+    ]
+  },
+  "2_zero_weight_edits_and_frozen_baseline": {
+    "w_csr_modified": false,
+    "t5_split_conservation_exp1": {
+      "n_t5_neurons": 6005,
+      "n_t5_exc_edges": 177164,
+      "n_t5_inh_edges": 97594,
+      "t5_exc_syn_mV_sum": 153170.875,
+      "t5_inh_syn_mV_sum": 55213.40625,
+      "raw_t5_net_mV_sum": 97957.4765625,
+      "split_net_diff_mV": 0.0078125
+    },
+    "t5_split_conservation_exp2": {
+      "n_t5_neurons": 6005,
+      "n_t5_exc_edges": 177164,
+      "n_t5_inh_edges": 97594,
+      "t5_exc_syn_mV_sum": 153170.875,
+      "t5_inh_syn_mV_sum": 55213.40625,
+      "raw_t5_net_mV_sum": 97957.4765625,
+      "split_net_diff_mV": 0.0078125
+    },
+    "split_relative_error": 5.1005127443451635e-08,
+    "frozen_arc1_5_src_readme_paper_diff": "",
+    "frozen_baseline_untouched": true,
+    "files_added_in_e6e9f5c": [
+      "A\tARC5_5_Master_Lab_Log.md",
+      "A\tTHEORY_ARC5_5.md",
+      "A\texperiments/arc5_5/exp_a5_5_01_shunting_moving_stripe.py",
+      "A\texperiments/arc5_5/exp_a5_5_02_shunting_pixel_looming.py",
+      "A\texperiments/arc5_5/t5_shunting_engine.py",
+      "A\tresults/arc5_5/audit_arc5_5_t5_shunting_blueprint_mac.json",
+      "A\tresults/arc5_5/exp_a5_5_01_shunting_moving_stripe.json",
+      "A\tresults/arc5_5/exp_a5_5_01_shunting_moving_stripe.png",
+      "A\tresults/arc5_5/exp_a5_5_02_shunting_pixel_looming.json",
+      "A\tresults/arc5_5/exp_a5_5_02_shunting_pixel_looming.png"
+    ]
+  },
+  "3_column_local_ct1_t5_split_and_per_cell_bouton_shift": {
+    "hardcoded_t5_subtype_strings_in_ColumnLocalCT1T5Split": 0,
+    "subtype_string_hits": [],
+    "ct1_idx_used": 90883,
+    "n_targets": 3671,
+    "n_t5_mapped": 3000,
+    "n_tm9_mapped": 671,
+    "n_shifted_per_cell_reported": 2989,
+    "n_shifted_per_cell_reproduced_from_v783_parquet": 2989,
+    "per_cell_unit_vector_fast_minus_tm9_from_v783": {
+      "T5a": {
+        "n": 738,
+        "mean_raw_du": -0.005,
+        "mean_raw_dv": 0.018,
+        "mean_unit_u": -0.064,
+        "mean_unit_v": 0.145,
+        "R_circ": 0.159,
+        "angle_deg": 113.8
+      },
+      "T5b": {
+        "n": 751,
+        "mean_raw_du": 0.008,
+        "mean_raw_dv": 0.0176,
+        "mean_unit_u": 0.089,
+        "mean_unit_v": 0.094,
+        "R_circ": 0.129,
+        "angle_deg": 46.7
+      },
+      "T5c": {
+        "n": 764,
+        "mean_raw_du": -0.0165,
+        "mean_raw_dv": 0.0232,
+        "mean_unit_u": -0.187,
+        "mean_unit_v": 0.098,
+        "R_circ": 0.211,
+        "angle_deg": 152.4
+      },
+      "T5d": {
+        "n": 736,
+        "mean_raw_du": 0.0257,
+        "mean_raw_dv": 0.0128,
+        "mean_unit_u": 0.284,
+        "mean_unit_v": 0.111,
+        "R_circ": 0.305,
+        "angle_deg": 21.4
+      }
+    },
+    "verified_strictly_inferred_from_v783_tm124_and_tm9": true
+  },
+  "4_front_door_nomenclature_and_finite_json": {
+    "front_door_disclosure_exp1": {
+      "l2_filter": "AdaptingL2Filter (high-pass transient OFF, Clark et al. 2011 / Silies et al. 2013)",
+      "l2_peak_hz": 990.0,
+      "l2_tonic_hz": 82.5,
+      "l2_tau_adapt_ms": 40.0,
+      "l3_hz": 1500.0,
+      "l3_tau_filter_ms": 45.0,
+      "w_csr_modified": false
+    },
+    "front_door_disclosure_exp2": {
+      "l2_filter": "AdaptingL2Filter (high-pass transient OFF, Clark et al. 2011 / Silies et al. 2013)",
+      "l2_peak_hz": 990.0,
+      "l2_tonic_hz": 82.5,
+      "l2_tau_adapt_ms": 40.0,
+      "l3_hz": 1500.0,
+      "l3_tau_filter_ms": 45.0,
+      "w_csr_modified": false
+    },
+    "step_onset_sum_note": "r2 = L2_PEAK*hp + L2_TONIC*dark yields 1072.5 Hz (not 990.0 Hz) on a 0->1 step onset because L2_TONIC=82.5 adds on top of L2_PEAK=990.0.",
+    "nmda_mentions_by_file": {
+      "THEORY_ARC5_5.md": 1,
+      "ARC5_5_Master_Lab_Log.md": 0,
+      "experiments/arc5_5/exp_a5_5_01_shunting_moving_stripe.py": 0,
+      "experiments/arc5_5/exp_a5_5_02_shunting_pixel_looming.py": 0,
+      "experiments/arc5_5/t5_shunting_engine.py": 1,
+      "results/arc5_5/audit_arc5_5_t5_shunting_blueprint_mac.json": 306,
+      "results/arc5_5/exp_a5_5_01_shunting_moving_stripe.json": 0,
+      "results/arc5_5/exp_a5_5_02_shunting_pixel_looming.json": 0
+    },
+    "nmda_nomenclature_status": "CLEAN in THEORY_ARC5_5.md (explicitly says NOT mammalian NMDA), ARC5_5_Master_Lab_Log.md (0 hits), and experiments/arc5_5/*.py (explicitly says NOT mammalian NMDA). Legacy 'nmda' key names remain inside upfront Job 31 JSON (audit_arc5_5_t5_shunting_blueprint_mac.json).",
+    "finite_json_checks": {
+      "audit_arc5_5_t5_shunting_blueprint_mac.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "exp_a5_5_01_shunting_moving_stripe.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      },
+      "exp_a5_5_02_shunting_pixel_looming.json": {
+        "finite_ok": true,
+        "n_nonfinite": 0
+      }
+    },
+    "all_jsons_finite": true,
+    "max_stat_recalculation_abs_diff": 2.7755575615628914e-17
+  },
+  "5_independent_science_red_team": [
+    {
+      "id": "RT_A5_5_01",
+      "severity": "HIGH",
+      "category": "gate_G_5_5_1_post_hoc_axis_and_geometry",
+      "title": "G_5_5_1 (FAIL): Post-hoc axis/sign selection masks T5b axis flip, noisy upper-half-plane (fast - Tm9) shifts, absence of +v selectivity, and ultra-low T5 firing rates (0.03-0.14 Hz)",
+      "evidence": {
+        "gate": {
+          "best_arm": "Shunting_Ca_BoutonCT1",
+          "best_arm_n_pass": 3,
+          "best_arm_beats_arm0_n": 2,
+          "best_arm_mean_abs_dsi": 0.25215820192756044,
+          "G_5_5_1_pass": false
+        },
+        "arm3_best_axis_dsi": {
+          "T5a": {
+            "best_axis": "v",
+            "dsi": 0.048992375022058485,
+            "p": 0.004459682798870137
+          },
+          "T5b": {
+            "best_axis": "v",
+            "dsi": -0.28552945238883276,
+            "p": 1.6683004419545955e-11
+          },
+          "T5c": {
+            "best_axis": "v",
+            "dsi": -0.3304106961713261,
+            "p": 2.3648963139428555e-12
+          },
+          "T5d": {
+            "best_axis": "u",
+            "dsi": 0.34370028412802434,
+            "p": 2.0351222603990453e-11
+          }
+        },
+        "arm0_best_axis_dsi": {
+          "T5a": {
+            "best_axis": "u",
+            "dsi": -0.06144078006081328,
+            "p": 0.03830250957732565
+          },
+          "T5b": {
+            "best_axis": "u",
+            "dsi": 0.21229528529034034,
+            "p": 0.00010342823795380935
+          },
+          "T5c": {
+            "best_axis": "v",
+            "dsi": -0.25051132012432464,
+            "p": 1.6787068219604957e-08
+          },
+          "T5d": {
+            "best_axis": "u",
+            "dsi": 0.17001120948279724,
+            "p": 0.00015325162577807994
+          }
+        },
+        "same_axis_abs_dsi_comparisons": {
+          "T5a": {
+            "u": {
+              "arm0_mean_abs": 0.08555535290550731,
+              "arm2_mean_abs": 0.07370565285402879,
+              "arm3_mean_abs": 0.052148101305032196,
+              "arm3_vs_arm0_p": 0.07570000370017081,
+              "arm3_vs_arm2_p": 0.39401670844599646
+            },
+            "v": {
+              "arm0_mean_abs": 0.053173593262465776,
+              "arm2_mean_abs": 0.05290594950452273,
+              "arm3_mean_abs": 0.05620386824773488,
+              "arm3_vs_arm0_p": 0.8794488493715029,
+              "arm3_vs_arm2_p": 0.8312534760602537
+            }
+          },
+          "T5b": {
+            "u": {
+              "arm0_mean_abs": 0.21229528529034034,
+              "arm2_mean_abs": 0.12193332845947083,
+              "arm3_mean_abs": 0.12796197749143512,
+              "arm3_vs_arm0_p": 0.05790920498113985,
+              "arm3_vs_arm2_p": 0.8727454341127598
+            },
+            "v": {
+              "arm0_mean_abs": 0.10918900450094507,
+              "arm2_mean_abs": 0.10476885898399639,
+              "arm3_mean_abs": 0.28552945238883276,
+              "arm3_vs_arm0_p": 4.7011948056520016e-05,
+              "arm3_vs_arm2_p": 6.039325172309959e-06
+            }
+          },
+          "T5c": {
+            "u": {
+              "arm0_mean_abs": 0.1942088099087929,
+              "arm2_mean_abs": 0.15827585474625971,
+              "arm3_mean_abs": 0.3153368862663851,
+              "arm3_vs_arm0_p": 0.0019941048352510476,
+              "arm3_vs_arm2_p": 4.259706759376856e-05
+            },
+            "v": {
+              "arm0_mean_abs": 0.25051132012432464,
+              "arm2_mean_abs": 0.20161828956118294,
+              "arm3_mean_abs": 0.3304106961713261,
+              "arm3_vs_arm0_p": 4.08747090250714e-05,
+              "arm3_vs_arm2_p": 4.164466104720318e-07
+            }
+          },
+          "T5d": {
+            "u": {
+              "arm0_mean_abs": 0.17001120948279724,
+              "arm2_mean_abs": 0.14286807863245105,
+              "arm3_mean_abs": 0.34370028412802434,
+              "arm3_vs_arm0_p": 0.00034812573007110754,
+              "arm3_vs_arm2_p": 5.299475906065985e-05
+            },
+            "v": {
+              "arm0_mean_abs": 0.07611832226613421,
+              "arm2_mean_abs": 0.06163796185554688,
+              "arm3_mean_abs": 0.07010399627307823,
+              "arm3_vs_arm0_p": 0.6816916162574201,
+              "arm3_vs_arm2_p": 0.617846324312898
+            }
+          }
+        },
+        "arm3_total_spikes_per_1_5s_trial_left_eye": {
+          "T5a_N741": {
+            "+u": 59.6,
+            "-u": 62.3,
+            "+v": 104.6,
+            "-v": 94.9,
+            "cloud_dim": 30.4
+          },
+          "T5b_N753": {
+            "+u": 43.4,
+            "-u": 33.6,
+            "+v": 46.6,
+            "-v": 83.9,
+            "cloud_dim": 10.1
+          },
+          "T5c_N773": {
+            "+u": 67.7,
+            "-u": 130.1,
+            "+v": 82.5,
+            "-v": 163.6,
+            "cloud_dim": 86.5
+          },
+          "T5d_N740": {
+            "+u": 91.6,
+            "-u": 44.9,
+            "+v": 119.0,
+            "-v": 104.7,
+            "cloud_dim": 55.9
+          }
+        }
+      },
+      "critique": "G_5_5_1 failed cleanly (2/4 > Arm 0). Deeper audit shows three major caveats behind Arm 3's '3/4 >= 0.20' headline: (1) Post-hoc axis/sign flipping: exp_a5_5_01 selects best_axis independently per arm and subtype, then compares |Arm 3 best_axis| vs |Arm 0 best_axis| across orthogonal axes. On T5b, Arm 0 (+0.2123) and Arm 2 (+0.1219) preferred +u, whereas Arm 3 flipped to -v (-0.2855) while its u-axis |DSI| (+0.1280) stayed below Arm 0 (+0.2123, p=0.0579) and flat vs Arm 2 (+0.1219, p=0.873). Even on best_axis, T5b did not significantly beat Arm 0 (p=0.0936). (2) Connectome (fast - Tm9) shifts are noisy and biased into the upper half-plane (+v): normalizing noisy vectors (R_circ = 0.129-0.305, v-axis retinotopy sd=0.17-0.20) forces a full 0.04 shift on random angles and biases all 4 subtypes to +v (mean_unit_v = +0.094..+0.145). Consequently, Arm 3 collapses to only 2 preferred directions: T5d -> +u (+0.3437), T5b & T5c -> -v (-0.2855, -0.3304, with T5c also -0.3153 on u), T5a non-directional (+0.0490), and ZERO subtypes preferring +v (max dsi_v = +0.0629). (3) Extreme sparsity: T5 eye-wide rates of 0.03-0.14 Hz correspond to just 34-164 spikes across ~750 neurons per 1.5s trial (only 10.1 spikes for T5b on cloud_dim), meaning >90% of T5 cells never fire a single spike."
+    },
+    {
+      "id": "RT_A5_5_02",
+      "severity": "HIGH",
+      "category": "gate_G_5_5_2b_single_neuron_and_steering",
+      "title": "G_5_5_2b (PASS) rests on 1 neuron (DNp04_L) firing 2 deterministic spikes (SD=0.00, Welch p=0.0/d=0.0 guard artifact); DNp01_L GF failed (p=0.351), DNp06_R=0 Hz, and DNa02 turn polarity remains inverted",
+      "evidence": {
+        "DNp04_L_cell_count_left": 1,
+        "DNp04_L_Expanding_vals": [
+          1.6666666269302368,
+          1.6666666269302368,
+          1.6666666269302368,
+          1.6666666269302368,
+          1.6666666269302368,
+          1.6666666269302368,
+          1.6666666269302368,
+          1.6666666269302368
+        ],
+        "DNp04_L_welch_reported": {
+          "a_mean": 1.6666666269302368,
+          "b_mean": 0.0,
+          "diff": 1.6666666269302368,
+          "p": 0.0,
+          "d": 0.0
+        },
+        "DNp04_L_mannwhitneyu": {
+          "U": 64.0,
+          "p": 0.0001375860571660289
+        },
+        "DNp01_L_Expanding_vals": [
+          1.6666666269302368,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "DNp01_L_p": 0.3506166628202074,
+        "DNp06_R_Expanding_mean": 0.0,
+        "DNa02_L_minus_R_Expanding": 3.5416666343808174,
+        "DNa02_L_minus_R_Shrinking": 5.729166686534882
+      },
+      "critique": "G_5_5_2b marks PASS if ANY single DN in (DNp01_L, DNp04_L, DNp06_R) passes p<0.01 vs both controls. The 0.00 Hz rejection of Passing_Cloud and Shrinking_Shadow on LC4_L, DNp01_L, and DNp04_L is a genuine improvement from AdaptingL2Filter. However, the Expanding_Loom pass relies exclusively on a single cell (DNp04_L, N=1) firing exactly 2 spikes (1.6667 Hz over 1.2s) in 8/8 lanes with SD=0.0000 (which tripped _welch's zero-variance fallback p=0.0, d=0.0; exact two-sided Mann-Whitney U is p=1.38e-4). Meanwhile Giant Fiber DNp01_L fired in only 1/8 lanes (0.21 Hz, p=0.351, NS), DNp06_R fired 0.00 Hz (0/8), DNp09_L fired 0.00 Hz, and DNa02(L-R) fired +3.54 Hz on Expanding_Loom and +5.73 Hz on Shrinking_Shadow (ipsilateral turn TOWARD the left-eye stimulus, opposite Stage 1's contralateral escape turn)."
+    },
+    {
+      "id": "RT_A5_5_03",
+      "severity": "HIGH",
+      "category": "gate_G_5_5_2a_lc4_lv_and_ttc",
+      "title": "G_5_5_2a (FAIL) & LC4 l/v inversion persist at 2 ms frames; THEORY_ARC5_5 overclaims monotonic TTC proportional to l/v across 'ALL 4 layers' (DNp01 misses l/v=40 ms completely)",
+      "evidence": {
+        "G_5_5_2a_LPLC2": {
+          "Expanding_Hz": 0.1225,
+          "Shrinking_Hz": 0.189,
+          "Cloud_Hz": 0.0,
+          "ratio": 0.6479591465738623,
+          "p_vs_shrink": 2.10616885065616e-09,
+          "shrinking_psth_nonzero_bins": "bins 0..12 only (0-260 ms)",
+          "expanding_psth_nonzero_bins": "bins 51..59 only (1020-1200 ms)"
+        },
+        "part_b_lc4_peak_hz": {
+          "10": 4.398148536682129,
+          "20": 7.986111640930176,
+          "40": 18.634258270263672,
+          "80": 31.944435119628906
+        },
+        "part_b_n_fired_out_of_8": {
+          "10": {
+            "LPLC2_L": 0,
+            "LC4_L": 8,
+            "DNp04_L": 0,
+            "DNp01_L": 2
+          },
+          "20": {
+            "LPLC2_L": 8,
+            "LC4_L": 8,
+            "DNp04_L": 8,
+            "DNp01_L": 3
+          },
+          "40": {
+            "LPLC2_L": 8,
+            "LC4_L": 8,
+            "DNp04_L": 8,
+            "DNp01_L": 0
+          },
+          "80": {
+            "LPLC2_L": 8,
+            "LC4_L": 8,
+            "DNp04_L": 8,
+            "DNp01_L": 1
+          }
+        },
+        "part_b_ttc_ms": {
+          "10": {
+            "LPLC2_L": null,
+            "LC4_L": 14.0,
+            "DNp04_L": null,
+            "DNp01_L": -30.0
+          },
+          "20": {
+            "LPLC2_L": -1.5,
+            "LC4_L": 43.5,
+            "DNp04_L": -8.0,
+            "DNp01_L": -15.666666984558105
+          },
+          "40": {
+            "LPLC2_L": 19.5,
+            "LC4_L": 93.5,
+            "DNp04_L": 13.0,
+            "DNp01_L": null
+          },
+          "80": {
+            "LPLC2_L": 58.75,
+            "LC4_L": 205.25,
+            "DNp04_L": 34.5,
+            "DNp01_L": 9.0
+          }
+        }
+      },
+      "critique": "(1) G_5_5_2a failed cleanly (LPLC2 0.1225 vs 0.1890 Hz, ratio=0.65x). Shrinking_Shadow fires LPLC2 exclusively in the first 260 ms when the pre-adapted full-eye disk is still huge and non-adapting L3=1500 Hz drives Tm5f/Tm20, confirming LPLC2 responds to static dark area rather than expansion. (2) Switching from 20 ms to 2 ms frames did NOT fix LC4_L's biological l/v inversion: LC4 peak rate still rose monotonically from fast l/v=10 ms (4.4 Hz) to slow l/v=80 ms (31.9 Hz), falsifying the Arc 5 hypothesis that 20 ms frame aliasing caused the inversion. (3) THEORY_ARC5_5.md claims 'Monotonic TTC proportional to l/v replicated across ALL 4 layers (LC4, LPLC2, DNp04, DNp01)' \u2014 this is false for DNp01_L, which fired in only 2/8 lanes at 10 ms (TTC=-30.0 ms post-collision), 3/8 at 20 ms (TTC=-15.7 ms post-collision), 0/8 at 40 ms (TTC=None), and 1/8 at 80 ms (+9.0 ms). LPLC2_L and DNp04_L also failed completely (0/8) at the fastest loom (10 ms), and DNp04_L fired post-collision at 20 ms (TTC=-8.0 ms). Only LC4_L fired 8/8 across all 4 speeds."
+    },
+    {
+      "id": "RT_A5_5_04",
+      "severity": "MEDIUM",
+      "category": "physics_parameterization_and_lab_log",
+      "title": "Ca2+ params diverged from Job 31 recommendation; uniform tau_m=20 ms used for Tm9/Tm1; AdaptingL2 step peaks at 1072.5 Hz; minor Arm 1 0.00 Hz rounding",
+      "evidence": {
+        "job31_recommended": {
+          "g_exc_scale": 1.4,
+          "g_inh_scale": 2.0,
+          "k_ca": 4.0,
+          "v_half": -44.0,
+          "v_slope": 0.8
+        },
+        "exp_used": {
+          "g_exc_scale": 1.0,
+          "g_inh_scale": 1.0,
+          "k_ca": 1.5,
+          "v_half": -48.0,
+          "v_slope": 2.0
+        },
+        "ca_boost_at_v_rest_m52": 1.1788043830331763,
+        "arm1_t5a_minus_v_mean_hz": 0.00011246063513681293
+      },
+      "critique": "(1) exp_a5_5_01/02 used v_half=-48.0, v_slope=2.0, k_ca=1.5 rather than Job 31's sharper threshold gate (v_half=-44, v_slope=0.8), which gives 1.18x Ca2+ boost even at v_rest=-52 mV and explains why Arm 2/3 became suprathreshold while Arm 1 (k_ca=0) stayed silent. (2) T5ShuntingSimulator does not pass tau_m_vec, so all non-T5 neurons including Tm9/Tm1/2/4 ran at uniform tau_m=20.0 ms (same as exp_a5_02c), making L2(40 ms) vs L3(45 ms) front-door filtering the sole source of temporal lag. (3) AdaptingL2Filter sums 990*hp + 82.5*dark = 1072.5 Hz on step onset (driving cloud_dim LPLC2=1.58 Hz in exp_a5_5_01). (4) ARC5_5_Master_Lab_Log.md rounds Arm 1 to '0.00 Hz across all T5' (actual T5a -v = 0.00011 Hz, 1 spike in 8 lanes)."
+    }
+  ],
+  "overall_verdict": {
+    "code_and_integrity": "PASS (0 backprop, 0 behavioral shortcuts, @torch.no_grad() on all entrypoints, W_csr untouched, split conservation 5.1e-8, zero subtype strings in ColumnLocalCT1T5Split, frozen Arc 1-5/src/README/paper 100% intact, all 3 JSONs finite).",
+    "scientific_claims": "MIXED / BLUNT CAVEATS REQUIRED: AdaptingL2Filter genuinely cures Shrinking_Shadow false alarms on LC4/DNp01/DNp04 (9.69->0.00 Hz) and boosts Arm 0 DSI 2.8x. However: (1) G_5_5_1 failed, and Arm 3's 3/4 >= 0.20 depends on post-hoc axis picking with T5b flipping +u->-v, noisy upper-half-plane (fast-Tm9) shifts collapsing to 2 directions (+u, -v) with zero +v tuning, and ultra-sparse T5 firing (0.03-0.14 Hz); (2) G_5_5_2b passed solely on 1 neuron (DNp04_L, 2 identical spikes SD=0.00, Welch p=0.0 artifact) while GF failed (p=0.351), DNp06_R=0 Hz, and DNa02 steering stayed inverted; (3) G_5_5_2a failed (LPLC2 0.65x via L3), LC4 l/v inversion persisted at 2 ms frames, and TTC proportional to l/v across 'ALL 4 layers' is overstated since DNp01 missed l/v=40 ms completely."
+  }
+}
