@@ -25,19 +25,19 @@ html, body {
   padding: 0 14px; background: var(--panel); backdrop-filter: blur(14px);
   border: 1px solid var(--border); border-radius: 12px;
 }
-.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 0 1 360px; overflow: hidden; }
 .brand-dot {
   width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
   background: radial-gradient(circle, #fde68a 0%, #f59e0b 65%, #78350f 100%);
   box-shadow: 0 0 12px #f59e0b;
 }
-.brand h1 { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; }
+.brand h1 { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap; }
 .ver-tag {
   font-size: 9px; font-weight: 800; color: #fde68a;
   background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(245, 158, 11, 0.5);
   padding: 1px 6px; border-radius: 999px; margin-left: 4px;
 }
-.subtitle { font-size: 9.8px; color: var(--muted); white-space: nowrap; }
+.subtitle { font-size: 9.4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .beh-badge {
   font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
@@ -60,6 +60,7 @@ html, body {
   color: var(--muted);
 }
 .ctab-v783:hover { color: #6ee7b7; background: rgba(16, 185, 129, 0.16); }
+.ctab-coba:hover { color: #99f6e4; background: rgba(20, 184, 166, 0.18); }
 .ctab-mcns.active { background: rgba(245, 158, 11, 0.28); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.65); }
 
 .badge { font-size: 9.2px; font-weight: 700; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }

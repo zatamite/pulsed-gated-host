@@ -1,0 +1,57 @@
+{
+  "schema_version": "audit_v2_job54_release_v7_v1",
+  "job": "Job 54: Volume 2 Preprint v3.0 & Window Into the Mind v7.0 Final Release Audit",
+  "auditor": "mac_antigravity_independent_redteam",
+  "hardware_used": "arm64 / macOS-26.7.3-arm64-arm-64bit-Mach-O (0 RTX)",
+  "generated_at_utc": "2026-12-30T23:23:58Z",
+  "core_checks": {
+    "all_6_dropped_files_present": true,
+    "all_py_ast_parse_ok": true,
+    "zero_backprop": true,
+    "zero_per_edge_edits": true,
+    "zero_dc_subtraction": true,
+    "zero_neural_cpg_oscillators": true,
+    "kcl_exact_symmetric_shakb_verified": true,
+    "causal_silence_idx_verified": true,
+    "strict_rfc8259_finite_json": true,
+    "metrics_match_jobs_48_53_verbatim": true
+  },
+  "headline_metrics": {
+    "coba_s1_mean_deg": 17.8,
+    "coba_s1_pass_pct": 100.0,
+    "coba_s1_p_value": 0.000132,
+    "sugar_dnap02_suppression_cuba_pct": -95.9,
+    "sugar_dnap02_suppression_coba_pct": -39.5,
+    "hs_optomotor_cw_hz": 53.09,
+    "hs_optomotor_ccw_hz": -4.14,
+    "hs_optomotor_p_value": 1.19e-28,
+    "hs_optomotor_cohen_d": 56.01,
+    "dnap15_cw_hz": 8.24,
+    "dnap15_ccw_hz": -17.35,
+    "dnap15_p_value": 3.01e-21,
+    "dnap15_cohen_d": 10.03,
+    "lc4_looming_hz": 5.22,
+    "lplc2_looming_hz": 6.51,
+    "gf_looming_hz": 2.05,
+    "an_sa_silencing_mdn_hz": 120.22,
+    "an_sa_silencing_mdn_sham_hz": 12.72,
+    "an_sa_silencing_mdn_open_hz": 70.77,
+    "an_sa_silencing_mdn_p_value": 2.03e-28
+  },
+  "gate_verdicts": {
+    "web_observatory_verdict": "CONDITIONAL_GO",
+    "web_observatory_counts": {
+      "go": 3,
+      "conditional_go": 2,
+      "no_go": 5
+    },
+    "preprint_verdict": "GO_WITH_HONEST_NEGATIVE_RESULTS",
+    "preprint_counts": {
+      "go": 4,
+      "conditional_go": 2,
+      "no_go": 4
+    }
+  },
+  "overall_release_v7_verdict": "PASS_WITH_CAVEATS",
+  "notes": "All quantitative metrics, p-values, Cohen d values, and gate verdicts cited in Volume2_COBA_Biophysics_Preprint.md match archived v2 results and Jobs 48-53 verbatim. Zero backprop, zero DC offset subtraction, zero hand-coded CPGs. Honest negative results (dark EPG, S2 bimodal saddle, T4a/T4b=0 Hz, symmetric ShakB GF shunt, MuJoCo kinematic nulls/outlier) fully disclosed."
+}

@@ -1,0 +1,174 @@
+{
+  "schema_version": "v2_audit_v70_release",
+  "code_hygiene": {
+    "status": "PASS",
+    "zero_backprop": true,
+    "zero_per_edge_weight_edits": true,
+    "zero_dc_subtraction": true,
+    "scripts": {
+      "v2/engine/__init__.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/coba_sim.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/embodied_fly_body.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/job52_rosters.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/mujoco_fly_worker.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/optic_eye_map.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_00_parity_and_coba_bench.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_01_dark_epg_coba.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_02_closed_loop_and_sugar_conflict.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_03_shakb_escape_and_vnc.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_04_graded_optomotor.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_04b_graded_optomotor_cal.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_04c_graded_optomotor_v22b.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_05_graded_looming_specificity.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_05b_graded_looming_v22b.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_06_shakb_split_and_stochastic_check.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_07_embodied_locomotion_an_feedback.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_08_embodied_escape_and_grooming_loop.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      }
+    }
+  },
+  "json_integrity": {
+    "status": "PASS",
+    "files": {
+      "audit_v2_job48_biophysics_rosters_mac.json": {
+        "bytes": 3680684,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job49_phase1_mac.json": {
+        "bytes": 42701,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job50_v22_mac.json": {
+        "bytes": 102698,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job51_v22b_mac.json": {
+        "bytes": 112672,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job52_v23_embodied_wiring_mac.json": {
+        "bytes": 1482581,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job53_v23_mac.json": {
+        "bytes": 186243,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job54_release_v7_mac.json": {
+        "bytes": 2213,
+        "rfc8259_finite": true
+      },
+      "exp_v2_00_parity_and_coba_bench.json": {
+        "bytes": 5531,
+        "rfc8259_finite": true
+      },
+      "exp_v2_01_dark_epg_coba.json": {
+        "bytes": 3038,
+        "rfc8259_finite": true
+      },
+      "exp_v2_02_closed_loop_and_sugar_conflict.json": {
+        "bytes": 23107,
+        "rfc8259_finite": true
+      },
+      "exp_v2_03_shakb_escape_and_vnc.json": {
+        "bytes": 12157,
+        "rfc8259_finite": true
+      },
+      "exp_v2_04_graded_optomotor.json": {
+        "bytes": 37681,
+        "rfc8259_finite": true
+      },
+      "exp_v2_04b_graded_optomotor_cal.json": {
+        "bytes": 43311,
+        "rfc8259_finite": true
+      },
+      "exp_v2_04c_graded_optomotor_v22b.json": {
+        "bytes": 47868,
+        "rfc8259_finite": true
+      },
+      "exp_v2_05_graded_looming_specificity.json": {
+        "bytes": 41194,
+        "rfc8259_finite": true
+      },
+      "exp_v2_05b_graded_looming_v22b.json": {
+        "bytes": 46884,
+        "rfc8259_finite": true
+      },
+      "exp_v2_06_shakb_split_and_stochastic_check.json": {
+        "bytes": 137643,
+        "rfc8259_finite": true
+      },
+      "exp_v2_07_embodied_locomotion_an_feedback.json": {
+        "bytes": 57699,
+        "rfc8259_finite": true
+      },
+      "exp_v2_08_embodied_escape_and_grooming_loop.json": {
+        "bytes": 52448,
+        "rfc8259_finite": true
+      }
+    }
+  },
+  "mac_job48_present": true,
+  "mac_job49_present": true,
+  "mac_job50_present": true,
+  "mac_job51_present": true,
+  "mac_job52_present": true,
+  "mac_job53_present": true,
+  "mac_job54_present": true,
+  "exp_v2_06_present": true,
+  "exp_v2_07_present": true,
+  "exp_v2_08_present": true
+}

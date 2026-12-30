@@ -7,6 +7,7 @@ results/*.png
 
 # Python environments & caches
 .venv/
+.venv_v2/
 venv/
 __pycache__/
 *.py[cod]
