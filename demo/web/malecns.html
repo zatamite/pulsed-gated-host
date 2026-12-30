@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Window Into the Mind v6.0 — MaleCNS v1.0 Brain+VNC (Arc 8)</title>
+  <link rel="stylesheet" href="./src/maleCnsStyle.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>MALECNS BRAIN+VNC <span class="ver-tag">v6.0</span></h1>
+        <p class="subtitle">MaleCNS v1.0 FIB-SEM • min_w=1 • NT_HYGIENE • 3,357 N / 240,255 E Live (Arc 8 GO Circuits)</p>
+      </div>
+    </div>
+
+    <div id="beh-badge" class="beh-badge">IDLE • 0.0 Hz</div>
+
+    <div class="topbar-right">
+      <nav class="connectome-tabs" aria-label="Connectome selector">
+        <a class="ctab ctab-v783" href="./index.html">v783 Brain</a>
+        <a class="ctab ctab-mcns active" href="./malecns.html">MaleCNS +VNC</a>
+      </nav>
+      <span id="mode-badge" class="badge badge-loading">LOADING...</span>
+      <span id="rt-badge" class="badge badge-rt">0.00× RT</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Controls -->
+    <section class="panel left-panel">
+      <div class="deck-group">
+        <label>VERIFIED GO CIRCUITS (REAL min_w=1 WIRING)</label>
+        <div class="btn-grid">
+          <button id="btn-court" class="ctrl-btn ctrl-song">♫ Courtship (P1)</button>
+          <button id="btn-lc10" class="ctrl-btn ctrl-song">◉ Target (LC10a)</button>
+          <button id="btn-loom" class="ctrl-btn ctrl-loom">🦅 Predator Loom</button>
+          <button id="btn-ant" class="ctrl-btn ctrl-groom">✦ Ant. Dust (JO)</button>
+          <button id="btn-eye" class="ctrl-btn ctrl-groom">✦ Eye Dust (BM)</button>
+          <button id="btn-clear" class="ctrl-btn">↺ Clear All Drives</button>
+        </div>
+        <div class="btn-row-1">
+          <button id="btn-court-loom" class="ctrl-btn ctrl-loom" style="width:100%">♫ + 🦅 P1 + Loom Interrupt (0 Hz Hubs)</button>
+        </div>
+      </div>
+
+      <div class="deck-group">
+        <label>CX GOAL PROBE (CONDITIONAL_GO • OPEN-LOOP)</label>
+        <p class="tiny-note">Raw FIB-SEM <code>EPG+FC2 → PFL3 → DNa02</code> (zero DC subtraction, NOT silent autopilot).</p>
+        <div class="seg-row" id="cx-goal-row">
+          <button class="seg active" data-goal="off">Off</button>
+          <button class="seg" data-goal="0">0°</button>
+          <button class="seg" data-goal="90">90°</button>
+          <button class="seg" data-goal="180">180°</button>
+          <button class="seg" data-goal="270">270°</button>
+        </div>
+        <div class="cx-readout">
+          <div><span>PFL3 (R−L)</span><strong id="cx-pfl3">0.0 Hz</strong></div>
+          <div><span>Raw DNa02 (R−L)</span><strong id="cx-dna02">0.0 Hz</strong></div>
+        </div>
+      </div>
+
+      <div class="deck-group">
+        <label>HONEST PHYSICAL LIMITS &amp; NO_GO EXCLUSIONS</label>
+        <ul class="caveat-list">
+          <li><strong>ShakB omitted:</strong> GF→TTMn is chemical-only (90 syn); real takeoff adds electrical gap junctions.</li>
+          <li><strong>DLMn_ab tonic:</strong> Fires across non-escape DNs in point-LIF (no VNC CPG).</li>
+          <li><strong>Excluded NO_GO:</strong> Feeding LB3bc/MN9 &amp; P1→MN9 licking, Optomotor DNp15 autopilot (T5a L/R asym), Locomotion CPG autopilot, AN autopilot.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Center Live 3D Brain -> Neck -> VNC Hologram -->
+    <section class="panel stage-panel">
+      <div class="stage-head">
+        <span>LIVE 3D BRAIN → NECK → VNC SPIKING <small>(Real MaleCNS v1.0)</small></span>
+        <span id="active-stim" class="stim-pill">No stimulus active</span>
+      </div>
+      <div id="mcns-3d-wrap" class="mcns-3d-wrap"></div>
+      <div class="legend">
+        <span><i style="background:#f59e0b"></i>Brain (P1 / CX / SEZ)</span>
+        <span><i style="background:#38bdf8"></i>Optic (LPLC2 / LC4 / LC10a)</span>
+        <span><i style="background:#fb7185"></i>Neck DNs (GF / pIP10 / aDN1)</span>
+        <span><i style="background:#c084fc"></i>VNC &amp; Motor (TTMn / T1 / Wing)</span>
+      </div>
+    </section>
+
+    <!-- Right Real Motor-Neuron Telemetry -->
+    <aside class="panel right-panel">
+      <div class="panel-title">REAL VNC MOTOR &amp; COMMAND OUTPUTS</div>
+      <div class="telemetry-grid">
+        <div class="metric-card accent-loom">
+          <div class="m-top"><span>GF (DNp01)</span><strong id="m-gf">0.0 Hz</strong></div>
+          <canvas id="sp-gf" width="160" height="22"></canvas>
+        </div>
+        <div class="metric-card accent-loom">
+          <div class="m-top"><span>TTMn Jump (Chem)</span><strong id="m-ttmn">0.0 Hz</strong></div>
+          <canvas id="sp-ttmn" width="160" height="22"></canvas>
+        </div>
+        <div class="metric-card accent-song">
+          <div class="m-top"><span>pIP10 Song DN</span><strong id="m-pip10">0.0 Hz</strong></div>
+          <canvas id="sp-pip10" width="160" height="22"></canvas>
+        </div>
+        <div class="metric-card accent-song">
+          <div class="m-top"><span>dPR1 Song VNC</span><strong id="m-dpr1">0.0 Hz</strong></div>
+          <canvas id="sp-dpr1" width="160" height="22"></canvas>
+        </div>
+        <div class="metric-card accent-song">
+          <div class="m-top"><span>vMS11–16 Song</span><strong id="m-vms">0.0 Hz</strong></div>
+          <canvas id="sp-vms" width="160" height="22"></canvas>
+        </div>
+        <div class="metric-card accent-song">
+          <div class="m-top"><span>Wing Steer MNs (18)</span><strong id="m-wing">0.0 Hz</strong></div>
+          <canvas id="sp-wing" width="160" height="22"></canvas>
+        </div>
+        <div class="metric-card accent-groom">
+          <div class="m-top"><span>aDN1 / DNg11</span><strong id="m-gdn">0 / 0 Hz</strong></div>
+          <canvas id="sp-gdn" width="160" height="22"></canvas>
+        </div>
+        <div class="metric-card accent-groom">
+          <div class="m-top"><span>T1 / T2 / T3</span><strong id="m-legs">0 / 0 / 0</strong></div>
+          <canvas id="sp-legs" width="160" height="22"></canvas>
+        </div>
+      </div>
+
+      <div class="selectivity-box">
+        <div class="sel-head"><span>T1 Front-Leg Grooming Ratio</span><strong id="t1-ratio">—</strong></div>
+        <div class="sel-bars">
+          <div class="sbar"><span>T1</span><div><i id="bar-t1" style="background:#34d399"></i></div><b id="val-t1">0.0</b></div>
+          <div class="sbar"><span>T2</span><div><i id="bar-t2" style="background:#64748b"></i></div><b id="val-t2">0.0</b></div>
+          <div class="sbar"><span>T3</span><div><i id="bar-t3" style="background:#475569"></i></div><b id="val-t3">0.0</b></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="status-strip">
+    <span id="status-text">Loading MaleCNS v1.0 Brain+VNC sub-connectome (1.04 MB, real min_w=1 NT_HYGIENE edges)...</span>
+    <span id="sim-clock" class="sim-clock">t = 0.00 s</span>
+  </footer>
+
+  <script type="module" src="./src/maleCnsMain.js"></script>
+</body>
+</html>

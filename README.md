@@ -1,9 +1,9 @@
-# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–7 Complete)
+# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–8 Complete)
 
 Computational neuroscience falsification lab testing zero-backpropagation learning, surprise gating, optic-lobe motion/looming (`T4/T5` shunting), Central Complex compass/goal-swap limits (`v783` TEM vs `MaleCNS` FIB-SEM), and high-gain feeding, grooming, and optomotor circuits on real published adult *Drosophila* connectomes (**FlyWire `v630` / `v783`**, **Hemibrain `v1.2`**, and **MaleCNS `v1.0`**) using pure PyTorch CUDA sparse matrix-matrix (`SpMM`) simulation.
 
 - **GitHub Repository (Public):** `https://github.com/zatamite/pulsed-gated-host`
-- **Preprint v2.2 (Arcs 1–7 Complete):** [paper/River_in_the_Riverbed_Zenodo_Preprint.md](paper/River_in_the_Riverbed_Zenodo_Preprint.md) · [Release `v4.1` PDF Download](https://github.com/zatamite/pulsed-gated-host/releases/tag/v4.1)
+- **Preprint v2.3 (Arcs 1–8 Complete):** [paper/River_in_the_Riverbed_Zenodo_Preprint.md](paper/River_in_the_Riverbed_Zenodo_Preprint.md) · [Release `v4.1` PDF Download](https://github.com/zatamite/pulsed-gated-host/releases/tag/v4.1)
 - **Zenodo Preprint Record:** `https://zenodo.org/records/25674035`
 - **Live Browser Observatory (`v5.0`, Zero-Backend):** `https://zatamite.github.io/pulsed-gated-host/`
 - **NotebookLM Workspace:** [Pulsed Gated-Host Connectome Research (PGHH v2.0)](https://notebook.google.com/notebook/b011a16d-eb46-4282-a3a0-4eab50f92b7e)
@@ -16,6 +16,7 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
   - **Arc 5 & 5.5 (Full-Pathway Vision, Looming & `T5` Shunting):** [THEORY_ARC5.md](THEORY_ARC5.md) · [ARC5_Master_Lab_Log.md](ARC5_Master_Lab_Log.md) · [THEORY_ARC5_5.md](THEORY_ARC5_5.md) · [ARC5_5_Master_Lab_Log.md](ARC5_5_Master_Lab_Log.md)
   - **Arc 6 & 6.5 (CX Ring Atlas, `NT_HYGIENE + Slowpoke SFA` & `PFL3` Goal-Swap):** [THEORY_ARC6.md](THEORY_ARC6.md) · [ARC6_Master_Lab_Log.md](ARC6_Master_Lab_Log.md) · [THEORY_ARC6_5.md](THEORY_ARC6_5.md) · [ARC6_5_Master_Lab_Log.md](ARC6_5_Master_Lab_Log.md)
   - **Arc 7 (`7A` Feeding/Loom-Abort, `7B` Grooming Cross-Inh, `7C` Pixel Optomotor):** [THEORY_ARC7.md](THEORY_ARC7.md) · [ARC7_Master_Lab_Log.md](ARC7_Master_Lab_Log.md)
+  - **Arc 8 (`MaleCNS v1.0` Brain+VNC, Raw `DNa02` Rescue, `T1` Grooming, Courtship Wing-Song & `AN` Feedback):** [THEORY_ARC8.md](THEORY_ARC8.md) · [ARC8_Master_Lab_Log.md](ARC8_Master_Lab_Log.md)
 
 ## Program-Wide Arc Ledger (Passes, Proxy Bridges & Honest Fails)
 
@@ -31,6 +32,7 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
 | **Arc 6 (CX Ring Atlas & Hub Traps)** | Unsupervised 5-law CX ring topology (`G_6_0`), `ExR6/ExR5` hub-trap discovery, `Delta7 + GLNO` (`G_6_1b`), `PFL3` steering (`G_6_2b`), closed-loop (`G_6_3`) | `v783`, `MaleCNS v1.0` | **`G_6_0 PASS`** across both sexes (`EPG R=0.861/0.887`, `Delta7 -178.9°/-179.9°`, `PFL3→DNa02` 100% contralateral); causal `Delta7` contrast **`p=8.72e-42`**; raw `v783` collapsed via `ExR6/5` + mislabeled `LPsP`; `G_6_3` mixed | **CLOSED** *(`88fedb4`)* |
 | **Arc 6.5 (`NT_HYGIENE + Slowpoke SFA`)** | Whole-brain `top_nt` sign hygiene (`112,609` flips, `831,752` mod muted), `Slowpoke` SFA, `NoClamp` paired `0° vs 180°` goal-swap & raw `DNa02` honesty check | `v783`, `MaleCNS v1.0` | **`NoClamp` `PFL3` passed all 4 goals** (`r²=0.810–0.899`) & **paired `0° vs 180°` swap reversed (`p=1.94e-10 / 5.18e-6`)** vs `90.0°` controls (`p=1.03e-13`); **`goal=270°` failed (`82.7°`)** (`v783` TEM `+14.41%` `FC2→PFL3_R` bias, flipped `-3.38%` in `MaleCNS`); **raw `DNa02` spun `+420.5°`** (`+55 Hz` L>R DC offset); dark ring **`FAIL`** (`R=0.272`) | **CLOSED** *(`6e05fee`, Mac Job 37)* |
 | **Arc 7 (`7A` Feeding, `7B` Grooming, `7C` Optomotor)** | High-gain real connectome behaviors: clean `LB3bc` Sugar / `LB1ad` Bitter / 3-hop looming→`MN9` abort (`7A`); `BM_InOm`/`JO` grooming & 18-neuron cross-inh (`7B`); bilateral pixel `T4/T5→HS→DNp15` (`7C`) | `v783`, `MaleCNS v1.0` | **`7A`**: `NT_HYGIENE` rescued `Sugar→MN9` (`r=0.949` vs `RAW 0.217`), **`Bitter -94.7% (p=3.67e-9)`**, **3-hop Loom→`MN9` `-88.6% (p=1.27e-13)`** (`ISN/Hugin/OdorPrime` null); **`7B`**: `Eye→aDN1=98.1 Hz`, `Ant→DNg11=9.4 Hz`, **18n cross-inh ablation `p=1.20e-17`**, **Loom→`aDN1` `p=3.32e-7`**; **`7C`**: **`HS(R−L)` `CW +2.58 vs CCW -17.62 Hz (p=5.23e-13)`**, `DNp15_L=0.0 Hz` TEM asym | **CLOSED** *(`e036c82`, Mac Jobs 38–40)* |
+| **Arc 8 (`MaleCNS v1.0` Brain+VNC: `8A–8D`)** | Full CNS (`164,587` traced, `815` MNs): CX `PFL3→DNa02` & Optomotor symmetry (`8A`), Escape `TTMn` / `T1` Grooming / Loco (`8B`), `P1→pIP10→wing MNs` courtship song (`8D`), unified conflicts & `AN` feedback (`8C`) | `MaleCNS v1.0` (FIB-SEM) | **`8A`**: **FIB-SEM rescued raw `DNa02`!** (`FC2=0` DC **`+0.04 Hz`** vs `v783` `+53.4 Hz`; 4/4 goals `r²=0.80–0.98`, swap `p=5.47e-5 / 3.32e-3`; Opto mod `+60.5/+47.2 Hz`, `T5a` `R>L` bias); **`8B`**: **`GF→TTMn=81.0 Hz`** (`ShakB` caveat), **`Ant JO T1 4.13× (p=5.89e-26)`**, **`DNa02 L/R → T1_leg (p=5.08e-15)`**, `mw5 Eye T1 -71.8%`; **`8D`**: **`5/5 PASS`** (`P1→wSteer=28.3 Hz`, silence `-64%`, **Loom zeros all 3 song hubs**); **`8C`**: literal `2/5`, Loom apex interrupt, `P1+Sugar MN9=45 Hz`, `AN` modulates `aDN1 -97 Hz` & `pIP10 -29 Hz` | **CLOSED** *(Mac Jobs 42–44)* |
 
 ## Non-Negotiable Anti-Cheating Lab Charter
 
@@ -64,14 +66,14 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
 5. **Arc 3B Python proxy sleep bridge (`SleepDPMMBON11Plasticity`) & Wake-2 `DPM` gating:** Demonstrated disjoint `γ`/`α/β` readout coexistence when `η_αβ = 0` (`exp_b3_03b`), **then failed unlocked Wake-2 (`exp_b3_05`)**: `DPM = 111.4–113.3 Hz` breached both `dpm_lo = 60` and `110` (`dpm110_protected = False`). *Formally retired.*
 6. **`G_4_2c` raw-`drate` miss, `SoftEINormBank` Wake-2 bug, & `G_4_2d` (`v783 DPM = −1`):** Strict un-centered raw `drate` missed in `G_4_2c` due to an innate `±16.5 Hz` `B > A` offset, and `SoftEINormBank` (`alpha_norm = 0.5` every `10 ms`, `416.7×` larger than `eta_ab_wake = 0.0012`, `τ = 14.43 ms`) erased post-sleep Wake-2 weights (fixed in Web `v4.0` via per-lane `S_excAbAnchor` at `alpha = 0.02`). Flipping `DPM = −1` in `v783` (`exp_a4_02d`) pushed `DPM` to `108–146 Hz`, over-suppressed `MBON11`/`MBON_g_PAM`, and abolished replay/consolidation (`dVal r = 0.70–0.97`).
 
-## Live Browser Observatory (`v5.0` — "Window Into the Mind", Arcs 1–7 `GO` Circuits)
+## Live Browser Observatory (`v6.0` — Two Color-Coded Real Connectomes: `v783 Brain` + `MaleCNS Brain+VNC`)
 
-Run the surviving zero-bypass `v783` subconnectome live in any desktop or mobile browser with **zero backend**:
+Run **two separate zero-backend real connectomes** in any desktop or mobile browser via the topbar tab switcher:
 
-- **Live App:** `https://zatamite.github.io/pulsed-gated-host/`
-- **`v5.0` Subconnectome (`v783_subconnectome_v5.bin`, `2.935 MB`, `FLYSUB03` schema):** `10,167` real `FlyWire v783` neurons, `430,843` `NT_HYGIENE`-cleaned static synapses (`416,485` spurious fast-`+1` modulatory edges muted; `DPM/PAM/PPL1/FC2` preserved for Arc 4 sleep parity), `62,261` plastic `KC → MBON` synapses, **`839` real excitatory `hDelta_ab → FC2AB` goal synapses**, clean `LB3bc` (`57n`) Sugar / `LB1ad` (`42n`) Bitter GRNs, **`LPLC2 + LC4 → DNp01 / DNp04`** looming escape & 3-hop `MN9` feeding abort, and **`BM_InOm → aDN1/aDN2` vs `JO → DNg11`** grooming with 18 real cross-inhibitory interneurons.
-- **No-BS Exclusion Policy:** `CX DNa02` autopilot, `ISN/Hugin` satiety, `OdorPrime`, and `Optomotor DNp15/CL` autopilot are **explicitly excluded** from the web app because they did not clear zero-shortcut gating.
-- **Automated Node Parity Gate (`8/8 PASS`, `demo/scripts/test_browser_engine_v5.mjs`):** Clean `LB3bc` Sugar `MN9_L/R = 107.5 Hz`, `LB1ad` Bitter `-73.3%`, Looming `DNp01 = 227.5 / DNp04 = 318.8 Hz` + **`MN9` `-47.7%` abort**, Eye `BM_InOm → aDN1 = 20.0 Hz`, Ant `JO → DNg11 = 12.7 Hz`, Looming during grooming `DNp01 = 232.5 / DNp04 = 317.5 Hz`, and **Arc 4 Sleep `max|Δγ| = 0.000000, α/β = (+1.000, -1.000)`**.
+- **Live App:** `https://zatamite.github.io/pulsed-gated-host/` (`index.html` = emerald/cyan **`FlyWire v783 Brain` `v5.0`**, `malecns.html` = amber/violet **`MaleCNS v1.0 Brain+VNC` `v6.0`**)
+- **`v783 Brain` Tab (`v783_subconnectome_v5.bin`, `2.935 MB`, `8/8 PASS`):** `10,167` `NT_HYGIENE`-cleaned `FlyWire v783` neurons, `430,843` static edges, `62,261` plastic `KC → MBON` + `839` `hDelta_ab → FC2AB` synapses, Arc 4 zero-bypass sleep `γ → α/β`, clean `LB3bc`/`LB1ad` feeding & bitter cutoff, `LPLC2+LC4 → DNp01/04` predator shadow & 3-hop `MN9` abort, and `BM_InOm → aDN1` vs `JO → DNg11` grooming.
+- **`MaleCNS +VNC` Tab (`malecns_subconnectome_v6.bin`, `1.043 MB`, `6/6 PASS`):** `3,357` real `MaleCNS v1.0` `min_w=1` `NT_HYGIENE` Brain+VNC neurons (`240,255` edges) exposing **strictly verified `GO` / `CONDITIONAL_GO` pathways**: `LPLC2+LC4 → GF/TTMn` (`ShakB` chemical-only caveat labeled!), `BM_InOm/JO → aDN1/DNg11 → T1 > T2/T3` front-leg grooming, **`P1_strict (47n) / LC10a → pIP10/dPR1/vMS → Wing Steering MNs (18)`** courtship song + **predator loom zeroing all 3 song hubs**, and an **open-loop `CX PFL3 → DNa02` goal probe (`0/90/180/270°`, zero DC subtraction)**.
+- **No-BS Exclusion Policy:** `CX DNa02` silent autopilot, `ISN/Hugin` satiety, `OdorPrime`, `Optomotor DNp15/CL` autopilot, `Locomotion CPG` autopilot, and `AN` autopilot are **explicitly excluded** from live autopilot.
 
 ## Current Open Frontiers (Post-Arc-4)
 

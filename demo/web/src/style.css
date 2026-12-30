@@ -79,7 +79,19 @@ html, body {
 .beh-flight { border-color: rgba(250, 204, 21, 0.7); color: #fde047; background: rgba(234, 179, 8, 0.18); }
 .beh-dead { border-color: rgba(244, 63, 94, 0.75); color: #fda4af; background: rgba(225, 29, 72, 0.2); }
 
-.topbar-right { display: flex; align-items: center; gap: 7px; }
+.topbar-right { display: flex; align-items: center; gap: 6px; }
+.connectome-tabs {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px; border-radius: 999px;
+  background: rgba(7, 11, 20, 0.85); border: 1px solid var(--border);
+}
+.ctab {
+  font-size: 9px; font-weight: 800; letter-spacing: 0.04em;
+  padding: 4px 8px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+  color: var(--muted); transition: all 0.15s ease;
+}
+.ctab-v783.active { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55); }
+.ctab-mcns:hover { color: #fde68a; background: rgba(245, 158, 11, 0.16); }
 .badge { font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; padding: 5px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
 .badge-connecting { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
 .badge-live { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.45); }
