@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Window Into the Mind v4.0 — Live FlyWire v783 Drosophila Connectome</title>
-  <script type="module" crossorigin src="./assets/index-BGOSEP1u.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bz0U4ZZ1.css">
+  <title>Window Into the Mind v5.0 — Live FlyWire v783 Drosophila Connectome</title>
+  <script type="module" crossorigin src="./assets/index-OndimBFB.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DB7iyNyy.css">
 </head>
 <body>
   <div id="arena-canvas-wrap"></div>
@@ -15,8 +15,8 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1>WINDOW INTO THE MIND <span class="ver-tag">v4.0</span></h1>
-        <p class="subtitle">FlyWire v783 • Arc 4 Zero-Bypass • 138,639 Neurons • 15.05M Synapses</p>
+        <h1>WINDOW INTO THE MIND <span class="ver-tag">v5.0</span></h1>
+        <p class="subtitle">FlyWire v783 • Arcs 1–7 Zero-Bypass • 10.2K Live / 138K Native</p>
       </div>
     </div>
 
@@ -146,6 +146,14 @@
         <div class="m-top"><span>Plasticity |Δw|</span><strong id="m-dw">0.00</strong></div>
         <canvas id="sp-dw" width="160" height="28"></canvas>
       </div>
+      <div class="metric-card">
+        <div class="m-top"><span>DNp01 / DNp04</span><strong id="m-esc">0 / 0 Hz</strong></div>
+        <canvas id="sp-esc" width="160" height="22"></canvas>
+      </div>
+      <div class="metric-card">
+        <div class="m-top"><span>aDN1 / DNg11</span><strong id="m-groom">0 / 0 Hz</strong></div>
+        <canvas id="sp-groom" width="160" height="22"></canvas>
+      </div>
     </div>
   </aside>
 
@@ -165,6 +173,9 @@
       <label>FORAGING &amp; LAB ACTIONS</label>
       <div class="btn-grid">
         <button id="btn-drop" class="ctrl-btn ctrl-sugar">＋ Drop Sugar</button>
+        <button id="btn-shadow" class="ctrl-btn ctrl-bitter">🦅 Predator Shadow</button>
+        <button id="btn-eye-dust" class="ctrl-btn ctrl-groom">✦ Eye Dust (aDN1)</button>
+        <button id="btn-ant-dust" class="ctrl-btn ctrl-groom">✦ Ant. Dust (DNg11)</button>
         <button id="btn-groom" class="ctrl-btn ctrl-groom">✦ Groom</button>
         <button id="btn-flight" class="ctrl-btn ctrl-flight">✈ Buzz Flight</button>
         <button id="btn-swap" class="ctrl-btn">⇄ Swap Rules</button>
