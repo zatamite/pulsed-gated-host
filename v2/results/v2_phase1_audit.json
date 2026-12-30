@@ -1,5 +1,5 @@
 {
-  "schema_version": "v2_audit_v2b",
+  "schema_version": "v2_audit_v23",
   "code_hygiene": {
     "status": "PASS",
     "zero_backprop": true,
@@ -11,6 +11,18 @@
         "backprop_tokens": []
       },
       "v2/engine/coba_sim.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/embodied_fly_body.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/job52_rosters.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/mujoco_fly_worker.py": {
         "py_compile": "OK",
         "backprop_tokens": []
       },
@@ -53,6 +65,18 @@
       "v2/experiments/exp_v2_05b_graded_looming_v22b.py": {
         "py_compile": "OK",
         "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_06_shakb_split_and_stochastic_check.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_07_embodied_locomotion_an_feedback.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_08_embodied_escape_and_grooming_loop.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
       }
     }
   },
@@ -73,6 +97,14 @@
       },
       "audit_v2_job51_v22b_mac.json": {
         "bytes": 112672,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job52_v23_embodied_wiring_mac.json": {
+        "bytes": 1482581,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job53_v23_mac.json": {
+        "bytes": 186243,
         "rfc8259_finite": true
       },
       "exp_v2_00_parity_and_coba_bench.json": {
@@ -110,11 +142,28 @@
       "exp_v2_05b_graded_looming_v22b.json": {
         "bytes": 46884,
         "rfc8259_finite": true
+      },
+      "exp_v2_06_shakb_split_and_stochastic_check.json": {
+        "bytes": 137643,
+        "rfc8259_finite": true
+      },
+      "exp_v2_07_embodied_locomotion_an_feedback.json": {
+        "bytes": 57699,
+        "rfc8259_finite": true
+      },
+      "exp_v2_08_embodied_escape_and_grooming_loop.json": {
+        "bytes": 52448,
+        "rfc8259_finite": true
       }
     }
   },
   "mac_job48_present": true,
   "mac_job49_present": true,
   "mac_job50_present": true,
-  "mac_job51_present": true
+  "mac_job51_present": true,
+  "mac_job52_present": true,
+  "mac_job53_present": true,
+  "exp_v2_06_present": true,
+  "exp_v2_07_present": true,
+  "exp_v2_08_present": true
 }

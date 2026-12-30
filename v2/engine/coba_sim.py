@@ -56,9 +56,13 @@ class V2Params:
     tau_sfa_ms: float = 120.0     # Slowpoke SFA decay (ms)
     delta_sfa_mv: float = 0.0     # Slowpoke SFA increment per spike (mV)
     g_gap: float = 0.0            # Global ShakB gap-junction conductance (0.0 = chemical-only control)
+    g_gap_ohmic: float | None = None  # Optional override for ohmic pairs (e.g. GF<->AMMC-A1)
+    g_gap_rect: float | None = None   # Optional override for rectifying pairs (e.g. GF->TTMn/PSI)
+    rect_gap_symmetric: bool = True   # Apply symmetric reverse load onto pre when active rectifying pair conducts
     graded_gain_hz: float = 150.0 # Graded release rate at (v - v_rest) == (v_thresh - v_rest)
     tau_m_graded_ms: float | None = None  # Optional fast membrane tau_m (ms) for graded lamina cells
     graded_ext_g: float = 0.0     # Optional conductance-based external photoreceptor drive onto graded cells
+    graded_noise_mv_std: float = 0.0  # Optional per-step Gaussian noise (mV) on graded external drive (n_eff=B)
     zero_ref_on_poi: bool = True  # Matches Shiu et al. rfc=0 for Poisson-driven sensory neurons
 
     @property
@@ -163,6 +167,7 @@ class V2BiophysicalSimulator:
         epg_idx: np.ndarray | list[int] | None = None,
         graded_idx: np.ndarray | list[int] | None = None,
         gap_pairs: list[tuple[int, int, bool]] | None = None,
+        silence_idx: np.ndarray | list[int] | None = None,
         device: str | torch.device = "cuda",
         seed: int = 42,
     ) -> None:
@@ -231,6 +236,13 @@ class V2BiophysicalSimulator:
             self.gap_pre_t = None
             self.gap_post_t = None
             self.gap_rect_t = None
+
+        # Optional causal silencing roster (zeroes outgoing delayed spikes/graded release; zero weight edits)
+        if silence_idx is not None and len(silence_idx) > 0:
+            s_arr = np.unique(np.asarray(silence_idx, dtype=np.int64))
+            self.silence_t: torch.Tensor | None = torch.tensor(s_arr, dtype=torch.int64, device=self.device)
+        else:
+            self.silence_t = None
 
         self.rng = torch.Generator(device=self.device).manual_seed(int(seed))
         self.reset_state(seed=seed)
@@ -398,6 +410,8 @@ class V2BiophysicalSimulator:
         self._spk_del_f.copy_(self.delay_buf[ptr])
         if self.graded_delay is not None:
             self._spk_del_f.index_copy_(0, self.graded_t, self.graded_delay[ptr])
+        if self.silence_t is not None:
+            self._spk_del_f.index_fill_(0, self.silence_t, 0.0)
 
         # 2. Separate excitatory, inhibitory, and optional slow (NMDA-like) conductances
         syn_e = torch.sparse.mm(self.W_exc, self._spk_del_f)
@@ -411,22 +425,33 @@ class V2BiophysicalSimulator:
         # 3. Exact ShakB electrical gap-junction conductance (both num AND g_tot denominator!)
         g_gap_tot: torch.Tensor | None = None
         num_gap: torch.Tensor | None = None
-        if self.gap_pre_t is not None and p.g_gap > 0.0:
+        g_ohm_val = float(p.g_gap if p.g_gap_ohmic is None else p.g_gap_ohmic)
+        g_rect_val = float(p.g_gap if p.g_gap_rect is None else p.g_gap_rect)
+        if self.gap_pre_t is not None and (g_ohm_val > 0.0 or g_rect_val > 0.0):
             v_pre = self.v.index_select(0, self.gap_pre_t)
             v_post = self.v.index_select(0, self.gap_post_t)
             dv = v_pre - v_post
             active_gap = torch.where(self.gap_rect_t.unsqueeze(1), dv > 0.0, torch.ones_like(dv, dtype=torch.bool))
-            g_eff = active_gap.to(torch.float32) * float(p.g_gap)
+            g_edge = torch.where(
+                self.gap_rect_t,
+                torch.full((self.gap_rect_t.shape[0],), g_rect_val, dtype=torch.float32, device=self.device),
+                torch.full((self.gap_rect_t.shape[0],), g_ohm_val, dtype=torch.float32, device=self.device),
+            ).unsqueeze(1)
+            g_eff = active_gap.to(torch.float32) * g_edge
             g_gap_tot = torch.zeros_like(self.v)
             num_gap = torch.zeros_like(self.v)
             g_gap_tot.index_add_(0, self.gap_post_t, g_eff)
             num_gap.index_add_(0, self.gap_post_t, g_eff * v_pre)
-            # Ohmic (non-rectifying) pairs draw symmetric conductance & current from pre
-            ohm_m = ~self.gap_rect_t
-            if ohm_m.any():
-                g_ohm = g_eff[ohm_m]
-                g_gap_tot.index_add_(0, self.gap_pre_t[ohm_m], g_ohm)
-                num_gap.index_add_(0, self.gap_pre_t[ohm_m], g_ohm * v_post[ohm_m])
+            # Symmetric reverse current onto pre: always for ohmic, and for active rectifying pairs if rect_gap_symmetric
+            if p.rect_gap_symmetric:
+                g_gap_tot.index_add_(0, self.gap_pre_t, g_eff)
+                num_gap.index_add_(0, self.gap_pre_t, g_eff * v_post)
+            else:
+                ohm_m = ~self.gap_rect_t
+                if ohm_m.any():
+                    g_ohm = g_eff[ohm_m]
+                    g_gap_tot.index_add_(0, self.gap_pre_t[ohm_m], g_ohm)
+                    num_gap.index_add_(0, self.gap_pre_t[ohm_m], g_ohm * v_post[ohm_m])
 
         # 4. Exponential-Euler conductance-based voltage update
         g_tot = 1.0 + self.g_e + self.g_i
@@ -438,15 +463,18 @@ class V2BiophysicalSimulator:
             g_tot = g_tot + g_gap_tot
             num = num + num_gap
         if graded_ext_idx is not None and graded_ext_mv is not None and graded_ext_idx.numel() > 0:
+            ext_mv = graded_ext_mv
+            if p.graded_noise_mv_std > 0.0:
+                ext_mv = ext_mv + torch.randn(ext_mv.shape, generator=self.rng, device=self.device, dtype=torch.float32) * float(p.graded_noise_mv_std)
             if p.graded_ext_g > 0.0:
                 # Conductance-based photoreceptor synapse (prevents feedback shunting collapse!)
                 gg = float(p.graded_ext_g)
-                g_ext_add = torch.full_like(graded_ext_mv, gg)
+                g_ext_add = torch.full_like(ext_mv, gg)
                 g_tot.index_add_(0, graded_ext_idx, g_ext_add)
-                num.index_add_(0, graded_ext_idx, (p.v_rest + graded_ext_mv) * gg)
+                num.index_add_(0, graded_ext_idx, (p.v_rest + ext_mv) * gg)
             else:
                 # Legacy additive analog depolarization (mV above v_rest)
-                num.index_add_(0, graded_ext_idx, graded_ext_mv)
+                num.index_add_(0, graded_ext_idx, ext_mv)
         if self.sfa_epg is not None:
             self.sfa_epg.mul_(self._a_sfa)
             num.index_add_(0, self.epg_t, self.sfa_epg, alpha=-1.0)

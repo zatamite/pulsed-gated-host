@@ -273,9 +273,9 @@ def main() -> None:
         _run_arm("coba_gr_L1L2L3_ge53_gi106", _p(0.0053, 0.0106), True, n, csrs, eye, ro, dev),
     ]
 
-    # Pick winning (ge, gi) for exp_v2_05b: prefer gi=0.0106 if no seizure & HS alive, else gi=0.0080
+    # Pick winning (ge, gi) for exp_v2_05b: require verdict == "PASS" before selecting gi=0.0106
     a106, a80 = arms[2], arms[1]
-    if a106["checks"]["no_seizure_pop_lt_10hz"] and abs(a106["conditions"]["CW"]["HS_RL_mean"] - a106["conditions"]["CCW"]["HS_RL_mean"]) > 0.5:
+    if a106["verdict"] == "PASS":
         win_ge, win_gi = 0.0053, 0.0106
     else:
         win_ge, win_gi = 0.0053, 0.0080
