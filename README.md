@@ -1,11 +1,11 @@
-# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–8 Complete)
+# pulsed-gated-host — *Putting the River in the Riverbed* (Arcs 1–9 Complete)
 
 Computational neuroscience falsification lab testing zero-backpropagation learning, surprise gating, optic-lobe motion/looming (`T4/T5` shunting), Central Complex compass/goal-swap limits (`v783` TEM vs `MaleCNS` FIB-SEM), and high-gain feeding, grooming, and optomotor circuits on real published adult *Drosophila* connectomes (**FlyWire `v630` / `v783`**, **Hemibrain `v1.2`**, and **MaleCNS `v1.0`**) using pure PyTorch CUDA sparse matrix-matrix (`SpMM`) simulation.
 
 - **GitHub Repository (Public):** `https://github.com/zatamite/pulsed-gated-host`
-- **Preprint v2.3 (Arcs 1–8 Complete):** [paper/River_in_the_Riverbed_Zenodo_Preprint.md](paper/River_in_the_Riverbed_Zenodo_Preprint.md) · [Release `v4.1` PDF Download](https://github.com/zatamite/pulsed-gated-host/releases/tag/v4.1)
+- **Preprint v2.4 (Arcs 1–9 Complete):** [paper/River_in_the_Riverbed_Zenodo_Preprint.md](paper/River_in_the_Riverbed_Zenodo_Preprint.md) · [Release `v4.1` PDF Download](https://github.com/zatamite/pulsed-gated-host/releases/tag/v4.1)
 - **Zenodo Preprint Record:** `https://zenodo.org/records/25674035`
-- **Live Browser Observatory (`v5.0`, Zero-Backend):** `https://zatamite.github.io/pulsed-gated-host/`
+- **Live Browser Observatory (`v6.0`, Dual-Tab `v783` + `MaleCNS Brain+VNC`, Zero-Backend):** `https://zatamite.github.io/pulsed-gated-host/`
 - **NotebookLM Workspace:** [Pulsed Gated-Host Connectome Research (PGHH v2.0)](https://notebook.google.com/notebook/b011a16d-eb46-4282-a3a0-4eab50f92b7e)
 - **Arc Documents:**
   - **Arc 1 (`PGHH v0.0–v4.0`, SEALED):** [THEORY.md](THEORY.md) · [PGHH_Master_Lab_Log.md](PGHH_Master_Lab_Log.md)
@@ -17,6 +17,7 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
   - **Arc 6 & 6.5 (CX Ring Atlas, `NT_HYGIENE + Slowpoke SFA` & `PFL3` Goal-Swap):** [THEORY_ARC6.md](THEORY_ARC6.md) · [ARC6_Master_Lab_Log.md](ARC6_Master_Lab_Log.md) · [THEORY_ARC6_5.md](THEORY_ARC6_5.md) · [ARC6_5_Master_Lab_Log.md](ARC6_5_Master_Lab_Log.md)
   - **Arc 7 (`7A` Feeding/Loom-Abort, `7B` Grooming Cross-Inh, `7C` Pixel Optomotor):** [THEORY_ARC7.md](THEORY_ARC7.md) · [ARC7_Master_Lab_Log.md](ARC7_Master_Lab_Log.md)
   - **Arc 8 (`MaleCNS v1.0` Brain+VNC, Raw `DNa02` Rescue, `T1` Grooming, Courtship Wing-Song & `AN` Feedback):** [THEORY_ARC8.md](THEORY_ARC8.md) · [ARC8_Master_Lab_Log.md](ARC8_Master_Lab_Log.md)
+  - **Arc 9 (`MaleCNS v1.0` Closed-Loop Goal Navigation, Dark-Ring Negative, `LB3bc/Fdg/MN9` & `vPR6` Probes):** [THEORY_ARC9.md](THEORY_ARC9.md) · [ARC9_Master_Lab_Log.md](ARC9_Master_Lab_Log.md)
 
 ## Program-Wide Arc Ledger (Passes, Proxy Bridges & Honest Fails)
 
@@ -33,6 +34,7 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
 | **Arc 6.5 (`NT_HYGIENE + Slowpoke SFA`)** | Whole-brain `top_nt` sign hygiene (`112,609` flips, `831,752` mod muted), `Slowpoke` SFA, `NoClamp` paired `0° vs 180°` goal-swap & raw `DNa02` honesty check | `v783`, `MaleCNS v1.0` | **`NoClamp` `PFL3` passed all 4 goals** (`r²=0.810–0.899`) & **paired `0° vs 180°` swap reversed (`p=1.94e-10 / 5.18e-6`)** vs `90.0°` controls (`p=1.03e-13`); **`goal=270°` failed (`82.7°`)** (`v783` TEM `+14.41%` `FC2→PFL3_R` bias, flipped `-3.38%` in `MaleCNS`); **raw `DNa02` spun `+420.5°`** (`+55 Hz` L>R DC offset); dark ring **`FAIL`** (`R=0.272`) | **CLOSED** *(`6e05fee`, Mac Job 37)* |
 | **Arc 7 (`7A` Feeding, `7B` Grooming, `7C` Optomotor)** | High-gain real connectome behaviors: clean `LB3bc` Sugar / `LB1ad` Bitter / 3-hop looming→`MN9` abort (`7A`); `BM_InOm`/`JO` grooming & 18-neuron cross-inh (`7B`); bilateral pixel `T4/T5→HS→DNp15` (`7C`) | `v783`, `MaleCNS v1.0` | **`7A`**: `NT_HYGIENE` rescued `Sugar→MN9` (`r=0.949` vs `RAW 0.217`), **`Bitter -94.7% (p=3.67e-9)`**, **3-hop Loom→`MN9` `-88.6% (p=1.27e-13)`** (`ISN/Hugin/OdorPrime` null); **`7B`**: `Eye→aDN1=98.1 Hz`, `Ant→DNg11=9.4 Hz`, **18n cross-inh ablation `p=1.20e-17`**, **Loom→`aDN1` `p=3.32e-7`**; **`7C`**: **`HS(R−L)` `CW +2.58 vs CCW -17.62 Hz (p=5.23e-13)`**, `DNp15_L=0.0 Hz` TEM asym | **CLOSED** *(`e036c82`, Mac Jobs 38–40)* |
 | **Arc 8 (`MaleCNS v1.0` Brain+VNC: `8A–8D`)** | Full CNS (`164,587` traced, `815` MNs): CX `PFL3→DNa02` & Optomotor symmetry (`8A`), Escape `TTMn` / `T1` Grooming / Loco (`8B`), `P1→pIP10→wing MNs` courtship song (`8D`), unified conflicts & `AN` feedback (`8C`) | `MaleCNS v1.0` (FIB-SEM) | **`8A`**: **FIB-SEM rescued raw `DNa02`!** (`FC2=0` DC **`+0.04 Hz`** vs `v783` `+53.4 Hz`; 4/4 goals `r²=0.80–0.98`, swap `p=5.47e-5 / 3.32e-3`; Opto mod `+60.5/+47.2 Hz`, `T5a` `R>L` bias); **`8B`**: **`GF→TTMn=81.0 Hz`** (`ShakB` caveat), **`Ant JO T1 4.13× (p=5.89e-26)`**, **`DNa02 L/R → T1_leg (p=5.08e-15)`**, `mw5 Eye T1 -71.8%`; **`8D`**: **`5/5 PASS`** (`P1→wSteer=28.3 Hz`, silence `-64%`, **Loom zeros all 3 song hubs**); **`8C`**: literal `2/5`, Loom apex interrupt, `P1+Sugar MN9=45 Hz`, `AN` modulates `aDN1 -97 Hz` & `pIP10 -29 Hz` | **CLOSED** *(Mac Jobs 42–44)* |
+| **Arc 9 (`MaleCNS v1.0` Closed-Loop & Premonitions)** | Dark `EPG` persistence, `FC2_UNIFORM/SHUF/mw5` controls, `DNa01–03` / `LB3bc–Fdg–MN9` / `vPR6` audits (`Job 45`), closed-loop `0°→180°` swap (`K=6.0` & `K=15.0`), Goal-vs-Loom recovery | `MaleCNS v1.0` (FIB-SEM) | **`9.0` (`4/5`)**: **Dark `EPG` fails in BOTH sexes** (`R=0.042`); `FC2_UNIFORM/SHUF/ZERO` collapse `DNa02`; `mw5` sharpens `goal_180` (`r²=0.966`); `vPR6` `60.95%` inhibitory. **`9.1` `K=6` (`FAIL 0/5`)**: kinematically capped (`46.2° / 73.1°`). **`9.1b` `K=15` (`PARTIAL_LOW 2/5`)**: **S1 `0°` = `27.8°` (`p≤6.29e-4` vs all 3 controls!)**, S2 `180°` = `62.8°` (`MIXED_CAUSE`: saddle + `mw1 −9.38→mw5 −1.25 Hz` asym), `DNa_Ens` dilutes. **`9.2` (`PASS 4/4`)**: Loom `GF=429.6/TTMn=111.8 Hz` → **goal recovers `37.4°` (`p=0.606`)**, `Fdg` `16.0→0.8→16.2 Hz`, `MN9` `107.1→8.25→23.1 Hz` (arousal unproven). **Web held at `v6.0`** (`S1=CONDITIONAL_GO, S2=NO_GO`) | **CLOSED** *(Job 46 `PASS`, `25/25` Welch `5.534e-16`)* |
 
 ## Non-Negotiable Anti-Cheating Lab Charter
 

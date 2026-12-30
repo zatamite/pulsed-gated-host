@@ -1,0 +1,83 @@
+{
+  "schema_version": "arc9_closeout_audit_v1",
+  "generated_by": "experiments/arc9/audit_arc9_closeout_verify.py",
+  "code_hygiene": {
+    "status": "PASS",
+    "zero_backprop": true,
+    "zero_per_edge_weight_edits": true,
+    "zero_dc_subtraction": true,
+    "zero_manual_cpgs": true,
+    "scripts": {
+      "exp_a9_00_premonition_probes.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "exp_a9_01_closed_loop_goal_swap.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "exp_a9_01b_closed_loop_k15.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "exp_a9_02_goal_vs_loom_recovery.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      }
+    }
+  },
+  "json_integrity": {
+    "status": "PASS",
+    "files": {
+      "audit_arc9_job45_premonitions_mac.json": {
+        "bytes": 1337512,
+        "rfc8259_finite": true
+      },
+      "audit_arc9_job46_closeout_mac.json": {
+        "bytes": 135245,
+        "rfc8259_finite": true
+      },
+      "exp_a9_00_premonition_probes.json": {
+        "bytes": 101311,
+        "rfc8259_finite": true
+      },
+      "exp_a9_01_closed_loop_goal_swap.json": {
+        "bytes": 11141,
+        "rfc8259_finite": true
+      },
+      "exp_a9_01b_closed_loop_k15.json": {
+        "bytes": 12239,
+        "rfc8259_finite": true
+      },
+      "exp_a9_02_goal_vs_loom_recovery.json": {
+        "bytes": 9011,
+        "rfc8259_finite": true
+      }
+    }
+  },
+  "verdicts": {
+    "G_9_0_MAC": "ARCHIVED",
+    "G_9_0_RTX": "PARTIAL (4/5)",
+    "G_9_1_k6": "FAIL (0/5)",
+    "G_9_1b_k15": "PARTIAL_LOW (2/5)",
+    "G_9_2": "PASS (4/4)"
+  },
+  "mac_job46_present": true,
+  "mac_job46_integrity": "PASS",
+  "mac_job46_verdict_summary": {
+    "GO": 2,
+    "CONDITIONAL_GO": 5,
+    "NO_GO": 6
+  },
+  "v6_1_closed_loop_cx_gate": "CONDITIONAL_GO",
+  "v6_1_action": "HELD_AT_V6_0 (S1=CONDITIONAL_GO, S2=NO_GO)",
+  "caveats": [
+    "Dark EPG ring persistence FAILS in both FlyWire v783 (TEM) and MaleCNS v1.0 (FIB-SEM) under pure point-LIF with Slowpoke SFA=0.5 (MaleCNS late R=0.042, err=63.6 deg, 2/32 lanes), indicating a biophysical simulator/tonic-drive limit rather than imaging asymmetry.",
+    "exp_a9_01 (K_TURN=6.0 deg/s/Hz, 1.5 s/stage) stays honestly logged as FAIL (0/5) due to kinematic saturation (~65 deg/s peak; S1=46.2 deg, S2=73.1 deg vs ODE prediction 31.2/73.2 deg).",
+    "exp_a9_01b (K_TURN=15.0 deg/s/Hz, 1.5 s/stage) clears Stage 1 (goal=0 deg: 27.8 deg, signed=-3.8 deg, cos=+0.815, p<=6.29e-4 vs all 3 controls), while Stage 2 (goal=180 deg) remains 62.8 deg mean (p=0.135-0.590 vs controls; 2/16 flies caught near the 0-deg antipodal saddle at 159 deg & 135 deg) -> honest PARTIAL_LOW (2/5).",
+    "Raw_DNa_Ens (DNa01+02+03) significantly dilutes closed-loop steering vs Raw_DNa02 alone (S1 +24.63 deg p=0.0475, S2 +34.75 deg p=0.0425).",
+    "MaleCNS LB3bc has only 34 traced neurons (vs 57 in v783) and MN9_R (16949) has only 555 incoming synapses vs MN9_L (10331) 6,012; LB3bc->MN9 2-hop net is -33 (vs -189 in v783), whereas LB3bc->Fdg (GNG588) 2-hop net is +48,096 (nearly 2x v783's +26,654).",
+    "exp_a9_02 Goal_Sugar_Plus_Loom produced MN9=107.11->8.25->23.12 Hz and Fdg=16.0->0.8->16.2 Hz (p=4.12e-5) using the same LB3bc (34n @ 150 Hz) selector that gave 6.25 Hz in G_8C. Confounded by simultaneous differences (active EPG+FC2 drive, CXBioParams SFA=0.5/v_rest_pfl3=-52, split_d7_to_epg, window) \u2014 requires dedicated ablation before claiming pure CX arousal gating.",
+    "vPR6 (8n, ACh) stays at 0.0 Hz in G_8D because 60.95% of its non-muted input is inhibitory (net -2,946 syn) and pIP10@100 Hz delivers mean 1.117 mV (max 2.475 mV) vs the 7.0 mV threshold (5,090.9 syn*Hz needed at w_syn=0.275)."
+  ]
+}
