@@ -29,6 +29,9 @@ const state = {
   flightVx: 0, flightVy: 0, flightCooldownMs: 0, bitterCooldownMs: 0,
   behavior: 'walk', boutTimerMs: 1200, groomTimerMs: 0, retreatTimerMs: 0,
   gfBurstMs: 0, groomHz: 0, mdnHz: 0, prevWash: false,
+  // v5.0 Arc 5 + Arc 7A/7B GO circuit state
+  shadowMs: 0, shadowTotalMs: 650, dustMode: '',
+  emaDnp01: 0, emaDnp04: 0, emaAdn1: 0, emaDng11: 0,
   // v2.2 Phasic neuromodulator consolidation bursts + exploratory casting
   bitterBurstMs: 0, bitterOdorId: 0,
   sugarBurstMs: 0, sugarOdorId: 0,
@@ -105,6 +108,7 @@ function resetAll() {
     behavior: 'walk', groomTimerMs: 0, retreatTimerMs: 0, gfBurstMs: 0,
     boutTimerMs: 1200, prevWash: false,
     bitterBurstMs: 0, bitterOdorId: 0, sugarBurstMs: 0, sugarOdorId: 0, castPhase: 0,
+    shadowMs: 0, dustMode: '', emaDnp01: 0, emaDnp04: 0, emaAdn1: 0, emaDng11: 0,
     compassOffsetDeg: 0, fc2GoalDeg: null, fc2GoalStrength: 0,
     paused: false,
   });
@@ -123,6 +127,7 @@ function reviveKeepBrain() {
     behavior: 'walk', groomTimerMs: 0, retreatTimerMs: 0, gfBurstMs: 0,
     boutTimerMs: 1200, prevWash: false,
     bitterBurstMs: 0, bitterOdorId: 0, sugarBurstMs: 0, sugarOdorId: 0,
+    shadowMs: 0, dustMode: '', emaDnp01: 0, emaDnp04: 0, emaAdn1: 0, emaDng11: 0,
     paused: false,
   });
 }
@@ -523,10 +528,20 @@ function stepLoop() {
       if (state.reflexMode === 2 || state.reflexMode === 3 || inBitter) pushPoiArr(G.bitter_grn, 200.0);
       pushPoiArr(G.ppl1_dan, inBitter ? 125.0 : 120.0);
     }
-    if (state.behavior === 'groom_head' || state.behavior === 'groom_wings') pushPoiArr(G.jo_ce, 180.0);
+    if (state.behavior === 'groom_head' || state.behavior === 'groom_wings' || state.behavior === 'groom_ant') {
+      if (brain.v5Ready && state.dustMode === 'eye') pushPoiArr(G.bm_eye_top, 120.0);
+      else if (brain.v5Ready && state.dustMode === 'ant') pushPoiArr(G.jo_groom_top, 120.0);
+      else pushPoiArr(G.jo_ce, 180.0);
+    }
     else if (state.behavior === 'retreat') pushPoiArr(G.mdn, 180.0);
     else if (state.gfBurstMs > 0) pushPoiArr(G.gf, 220.0);
     else if (state.behavior === 'walk') pushPoiArr(G.p9, 110.0);
+
+    // v5.0 Arc 5 + 7A/7B Real Predator Shadow Looming (LPLC2 + LC4 -> DNp01/04 + 3-hop MN9 abort!)
+    if (brain.v5Ready && state.shadowMs > 0) {
+      pushPoiArr(G.lplc2_l, 150.0);
+      pushPoiArr(G.lc4_l, 150.0);
+    }
 
     // v4.0 Arc 4 Live Central Complex: ZERO direct FC2 Poisson!
     // EPG(heading + cue offset), contact PFNd/hDeltaB, uniform tonic_g=2.2 on hDelta_ab -> real 839 plastic edges -> FC2AB!
@@ -577,6 +592,19 @@ function stepLoop() {
   const dwVal = brain.dwAccum;
   const grHz = brain.cntGroomDn / (winS * Math.max(1, G.groom_dn.length));
   const mdHz = brain.cntMdn / (winS * Math.max(1, G.mdn.length));
+  const dnp01Hz = brain.v5Ready ? brain.cntDnp01 / (winS * Math.max(1, G.dnp01_l.length)) : 0;
+  const dnp04Hz = brain.v5Ready ? brain.cntDnp04 / (winS * Math.max(1, G.dnp04_l.length)) : 0;
+  const adn1Hz = brain.v5Ready ? brain.cntAdn1 / (winS * Math.max(1, G.adn1.length)) : 0;
+  const dng11Hz = brain.v5Ready ? brain.cntDng11 / (winS * Math.max(1, G.dng11.length)) : 0;
+  const emaAlpha = 0.30;
+  state.emaDnp01 = state.emaDnp01 * (1 - emaAlpha) + dnp01Hz * emaAlpha;
+  state.emaDnp04 = state.emaDnp04 * (1 - emaAlpha) + dnp04Hz * emaAlpha;
+  state.emaAdn1 = state.emaAdn1 * (1 - emaAlpha) + adn1Hz * emaAlpha;
+  state.emaDng11 = state.emaDng11 * (1 - emaAlpha) + dng11Hz * emaAlpha;
+  if (state.emaDnp01 < 0.1) state.emaDnp01 = 0;
+  if (state.emaDnp04 < 0.1) state.emaDnp04 = 0;
+  if (state.emaAdn1 < 0.1) state.emaAdn1 = 0;
+  if (state.emaDng11 < 0.1) state.emaDng11 = 0;
   const mem = brain.computeOdorMemory();
   const cxData = conn.cxReady ? brain.decodeCompass(winS) : null;
   const lobeMem = conn.plLobe ? brain.computeOdorMemoryByLobe() : null;
@@ -625,6 +653,17 @@ function stepLoop() {
   }
   state.prevWash = state.washActive;
   if (state.gfBurstMs > 0) state.gfBurstMs = Math.max(0, state.gfBurstMs - wallMs);
+  if (state.shadowMs > 0) {
+    state.shadowMs = Math.max(0, state.shadowMs - wallMs);
+    if (dnp01Hz > 50 && state.alive && !state.flying && state.flightCooldownMs <= 0) {
+      state.feeding = false;
+      state.groomTimerMs = 0;
+      state.dustMode = '';
+      const escAng = state.heading + Math.PI * 0.65;
+      launchFlight(state.x + Math.cos(escAng) * 32, state.y + Math.sin(escAng) * 32, 900, 15.0);
+      state.behavior = 'escape';
+    }
+  }
   if (state.bitterBurstMs > 0) state.bitterBurstMs = Math.max(0, state.bitterBurstMs - wallMs);
   if (state.sugarBurstMs > 0) state.sugarBurstMs = Math.max(0, state.sugarBurstMs - wallMs);
   if (state.reflexMode !== 0 && state.reflexTimerMs > 0) {
@@ -669,9 +708,9 @@ function stepLoop() {
         launchFlight(state.x + (ax / ad) * 34, state.y + (ay / ad) * 34, 1050, 16.0);
         state.behavior = 'flight';
       }
-    } else if (state.behavior === 'groom_head' || state.behavior === 'groom_wings') {
+    } else if (state.behavior === 'groom_head' || state.behavior === 'groom_wings' || state.behavior === 'groom_ant') {
       state.feeding = false; state.speed = 0; state.groomTimerMs -= wallMs;
-      if (state.groomTimerMs <= 0) { state.behavior = 'walk'; state.boutTimerMs = 1100 + brain.rng.uniform01() * 800; }
+      if (state.groomTimerMs <= 0) { state.dustMode = ''; state.behavior = 'walk'; state.boutTimerMs = 1100 + brain.rng.uniform01() * 800; }
     } else if (inSugar) {
       state.feeding = true; state.behavior = 'feed'; state.speed = 0;
       state.sugarVol = Math.max(0, state.sugarVol - 0.56 * winS);
@@ -759,6 +798,8 @@ function stepLoop() {
     sugar_vol: state.sugarVol, meals: state.mealsEaten,
     feeding: state.feeding, flying: state.flying,
     behavior: state.behavior, groom_hz: grHz, mdn_hz: mdHz,
+    dnp01_hz: state.emaDnp01, dnp04_hz: state.emaDnp04, adn1_hz: state.emaAdn1, dng11_hz: state.emaDng11,
+    shadow_ms: state.shadowMs,
     energy: state.energy, health: state.health,
     alive: state.alive, cause: state.deathCause, surv_s: state.survivalSec,
     dw: dwVal, mem1: mem.mem1, mem2: mem.mem2,
@@ -804,6 +845,7 @@ self.onmessage = async (ev) => {
         format: conn.format,
         cxReady: conn.cxReady,
         v4Ready: !!conn.v4Ready,
+        v5Ready: !!brain.v5Ready,
         cxPlasticReady: !!conn.cxPlasticReady,
         nCxPlastic: conn.nCxPlasticEdges || 0,
         nNeurons: conn.nNeurons,
@@ -934,7 +976,29 @@ self.onmessage = async (ev) => {
     case 'trigger_groom':
       if (state.alive && !state.flying) {
         state.behavior = state.behavior === 'groom_head' ? 'groom_wings' : 'groom_head';
+        state.dustMode = '';
         state.groomTimerMs = 3200;
+      }
+      break;
+    case 'trigger_eye_dust':
+      if (state.alive && !state.flying) {
+        state.behavior = 'groom_head';
+        state.dustMode = 'eye';
+        state.groomTimerMs = 3000;
+      }
+      break;
+    case 'trigger_ant_dust':
+      if (state.alive && !state.flying) {
+        state.behavior = 'groom_ant';
+        state.dustMode = 'ant';
+        state.groomTimerMs = 3000;
+      }
+      break;
+    case 'looming_shadow':
+      if (state.alive) {
+        state.shadowMs = 650;
+        state.shadowTotalMs = 650;
+        state.flightCooldownMs = 0;
       }
       break;
     case 'buzz_flight':

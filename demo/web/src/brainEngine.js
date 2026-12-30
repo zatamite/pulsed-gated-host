@@ -448,6 +448,26 @@ export class EventDrivenSubBrain {
     this.dna02LId = G.dna02.length >= 2 ? G.dna02[0] : -1;
     this.dna02RId = G.dna02.length >= 2 ? G.dna02[1] : -1;
 
+    // Optional v5.0 Arc 5 + Arc 7A/7B GO circuit masks (backwards-compatible with v4.bin!)
+    const mkMask = (arr) => {
+      const m = new Uint8Array(N);
+      if (arr) for (let i = 0; i < arr.length; i++) m[arr[i]] = 1;
+      return m;
+    };
+    this.v5Ready = Boolean(G.lplc2_l && G.dnp01_l && G.adn1 && G.dng11);
+    this.isMn9R = mkMask(G.mn9_r);
+    this.isFdg = mkMask(G.fdg);
+    this.isDnp01 = mkMask(G.dnp01_l);
+    this.isDnp04 = mkMask(G.dnp04_l);
+    this.isAdn1 = mkMask(G.adn1);
+    this.isAdn2 = mkMask(G.adn2);
+    this.isDng11 = mkMask(G.dng11);
+    this.isDng12 = mkMask(G.dng12_all);
+    this.cntMn9R = 0; this.cntFdg = 0;
+    this.cntDnp01 = 0; this.cntDnp04 = 0;
+    this.cntAdn1 = 0; this.cntAdn2 = 0;
+    this.cntDng11 = 0; this.cntDng12 = 0;
+
     // Optional v3.0 CX/compass + Arc 3B sleep/lobe lookups (FLYSUB02 only)
     this.epgColOf = new Int8Array(N).fill(-1);
     this.fc2ColOf = new Int8Array(N).fill(-1);
@@ -687,6 +707,10 @@ export class EventDrivenSubBrain {
     this.cntPamDan = 0; this.cntPpl1Dan = 0;
     this.cntMbonPam = 0; this.cntMbonPpl1 = 0;
     this.cntSpeedDn = 0; this.cntGroomDn = 0; this.cntMdn = 0;
+    this.cntMn9R = 0; this.cntFdg = 0;
+    this.cntDnp01 = 0; this.cntDnp04 = 0;
+    this.cntAdn1 = 0; this.cntAdn2 = 0;
+    this.cntDng11 = 0; this.cntDng12 = 0;
     this.cntEpgCol.fill(0); this.cntFc2Col.fill(0);
     this.cntFb1h = 0; this.cntDpm = 0; this.cntMbon11 = 0;
     this.cntMbonGPam = 0; this.cntMbonGPpl1 = 0;
@@ -1063,6 +1087,16 @@ export class EventDrivenSubBrain {
         if (this.isSpeedDn[id]) this.cntSpeedDn++;
         if (this.isGroomDn[id]) this.cntGroomDn++;
         if (this.isMdn[id]) this.cntMdn++;
+        if (this.v5Ready) {
+          if (this.isMn9R[id]) this.cntMn9R++;
+          if (this.isFdg[id]) this.cntFdg++;
+          if (this.isDnp01[id]) this.cntDnp01++;
+          if (this.isDnp04[id]) this.cntDnp04++;
+          if (this.isAdn1[id]) this.cntAdn1++;
+          if (this.isAdn2[id]) this.cntAdn2++;
+          if (this.isDng11[id]) this.cntDng11++;
+          if (this.isDng12[id]) this.cntDng12++;
+        }
         if (this.c.cxReady) {
           const ec = this.epgColOf[id]; if (ec >= 0) this.cntEpgCol[ec]++;
           const fc = this.fc2ColOf[id]; if (fc >= 0) this.cntFc2Col[fc]++;

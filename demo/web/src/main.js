@@ -34,6 +34,7 @@ const live = {
   sugar_vol: 1.0, meals: 0, feeding: false, flying: false,
   energy: 1.0, health: 1.0, alive: true, cause: '', surv_s: 0,
   behavior: 'walk', groom_hz: 0, mdn_hz: 0,
+  dnp01_hz: 0, dnp04_hz: 0, adn1_hz: 0, dng11_hz: 0, shadow_ms: 0,
   dw: 0, mem1: 0, mem2: 0,
   mn9: 0, dnaL: 0, dnaR: 0, pam: 0, ppl1: 0, mbonP: 0, mbonL: 0,
   val: 0, gate: 0.04, drift: 0, kc: 0, sim_ms: 0, rt: 0,
@@ -347,6 +348,16 @@ const plume2 = createPlumeGroup(texBitter, '#f43f5e');
 plume1.position.set(28, 0, 0);
 plume2.position.set(-28, 0, 0);
 arenaScene.add(plume1, plume2);
+
+// Arc 5 + 7A/7B Predator Looming Shadow disc (expands across arena floor over fly during LPLC2+LC4 burst)
+const predatorShadowMesh = new THREE.Mesh(
+  new THREE.CircleGeometry(18, 48),
+  new THREE.MeshBasicMaterial({ color: 0x050811, transparent: true, opacity: 0.0, depthWrite: false })
+);
+predatorShadowMesh.rotation.x = -Math.PI / 2;
+predatorShadowMesh.position.y = 0.06;
+predatorShadowMesh.visible = false;
+arenaScene.add(predatorShadowMesh);
 
 function updatePlumeColors() {
   const p1Sugar = !live.swapped;
@@ -819,7 +830,7 @@ function setModeBadge(mode) {
   if (mode === 'live') {
     b.className = 'badge badge-live'; b.textContent = '● LIVE 138,639-NEURON C++'; dl.style.display = 'none';
   } else if (mode === 'worker') {
-    b.className = 'badge badge-web'; b.textContent = '● LIVE v783 SPIKING (8.8K N • 62K PLASTIC)'; dl.style.display = 'inline-block';
+    b.className = 'badge badge-web'; b.textContent = '● LIVE v783 v5.0 (10.2K N • NT_HYGIENE)'; dl.style.display = 'inline-block';
   } else {
     b.className = 'badge badge-connecting'; b.textContent = 'LOADING v783...'; dl.style.display = 'inline-block';
   }
@@ -837,6 +848,8 @@ function handleTick(m) {
     alive: m.alive !== false, cause: m.cause || '', surv_s: m.surv_s || 0,
     behavior: m.behavior || (m.flying ? 'flight' : (m.feeding ? 'feed' : 'walk')),
     groom_hz: m.groom_hz || 0, mdn_hz: m.mdn_hz || 0,
+    dnp01_hz: m.dnp01_hz || 0, dnp04_hz: m.dnp04_hz || 0,
+    adn1_hz: m.adn1_hz || 0, dng11_hz: m.dng11_hz || 0, shadow_ms: m.shadow_ms || 0,
     dw: m.dw || 0, mem1: m.mem1 ?? 0, mem2: m.mem2 ?? 0,
     mn9: m.mn9, dnaL: m.dnaL, dnaR: m.dnaR,
     pam: m.pam, ppl1: m.ppl1, mbonP: m.mbonP, mbonL: m.mbonL,
@@ -944,7 +957,7 @@ function bootBrowserWorker() {
   if (workerBooted) return;
   workerBooted = true;
   setModeBadge('connecting');
-  setStatus('Loading Arc 4 FlyWire v783 sub-connectome (4.74 MB, 9,385 neurons, 62,261 MB + 839 CX plastic synapses)...');
+  setStatus('Loading v5.0 FlyWire v783 sub-connectome (2.94 MB, 10,167 neurons, NT_HYGIENE, 62,261 MB + 839 CX plastic synapses)...');
   brainWorker = new Worker(new URL('./brainWorker.js', import.meta.url), { type: 'module' });
   brainWorker.onmessage = (ev) => {
     const m = ev.data;
@@ -980,16 +993,18 @@ function bootBrowserWorker() {
           );
         }
       } else {
-        setStatus(`Live FlyWire v783 ${m.v4Ready ? 'v4.0 Arc 4 Zero-Bypass' : (m.cxReady ? 'v3.0 CX+MB+Sleep' : 'v2.2')} spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} KC→MBON + ${m.nCxPlastic || 0} CX plastic edges)!`);
+        setStatus(`Live FlyWire v783 ${m.v5Ready ? 'v5.0 Arcs 1–7 Zero-Bypass' : (m.v4Ready ? 'v4.0 Arc 4 Zero-Bypass' : (m.cxReady ? 'v3.0 CX+MB+Sleep' : 'v2.2'))} spiking in browser (${m.nNeurons.toLocaleString()} neurons, ${m.nPlastic.toLocaleString()} KC→MBON + ${m.nCxPlastic || 0} CX plastic edges)!`);
         // Sync current UI gate/jitter toggles into freshly booted worker
         brainWorker.postMessage({ cmd: 'set_gate', mode: live.gateMode });
         brainWorker.postMessage({ cmd: 'set_jitter', value: live.jitter });
       }
       if (m.cxReady) {
         const mb = document.getElementById('mode-badge');
-        if (mb) mb.textContent = m.v4Ready
-          ? `● LIVE v783 v4.0 (${(m.nNeurons / 1000).toFixed(1)}K N • Arc 4)`
-          : `● LIVE v783 v3.0 (${(m.nNeurons / 1000).toFixed(1)}K N • CX+MB)`;
+        if (mb) mb.textContent = m.v5Ready
+          ? `● LIVE v783 v5.0 (${(m.nNeurons / 1000).toFixed(1)}K N)`
+          : (m.v4Ready
+            ? `● LIVE v783 v4.0 (${(m.nNeurons / 1000).toFixed(1)}K N • Arc 4)`
+            : `● LIVE v783 v3.0 (${(m.nNeurons / 1000).toFixed(1)}K N • CX+MB)`);
       }
     } else if (m.type === 'tick') {
       handleTick(m);
@@ -1129,8 +1144,8 @@ function bootBrowserWorker() {
       setStatus('Failed to load v783 sub-connectome: ' + m.message);
     }
   };
-  const subUrl = new URL('./assets/v783_subconnectome_v4.bin', window.location.href).href;
-  const fallbackUrl = new URL('./assets/v783_subconnectome_v3.bin', window.location.href).href;
+  const subUrl = new URL('./assets/v783_subconnectome_v5.bin', window.location.href).href;
+  const fallbackUrl = new URL('./assets/v783_subconnectome_v4.bin', window.location.href).href;
   brainWorker.postMessage({ cmd: 'init', url: subUrl, fallbackUrl });
 }
 
@@ -1177,8 +1192,10 @@ function onTelemetryTick() {
   const behMap = {
     walk: 'WALKING',
     pause: 'ALERT PAUSE',
-    feed: 'DRINKING SUGAR',
-    groom_head: 'GROOMING FACE (JO→DNx)',
+    feed: 'DRINKING SUGAR (MN9)',
+    escape: 'ESCAPE (DNp01)',
+    groom_head: 'EYE GROOM (aDN1)',
+    groom_ant: 'ANT. GROOM (DNg11)',
     groom_wings: 'GROOMING WINGS',
     retreat: 'MOONWALKER (MDN)',
     flight: 'BUZZ FLIGHT (DNp01)',
@@ -1219,6 +1236,10 @@ function onTelemetryTick() {
   document.getElementById('m-gate').textContent = `${Math.round(live.gate * 100)}%`;
   document.getElementById('m-drift').textContent = live.drift.toFixed(3);
   document.getElementById('m-dw').textContent = live.dw.toFixed(2);
+  const escEl = document.getElementById('m-esc');
+  if (escEl) escEl.textContent = `${Math.round(live.dnp01_hz)} / ${Math.round(live.dnp04_hz)} Hz`;
+  const grEl = document.getElementById('m-groom');
+  if (grEl) grEl.textContent = `${Math.round(live.adn1_hz)} / ${Math.round(live.dng11_hz)} Hz`;
   document.getElementById('kc-pill').textContent = `KCs: ${live.kc}`;
   document.getElementById('rt-badge').textContent = `${live.rt.toFixed(2)}× RT`;
   document.getElementById('sim-clock').textContent = `t = ${(live.sim_ms / 1000).toFixed(2)} s`;
@@ -1350,6 +1371,23 @@ document.querySelectorAll('#jitter-row .seg').forEach((btn) => {
 document.getElementById('btn-drop').addEventListener('click', () => {
   sendCmd({ cmd: 'drop_sugar' });
   setStatus('Fresh 100% Sugar droplet placed — watch the fly sniff, stop, and drink it!');
+});
+
+document.getElementById('btn-shadow')?.addEventListener('click', () => {
+  sendCmd({ cmd: 'looming_shadow' });
+  setStatus('Predator shadow! Firing real LPLC2+LC4 (150 Hz) → DNp01/04 escape & 3-hop MN9 feeding abort.');
+});
+
+document.getElementById('btn-eye-dust')?.addEventListener('click', () => {
+  if (!live.alive || live.flying) return;
+  sendCmd({ cmd: 'trigger_eye_dust' });
+  setStatus('Eye dust! Firing real BM_InOm bristles → aDN1 (DNg62) + aDN2 (DNge078).');
+});
+
+document.getElementById('btn-ant-dust')?.addEventListener('click', () => {
+  if (!live.alive || live.flying) return;
+  sendCmd({ cmd: 'trigger_ant_dust' });
+  setStatus('Antenna dust! Firing real JO mechanosensors → DNg11 grooming DN.');
 });
 
 document.getElementById('btn-groom').addEventListener('click', () => {
@@ -1578,9 +1616,21 @@ function animate() {
   // Fly root transform (authentic thorax pitch on grooming, vertical bob on walking, roll on death!)
   const walkingNow = live.alive && !live.paused && !live.flying && (live.behavior === 'walk' || live.behavior === 'retreat');
   const bob = walkingNow ? Math.abs(Math.sin(walkPhase)) * 0.14 : 0.0;
-  const targetPitch = !live.alive ? 0.25 : (live.behavior === 'groom_head' ? 0.14 : (live.behavior === 'groom_wings' ? -0.14 : 0.0));
+  const targetPitch = !live.alive ? 0.25 : ((live.behavior === 'groom_head' || live.behavior === 'groom_ant') ? 0.14 : (live.behavior === 'groom_wings' ? -0.14 : 0.0));
   flyRoot.position.set(visX, visZ + bob + deathBlend * 2.2, visY);
   flyRoot.rotation.set(deathBlend * 0.25, -visHeading, deathBlend * 2.25 + targetPitch);
+
+  // Expanding dark predator looming shadow during real LPLC2+LC4 burst
+  if (live.shadow_ms > 0) {
+    const p = 1.0 - Math.max(0, Math.min(1, live.shadow_ms / 650.0));
+    const sc = 0.35 + p * 1.45;
+    predatorShadowMesh.visible = true;
+    predatorShadowMesh.position.set(visX, 0.06, visY);
+    predatorShadowMesh.scale.set(sc, sc, 1);
+    predatorShadowMesh.material.opacity = 0.58 * Math.sin(Math.min(1, p) * Math.PI);
+  } else {
+    predatorShadowMesh.visible = false;
+  }
 
   // Always sync visible droplet meshes to live coordinates (fixes stranded drop in Web Demo Mode!)
   if (!dragging) {

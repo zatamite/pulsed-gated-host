@@ -1,0 +1,43 @@
+{
+  "release": "v5.0",
+  "format": "FLYSUB03",
+  "n_neurons": 10167,
+  "n_static_edges": 430843,
+  "n_plastic_edges": 62261,
+  "n_cx_plastic_edges": 839,
+  "nt_hygiene_inh_flipped": 0,
+  "nt_hygiene_mod_muted": 416485,
+  "plastic_lobe_counts": {
+    "e_gamma": 26386,
+    "e_ab": 14617,
+    "e_other": 21258
+  },
+  "dan_role_counts": {
+    "axonal": 86,
+    "dendritic": 2264
+  },
+  "apl_edge_counts": {
+    "in_L": 3021,
+    "out_L": 2960,
+    "in_R": 3028,
+    "out_R": 2983
+  },
+  "new_go_groups": {
+    "sugar_LB3bc": 57,
+    "bitter_LB1ad": 42,
+    "lplc2_l": 108,
+    "lc4_l": 54,
+    "dnp01_l": 1,
+    "dnp04_l": 1,
+    "jo_groom_top": 180,
+    "bm_eye_top": 180,
+    "adn1": 2,
+    "adn2": 2,
+    "dng11": 6,
+    "dng12_all": 42,
+    "groom_cross_inh": 18,
+    "loom_mn9_relays_named": 8
+  },
+  "size_mb": 2.935,
+  "wall_sec": 4.66
+}
