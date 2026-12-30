@@ -4,8 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Window Into the Mind v5.0 — Live FlyWire v783 Drosophila Connectome</title>
-  <script type="module" crossorigin src="./assets/index-OndimBFB.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DB7iyNyy.css">
+  <script type="module" crossorigin src="./assets/main-DVJjE5mb.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three.module-BgJMLB4K.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-jot2u4z-.css">
 </head>
 <body>
   <div id="arena-canvas-wrap"></div>
@@ -36,11 +37,15 @@
     </div>
 
     <div class="topbar-right">
+      <nav class="connectome-tabs" aria-label="Connectome selector">
+        <a class="ctab ctab-v783 active" href="./index.html">v783 Brain</a>
+        <a class="ctab ctab-mcns" href="./malecns.html">MaleCNS +VNC</a>
+      </nav>
       <span id="mode-badge" class="badge badge-connecting">CONNECTING...</span>
       <span id="rt-badge" class="badge badge-rt">0.00× RT</span>
       <button id="btn-sound" class="btn-icon" title="Toggle synthesized audio">🔇</button>
       <a id="download-btn" class="btn-download" href="https://github.com/zatamite/pulsed-gated-host/releases/latest" target="_blank" rel="noopener">
-        ⬇ Full 138K Native App
+        ⬇ 138K App
       </a>
     </div>
   </header>
