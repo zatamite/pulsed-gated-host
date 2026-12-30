@@ -80,3 +80,23 @@
   - `Fdg (GNG588/CB0038)`: `16.02 → 0.75 → 16.16 Hz` (`100.9%` recovery, Welch `p=4.12e-5`, paired `p=2.18e-5`).
   - **Arousal gating is UNPROVEN** without a factorial ablation separating active `EPG+FC2`, `SFA=0.5`, readout window (`t=0.6–1.0 s` vs `0.15–1.0 s`), seed/batch (`tau_glucl=tau_syn=5.0 ms`, `v_rest_pfl3=−52 == v_rest`, `0` 1-hop `EPG/FC2/PFL3 → MN9/Fdg` edges).
 - **`v6.1` Gate Decision:** `2 GO / 5 CONDITIONAL_GO / 6 NO_GO` (`Goal_vs_Loom = GO`, `S1 = CONDITIONAL_GO` with zero DC sub, `S2 = NO_GO`, `DNa_Ens = NO_GO`, `Dark EPG = NO_GO`, `Sugar_vs_Loom = CONDITIONAL_GO` without arousal claim) → **Web Observatory cleanly held at `v6.0` (no `v6.1` closed-loop autopilot shipped; `demo/` & frozen `v783 v5.0` untouched).**
+
+---
+
+## Arc 9.5 Closure (`G_9_1c`, `G_9_2b`, & Mac Job 47) — Volume 1 Freeze
+- **Test 1 (`G_9_1c`) — `min_w=5` Closed-Loop `0° → 180°` Swap (`exp_a9_01c`, `293.0 s`, [results/arc9/exp_a9_01c_closed_loop_mw5.json](results/arc9/exp_a9_01c_closed_loop_mw5.json)):** **`FAIL (0/5)`**
+  - Exact clone of `exp_a9_01b` changing **only** `min_w=1 → min_w=5` (drops `75.2%` of edges).
+  - **`S1 (0°)` degraded sharply:** `27.75° → 64.50°` (`med 58.5°`, `7/16 < 45°`, `signed +30.0°`, `p = 0.0118` vs `mw1`, `p = 0.0080–0.182` vs controls).
+  - **`S2 (180°)` improved modestly:** `62.81° → 50.81°` (`med 43.5°`, `8/16 < 45°`, `signed −20.1°`, `p = 0.3965` vs `mw1`, `p = 0.029–0.089` vs controls). Clean `S1/S2` trade-off; vindicates holding `v6.0` at `min_w=1`.
+- **Test 2 (`G_9_2b`) — `MN9` `2×2` (+ `CX_Only`) Factorial Ablation (`exp_a9_02b`, `239.4 s`, [results/arc9/exp_a9_02b_mn9_factorial_ablation.json](results/arc9/exp_a9_02b_mn9_factorial_ablation.json)):**
+  - `SFA=0.0`: `Sugar_Only w8c MN9=100.00 (L=167.2, R=32.8) Fdg=17.46 | w92=121.25`; `CX_Plus_Sugar w8c=62.13 | w92=87.50`; `CX_Only w8c=5.81 | w92=7.81 (DNa02=+17.97)`.
+  - `SFA=0.5`: `Sugar_Only w8c MN9=97.46 (L=163.0, R=31.9) Fdg=17.50 | w92=130.70`; `CX_Plus_Sugar w8c=77.76 | w92=102.19 (DNa02=−0.47)`; `CX_Only w8c=2.17 | w92=1.09 (PFL3=−6.29, DNa02=+17.03)`.
+  - **CX arousal boost is FALSIFIED:** `CX` suppressed `MN9` (`−19.7` to `−37.9 Hz`, `p=0.024–0.199`) and `Fdg` (`17.5→12.0 Hz`), while **`Sugar (LB3bc)` abolished `DNa02` (`+17.03→−0.47 Hz` at `sfa0.5 w92`) downstream of intact `PFL3` (`−6.29→−9.09 Hz`)**. `SFA` (`−2.54 Hz, p=0.881`) had zero effect. `MN9_L/R` `5.1:1` reflects `2,956 vs 257` excitatory synapses (`11.5×` gap).
+- **Mac Job 47 Closure Audit (`msg_id=610`, `t_643edd01`, `--model pro`, [results/arc9/audit_arc9_job47_95_mac.json](results/arc9/audit_arc9_job47_95_mac.json)):** **`PASS_WITH_CRITICAL_SIMULATOR_PARITY_FINDING`**
+  - Hygiene `PASS` (`0` backprop/autograd/optim/weight edits/DC-sub/CPG/arbiters; clean `01b→01c` diff); RFC-8259 JSON `PASS` (`451 + 953` finite floats); `16/16` Welch tests reproduced (`max_rel_p_err = 4.753e-16` on `01c`, `2.455e-16` on `02b`).
+  - **Critical Simulator-Parity Finding (`CXBiophysicalSimulator.step_cx()` vs `LIFSimulator.step()`):**
+    - Actual `p.poisson_weight = 0.275 × 250 = 68.75 mV` (NOT `250 mV` — `1` isolated hit into `g` gives `1` spike @ `2.9 ms`, vs `3` spikes @ `[0.6, 4.0, 9.0] ms` / `294.1 Hz` at `250 mV`).
+    - Single-neuron `150 Hz` Poisson: `159.43 Hz` (`step_cx`) vs `150.10 Hz` (`LIF rfc=0`) vs `102.53 Hz` (`poi→g` with `g=0` reset).
+    - **On the `1,114`-neuron MaleCNS 2-hop core, the `missing post-spike g = 0 reset` is the primary amplifier:** `poi→v` `58.24 → 288.97 Hz` (**`4.96×`**); `poi→g` `35.37 → 230.00 Hz` (**`6.50×`**); `poi→g` with `g=0` reset *lowers* `MN9` by **`−38.6%`**.
+    - This divergence spans **Arcs `6.5 / 8A-P1 / 9 / 9.5`** and is recorded honestly as **Volume 2 Engine Requirement #1**.
+

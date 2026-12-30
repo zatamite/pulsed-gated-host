@@ -1,0 +1,656 @@
+{
+  "schema_version": "audit_arc9_job47_95_mac_v1",
+  "job": "Job 47 (Arc 9.5 Closure Red-Team Audit)",
+  "project": "riverofconfruitfly",
+  "thread_id": "t_643edd01",
+  "auditor": "Mac M4 Pro (zero RTX)",
+  "timestamp_utc": "2026-12-30T19:30:34Z",
+  "files_audited": [
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_a9_01c_closed_loop_mw5.py",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_a9_01c_closed_loop_mw5.json",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_a9_02b_mn9_factorial_ablation.py",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_a9_02b_mn9_factorial_ablation.json",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/cx_biophysics.py",
+    "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/neurons.py"
+  ],
+  "overall_audit_integrity_verdict": "PASS_WITH_CRITICAL_SIMULATOR_PARITY_FINDING",
+  "check1_ast_and_hygiene": {
+    "exp_a9_01c_closed_loop_mw5": {
+      "file": "exp_a9_01c_closed_loop_mw5.py",
+      "bytes": 13112,
+      "lines": 277,
+      "py_compile": "OK",
+      "forbidden_backprop_autograd_optim_hits": [],
+      "no_grad_decorated_functions": [
+        "main"
+      ],
+      "per_edge_weight_edit_hits": [],
+      "dc_offset_subtraction_hits": [],
+      "manual_cpg_hits": [],
+      "manual_arbiter_check": "CLEAN (zero behavioral if/else arbiters; conditionals select CLI/arm stimulation or readout only)",
+      "verdict": "PASS"
+    },
+    "exp_a9_02b_mn9_factorial_ablation": {
+      "file": "exp_a9_02b_mn9_factorial_ablation.py",
+      "bytes": 10056,
+      "lines": 221,
+      "py_compile": "OK",
+      "forbidden_backprop_autograd_optim_hits": [],
+      "no_grad_decorated_functions": [
+        "_run_sweep",
+        "main"
+      ],
+      "per_edge_weight_edit_hits": [],
+      "dc_offset_subtraction_hits": [],
+      "manual_cpg_hits": [],
+      "manual_arbiter_check": "CLEAN (zero behavioral if/else arbiters; conditionals select CLI/arm stimulation or readout only)",
+      "verdict": "PASS"
+    },
+    "diff_exp_a9_01b_vs_01c": "VERIFIED_CLEAN: only min_w=1 -> min_w=5 plus median/IQR/n_lt_45 logging and schema/output path changed; identical K_TURN=15.0, seed=9102, CXBioParams, arm layout.",
+    "cx_biophysics_identical_to_arc6_5": true,
+    "overall_verdict": "PASS"
+  },
+  "check2_strict_rfc8259_finite_json": {
+    "exp_a9_01c_closed_loop_mw5": {
+      "file": "exp_a9_01c_closed_loop_mw5.json",
+      "bytes": 13432,
+      "total_floats": 451,
+      "non_finite_floats": 0,
+      "regex_nonfinite_hits": 0,
+      "allow_nan_false_roundtrip": "OK",
+      "verdict": "PASS"
+    },
+    "exp_a9_02b_mn9_factorial_ablation": {
+      "file": "exp_a9_02b_mn9_factorial_ablation.json",
+      "bytes": 34197,
+      "total_floats": 953,
+      "non_finite_floats": 0,
+      "regex_nonfinite_hits": 0,
+      "allow_nan_false_roundtrip": "OK",
+      "verdict": "PASS"
+    },
+    "overall_verdict": "PASS"
+  },
+  "check3_independent_stats_recomputation": {
+    "exp_a9_01c": {
+      "n_tests": 8,
+      "max_rel_p_err": 4.75317592451251e-16,
+      "max_abs_p_err": 1.1102230246251565e-16,
+      "max_abs_diff_err": 0.0,
+      "max_abs_cohens_d_err": 0.0,
+      "tests": {
+        "s1_dna02_vs_unif": {
+          "reported_diff": -27.1875,
+          "recomputed_diff": -27.1875,
+          "reported_p": 0.1428497384831812,
+          "recomputed_p": 0.14284973848318114,
+          "rel_p_err": 3.885981999035552e-16,
+          "reported_d": -0.5321702354696514,
+          "recomputed_d": -0.5321702354696514,
+          "t_stat": -1.505204728984929,
+          "welch_df": 29.653863835465984
+        },
+        "s1_dna02_vs_shuf": {
+          "reported_diff": -46.6875,
+          "recomputed_diff": -46.6875,
+          "reported_p": 0.008027484027481064,
+          "recomputed_p": 0.008027484027481064,
+          "rel_p_err": 0.0,
+          "reported_d": -1.0044896610888907,
+          "recomputed_d": -1.0044896610888907,
+          "t_stat": -2.8411258039509266,
+          "welch_df": 29.820256161790446
+        },
+        "s1_dna02_vs_open": {
+          "reported_diff": -25.5,
+          "recomputed_diff": -25.5,
+          "reported_p": 0.18206986466619643,
+          "recomputed_p": 0.18206986466619635,
+          "rel_p_err": 4.573339305741037e-16,
+          "reported_d": -0.4832875027815509,
+          "recomputed_d": -0.4832875027815509,
+          "t_stat": -1.3669434819181883,
+          "welch_df": 29.21618296301657
+        },
+        "s2_dna02_vs_unif": {
+          "reported_diff": -29.4375,
+          "recomputed_diff": -29.4375,
+          "reported_p": 0.07431239839450676,
+          "recomputed_p": 0.07431239839450676,
+          "rel_p_err": 0.0,
+          "reported_d": -0.6562144559574656,
+          "recomputed_d": -0.6562144559574656,
+          "t_stat": -1.85605476688066,
+          "welch_df": 27.195615970373556
+        },
+        "s2_dna02_vs_shuf": {
+          "reported_diff": -29.0625,
+          "recomputed_diff": -29.0625,
+          "reported_p": 0.08906356484703579,
+          "recomputed_p": 0.08906356484703577,
+          "rel_p_err": 1.5581891238745243e-16,
+          "reported_d": -0.624169733147667,
+          "recomputed_d": -0.624169733147667,
+          "t_stat": -1.7654186036804527,
+          "welch_df": 26.390068546993465
+        },
+        "s2_dna02_vs_open": {
+          "reported_diff": -39.1875,
+          "recomputed_diff": -39.1875,
+          "reported_p": 0.02919687389697821,
+          "recomputed_p": 0.029196873896978223,
+          "rel_p_err": 4.75317592451251e-16,
+          "reported_d": -0.8165690750093015,
+          "recomputed_d": -0.8165690750093015,
+          "t_stat": -2.309606120985215,
+          "welch_df": 25.740132259252672
+        },
+        "s1_ens_vs_dna02": {
+          "reported_diff": 2.6875004276633234,
+          "recomputed_diff": 2.6875004276633234,
+          "reported_p": 0.8863175783218024,
+          "recomputed_p": 0.8863175783218022,
+          "rel_p_err": 1.252624399853727e-16,
+          "reported_d": 0.05098895025809518,
+          "recomputed_d": 0.05098895025809518,
+          "t_stat": 0.14421852997233064,
+          "welch_df": 29.23270744642632
+        },
+        "s2_ens_vs_dna02": {
+          "reported_diff": 15.187500035762781,
+          "recomputed_diff": 15.187500035762781,
+          "reported_p": 0.2834226229749152,
+          "recomputed_p": 0.2834226229749153,
+          "rel_p_err": 1.9585998692902836e-16,
+          "reported_d": 0.3862597841758723,
+          "recomputed_d": 0.3862597841758723,
+          "t_stat": 1.0925076507616462,
+          "welch_df": 29.59942193402862
+        }
+      },
+      "verdict": "PASS"
+    },
+    "exp_a9_01c_arm_summaries_and_checks_verified": {
+      "Raw_DNa02": {
+        "s1_mean_match": true,
+        "s1_median_match": true,
+        "s1_iqr_match": true,
+        "s1_n_lt_45_match": true,
+        "s2_mean_match": true,
+        "s2_median_match": true,
+        "s2_iqr_match": true,
+        "s2_n_lt_45_match": true,
+        "trace_last5_s1_err": 0.0,
+        "trace_last5_s2_err": 0.0
+      },
+      "Raw_DNa_Ens": {
+        "s1_mean_match": true,
+        "s1_median_match": true,
+        "s1_iqr_match": true,
+        "s1_n_lt_45_match": true,
+        "s2_mean_match": true,
+        "s2_median_match": true,
+        "s2_iqr_match": true,
+        "s2_n_lt_45_match": true,
+        "trace_last5_s1_err": 0.0,
+        "trace_last5_s2_err": 0.0
+      },
+      "FC2_UNIFORM": {
+        "s1_mean_match": true,
+        "s1_median_match": true,
+        "s1_iqr_match": true,
+        "s1_n_lt_45_match": true,
+        "s2_mean_match": true,
+        "s2_median_match": true,
+        "s2_iqr_match": true,
+        "s2_n_lt_45_match": true,
+        "trace_last5_s1_err": 0.0,
+        "trace_last5_s2_err": 0.0
+      },
+      "FC2_SHUF": {
+        "s1_mean_match": true,
+        "s1_median_match": true,
+        "s1_iqr_match": true,
+        "s1_n_lt_45_match": true,
+        "s2_mean_match": true,
+        "s2_median_match": true,
+        "s2_iqr_match": true,
+        "s2_n_lt_45_match": true,
+        "trace_last5_s1_err": 0.0,
+        "trace_last5_s2_err": 0.0
+      },
+      "Open_Loop": {
+        "s1_mean_match": true,
+        "s1_median_match": true,
+        "s1_iqr_match": true,
+        "s1_n_lt_45_match": true,
+        "s2_mean_match": true,
+        "s2_median_match": true,
+        "s2_iqr_match": true,
+        "s2_n_lt_45_match": true,
+        "trace_last5_s1_err": 0.0,
+        "trace_last5_s2_err": 0.0
+      }
+    },
+    "exp_a9_01c_verdict_verified": "FAIL",
+    "exp_a9_01c_checks_passed_verified": "0/5",
+    "exp_a9_02b": {
+      "n_tests": 8,
+      "max_rel_p_err": 2.4554506288017778e-16,
+      "max_abs_p_err": 1.1102230246251565e-16,
+      "max_abs_diff_err": 0.0,
+      "max_abs_cohens_d_err": 4.440892098500626e-16,
+      "tests": {
+        "cx_effect_sfa0_w8c": {
+          "reported_diff": -37.86764786019921,
+          "recomputed_diff": -37.86764786019921,
+          "reported_p": 0.02379151530901999,
+          "recomputed_p": 0.023791515309019993,
+          "rel_p_err": 1.4582706930979952e-16,
+          "reported_d": -0.8428094065723996,
+          "recomputed_d": -0.8428094065723996,
+          "t_stat": -2.3838249865406147,
+          "welch_df": 29.44322411406083
+        },
+        "cx_effect_sfa0_w92": {
+          "reported_diff": -33.75,
+          "recomputed_diff": -33.75,
+          "reported_p": 0.13053664917451335,
+          "recomputed_p": 0.13053664917451338,
+          "rel_p_err": 2.1262668983116547e-16,
+          "reported_d": -0.5496333858634375,
+          "recomputed_d": -0.5496333858634374,
+          "t_stat": -1.5545979772422356,
+          "welch_df": 29.97886915490203
+        },
+        "cx_effect_sfa05_w8c": {
+          "reported_diff": -19.70588330179453,
+          "recomputed_diff": -19.70588330179453,
+          "reported_p": 0.19867733525714948,
+          "recomputed_p": 0.19867733525714948,
+          "rel_p_err": 0.0,
+          "reported_d": -0.465307886566933,
+          "recomputed_d": -0.46530788656693306,
+          "t_stat": -1.3160894477242366,
+          "welch_df": 28.375784102971352
+        },
+        "cx_effect_sfa05_w92": {
+          "reported_diff": -28.515625,
+          "recomputed_diff": -28.515625,
+          "reported_p": 0.13252550210128242,
+          "recomputed_p": 0.1325255021012824,
+          "rel_p_err": 2.0943573256124513e-16,
+          "reported_d": -0.5471030566000414,
+          "recomputed_d": -0.5471030566000414,
+          "t_stat": -1.5474411253191074,
+          "welch_df": 29.206566431897052
+        },
+        "sfa_effect_sugar_w8c": {
+          "reported_diff": -2.5367643125355244,
+          "recomputed_diff": -2.5367643125355244,
+          "reported_p": 0.8810293633194627,
+          "recomputed_p": 0.8810293633194627,
+          "rel_p_err": 0.0,
+          "reported_d": -0.0533673052107592,
+          "recomputed_d": -0.0533673052107592,
+          "t_stat": -0.15094553363272004,
+          "welch_df": 29.99202428160487
+        },
+        "sfa_effect_cx_sugar_w92": {
+          "reported_diff": 14.6875,
+          "recomputed_diff": 14.6875,
+          "reported_p": 0.4521463439755367,
+          "recomputed_p": 0.4521463439755368,
+          "rel_p_err": 2.4554506288017778e-16,
+          "reported_d": 0.2695232982234528,
+          "recomputed_d": 0.2695232982234528,
+          "t_stat": 0.7623270074462704,
+          "welch_df": 28.417497139957582
+        },
+        "window_effect_cx_sugar_sfa05": {
+          "reported_diff": 24.43014430999756,
+          "recomputed_diff": 24.43014430999756,
+          "reported_p": 0.11608553397042462,
+          "recomputed_p": 0.1160855339704246,
+          "rel_p_err": 1.1954795169698002e-16,
+          "reported_d": 0.573179690765105,
+          "recomputed_d": 0.573179690765105,
+          "t_stat": 1.6211969847136563,
+          "welch_df": 28.249564023790615
+        },
+        "cx_only_vs_cx_sugar_sfa05_w92": {
+          "reported_diff": -101.09375,
+          "recomputed_diff": -101.09375,
+          "reported_p": 4.022092039366242e-07,
+          "recomputed_p": 4.022092039366243e-07,
+          "rel_p_err": 1.316219486905014e-16,
+          "reported_d": -2.9975127059446818,
+          "recomputed_d": -2.997512705944682,
+          "t_stat": -8.47824624426529,
+          "welch_df": 15.07954124332245
+        }
+      },
+      "verdict": "PASS"
+    },
+    "exp_a9_02b_mann_whitney_sanity": {
+      "cx_effect_sfa0_w8c_mwu_p": 0.02880407697476393,
+      "cx_effect_sfa05_w8c_mwu_p": 0.11779641058356671,
+      "cx_effect_sfa05_w92_mwu_p": 0.08625822506172016,
+      "cx_only_vs_cx_sugar_sfa05_w92_mwu_p": 8.78553419723904e-07
+    },
+    "overall_max_rel_p_err": 4.75317592451251e-16,
+    "overall_verdict": "PASS"
+  },
+  "check4_step_cx_vs_lif_simulator_root_cause": {
+    "critical_parameter_correction": {
+      "prompt_stated_poisson_weight_mv": 250.0,
+      "actual_code_f_poi_dimensionless": 250.0,
+      "actual_code_w_syn_mv": 0.275,
+      "actual_code_poisson_weight_mv": 68.75,
+      "source_lines": "neurons.py:32-33 (w_syn=0.275, f_poi=250.0), neurons.py:44-46 (poisson_weight = w_syn * f_poi = 68.75 mV)"
+    },
+    "all_6_divergences_step_cx_vs_lif_step": [
+      "1. Poisson injection target: step_cx adds hits*poisson_weight into syn_main -> decaying g (cx_biophysics.py:234-238); LIFSimulator.step adds hits*poisson_weight directly into v (target_var='v', neurons.py:176-180).",
+      "2. Missing g=0 reset on spike (PRIMARY AMPLIFIER): step_cx resets ONLY v=v_reset and omits g=0 and g_glucl=0 (cx_biophysics.py:262-264); LIFSimulator.step resets both v=v_reset and g=0.0 (neurons.py:186-188).",
+      "3. Conductance decay during refractory: step_cx decays g and g_glucl every step even while ref_counter>0 (cx_biophysics.py:238-242); LIFSimulator.step freezes both v and g updates while ref_counter>0 (neurons.py:170-174).",
+      "4. Refractory period on active Poisson inputs: step_cx never calls configure_poisson_inputs(..., zero_refractory_on_active=True), keeping t_ref=2.2 ms on LB3bc/EPG/FC2; LIFSimulator.step (via exp_a8_03) sets rfc=0 ms on active Poisson neurons (neurons.py:114-137).",
+      "5. Spike threshold inequality: step_cx uses v >= v_thresh (cx_biophysics.py:250); LIFSimulator.step uses v > v_thresh (neurons.py:183).",
+      "6. Step update ordering: step_cx decays g before integrating v (g=g*a_s+syn; v=... + g*c_gs), whereas LIFSimulator.step adds syn to g, integrates v with un-decayed g, then decays g (small ~2.0% difference: 1/a_s=1.0202)."
+    ],
+    "analytical_constants": {
+      "dt_ms": 0.1,
+      "tau_s_ms": 5.0,
+      "tau_m_ms": 20.0,
+      "t_ref_ms": 2.2,
+      "v_thresh_minus_v_rest_mv": 7.0,
+      "a_s": 0.9801986733067553,
+      "a_m": 0.9950124791926823,
+      "c_gs": 0.004937935295309022,
+      "continuous_peak_time_s_star_ms": 9.241962407465937,
+      "continuous_kernel_peak_gain": 0.15749013123685915,
+      "g_min_post_ref_for_another_spike_mv": 44.447229455109586,
+      "single_hit_g0_threshold_for_2plus_spikes_mv": 98.92
+    },
+    "single_hit_exact_discrete_results": {
+      "actual_J_68_75_mv": {
+        "step_cx_g_no_reset": {
+          "n_spikes": 1,
+          "spike_times_ms": [
+            2.9
+          ],
+          "g_after_spk_plus_ref_5_1ms_mv": 24.790902136899135
+        },
+        "lif_step_v_g_reset": {
+          "n_spikes": 1,
+          "spike_times_ms": [
+            0.0
+          ]
+        },
+        "note": "A SINGLE isolated 68.75 mV hit into g produces only 1 spike (NOT a multi-spike burst) because g decays to 24.79 mV by t=5.1 ms (< 44.45 mV)."
+      },
+      "literal_prompt_J_250_0_mv": {
+        "step_cx_g_no_reset": {
+          "n_spikes": 3,
+          "spike_times_ms": [
+            0.6,
+            4.0,
+            9.0
+          ],
+          "isis_ms": [
+            3.4,
+            5.0
+          ],
+          "peak_inst_rate_hz": 294.11764705882354,
+          "burst_duration_ms": 8.4,
+          "avg_burst_rate_hz": 238.0952380952381
+        },
+        "lif_step_v_g_reset": {
+          "n_spikes": 1,
+          "spike_times_ms": [
+            0.0
+          ]
+        }
+      }
+    },
+    "poisson_train_150hz_isolated_neuron_J_68_75_mv": {
+      "lif_step_exact_v_g0_rfc0_hz": 150.1,
+      "lif_step_exact_v_g0_rfc0_cv_isi": 0.99,
+      "lif_step_v_g0_rfc22_hz": 142.75,
+      "poi_g_with_g0_reset_rfc22_hz": 102.53,
+      "step_cx_exact_g_no_reset_rfc22_hz": 159.43,
+      "step_cx_exact_g_no_reset_rfc22_cv_isi": 0.718,
+      "step_cx_exact_frac_isi_le_5ms": 0.563,
+      "poi_g_no_reset_rfc0_hypothetical_hz": 332.32,
+      "step_cx_vs_lif_rfc0_pct_change": 6.22,
+      "step_cx_vs_lif_rfc22_pct_change": 11.68
+    },
+    "poisson_train_150hz_isolated_neuron_J_250_0_mv": {
+      "step_cx_exact_g_no_reset_rfc22_hz": 276.7,
+      "lif_step_exact_v_g0_rfc0_hz": 150.34
+    },
+    "downstream_single_hop_g_reset_amplification_10in_150hz": {
+      "syn_10_per_in_2_75mv": {
+        "lif_g0_150hz": 70.39,
+        "step_cx_no_g0_150hz": 93.21,
+        "step_cx_no_g0_160hz": 99.26,
+        "gain_pct": 41.0
+      },
+      "syn_20_per_in_5_50mv": {
+        "lif_g0_150hz": 115.05,
+        "step_cx_no_g0_150hz": 164.32,
+        "step_cx_no_g0_160hz": 171.91,
+        "gain_pct": 49.4
+      },
+      "syn_40_per_in_11_00mv": {
+        "lif_g0_150hz": 168.89,
+        "step_cx_no_g0_150hz": 244.08,
+        "step_cx_no_g0_160hz": 251.61,
+        "gain_pct": 49.0
+      }
+    },
+    "malecns_v1_lb3bc_mn9_fdg_2hop_core_causal_ablation": {
+      "core_nodes": 1114,
+      "core_nnz": 102313,
+      "batch_size": 8,
+      "window": "win_8c (0.15-1.00 s)",
+      "nt_hygiene_note": "consensus_nt only (24,539,704 nonzero edges vs 24,624,658 with predicted_nt fallback); 2-hop core omits global inhibition/long-range feedback, so absolute rates differ from full brain while within-core factor contrasts cleanly isolate g=0 reset vs poi->g.",
+      "results": {
+        "LIF_step_exact_v_g0_rfc0": {
+          "LB3bc_hz": 149.82,
+          "MN9_hz": 58.24,
+          "MN9_L_hz": 112.35,
+          "MN9_R_hz": 4.12,
+          "Fdg_hz": 3.46
+        },
+        "poi_v_g0_rfc22": {
+          "LB3bc_hz": 142.22,
+          "MN9_hz": 57.57,
+          "MN9_L_hz": 112.06,
+          "MN9_R_hz": 3.09,
+          "Fdg_hz": 3.53
+        },
+        "poi_g_g0_rfc22": {
+          "LB3bc_hz": 87.6,
+          "MN9_hz": 35.37,
+          "MN9_L_hz": 69.56,
+          "MN9_R_hz": 1.18,
+          "Fdg_hz": 4.26
+        },
+        "poi_v_no_g0_rfc0": {
+          "LB3bc_hz": 149.4,
+          "MN9_hz": 288.97,
+          "MN9_L_hz": 434.56,
+          "MN9_R_hz": 143.38,
+          "Fdg_hz": 196.4
+        },
+        "step_cx_exact_g_no_g0_rfc22": {
+          "LB3bc_hz": 124.58,
+          "MN9_hz": 230.0,
+          "MN9_L_hz": 367.79,
+          "MN9_R_hz": 92.21,
+          "Fdg_hz": 0.0
+        },
+        "poi_g_no_g0_rfc0": {
+          "LB3bc_hz": 269.62,
+          "MN9_hz": 204.26,
+          "MN9_L_hz": 348.38,
+          "MN9_R_hz": 60.15,
+          "Fdg_hz": 0.0
+        }
+      },
+      "causal_verdict": "MISSING g=0 RESET ON SPIKE (not poi->g alone!) is the dominant amplifier of the 16x MN9 jump (exp_a9_02b Sugar_Only 97.46-100.00 Hz vs G_8C 6.25 Hz). Inside the 2-hop core, omitting g=0 reset inflates MN9 by 4.96x (poi->v: 58.24->288.97 Hz) and 6.50x (poi->g: 35.37->230.00 Hz), whereas changing poi->v to poi->g WITH g=0 reset actually REDUCES MN9 by -38.6% (57.57->35.37 Hz). In exp_a9_02b, neither CX drive (-19.7 to -37.9 Hz; p=0.0238 at sfa=0 win_8c), SFA (-2.54 Hz; p=0.881), nor readout window (+24.43 Hz; p=0.116) explains the jump."
+    },
+    "bonus_finding_mn9_lr_asymmetry": {
+      "MN9_L_bodyId_10331": {
+        "in_edges": 251,
+        "exc_syn": 2956.0,
+        "inh_syn": -2920.0,
+        "exp_a9_02b_sugar_only_sfa0_w8c_hz": 167.21,
+        "exp_a9_02b_sugar_only_sfa0_w92_hz": 202.19
+      },
+      "MN9_R_bodyId_16949": {
+        "in_edges": 127,
+        "exc_syn": 257.0,
+        "inh_syn": -265.0,
+        "exp_a9_02b_sugar_only_sfa0_w8c_hz": 32.79,
+        "exp_a9_02b_sugar_only_sfa0_w92_hz": 40.31
+      },
+      "exc_syn_ratio_L_over_R": 11.5,
+      "exp_a9_02b_firing_ratio_L_over_R": 5.1,
+      "note": "MN9_R has 11.5x less excitatory and 11.0x less inhibitory total synaptic weight than MN9_L in MaleCNS v1.0, driving the ~5:1 L/R firing asymmetry (likely incomplete MN9_R tracing or bilateral annotation asymmetry)."
+    },
+    "bonus_finding_sugar_only_bimodality": {
+      "sfa_0_0_win_8c_low_trials_lt_30hz": [
+        [
+          0,
+          28.24
+        ],
+        [
+          10,
+          0.59
+        ],
+        [
+          11,
+          4.12
+        ]
+      ],
+      "sfa_0_5_win_8c_low_trials_lt_30hz": [
+        [
+          10,
+          2.35
+        ],
+        [
+          11,
+          1.18
+        ]
+      ],
+      "note": "Same seed=9251 lanes 10 and 11 remain <5 Hz across both SFA=0.0 and SFA=0.5 sweeps while most other lanes hit 100-187.5 Hz, indicating steep attractor/threshold sensitivity amplified by no-g-reset dynamics."
+    },
+    "cross_arc_step_cx_exposure_map": {
+      "affected_step_cx": [
+        "Arc 6.5: exp_a6_5_01_nt_hygiene_ring.py, exp_a6_5_02_bilateral_goal_steering.py, exp_a6_5_03_goal_swap_closed_loop.py (Part A only)",
+        "Arc 8A: exp_a8_01_malecns_cx_and_optomotor.py (Part 1 CX only)",
+        "Arc 9 / 9.5: exp_a9_00_premonition_probes.py, exp_a9_01_closed_loop_goal_swap.py, exp_a9_01b_closed_loop_k15.py, exp_a9_01c_closed_loop_mw5.py, exp_a9_02_goal_vs_loom_recovery.py, exp_a9_02b_mn9_factorial_ablation.py"
+      ],
+      "unaffected_lif_step": [
+        "Arc 6: exp_a6_03_cx_closed_loop_navigation.py",
+        "Arc 6.5: exp_a6_5_03_goal_swap_closed_loop.py (Part B)",
+        "Arc 8A: exp_a8_01_malecns_cx_and_optomotor.py (Part 2 Optomotor)",
+        "Arc 8B: exp_a8_02_vnc_escape_groom_loco.py",
+        "Arc 8C: exp_a8_03_unified_action_selection_an.py",
+        "Arc 8D: exp_a8_04_malecns_courtship_song.py"
+      ]
+    }
+  },
+  "check5_volume1_preprint_v2_5_final_caveats": {
+    "caveat_1_min_w5_s1_s2_tradeoff": {
+      "edges_retained_mw5_vs_mw1": {
+        "raw_edges_pct": 24.39,
+        "nt_hygiene_nonzero_pct": 24.83,
+        "glucl_edges_pct": 60.75
+      },
+      "Raw_DNa02_S1_goal0_deg": {
+        "mw1_exp_a9_01b": {
+          "mean": 27.75,
+          "sd": 22.99,
+          "median": 27.0,
+          "n_lt_45": "12/16",
+          "cos": 0.815,
+          "beats_controls_p_max": 0.000629
+        },
+        "mw5_exp_a9_01c": {
+          "mean": 64.5,
+          "sd": 48.25,
+          "median": 58.5,
+          "iqr": 63.0,
+          "n_lt_45": "7/16",
+          "cos": 0.3402,
+          "p_vs_unif": 0.1428,
+          "p_vs_shuf": 0.008,
+          "p_vs_open": 0.1821
+        },
+        "mw5_vs_mw1_welch_p": 0.011835462828661283
+      },
+      "Raw_DNa02_S2_goal180_deg": {
+        "mw1_exp_a9_01b": {
+          "mean": 62.81,
+          "sd": 41.79,
+          "median": 51.0,
+          "n_lt_45": "7/16",
+          "cos": 0.3843
+        },
+        "mw5_exp_a9_01c": {
+          "mean": 50.81,
+          "sd": 36.96,
+          "median": 43.5,
+          "iqr": 19.5,
+          "n_lt_45": "8/16",
+          "cos": 0.5836,
+          "p_vs_unif": 0.0743,
+          "p_vs_shuf": 0.0891,
+          "p_vs_open": 0.0292,
+          "mean_excl_single_180_outlier_idx12": 42.2
+        },
+        "mw5_vs_mw1_welch_p": 0.3965256744180578
+      },
+      "summary": "Pruning weak edges (weight 1-4; 75.2% of nonzero NT_HYGIENE edges) breaks exp_a9_01c to FAIL (0/5): S1 degrades significantly (27.75 -> 64.50 deg, p=0.0118; loses p<0.001 vs all 3 controls), while S2 nominally improves (62.81 -> 50.81 deg, median 43.5 deg, IQR 19.5 deg, cos 0.384 -> 0.584; 42.2 deg excluding one 180-deg antipodal-stuck trial), though p=0.3965 vs min_w=1 and still fails p<0.001 vs controls (p=0.029-0.089). Raw_DNa_Ens fails both stages (67.19 / 66.00 deg). Conclusion: fine 'tiny hairs' (weight 1-4) carry real S1 steering precision in MaleCNS v1.0."
+    },
+    "caveat_2_step_cx_poisson_and_no_g_reset_divergence": {
+      "summary": "All CXBiophysicalSimulator.step_cx() runs across Arc 6.5 (01/02/03-PartA), Arc 8A (Part 1), and Arc 9/9.5 (00/01/01b/01c/02/02b) inject Poisson drive into g (actual J=68.75 mV, not 250 mV) AND omit g=0 reset on spike across ALL neurons (plus continue decaying g during refractory, keep rfc=2.2 ms on Poisson neurons, use >= vs >, and decay g before v update). This is strictly non-equivalent to Shiu et al. (2024) LIFSimulator.step(). While Arc 9 closed-loop goal steering (zero DC subtraction) and loom abort findings are internally consistent within step_cx(), absolute firing rates (e.g. MN9=97-131 Hz vs G_8C 6.25 Hz) must NEVER be mixed cross-simulator with LIFSimulator.step() rates, and Volume 2 should unify step_cx() to match LIFSimulator.step() (with explicit parity rerun of Arc 8A/9 benchmarks)."
+    },
+    "caveat_3_sugar_suppresses_dna02_steering": {
+      "sfa_0_5_win_92": {
+        "CX_Only_DNa02_RL_hz": 17.03125,
+        "CX_Plus_Sugar_DNa02_RL_hz": -0.46875,
+        "delta_hz": -17.5,
+        "CX_Only_PFL3_RL_hz": -6.28906637430191,
+        "CX_Plus_Sugar_PFL3_RL_hz": -9.088546097278595
+      },
+      "sfa_0_5_win_8c": {
+        "CX_Only_DNa02_RL_hz": 14.705882906913757,
+        "CX_Plus_Sugar_DNa02_RL_hz": -0.44117648899555206,
+        "delta_hz": -15.14705939590931
+      },
+      "sfa_0_0_win_92": {
+        "CX_Only_DNa02_RL_hz": 17.96875,
+        "CX_Plus_Sugar_DNa02_RL_hz": -0.78125,
+        "delta_hz": -18.75
+      },
+      "sfa_0_0_win_8c": {
+        "CX_Only_DNa02_RL_hz": 13.676471203565598,
+        "CX_Plus_Sugar_DNa02_RL_hz": -0.8823529630899429,
+        "delta_hz": -14.55882416665554
+      },
+      "summary": "In exp_a9_02b, concurrent LB3bc sugar (150 Hz) abolishes CX-driven DNa02(R-L) steering across ALL 4 sweep x window cells (+13.68 to +17.97 Hz -> -0.88 to -0.44 Hz), even while upstream PFL3(R-L) stays intact or stronger (-6.29 to -7.76 -> -8.30 to -9.09 Hz). This places sugar suppression of steering downstream of PFL3 (feeding-over-locomotion gating at LAL/SEZ->DNa02), though its magnitude must be disclosed as measured under step_cx() with the 11.5:1 MN9_L/MN9_R MaleCNS synaptic asymmetry."
+    },
+    "caveat_4_carryover_preprint_v2_5_disclosures": [
+      "No arousal-gating claim from Arc 9 exp_a9_02 (107.11 Hz vs G_8C 6.25 Hz) \u2014 falsified by exp_a9_02b: CX actually reduces MN9 (-19.7 to -37.9 Hz, p=0.0238 at sfa=0 win_8c), and the 16x jump comes from step_cx() vs LIFSimulator.step() (dominated by missing g=0 reset).",
+      "MaleCNS v1.0 MN9_R (bodyId=16949) has 11.5x less excitatory synaptic input than MN9_L (bodyId=10331) (257 vs 2956 syn), driving ~5:1 L/R MN9 firing asymmetry.",
+      "No backprop, zero per-edge edits, zero DC subtraction, zero CPGs/arbiters, and strict RFC-8259 JSON integrity remain 100% clean across Arc 9 & 9.5."
+    ]
+  },
+  "recommended_volume2_fixes": [
+    "Fix CXBiophysicalSimulator.step_cx() in a new versioned simulator class (leaving frozen Volume 1 code untouched): inject Poisson drive directly into v (target_var='v'), reset g=0 and g_glucl=0 on spike, freeze g during refractory, support zero_refractory_on_active=True, match > threshold and update order, then rerun parity suite for Arc 8A/9 benchmarks.",
+    "Report min_w=1 and min_w=5 side by side and never equate step_cx() absolute firing rates with LIFSimulator.step() rates."
+  ]
+}
