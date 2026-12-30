@@ -1,0 +1,3238 @@
+{
+  "schema_version": "audit_v2_job51_v22b_mac_v1",
+  "job": "Job 51: Volume 2 V2.2b Red-Team Audit (9/9 Graded L1/L2/L3 Optomotor & Looming Rescue)",
+  "auditor": "Mac M4 Antigravity (CPU, 0 RTX)",
+  "hardware_used": "Mac M4 CPU (PyTorch + SciPy sparse CSC, 0 RTX)",
+  "generated_at_utc": "2026-12-30T22:15:51Z",
+  "core_checks": {
+    "ast_hygiene_all_4_py_clean": true,
+    "zero_per_edge_edits_zero_backprop_zero_dc_sub_zero_t4t5_hacks": true,
+    "tau_m_graded_3ms_and_ext_g_20_stable_and_isolated": true,
+    "lamina_l1_truebio_polarity_verified": true,
+    "ohmic_gap_junction_symmetric_and_den_fixed": true,
+    "strict_rfc8259_finite_all_jsons": true,
+    "all_54_stats_recomputed_match_reported": true,
+    "live_cpu_parity_vs_pytorch_30steps": true,
+    "headline_9_of_9_pass_checks_verified": true,
+    "exp_v2_05b_used_winning_ge53_gi80_via_cli": true
+  },
+  "all_core_integrity_checks_pass": true,
+  "headline_metrics": {
+    "n_files_audited": 6,
+    "n_stat_entries_total": 54,
+    "n_welch_t": 0,
+    "n_mannwhitney_zero_var": 46,
+    "n_identical_zero_var": 8,
+    "max_rel_p_err": 2.2642841357857673e-16,
+    "all_16_trials_identical_deterministic": true,
+    "optomotor_winner_label": "coba_gr_L1L2L3_ge53_gi80",
+    "optomotor_hs_rl_cw_ccw_fl_hz": [
+      52.548988342285156,
+      -3.529411554336548,
+      4.313727855682373
+    ],
+    "optomotor_dnp15_rl_cw_ccw_fl_hz": [
+      9.411765098571777,
+      -18.823530197143555,
+      1.1764706373214722
+    ],
+    "optomotor_pop_cw_hz": 7.513146877288818,
+    "optomotor_reported_p": 2.9225329082331766e-08,
+    "looming_lc4_lcs_hz": [
+      4.943301200866699,
+      0.0,
+      0.0
+    ],
+    "looming_lplc2_lcs_hz": [
+      6.308900356292725,
+      0.05405405908823013,
+      5.652527332305908
+    ],
+    "looming_gf_chem_to_shakb_hz": [
+      2.142857142857143,
+      0.0
+    ],
+    "looming_ttmn_chem_to_shakb_hz": [
+      3.571428571428571,
+      9.285714285714285
+    ],
+    "looming_psi_chem_to_shakb_hz": [
+      0.0,
+      0.0
+    ],
+    "exp_v2_04c_auto_selector_bug_confirmed": true,
+    "rectifying_gap_loads_pre_gf": false,
+    "gate_v2_3": "CONDITIONAL_GO"
+  },
+  "file_provenance": {
+    "job51_files": {
+      "coba_sim.py": {
+        "path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/coba_sim.py",
+        "exists": true,
+        "size_bytes": 23369,
+        "sha256": "0a7f636e4fa165ece4fb04702a97ae6e209832e2e3db36f0cd4bf741c9b5dc01"
+      },
+      "optic_eye_map.py": {
+        "path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/optic_eye_map.py",
+        "exists": true,
+        "size_bytes": 6959,
+        "sha256": "27c06bba381f4da1caed7d7d8797ca65d975ee3d21a71b6fa70b37749a25daba"
+      },
+      "exp_v2_04c_graded_optomotor_v22b.py": {
+        "path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_v2_04c_graded_optomotor_v22b.py",
+        "exists": true,
+        "size_bytes": 13803,
+        "sha256": "bd19bfe3b9ce520112dd857193b3020c2e35a884e5fa138dbd660c35f562d618"
+      },
+      "exp_v2_05b_graded_looming_v22b.py": {
+        "path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_v2_05b_graded_looming_v22b.py",
+        "exists": true,
+        "size_bytes": 12756,
+        "sha256": "0b594315a6f14f0d8547ccd2ad4769acd69ad57c838f4bd729f935efcdbea926"
+      },
+      "exp_v2_04c_graded_optomotor_v22b.json": {
+        "path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_v2_04c_graded_optomotor_v22b.json",
+        "exists": true,
+        "size_bytes": 47868,
+        "sha256": "dcf8741e9eeafc858db9eee6c394e5b495e95afd9c2ec15f7b796035a3b99485"
+      },
+      "exp_v2_05b_graded_looming_v22b.json": {
+        "path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_v2_05b_graded_looming_v22b.json",
+        "exists": true,
+        "size_bytes": 46884,
+        "sha256": "499166905ecd3a91b112bd3af2752f7848b1ec473584ac1d14c53a9e91c0fbc0"
+      }
+    },
+    "optic_eye_map_hub_vs_eth_note": {
+      "hub_path": "/Users/peterfarell/AgentBridgeDrops/riverofconfruitfly/optic_eye_map.py",
+      "hub_exists": true,
+      "hub_size_bytes": 5997,
+      "hub_sha256": "d628a5e54827a9d7ebc56cdb18b326a8ab2dce9e819d1a7f6a5f09193c3adccf",
+      "eth_path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/optic_eye_map.py",
+      "eth_size_bytes": 6959,
+      "eth_sha256": "27c06bba381f4da1caed7d7d8797ca65d975ee3d21a71b6fa70b37749a25daba",
+      "same_file": false,
+      "note": "~/AgentBridgeDrops/riverofconfruitfly/optic_eye_map.py is the older V2.2 copy (missing LaminaL1TrueBioFilter); all Job 51 audits used the updated V2.2b copy dropped over direct Ethernet to ~/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/optic_eye_map.py."
+    }
+  },
+  "section_1_ast_and_hygiene": {
+    "all_files_hygiene_clean": true,
+    "files": {
+      "coba_sim.py": {
+        "compile_ok": true,
+        "compile_error": null,
+        "imports": [
+          "__future__.annotations",
+          "dataclasses.dataclass",
+          "math",
+          "numpy",
+          "scipy.sparse",
+          "src.connectome._scipy_csr_to_torch_csr",
+          "torch",
+          "typing.Any"
+        ],
+        "forbidden_imports": [],
+        "no_grad_decorated_functions": [
+          "_step_coba",
+          "_step_cuba_exact",
+          "_step_cuba_legacy",
+          "configure_poisson_inputs",
+          "reset_state",
+          "step"
+        ],
+        "forbidden_code_hits": {
+          "backprop_autograd_optim": [],
+          "per_edge_weight_edits": [],
+          "dc_subtraction": [],
+          "manual_t4_t5_shunting_hacks": [],
+          "manual_cpg_or_arbiter": []
+        },
+        "direct_escape_drive_hits": [],
+        "index_add_targets": [
+          {
+            "line": 325,
+            "target": "v_next"
+          },
+          {
+            "line": 333,
+            "target": "self.v"
+          },
+          {
+            "line": 364,
+            "target": "syn_main"
+          },
+          {
+            "line": 370,
+            "target": "self.v"
+          },
+          {
+            "line": 422,
+            "target": "g_gap_tot"
+          },
+          {
+            "line": 423,
+            "target": "num_gap"
+          },
+          {
+            "line": 452,
+            "target": "num"
+          },
+          {
+            "line": 472,
+            "target": "self.v"
+          },
+          {
+            "line": 428,
+            "target": "g_gap_tot"
+          },
+          {
+            "line": 429,
+            "target": "num_gap"
+          },
+          {
+            "line": 445,
+            "target": "g_tot"
+          },
+          {
+            "line": 446,
+            "target": "num"
+          },
+          {
+            "line": 449,
+            "target": "num"
+          }
+        ],
+        "raw_comment_or_docstring_mentions": [
+          {
+            "line": 4,
+            "text": "- @torch.no_grad() everywhere (zero autograd / zero backpropagation)."
+          }
+        ],
+        "hygiene_clean": true
+      },
+      "optic_eye_map.py": {
+        "compile_ok": true,
+        "compile_error": null,
+        "imports": [
+          "__future__.annotations",
+          "math",
+          "numpy",
+          "typing.Any"
+        ],
+        "forbidden_imports": [],
+        "no_grad_decorated_functions": [],
+        "forbidden_code_hits": {
+          "backprop_autograd_optim": [],
+          "per_edge_weight_edits": [],
+          "dc_subtraction": [],
+          "manual_t4_t5_shunting_hacks": [],
+          "manual_cpg_or_arbiter": []
+        },
+        "direct_escape_drive_hits": [],
+        "index_add_targets": [],
+        "raw_comment_or_docstring_mentions": [],
+        "hygiene_clean": true
+      },
+      "exp_v2_04c_graded_optomotor_v22b.py": {
+        "compile_ok": true,
+        "compile_error": null,
+        "imports": [
+          "__future__.annotations",
+          "argparse",
+          "cx_utils.save_json_finite",
+          "cx_utils.welch_or_exact",
+          "malecns_loader",
+          "math",
+          "numpy",
+          "pathlib.Path",
+          "sys",
+          "time",
+          "torch",
+          "typing.Any",
+          "v2.engine.coba_sim.V2BiophysicalSimulator",
+          "v2.engine.coba_sim.V2Params",
+          "v2.engine.coba_sim.build_v2_csrs_from_raw",
+          "v2.engine.optic_eye_map.LaminaL1TrueBioFilter",
+          "v2.engine.optic_eye_map.LaminaL2OFFFastFilter",
+          "v2.engine.optic_eye_map.LaminaL3OFFSlowFilter",
+          "v2.engine.optic_eye_map.build_malecns_2d_eye_map"
+        ],
+        "forbidden_imports": [],
+        "no_grad_decorated_functions": [
+          "_run_arm",
+          "main"
+        ],
+        "forbidden_code_hits": {
+          "backprop_autograd_optim": [],
+          "per_edge_weight_edits": [],
+          "dc_subtraction": [],
+          "manual_t4_t5_shunting_hacks": [],
+          "manual_cpg_or_arbiter": []
+        },
+        "direct_escape_drive_hits": [],
+        "index_add_targets": [],
+        "raw_comment_or_docstring_mentions": [],
+        "hygiene_clean": true
+      },
+      "exp_v2_05b_graded_looming_v22b.py": {
+        "compile_ok": true,
+        "compile_error": null,
+        "imports": [
+          "__future__.annotations",
+          "argparse",
+          "cx_utils.save_json_finite",
+          "cx_utils.welch_or_exact",
+          "json",
+          "malecns_loader",
+          "math",
+          "numpy",
+          "pathlib.Path",
+          "sys",
+          "time",
+          "torch",
+          "typing.Any",
+          "v2.engine.coba_sim.V2BiophysicalSimulator",
+          "v2.engine.coba_sim.V2Params",
+          "v2.engine.coba_sim.build_v2_csrs_from_raw",
+          "v2.engine.optic_eye_map.LaminaL1TrueBioFilter",
+          "v2.engine.optic_eye_map.LaminaL2OFFFastFilter",
+          "v2.engine.optic_eye_map.LaminaL3OFFSlowFilter",
+          "v2.engine.optic_eye_map.build_malecns_2d_eye_map"
+        ],
+        "forbidden_imports": [],
+        "no_grad_decorated_functions": [
+          "_run_arm",
+          "main"
+        ],
+        "forbidden_code_hits": {
+          "backprop_autograd_optim": [],
+          "per_edge_weight_edits": [],
+          "dc_subtraction": [],
+          "manual_t4_t5_shunting_hacks": [],
+          "manual_cpg_or_arbiter": []
+        },
+        "direct_escape_drive_hits": [],
+        "index_add_targets": [],
+        "raw_comment_or_docstring_mentions": [],
+        "hygiene_clean": true
+      }
+    },
+    "global_and_class_scalars": {
+      "coba_sim_defaults": {
+        "dt_ms": 0.1,
+        "v_rest_mv": -52.0,
+        "v_reset_mv": -52.0,
+        "v_thresh_mv": -45.0,
+        "tau_m_ms": 20.0,
+        "tau_e_ms": 5.0,
+        "tau_i_ms": 5.0,
+        "E_e_mv": 0.0,
+        "E_i_mv": -70.0,
+        "g_unit_e": 0.0053,
+        "g_unit_i": 0.0106,
+        "graded_gain_hz": 150.0,
+        "tau_m_graded_ms": null,
+        "graded_ext_g": 0.0
+      },
+      "v22b_overrides": {
+        "g_unit_e": 0.0053,
+        "g_unit_i_winner": 0.008,
+        "inh_ratio_winner": 1.509433962264151,
+        "g_unit_i_arm2": 0.0106,
+        "inh_ratio_arm2": 2.0,
+        "tau_m_graded_ms": 3.0,
+        "graded_ext_g": 20.0,
+        "GRADED_GAIN_HZ": 1000.0,
+        "gain_ratio_vs_coba_default": 6.666666666666667,
+        "L1_DEPOL_MV": 7.0,
+        "L2_DEPOL_MV": 7.0,
+        "L3_DEPOL_MV": 10.5,
+        "L3_over_L2_depol_ratio": 1.5,
+        "L3_max_release_hz_eq": 1500.0,
+        "L1_truebio_tau_adapt_ms": 80.0,
+        "L1_truebio_sustained": 0.25,
+        "L3_filter_tau_ms_override": 45.0,
+        "L3_filter_tau_ms_class_default": 60.0,
+        "FRAME_STEPS": 20,
+        "frame_ms": 2.0,
+        "g_gap_shakb_arm": 5.0
+      },
+      "per_edge_tuning_present": false,
+      "scalar_disclosure": "All V2.2b scalars are global or neuron-class-level biophysical parameters (zero per-edge edits). However, note that GRADED_GAIN_HZ=1000.0 (6.67x V2Params default 150.0; matched to exp_v2_04b L2_SPIKE_HZ=990, L3_SPIKE_HZ=1500), L3_DEPOL_MV=10.5 (1.5x L1/L2 -> 1500 Hz-eq continuous release), L3 tau_ms=45.0 ms, tau_m_graded_ms=3.0 ms, and graded_ext_g=20.0*g_L are substantial calibrations compensating for missing R1-R6/spontaneous background drive and strong lamina feedback inhibition."
+    }
+  },
+  "section_2_math_soundness_and_quirks": {
+    "analytic_exp_euler_and_clamp": [
+      {
+        "g_syn": 0.0,
+        "g_tot_with_ext_g20": 21.0,
+        "tau_eff_ms": 0.14285714285714285,
+        "exp_euler_decay_per_0_1ms": 0.4965853037914095,
+        "unconditionally_stable_0_lt_decay_lt_1": true,
+        "taus_per_2ms_frame": 14.0,
+        "photoreceptor_control_frac_v22b": 0.9523809523809523,
+        "photoreceptor_control_frac_v22_additive": 1.0,
+        "v_inf_mv_ext7_if_all_inh_v22b": -45.333333333333336,
+        "v_inf_mv_ext7_if_all_inh_v22_add": -45.0
+      },
+      {
+        "g_syn": 5.0,
+        "g_tot_with_ext_g20": 26.0,
+        "tau_eff_ms": 0.11538461538461539,
+        "exp_euler_decay_per_0_1ms": 0.4203503845086819,
+        "unconditionally_stable_0_lt_decay_lt_1": true,
+        "taus_per_2ms_frame": 17.333333333333332,
+        "photoreceptor_control_frac_v22b": 0.7692307692307693,
+        "photoreceptor_control_frac_v22_additive": 0.16666666666666666,
+        "v_inf_mv_ext7_if_all_inh_v22b": -50.07692307692308,
+        "v_inf_mv_ext7_if_all_inh_v22_add": -65.83333333333333
+      },
+      {
+        "g_syn": 10.0,
+        "g_tot_with_ext_g20": 31.0,
+        "tau_eff_ms": 0.0967741935483871,
+        "exp_euler_decay_per_0_1ms": 0.355818918537342,
+        "unconditionally_stable_0_lt_decay_lt_1": true,
+        "taus_per_2ms_frame": 20.666666666666668,
+        "photoreceptor_control_frac_v22b": 0.6451612903225806,
+        "photoreceptor_control_frac_v22_additive": 0.09090909090909091,
+        "v_inf_mv_ext7_if_all_inh_v22b": -53.29032258064516,
+        "v_inf_mv_ext7_if_all_inh_v22_add": -67.72727272727273
+      },
+      {
+        "g_syn": 15.0,
+        "g_tot_with_ext_g20": 36.0,
+        "tau_eff_ms": 0.08333333333333333,
+        "exp_euler_decay_per_0_1ms": 0.30119421191220214,
+        "unconditionally_stable_0_lt_decay_lt_1": true,
+        "taus_per_2ms_frame": 24.0,
+        "photoreceptor_control_frac_v22b": 0.5555555555555556,
+        "photoreceptor_control_frac_v22_additive": 0.0625,
+        "v_inf_mv_ext7_if_all_inh_v22b": -55.611111111111114,
+        "v_inf_mv_ext7_if_all_inh_v22_add": -68.4375
+      },
+      {
+        "g_syn": 20.0,
+        "g_tot_with_ext_g20": 41.0,
+        "tau_eff_ms": 0.07317073170731707,
+        "exp_euler_decay_per_0_1ms": 0.25495539602650996,
+        "unconditionally_stable_0_lt_decay_lt_1": true,
+        "taus_per_2ms_frame": 27.333333333333336,
+        "photoreceptor_control_frac_v22b": 0.4878048780487805,
+        "photoreceptor_control_frac_v22_additive": 0.047619047619047616,
+        "v_inf_mv_ext7_if_all_inh_v22b": -57.36585365853659,
+        "v_inf_mv_ext7_if_all_inh_v22_add": -68.80952380952381
+      },
+      {
+        "g_syn": 40.0,
+        "g_tot_with_ext_g20": 61.0,
+        "tau_eff_ms": 0.04918032786885246,
+        "exp_euler_decay_per_0_1ms": 0.13089846490974433,
+        "unconditionally_stable_0_lt_decay_lt_1": true,
+        "taus_per_2ms_frame": 40.666666666666664,
+        "photoreceptor_control_frac_v22b": 0.32786885245901637,
+        "photoreceptor_control_frac_v22_additive": 0.024390243902439025,
+        "v_inf_mv_ext7_if_all_inh_v22b": -61.50819672131148,
+        "v_inf_mv_ext7_if_all_inh_v22_add": -69.39024390243902
+      }
+    ],
+    "graded_release_units": {
+      "formula": "norm_dep = clamp((v_gr - v_rest) / (v_thresh - v_rest), 0, 2); release = norm_dep * (graded_gain_hz * dt * 1e-3)",
+      "at_v_rest_minus52_mv": 0.0,
+      "at_plus7_mv_minus45_mv_gain1000": {
+        "norm_dep": 1.0,
+        "release_per_0_1ms_step": 0.1,
+        "equiv_hz": 1000.0
+      },
+      "at_plus10_5_mv_L3_gain1000": {
+        "norm_dep": 1.5,
+        "release_per_0_1ms_step": 0.15000000000000002,
+        "equiv_hz": 1500.0
+      },
+      "saturation_cap_plus14_mv": {
+        "norm_dep": 2.0,
+        "release_per_0_1ms_step": 0.2,
+        "equiv_hz": 2000.0
+      },
+      "units_consistent_spike_eq_per_step": true
+    },
+    "pytorch_tau_and_ext_g_unit_test": {
+      "graded_neuron_0_final_v_mv": -42.0,
+      "graded_neuron_0_expected_v_inf_mv": -42.0,
+      "graded_neuron_0_abs_err_mv": 0.0,
+      "graded_neuron_0_ever_spiked_above_thresh": false,
+      "graded_neuron_0_release_final": 0.1428571492433548,
+      "nongraded_neuron_1_final_v_mv": -47.32720947265625,
+      "nongraded_neuron_1_expected_v_mv_taum20": -47.32719530157157,
+      "nongraded_neuron_1_abs_err_mv": 1.4171084679048818e-05,
+      "isolation_pass": true
+    },
+    "pytorch_gap_junction_symmetry_unit_test": {
+      "rect_pre_v_after_1step": -46.02992630004883,
+      "rect_pre_expected_unloaded_v": -46.029925124843906,
+      "rect_post_v_after_1step": -51.85222625732422,
+      "rect_post_expected_loaded_v": -51.85222766774254,
+      "ohm_pre_v_after_1step": -46.17732620239258,
+      "ohm_pre_expected_loaded_v": -46.177326798708954,
+      "ohm_post_v_after_1step": -51.85222625732422,
+      "ohm_post_expected_loaded_v": -51.85222766774254,
+      "ohmic_is_symmetric_and_den_fixed": true,
+      "rectifying_loads_pre_gf": false,
+      "rectifying_matches_one_way_voltage_follower": true,
+      "finding": "coba_sim.py lines 425-439 apply g_gap symmetrically to g_tot AND num for OHMIC pairs (GF<->AMMC-A1), fixing Job 49's denominator issue. However, RECTIFYING pairs (GF->TTMn, GF->PSI) add g_eff and g_eff*v_pre ONLY to post (TTMn/PSI), imposing ZERO reverse current load on pre (GF). Thus rectifying pairs act as one-way voltage followers rather than current-conserving rectifying electrical diodes."
+    },
+    "lamina_l1_truebio_polarity_check": {
+      "L1_truebio_bright_steady_dark0": 0.0,
+      "L1_truebio_dark_onset_frame0": 1.0,
+      "L1_truebio_dark_100ms_frame49": 0.4703182578086853,
+      "L1_truebio_light_onset_return_frame0": 0.0,
+      "L1_truebio_depol_mv_dark_onset": 7.0,
+      "L1_truebio_depol_mv_dark_100ms": 3.292227804660797,
+      "L1_legacy_bright_steady_dark0": 0.3499999940395355,
+      "L1_legacy_dark_onset_frame0": 0.0,
+      "L1_legacy_light_onset_return_frame0": 0.9012668132781982,
+      "polarity_sign_correct_for_glu_l1": true,
+      "critical_disinhibition_caveat": "L1_truebio has the RIGHT polarity sign (0 in bright light, positive depolarization on dark onset decaying toward sustained 0.25 -> inhibits Mi1/Tm3 in dark and releases inhibition in light). HOWEVER, because output is clipped >=0.0 and coba_sim.py clamps graded release norm_dep >=0.0, L1 cannot hyperpolarize below v_rest=-52 mV or sustain tonic glutamate release in light; and because the whole-CNS simulation has zero spontaneous background drive, Mi1/Tm3 remain at v_rest in light -> T4a/T4b stay 0.0 Hz across ALL conditions."
+    },
+    "exp_v2_04c_auto_selector_quirk": {
+      "exp_v2_04c_selected_params_for_05b": {
+        "g_unit_e": 0.0053,
+        "g_unit_i": 0.0106
+      },
+      "a106_verdict": "FAIL",
+      "a106_checks_passed": "2/5",
+      "a106_cw_minus_ccw_abs_hs_rl": 0.7843137979507446,
+      "a106_cw_hs_rl": 0.7843137979507446,
+      "a106_ccw_hs_rl": 0.0,
+      "a106_flicker_hs_rl": 0.7843137979507446,
+      "a106_dnp15_all_zero": true,
+      "trigger_condition": "abs(CW_HS_RL - CCW_HS_RL) > 0.5",
+      "quirk_confirmed": true,
+      "a80_verdict": "PASS",
+      "a80_checks_passed": "5/5",
+      "exp_v2_05b_selected_params": {
+        "g_unit_e": 0.0053,
+        "g_unit_i": 0.008
+      },
+      "exp_v2_05b_bypassed_quirk_via_cli_to_winner": true,
+      "recommended_fix": "Gate exp_v2_04c line 266 on a106['verdict'] == 'PASS' (or hs_sign_inverts & dnp15_sign_inverts & no_seizure_pop_lt_10hz) rather than abs(CW_HS - CCW_HS) > 0.5, so re-running exp_v2_05b without CLI overrides reproduces the winning gi=0.0080 arm."
+    },
+    "eye_map_verification": {
+      "recomputed_meta": {
+        "raw_missing_lamina": 901,
+        "recovered_via_outputs": 901,
+        "l1_L_n": 884,
+        "l1_R_n": 892,
+        "l2_L_n": 886,
+        "l2_R_n": 893,
+        "l3_L_n": 880,
+        "l3_R_n": 892
+      },
+      "matches_04c_meta": true,
+      "matches_05b_meta": true
+    }
+  },
+  "section_3_strict_rfc8259_json": {
+    "all_jsons_strict_rfc8259_finite": true,
+    "files": {
+      "exp_v2_04c_graded_optomotor_v22b.json": {
+        "path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_v2_04c_graded_optomotor_v22b.json",
+        "size_bytes": 47868,
+        "sha256": "dcf8741e9eeafc858db9eee6c394e5b495e95afd9c2ec15f7b796035a3b99485",
+        "parse_ok": true,
+        "parse_error": null,
+        "duplicate_keys": [],
+        "nonfinite_tokens": [],
+        "nonfinite_paths": [],
+        "float_count": 1527,
+        "strict_rfc8259_finite": true
+      },
+      "exp_v2_05b_graded_looming_v22b.json": {
+        "path": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly/exp_v2_05b_graded_looming_v22b.json",
+        "size_bytes": 46884,
+        "sha256": "499166905ecd3a91b112bd3af2752f7848b1ec473584ac1d14c53a9e91c0fbc0",
+        "parse_ok": true,
+        "parse_error": null,
+        "duplicate_keys": [],
+        "nonfinite_tokens": [],
+        "nonfinite_paths": [],
+        "float_count": 1469,
+        "strict_rfc8259_finite": true
+      }
+    }
+  },
+  "section_4_stats_recomputation": {
+    "total_stat_entries": 54,
+    "total_welch_t": 0,
+    "total_mannwhitney_zero_var": 46,
+    "total_identical_zero_var": 8,
+    "max_rel_p_err": 2.2642841357857673e-16,
+    "max_abs_p_err": 6.617444900424222e-24,
+    "max_abs_diff_err": 0.0,
+    "max_abs_sd_err": 0.0,
+    "max_abs_mean_err": 0.0,
+    "all_test_types_match": true,
+    "all_consistency_checks_pass": true,
+    "all_16_trials_identical_deterministic": true,
+    "exact_perm_p_for_16v16_separated": 3.3273419550419868e-09,
+    "mannwhitney_asymptotic_p_for_16v16_separated": 2.922532908233176e-08,
+    "deterministic_zero_variance_caveat": "CRITICAL STATISTICAL CAVEAT: 0/54 entries are Welch t-tests; ALL 54/54 entries have sd_a=sd_b=0.0 because sim.step(None, None, graded_ext_idx=..., graded_ext_mv=...) contains ZERO stochastic Poisson noise. All 16 replicates per condition are bit-identical copies of a single deterministic trajectory (effective sample size n_eff=1). Repeating a deterministic run 16 times makes mannwhitney_zero_var report p=2.9225e-8 (scipy asymptotic tie-corrected normal approx; true exact 2/C(32,16)=3.3273e-9) even for tiny 1-2 spike differences such as HS CW=+0.78 vs CCW=0.00 Hz (exp_v2_04c arm 2) or LPLC2 Loom=6.31 vs Shrink=5.65 Hz (+11.7% margin in exp_v2_05b). Report exact effect sizes alongside deterministic outputs, or add physiological photoreceptor/synaptic noise across seeds in V2.3.",
+    "files": {
+      "exp_v2_04c_graded_optomotor_v22b.json": {
+        "n_total_stat_entries": 18,
+        "n_welch_t": 0,
+        "n_mannwhitney_zero_var": 14,
+        "n_identical_zero_var": 4,
+        "max_rel_p_err": 2.2642841357857673e-16,
+        "max_abs_p_err": 6.617444900424222e-24,
+        "max_abs_diff_err": 0.0,
+        "max_abs_sd_err": 0.0,
+        "consistency_issues": [],
+        "tests": [
+          {
+            "arm": "coba_gr_L2L3_ge53_gi80",
+            "stat": "hs_cw_vs_ccw",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 46.27451276779175,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_ge53_gi80",
+            "stat": "hs_cw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 38.82353138923645,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_ge53_gi80",
+            "stat": "hs_ccw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": -7.450981378555298,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_ge53_gi80",
+            "stat": "dnp15_cw_vs_ccw",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 11.764706254005432,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_ge53_gi80",
+            "stat": "dnp15_cw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 2.3529415130615234,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_ge53_gi80",
+            "stat": "dnp15_ccw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": -9.411764740943909,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi80",
+            "stat": "hs_cw_vs_ccw",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 56.078399896621704,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi80",
+            "stat": "hs_cw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 48.23526048660278,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi80",
+            "stat": "hs_ccw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": -7.843139410018921,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi80",
+            "stat": "dnp15_cw_vs_ccw",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 28.235295295715332,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi80",
+            "stat": "dnp15_cw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 8.235294461250305,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi80",
+            "stat": "dnp15_ccw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": -20.000000834465027,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi106",
+            "stat": "hs_cw_vs_ccw",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 0.7843137979507446,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi106",
+            "stat": "hs_cw_vs_flicker",
+            "test_reported": "identical_zero_var",
+            "test_recomputed": "identical_zero_var",
+            "test_match": true,
+            "diff": 0.0,
+            "p_reported": 1.0,
+            "p_recomputed_asym": 1.0,
+            "p_exact_perm_2_over_C32_16": 1.0,
+            "rel_p_err": 0.0,
+            "d_reported": 0.0
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi106",
+            "stat": "hs_ccw_vs_flicker",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": -0.7843137979507446,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi106",
+            "stat": "dnp15_cw_vs_ccw",
+            "test_reported": "identical_zero_var",
+            "test_recomputed": "identical_zero_var",
+            "test_match": true,
+            "diff": 0.0,
+            "p_reported": 1.0,
+            "p_recomputed_asym": 1.0,
+            "p_exact_perm_2_over_C32_16": 1.0,
+            "rel_p_err": 0.0,
+            "d_reported": 0.0
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi106",
+            "stat": "dnp15_cw_vs_flicker",
+            "test_reported": "identical_zero_var",
+            "test_recomputed": "identical_zero_var",
+            "test_match": true,
+            "diff": 0.0,
+            "p_reported": 1.0,
+            "p_recomputed_asym": 1.0,
+            "p_exact_perm_2_over_C32_16": 1.0,
+            "rel_p_err": 0.0,
+            "d_reported": 0.0
+          },
+          {
+            "arm": "coba_gr_L1L2L3_ge53_gi106",
+            "stat": "dnp15_ccw_vs_flicker",
+            "test_reported": "identical_zero_var",
+            "test_recomputed": "identical_zero_var",
+            "test_match": true,
+            "diff": 0.0,
+            "p_reported": 1.0,
+            "p_recomputed_asym": 1.0,
+            "p_exact_perm_2_over_C32_16": 1.0,
+            "rel_p_err": 0.0,
+            "d_reported": 0.0
+          }
+        ]
+      },
+      "exp_v2_05b_graded_looming_v22b.json": {
+        "n_total_stat_entries": 36,
+        "n_welch_t": 0,
+        "n_mannwhitney_zero_var": 32,
+        "n_identical_zero_var": 4,
+        "max_rel_p_err": 2.2642841357857673e-16,
+        "max_abs_p_err": 6.617444900424222e-24,
+        "max_abs_diff_err": 0.0,
+        "max_abs_sd_err": 0.0,
+        "consistency_issues": [],
+        "tests": [
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "LPLC2_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 6.1776259653270245,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "LPLC2_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 0.6254854202270508,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "LPLC2_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 6.2239580154418945,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "LC4_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 5.748287200927734,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "LC4_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 5.748287200927734,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "LC4_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 5.748287200927734,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "GF_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 1.4285714626312256,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "GF_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 1.4285714626312256,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "GF_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 1.4285714626312256,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "TTMn_loom_vs_cloud",
+            "test_reported": "identical_zero_var",
+            "test_recomputed": "identical_zero_var",
+            "test_match": true,
+            "diff": 0.0,
+            "p_reported": 1.0,
+            "p_recomputed_asym": 1.0,
+            "p_exact_perm_2_over_C32_16": 1.0,
+            "rel_p_err": 0.0,
+            "d_reported": 0.0
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "TTMn_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 2.142857313156128,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L2L3_chem",
+            "stat": "TTMn_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 3.5714287757873535,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "LPLC2_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 6.2548462972044945,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "LPLC2_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 0.6563730239868164,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "LPLC2_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 6.308900356292725,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "LC4_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 4.943301200866699,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "LC4_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 4.943301200866699,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "LC4_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 4.943301200866699,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "GF_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 1.4285714626312256,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "GF_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 1.4285714626312256,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "GF_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 1.4285714626312256,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "TTMn_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 1.428571343421936,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "TTMn_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": -1.4285717010498047,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_chem",
+            "stat": "TTMn_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 2.142857074737549,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "LPLC2_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 6.308900557458401,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "LPLC2_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 1.0424747467041016,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "LPLC2_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 6.362954616546631,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "LC4_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 4.9319634437561035,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "LC4_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 4.9319634437561035,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "LC4_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 4.9319634437561035,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "GF_loom_vs_cloud",
+            "test_reported": "identical_zero_var",
+            "test_recomputed": "identical_zero_var",
+            "test_match": true,
+            "diff": 0.0,
+            "p_reported": 1.0,
+            "p_recomputed_asym": 1.0,
+            "p_exact_perm_2_over_C32_16": 1.0,
+            "rel_p_err": 0.0,
+            "d_reported": 0.0
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "GF_loom_vs_shrink",
+            "test_reported": "identical_zero_var",
+            "test_recomputed": "identical_zero_var",
+            "test_match": true,
+            "diff": 0.0,
+            "p_reported": 1.0,
+            "p_recomputed_asym": 1.0,
+            "p_exact_perm_2_over_C32_16": 1.0,
+            "rel_p_err": 0.0,
+            "d_reported": 0.0
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "GF_loom_vs_static",
+            "test_reported": "identical_zero_var",
+            "test_recomputed": "identical_zero_var",
+            "test_match": true,
+            "diff": 0.0,
+            "p_reported": 1.0,
+            "p_recomputed_asym": 1.0,
+            "p_exact_perm_2_over_C32_16": 1.0,
+            "rel_p_err": 0.0,
+            "d_reported": 0.0
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "TTMn_loom_vs_cloud",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 6.428571820259094,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "TTMn_loom_vs_shrink",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 4.285714626312256,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          },
+          {
+            "arm": "coba_gr_L1L2L3_shakb",
+            "stat": "TTMn_loom_vs_static",
+            "test_reported": "mannwhitney_zero_var",
+            "test_recomputed": "mannwhitney_zero_var",
+            "test_match": true,
+            "diff": 7.142857551574707,
+            "p_reported": 2.9225329082331766e-08,
+            "p_recomputed_asym": 2.922532908233176e-08,
+            "p_exact_perm_2_over_C32_16": 3.3273419550419868e-09,
+            "rel_p_err": 2.2642841357857673e-16,
+            "d_reported": null
+          }
+        ]
+      }
+    }
+  },
+  "section_5_v22_to_v22b_rescue_and_shakb_diagnosis": {
+    "v22_vs_v22b_comparison": {
+      "optomotor_v22_04b": {
+        "cuba_exact_spiking_L2L3": {
+          "verdict": "PARTIAL",
+          "checks_passed": "4/5",
+          "pop_cw_ccw_fl_static": [
+            14.553227007389069,
+            14.554627358913422,
+            15.384325742721558,
+            0.0
+          ],
+          "T4a_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T4b_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T5a_R_cw_ccw_dsi": [
+            0.6359679289162159,
+            0.06624668231233954,
+            0.8113206952602765
+          ],
+          "T5b_R_cw_ccw_dsi": [
+            0.05445663304999471,
+            0.678421575576067,
+            0.8513896786422797
+          ],
+          "HS_RL_cw_ccw_fl": [
+            14.191173732280731,
+            -0.44117650389671326,
+            5.686274304986
+          ],
+          "HS_L_cw_ccw_fl": [
+            0.0,
+            0.44117650389671326,
+            5.465686485171318
+          ],
+          "HS_R_cw_ccw_fl": [
+            14.191173732280731,
+            0.0,
+            11.151960790157318
+          ],
+          "DNp15_RL_cw_ccw_fl": [
+            0.22058824449777603,
+            -1.8382353633642197,
+            4.264706052839756
+          ],
+          "DNp15_L_cw_ccw_fl": [
+            0.0,
+            1.8382353633642197,
+            0.0
+          ],
+          "DNp15_R_cw_ccw_fl": [
+            0.22058824449777603,
+            0.0,
+            4.264706052839756
+          ],
+          "hs_cw_vs_ccw_p": 8.36687287448428e-27,
+          "dnp15_cw_vs_ccw_p": 7.920349402075774e-05,
+          "stat_test": "welch_t"
+        },
+        "coba_spiking_L2L3": {
+          "verdict": "FAIL",
+          "checks_passed": "0/5",
+          "pop_cw_ccw_fl_static": [
+            12.46172034740448,
+            12.465318739414215,
+            13.324636340141296,
+            0.0
+          ],
+          "T4a_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T4b_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T5a_R_cw_ccw_dsi": [
+            0.09932609600946307,
+            0.005527868037461303,
+            0.8945606284377104
+          ],
+          "T5b_R_cw_ccw_dsi": [
+            0.0014671362732769921,
+            0.07197596877813339,
+            0.9600469976793603
+          ],
+          "HS_RL_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.04901961237192154
+          ],
+          "HS_L_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "HS_R_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.04901961237192154
+          ],
+          "DNp15_RL_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DNp15_L_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DNp15_R_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hs_cw_vs_ccw_p": 1.0,
+          "dnp15_cw_vs_ccw_p": 1.0,
+          "stat_test": "identical_zero_var"
+        },
+        "coba_graded_L1L2L3": {
+          "verdict": "FAIL",
+          "checks_passed": "1/5",
+          "pop_cw_ccw_fl_static": [
+            1.1359509229660034,
+            1.1396735906600952,
+            0.7619962692260742,
+            0.0
+          ],
+          "T4a_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T4b_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T5a_R_cw_ccw_dsi": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "T5b_R_cw_ccw_dsi": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "HS_RL_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "HS_L_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "HS_R_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DNp15_RL_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DNp15_L_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DNp15_R_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hs_cw_vs_ccw_p": 1.0,
+          "dnp15_cw_vs_ccw_p": 1.0,
+          "stat_test": "identical_zero_var"
+        }
+      },
+      "optomotor_v22b_04c": {
+        "coba_gr_L2L3_ge53_gi80": {
+          "verdict": "PASS",
+          "checks_passed": "5/5",
+          "pop_cw_ccw_fl_static": [
+            8.128252029418945,
+            8.12241268157959,
+            7.7153191566467285,
+            0.0
+          ],
+          "T4a_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T4b_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T5a_R_cw_ccw_dsi": [
+            1.4839290380477905,
+            0.21620076894760132,
+            0.745665574407299
+          ],
+          "T5b_R_cw_ccw_dsi": [
+            0.1297985464334488,
+            1.4871742725372314,
+            0.8394548814789912
+          ],
+          "HS_RL_cw_ccw_fl": [
+            44.31372833251953,
+            -1.9607844352722168,
+            5.490196943283081
+          ],
+          "HS_L_cw_ccw_fl": [
+            0.0,
+            1.9607844352722168,
+            1.5686275959014893
+          ],
+          "HS_R_cw_ccw_fl": [
+            44.31372833251953,
+            0.0,
+            7.05882453918457
+          ],
+          "DNp15_RL_cw_ccw_fl": [
+            5.88235330581665,
+            -5.882352948188782,
+            3.529411792755127
+          ],
+          "DNp15_L_cw_ccw_fl": [
+            0.0,
+            7.058823585510254,
+            0.0
+          ],
+          "DNp15_R_cw_ccw_fl": [
+            5.88235330581665,
+            1.1764706373214722,
+            3.529411792755127
+          ],
+          "hs_cw_vs_ccw_p": 2.9225329082331766e-08,
+          "dnp15_cw_vs_ccw_p": 2.9225329082331766e-08,
+          "stat_test": "mannwhitney_zero_var"
+        },
+        "coba_gr_L1L2L3_ge53_gi80": {
+          "verdict": "PASS",
+          "checks_passed": "5/5",
+          "pop_cw_ccw_fl_static": [
+            7.513146877288818,
+            7.475396156311035,
+            7.188547611236572,
+            0.0
+          ],
+          "T4a_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T4b_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T5a_R_cw_ccw_dsi": [
+            1.798397183418274,
+            0.3102620542049408,
+            0.7057257534369051
+          ],
+          "T5b_R_cw_ccw_dsi": [
+            0.19607847929000854,
+            1.7840596437454224,
+            0.8019547454705511
+          ],
+          "HS_RL_cw_ccw_fl": [
+            52.548988342285156,
+            -3.529411554336548,
+            4.313727855682373
+          ],
+          "HS_L_cw_ccw_fl": [
+            0.0,
+            3.529411554336548,
+            4.313724994659424
+          ],
+          "HS_R_cw_ccw_fl": [
+            52.548988342285156,
+            0.0,
+            8.627452850341797
+          ],
+          "DNp15_RL_cw_ccw_fl": [
+            9.411765098571777,
+            -18.823530197143555,
+            1.1764706373214722
+          ],
+          "DNp15_L_cw_ccw_fl": [
+            0.0,
+            18.823530197143555,
+            0.0
+          ],
+          "DNp15_R_cw_ccw_fl": [
+            9.411765098571777,
+            0.0,
+            1.1764706373214722
+          ],
+          "hs_cw_vs_ccw_p": 2.9225329082331766e-08,
+          "dnp15_cw_vs_ccw_p": 2.9225329082331766e-08,
+          "stat_test": "mannwhitney_zero_var"
+        },
+        "coba_gr_L1L2L3_ge53_gi106": {
+          "verdict": "FAIL",
+          "checks_passed": "2/5",
+          "pop_cw_ccw_fl_static": [
+            5.757580280303955,
+            5.777547836303711,
+            5.539789199829102,
+            0.0
+          ],
+          "T4a_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T4b_R_cw_ccw": [
+            0.0,
+            0.0
+          ],
+          "T5a_R_cw_ccw_dsi": [
+            0.34957125782966614,
+            0.02667415142059326,
+            0.8582087607460961
+          ],
+          "T5b_R_cw_ccw_dsi": [
+            0.005523336585611105,
+            0.31759142875671387,
+            0.9658119208525838
+          ],
+          "HS_RL_cw_ccw_fl": [
+            0.7843137979507446,
+            0.0,
+            0.7843137979507446
+          ],
+          "HS_L_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "HS_R_cw_ccw_fl": [
+            0.7843137979507446,
+            0.0,
+            0.7843137979507446
+          ],
+          "DNp15_RL_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DNp15_L_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DNp15_R_cw_ccw_fl": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hs_cw_vs_ccw_p": 2.9225329082331766e-08,
+          "dnp15_cw_vs_ccw_p": 1.0,
+          "stat_test": "mannwhitney_zero_var"
+        }
+      },
+      "looming_v22_05": {
+        "cuba_exact_spiking_L2L3": {
+          "verdict": "PARTIAL",
+          "checks_passed": "3/4",
+          "g_gap": 0.0,
+          "pop_L_C_S_St": [
+            6.5796679854393005,
+            4.465811222791672,
+            5.335192680358887,
+            0.0
+          ],
+          "LPLC2_L_C_S": [
+            3.145761325955391,
+            0.0033783785183914006,
+            3.2451824098825455
+          ],
+          "LC4_L_C_S": [
+            3.37655471265316,
+            0.0,
+            0.0
+          ],
+          "GF_L_C_S": [
+            4.598214387893677,
+            0.0,
+            0.8928571790456772
+          ],
+          "TTMn_L_C_S": [
+            1.1160714477300644,
+            0.758928582072258,
+            0.9821428805589676
+          ],
+          "PSI_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DLMn_ab_L_C_S": [
+            159.01786136627197,
+            26.294643342494965,
+            241.78571891784668
+          ]
+        },
+        "coba_graded_L1L2L3_chem": {
+          "verdict": "FAIL",
+          "checks_passed": "1/4",
+          "g_gap": 0.0,
+          "pop_L_C_S_St": [
+            0.34761568903923035,
+            0.12777554988861084,
+            0.252429336309433,
+            0.0
+          ],
+          "LPLC2_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LC4_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "GF_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "TTMn_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "PSI_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DLMn_ab_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "coba_graded_L1L2L3_shakb": {
+          "verdict": "FAIL",
+          "checks_passed": "1/4",
+          "g_gap": 5.0,
+          "pop_L_C_S_St": [
+            0.34761568903923035,
+            0.12777554988861084,
+            0.252429336309433,
+            0.0
+          ],
+          "LPLC2_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LC4_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "GF_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "TTMn_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "PSI_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DLMn_ab_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "looming_v22b_05b": {
+        "coba_gr_L2L3_chem": {
+          "verdict": "PASS",
+          "checks_passed": "4/4",
+          "g_gap": 0.0,
+          "pop_L_C_S_St": [
+            4.430431842803955,
+            1.654808759689331,
+            3.4678616523742676,
+            0.0
+          ],
+          "LPLC2_L_C_S": [
+            6.2239580154418945,
+            0.04633205011487007,
+            5.598472595214844
+          ],
+          "LC4_L_C_S": [
+            5.748287200927734,
+            0.0,
+            0.0
+          ],
+          "GF_L_C_S": [
+            1.4285714626312256,
+            0.0,
+            0.0
+          ],
+          "TTMn_L_C_S": [
+            3.5714287757873535,
+            3.5714287757873535,
+            1.4285714626312256
+          ],
+          "PSI_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DLMn_ab_L_C_S": [
+            153.57142639160156,
+            32.14285659790039,
+            206.42857360839844
+          ]
+        },
+        "coba_gr_L1L2L3_chem": {
+          "verdict": "PASS",
+          "checks_passed": "4/4",
+          "g_gap": 0.0,
+          "pop_L_C_S_St": [
+            4.155689239501953,
+            1.5799803733825684,
+            3.198394536972046,
+            0.0
+          ],
+          "LPLC2_L_C_S": [
+            6.308900356292725,
+            0.05405405908823013,
+            5.652527332305908
+          ],
+          "LC4_L_C_S": [
+            4.943301200866699,
+            0.0,
+            0.0
+          ],
+          "GF_L_C_S": [
+            1.4285714626312256,
+            0.0,
+            0.0
+          ],
+          "TTMn_L_C_S": [
+            2.142857074737549,
+            0.7142857313156128,
+            3.5714287757873535
+          ],
+          "PSI_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DLMn_ab_L_C_S": [
+            145.0,
+            24.285715103149414,
+            195.0
+          ]
+        },
+        "coba_gr_L1L2L3_shakb": {
+          "verdict": "PASS",
+          "checks_passed": "4/4",
+          "g_gap": 5.0,
+          "pop_L_C_S_St": [
+            4.113297462463379,
+            1.5799803733825684,
+            3.269873857498169,
+            0.0
+          ],
+          "LPLC2_L_C_S": [
+            6.362954616546631,
+            0.05405405908823013,
+            5.320479869842529
+          ],
+          "LC4_L_C_S": [
+            4.9319634437561035,
+            0.0,
+            0.0
+          ],
+          "GF_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "TTMn_L_C_S": [
+            7.142857551574707,
+            0.7142857313156128,
+            2.857142925262451
+          ],
+          "PSI_L_C_S": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "DLMn_ab_L_C_S": [
+            145.0,
+            24.285715103149414,
+            203.57142639160156
+          ]
+        }
+      },
+      "headline_verification": {
+        "optomotor_winner_5_of_5": true,
+        "HS_RL_CW_CCW_Fl": [
+          52.548988342285156,
+          -3.529411554336548,
+          4.313727855682373
+        ],
+        "HS_R_over_L_asymmetry_ratio_CW_vs_CCW": 14.888880917760586,
+        "DNp15_RL_CW_CCW_Fl": [
+          9.411765098571777,
+          -18.823530197143555,
+          1.1764706373214722
+        ],
+        "DNp15_L_over_R_asymmetry_ratio_CCW_vs_CW": 2.0,
+        "pop_CW_hz": 7.513146877288818,
+        "hs_p": 2.9225329082331766e-08,
+        "looming_all_3_arms_4_of_4": true,
+        "total_9_of_9_pass_checks": true,
+        "L1L2L3_chem_LC4_L_C_S": [
+          4.943301200866699,
+          0.0,
+          0.0
+        ],
+        "L1L2L3_chem_LPLC2_L_C_S": [
+          6.308900356292725,
+          0.05405405908823013,
+          5.652527332305908
+        ],
+        "L1L2L3_LPLC2_loom_minus_shrink_hz": 0.6563730239868164,
+        "L1L2L3_LPLC2_loom_over_shrink_ratio": 1.1161202742418326,
+        "L1L2L3_chem_GF_L_C_S": [
+          1.4285714626312256,
+          0.0,
+          0.0
+        ],
+        "L1L2L3_shakb_GF_L_C_S": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "L1L2L3_TTMn_chem_to_shakb_L": [
+          2.142857074737549,
+          7.142857551574707
+        ],
+        "L1L2L3_PSI_chem_to_shakb_L": [
+          0.0,
+          0.0
+        ],
+        "L1L2L3_DLMn_ab_L_C_S_chem": [
+          145.0,
+          24.285715103149414,
+          195.0
+        ],
+        "L1L2L3_DLMn_ab_L_C_S_shakb": [
+          145.0,
+          24.285715103149414,
+          203.57142639160156
+        ],
+        "Static_Bright_pop_hz_all_zero": true,
+        "T4a_T4b_all_zero_in_v22b": true,
+        "note_prompt_exact_match": "All quoted headline metrics match the JSONs to rounding precision: HS +52.55/-3.53 (Fl=+4.31), DNp15 +9.41/-18.82 (Fl=+1.18), pop=7.51 Hz, p=2.92e-8 (mannwhitney_zero_var); LC4 4.94/0/0, LPLC2 6.31/0.05/5.65, GF 1.43/0/0 (chem) -> 0/0/0 (shakb), TTMn 2.14->7.14 Hz with ShakB. Note: Fl=+1.18 in the prompt refers to DNp15 Flicker (HS Flicker is +4.31 Hz)."
+      }
+    },
+    "connectivity_mechanisms": {
+      "L1_outgoing_top15_signed_per_cell": [
+        {
+          "post_type": "Tm3",
+          "signed_syn_per_src_cell": -85.32488738738739,
+          "total_signed_syn": -151537.0
+        },
+        {
+          "post_type": "Mi1",
+          "signed_syn_per_src_cell": -80.05912162162163,
+          "total_signed_syn": -142185.0
+        },
+        {
+          "post_type": "L5",
+          "signed_syn_per_src_cell": -76.69031531531532,
+          "total_signed_syn": -136202.0
+        },
+        {
+          "post_type": "C3",
+          "signed_syn_per_src_cell": -53.2195945945946,
+          "total_signed_syn": -94518.0
+        },
+        {
+          "post_type": "C2",
+          "signed_syn_per_src_cell": -30.11036036036036,
+          "total_signed_syn": -53476.0
+        },
+        {
+          "post_type": "L2",
+          "signed_syn_per_src_cell": -1.2820945945945945,
+          "total_signed_syn": -2277.0
+        },
+        {
+          "post_type": "T1",
+          "signed_syn_per_src_cell": -0.6081081081081081,
+          "total_signed_syn": -1080.0
+        },
+        {
+          "post_type": "R1-R6",
+          "signed_syn_per_src_cell": -0.5033783783783784,
+          "total_signed_syn": -894.0
+        },
+        {
+          "post_type": "Dm1",
+          "signed_syn_per_src_cell": -0.44594594594594594,
+          "total_signed_syn": -792.0
+        },
+        {
+          "post_type": "L3",
+          "signed_syn_per_src_cell": -0.4166666666666667,
+          "total_signed_syn": -740.0
+        },
+        {
+          "post_type": "Mi4",
+          "signed_syn_per_src_cell": -0.37894144144144143,
+          "total_signed_syn": -673.0
+        },
+        {
+          "post_type": "L4",
+          "signed_syn_per_src_cell": -0.17961711711711711,
+          "total_signed_syn": -319.0
+        },
+        {
+          "post_type": "Dm10",
+          "signed_syn_per_src_cell": -0.14864864864864866,
+          "total_signed_syn": -264.0
+        },
+        {
+          "post_type": "TmY3",
+          "signed_syn_per_src_cell": -0.09740990990990991,
+          "total_signed_syn": -173.0
+        },
+        {
+          "post_type": "Mi15",
+          "signed_syn_per_src_cell": -0.09515765765765766,
+          "total_signed_syn": -169.0
+        }
+      ],
+      "L1_to_T5ab_2hop_sign_products_top10": [
+        {
+          "intermediate_type": "Tm3",
+          "L1_to_int_total_signed": -151537.0,
+          "int_to_T5ab_total_signed": 982.0,
+          "net_sign": "SUPPRESSIVE (-)"
+        },
+        {
+          "intermediate_type": "Tm2",
+          "L1_to_int_total_signed": -106.0,
+          "int_to_T5ab_total_signed": 119212.0,
+          "net_sign": "SUPPRESSIVE (-)"
+        },
+        {
+          "intermediate_type": "Tm1",
+          "L1_to_int_total_signed": -130.0,
+          "int_to_T5ab_total_signed": 81160.0,
+          "net_sign": "SUPPRESSIVE (-)"
+        },
+        {
+          "intermediate_type": "Tm4",
+          "L1_to_int_total_signed": -108.0,
+          "int_to_T5ab_total_signed": 64429.0,
+          "net_sign": "SUPPRESSIVE (-)"
+        },
+        {
+          "intermediate_type": "Tm9",
+          "L1_to_int_total_signed": -31.0,
+          "int_to_T5ab_total_signed": 119769.0,
+          "net_sign": "SUPPRESSIVE (-)"
+        },
+        {
+          "intermediate_type": "Mi1",
+          "L1_to_int_total_signed": -142185.0,
+          "int_to_T5ab_total_signed": 3.0,
+          "net_sign": "SUPPRESSIVE (-)"
+        },
+        {
+          "intermediate_type": "TmY3",
+          "L1_to_int_total_signed": -173.0,
+          "int_to_T5ab_total_signed": 2410.0,
+          "net_sign": "SUPPRESSIVE (-)"
+        },
+        {
+          "intermediate_type": "TmY19a",
+          "L1_to_int_total_signed": -7.0,
+          "int_to_T5ab_total_signed": -12223.0,
+          "net_sign": "DISINHIBITORY (+)"
+        },
+        {
+          "intermediate_type": "T2",
+          "L1_to_int_total_signed": -155.0,
+          "int_to_T5ab_total_signed": 271.0,
+          "net_sign": "SUPPRESSIVE (-)"
+        },
+        {
+          "intermediate_type": "Tm37",
+          "L1_to_int_total_signed": -42.0,
+          "int_to_T5ab_total_signed": -913.0,
+          "net_sign": "DISINHIBITORY (+)"
+        }
+      ],
+      "T4a_incoming_top10_signed_per_cell": [
+        {
+          "pre_type": "Mi1",
+          "signed_syn_per_dst_cell": 68.38064133016627,
+          "total_signed_syn": 115153.0
+        },
+        {
+          "pre_type": "Tm3",
+          "signed_syn_per_dst_cell": 29.96852731591449,
+          "total_signed_syn": 50467.0
+        },
+        {
+          "pre_type": "Mi9",
+          "signed_syn_per_dst_cell": -22.24940617577197,
+          "total_signed_syn": -37468.0
+        },
+        {
+          "pre_type": "T4a",
+          "signed_syn_per_dst_cell": 18.71080760095012,
+          "total_signed_syn": 31509.0
+        },
+        {
+          "pre_type": "CT1",
+          "signed_syn_per_dst_cell": -13.724465558194774,
+          "total_signed_syn": -23112.0
+        },
+        {
+          "pre_type": "Y13",
+          "signed_syn_per_dst_cell": -13.427553444180523,
+          "total_signed_syn": -22612.0
+        },
+        {
+          "pre_type": "Mi4",
+          "signed_syn_per_dst_cell": -13.074821852731592,
+          "total_signed_syn": -22018.0
+        },
+        {
+          "pre_type": "TmY15",
+          "signed_syn_per_dst_cell": -12.200712589073634,
+          "total_signed_syn": -20546.0
+        },
+        {
+          "pre_type": "C3",
+          "signed_syn_per_dst_cell": -6.568289786223278,
+          "total_signed_syn": -11061.0
+        },
+        {
+          "pre_type": "Y11",
+          "signed_syn_per_dst_cell": -6.228622327790974,
+          "total_signed_syn": -10489.0
+        }
+      ],
+      "T5a_incoming_top10_signed_per_cell": [
+        {
+          "pre_type": "Tm2",
+          "signed_syn_per_dst_cell": 34.74038461538461,
+          "total_signed_syn": 57808.0
+        },
+        {
+          "pre_type": "Tm9",
+          "signed_syn_per_dst_cell": 33.33173076923077,
+          "total_signed_syn": 55464.0
+        },
+        {
+          "pre_type": "Tm1",
+          "signed_syn_per_dst_cell": 25.075721153846153,
+          "total_signed_syn": 41726.0
+        },
+        {
+          "pre_type": "CT1",
+          "signed_syn_per_dst_cell": -23.6875,
+          "total_signed_syn": -39416.0
+        },
+        {
+          "pre_type": "Tm4",
+          "signed_syn_per_dst_cell": 19.856971153846153,
+          "total_signed_syn": 33042.0
+        },
+        {
+          "pre_type": "T5a",
+          "signed_syn_per_dst_cell": 16.80829326923077,
+          "total_signed_syn": 27969.0
+        },
+        {
+          "pre_type": "Y13",
+          "signed_syn_per_dst_cell": -13.621995192307692,
+          "total_signed_syn": -22667.0
+        },
+        {
+          "pre_type": "TmY15",
+          "signed_syn_per_dst_cell": -7.097355769230769,
+          "total_signed_syn": -11810.0
+        },
+        {
+          "pre_type": "Y11",
+          "signed_syn_per_dst_cell": -5.8954326923076925,
+          "total_signed_syn": -9810.0
+        },
+        {
+          "pre_type": "Y12",
+          "signed_syn_per_dst_cell": -5.5811298076923075,
+          "total_signed_syn": -9287.0
+        }
+      ],
+      "T5b_incoming_top10_signed_per_cell": [
+        {
+          "pre_type": "Tm9",
+          "signed_syn_per_dst_cell": 37.49562682215743,
+          "total_signed_syn": 64305.0
+        },
+        {
+          "pre_type": "Tm2",
+          "signed_syn_per_dst_cell": 35.80408163265306,
+          "total_signed_syn": 61404.0
+        },
+        {
+          "pre_type": "CT1",
+          "signed_syn_per_dst_cell": -23.71545189504373,
+          "total_signed_syn": -40672.0
+        },
+        {
+          "pre_type": "Tm1",
+          "signed_syn_per_dst_cell": 22.993586005830903,
+          "total_signed_syn": 39434.0
+        },
+        {
+          "pre_type": "T5b",
+          "signed_syn_per_dst_cell": 20.760932944606413,
+          "total_signed_syn": 35605.0
+        },
+        {
+          "pre_type": "Tm4",
+          "signed_syn_per_dst_cell": 18.30145772594752,
+          "total_signed_syn": 31387.0
+        },
+        {
+          "pre_type": "LPi2b",
+          "signed_syn_per_dst_cell": -9.430903790087463,
+          "total_signed_syn": -16174.0
+        },
+        {
+          "pre_type": "LPi2c",
+          "signed_syn_per_dst_cell": -8.670553935860058,
+          "total_signed_syn": -14870.0
+        },
+        {
+          "pre_type": "TmY15",
+          "signed_syn_per_dst_cell": -7.616326530612245,
+          "total_signed_syn": -13062.0
+        },
+        {
+          "pre_type": "T4b",
+          "signed_syn_per_dst_cell": 7.005247813411079,
+          "total_signed_syn": 12014.0
+        }
+      ],
+      "motion_lr_chemical_weights": {
+        "T5a_L_to_HS_L": 23154.0,
+        "T5a_R_to_HS_R": 23937.0,
+        "T5b_L_to_HS_L": 4.0,
+        "T5b_R_to_HS_R": 8.0,
+        "HS_L_to_DNp15_L": 218.0,
+        "HS_R_to_DNp15_R": 283.0,
+        "HS_L_to_DNp15_R": 0.0,
+        "HS_R_to_DNp15_L": 0.0,
+        "T5a_L_to_DNp15_L": 0.0,
+        "T5a_R_to_DNp15_R": 0.0,
+        "HS_L_in_total_signed": [
+          {
+            "pre_type": "T5a",
+            "signed_syn_per_dst_cell": 7718.0,
+            "total_signed_syn": 23154.0
+          },
+          {
+            "pre_type": "T4a",
+            "signed_syn_per_dst_cell": 6683.0,
+            "total_signed_syn": 20049.0
+          },
+          {
+            "pre_type": "LPi21",
+            "signed_syn_per_dst_cell": -1223.3333333333333,
+            "total_signed_syn": -3670.0
+          },
+          {
+            "pre_type": "LLPC1",
+            "signed_syn_per_dst_cell": 272.3333333333333,
+            "total_signed_syn": 817.0
+          },
+          {
+            "pre_type": "Y13",
+            "signed_syn_per_dst_cell": -219.0,
+            "total_signed_syn": -657.0
+          },
+          {
+            "pre_type": "Y12",
+            "signed_syn_per_dst_cell": -157.0,
+            "total_signed_syn": -471.0
+          }
+        ],
+        "HS_R_in_total_signed": [
+          {
+            "pre_type": "T5a",
+            "signed_syn_per_dst_cell": 7979.0,
+            "total_signed_syn": 23937.0
+          },
+          {
+            "pre_type": "T4a",
+            "signed_syn_per_dst_cell": 6900.666666666667,
+            "total_signed_syn": 20702.0
+          },
+          {
+            "pre_type": "LPi21",
+            "signed_syn_per_dst_cell": -1333.6666666666667,
+            "total_signed_syn": -4001.0
+          },
+          {
+            "pre_type": "LLPC1",
+            "signed_syn_per_dst_cell": 273.3333333333333,
+            "total_signed_syn": 820.0
+          },
+          {
+            "pre_type": "Y13",
+            "signed_syn_per_dst_cell": -189.0,
+            "total_signed_syn": -567.0
+          },
+          {
+            "pre_type": "Y12",
+            "signed_syn_per_dst_cell": -136.0,
+            "total_signed_syn": -408.0
+          }
+        ],
+        "DNp15_L_in_total_signed": [
+          {
+            "pre_type": "PS234",
+            "signed_syn_per_dst_cell": 326.0,
+            "total_signed_syn": 326.0
+          },
+          {
+            "pre_type": "SAD005",
+            "signed_syn_per_dst_cell": 323.0,
+            "total_signed_syn": 323.0
+          },
+          {
+            "pre_type": "PS055",
+            "signed_syn_per_dst_cell": -294.0,
+            "total_signed_syn": -294.0
+          },
+          {
+            "pre_type": "GNG494",
+            "signed_syn_per_dst_cell": 293.0,
+            "total_signed_syn": 293.0
+          },
+          {
+            "pre_type": "H2",
+            "signed_syn_per_dst_cell": 201.0,
+            "total_signed_syn": 201.0
+          },
+          {
+            "pre_type": "PS233",
+            "signed_syn_per_dst_cell": 181.0,
+            "total_signed_syn": 181.0
+          }
+        ],
+        "DNp15_R_in_total_signed": [
+          {
+            "pre_type": "GNG494",
+            "signed_syn_per_dst_cell": 513.0,
+            "total_signed_syn": 513.0
+          },
+          {
+            "pre_type": "SAD005",
+            "signed_syn_per_dst_cell": 353.0,
+            "total_signed_syn": 353.0
+          },
+          {
+            "pre_type": "PS055",
+            "signed_syn_per_dst_cell": -335.0,
+            "total_signed_syn": -335.0
+          },
+          {
+            "pre_type": "PS234",
+            "signed_syn_per_dst_cell": 293.0,
+            "total_signed_syn": 293.0
+          },
+          {
+            "pre_type": "H2",
+            "signed_syn_per_dst_cell": 253.0,
+            "total_signed_syn": 253.0
+          },
+          {
+            "pre_type": "DNb03",
+            "signed_syn_per_dst_cell": 179.0,
+            "total_signed_syn": 179.0
+          }
+        ]
+      },
+      "shakb_cluster_counts_and_chem": {
+        "GF_n_per_side": 1,
+        "TTMn_n_per_side": 1,
+        "PSI_n_per_side": 1,
+        "AMMC_A1_n_per_side": 3,
+        "ohmic_gap_conductance_load_on_each_GF_at_ggap5": 15.0,
+        "rect_gap_pairs_on_each_GF": 2,
+        "GF_to_TTMn_chem": 90.0,
+        "GF_to_PSI_chem": 16.0,
+        "AMMC_A1_to_GF_chem": 156.0,
+        "GF_to_AMMC_A1_chem": 30.0,
+        "PSI_to_DLMn_ab_chem": 0.0,
+        "LC4_to_GF_chem": 6362.0,
+        "LPLC2_to_GF_chem": 4862.0,
+        "GF_incoming_top10": [
+          {
+            "pre_type": "LC4",
+            "signed_syn_per_dst_cell": 3181.0,
+            "total_signed_syn": 6362.0
+          },
+          {
+            "pre_type": "LPLC2",
+            "signed_syn_per_dst_cell": 2431.0,
+            "total_signed_syn": 4862.0
+          },
+          {
+            "pre_type": "DNp70",
+            "signed_syn_per_dst_cell": 708.0,
+            "total_signed_syn": 1416.0
+          },
+          {
+            "pre_type": "PVLP122",
+            "signed_syn_per_dst_cell": 608.0,
+            "total_signed_syn": 1216.0
+          },
+          {
+            "pre_type": "SAD064",
+            "signed_syn_per_dst_cell": 607.5,
+            "total_signed_syn": 1215.0
+          },
+          {
+            "pre_type": "SAD073",
+            "signed_syn_per_dst_cell": -588.5,
+            "total_signed_syn": -1177.0
+          },
+          {
+            "pre_type": "PVLP010",
+            "signed_syn_per_dst_cell": -355.5,
+            "total_signed_syn": -711.0
+          },
+          {
+            "pre_type": "PVLP123",
+            "signed_syn_per_dst_cell": 310.0,
+            "total_signed_syn": 620.0
+          },
+          {
+            "pre_type": "PVLP151",
+            "signed_syn_per_dst_cell": 301.5,
+            "total_signed_syn": 603.0
+          },
+          {
+            "pre_type": "CL038",
+            "signed_syn_per_dst_cell": -274.5,
+            "total_signed_syn": -549.0
+          }
+        ],
+        "TTMn_incoming_top10": [
+          {
+            "pre_type": "IN13A022",
+            "signed_syn_per_dst_cell": -493.5,
+            "total_signed_syn": -987.0
+          },
+          {
+            "pre_type": "IN21A026",
+            "signed_syn_per_dst_cell": -253.5,
+            "total_signed_syn": -507.0
+          },
+          {
+            "pre_type": "GFC2",
+            "signed_syn_per_dst_cell": 240.5,
+            "total_signed_syn": 481.0
+          },
+          {
+            "pre_type": "IN13A032",
+            "signed_syn_per_dst_cell": -162.5,
+            "total_signed_syn": -325.0
+          },
+          {
+            "pre_type": "IN21A027",
+            "signed_syn_per_dst_cell": -156.5,
+            "total_signed_syn": -313.0
+          },
+          {
+            "pre_type": "IN21A063",
+            "signed_syn_per_dst_cell": -154.0,
+            "total_signed_syn": -308.0
+          },
+          {
+            "pre_type": "IN20A.22A001",
+            "signed_syn_per_dst_cell": 120.5,
+            "total_signed_syn": 241.0
+          },
+          {
+            "pre_type": "IN13B008",
+            "signed_syn_per_dst_cell": -107.0,
+            "total_signed_syn": -214.0
+          },
+          {
+            "pre_type": "IN07B044",
+            "signed_syn_per_dst_cell": 89.5,
+            "total_signed_syn": 179.0
+          },
+          {
+            "pre_type": "IN21A033",
+            "signed_syn_per_dst_cell": -87.5,
+            "total_signed_syn": -175.0
+          }
+        ],
+        "DLMn_ab_incoming_top10": [
+          {
+            "pre_type": "IN19B067",
+            "signed_syn_per_dst_cell": 980.5,
+            "total_signed_syn": 1961.0
+          },
+          {
+            "pre_type": "IN19B043",
+            "signed_syn_per_dst_cell": 976.5,
+            "total_signed_syn": 1953.0
+          },
+          {
+            "pre_type": "IN03B089",
+            "signed_syn_per_dst_cell": -873.5,
+            "total_signed_syn": -1747.0
+          },
+          {
+            "pre_type": "IN06B066",
+            "signed_syn_per_dst_cell": -782.5,
+            "total_signed_syn": -1565.0
+          },
+          {
+            "pre_type": "IN17A071,IN17A081",
+            "signed_syn_per_dst_cell": 470.5,
+            "total_signed_syn": 941.0
+          },
+          {
+            "pre_type": "IN19B075",
+            "signed_syn_per_dst_cell": 424.5,
+            "total_signed_syn": 849.0
+          },
+          {
+            "pre_type": "IN03B086_d",
+            "signed_syn_per_dst_cell": -267.5,
+            "total_signed_syn": -535.0
+          },
+          {
+            "pre_type": "IN07B047",
+            "signed_syn_per_dst_cell": 251.5,
+            "total_signed_syn": 503.0
+          },
+          {
+            "pre_type": "IN19B057",
+            "signed_syn_per_dst_cell": 208.0,
+            "total_signed_syn": 416.0
+          },
+          {
+            "pre_type": "AN19B001",
+            "signed_syn_per_dst_cell": 203.5,
+            "total_signed_syn": 407.0
+          }
+        ],
+        "AMMC_A1_incoming_top10": [
+          {
+            "pre_type": "LC4",
+            "signed_syn_per_dst_cell": 1794.5,
+            "total_signed_syn": 10767.0
+          },
+          {
+            "pre_type": "PVLP123",
+            "signed_syn_per_dst_cell": 297.0,
+            "total_signed_syn": 1782.0
+          },
+          {
+            "pre_type": "PVLP122",
+            "signed_syn_per_dst_cell": 232.83333333333334,
+            "total_signed_syn": 1397.0
+          },
+          {
+            "pre_type": "SAD053",
+            "signed_syn_per_dst_cell": 159.33333333333334,
+            "total_signed_syn": 956.0
+          },
+          {
+            "pre_type": "",
+            "signed_syn_per_dst_cell": 153.66666666666666,
+            "total_signed_syn": 922.0
+          },
+          {
+            "pre_type": "SAD064",
+            "signed_syn_per_dst_cell": 152.16666666666666,
+            "total_signed_syn": 913.0
+          },
+          {
+            "pre_type": "SAD055",
+            "signed_syn_per_dst_cell": 141.33333333333334,
+            "total_signed_syn": 848.0
+          },
+          {
+            "pre_type": "CB1280",
+            "signed_syn_per_dst_cell": 137.66666666666666,
+            "total_signed_syn": 826.0
+          },
+          {
+            "pre_type": "CB1638",
+            "signed_syn_per_dst_cell": 133.83333333333334,
+            "total_signed_syn": 803.0
+          },
+          {
+            "pre_type": "CB2664",
+            "signed_syn_per_dst_cell": 130.16666666666666,
+            "total_signed_syn": 781.0
+          }
+        ],
+        "LC4_incoming_top8": [
+          {
+            "pre_type": "T2",
+            "signed_syn_per_dst_cell": 366.3174603174603,
+            "total_signed_syn": 46156.0
+          },
+          {
+            "pre_type": "TmY3",
+            "signed_syn_per_dst_cell": 324.44444444444446,
+            "total_signed_syn": 40880.0
+          },
+          {
+            "pre_type": "Tm4",
+            "signed_syn_per_dst_cell": 247.0952380952381,
+            "total_signed_syn": 31134.0
+          },
+          {
+            "pre_type": "Tm2",
+            "signed_syn_per_dst_cell": 163.17460317460316,
+            "total_signed_syn": 20560.0
+          },
+          {
+            "pre_type": "LC4",
+            "signed_syn_per_dst_cell": 145.96825396825398,
+            "total_signed_syn": 18392.0
+          },
+          {
+            "pre_type": "Tm3",
+            "signed_syn_per_dst_cell": 135.53174603174602,
+            "total_signed_syn": 17077.0
+          },
+          {
+            "pre_type": "Li28",
+            "signed_syn_per_dst_cell": -58.65873015873016,
+            "total_signed_syn": -7391.0
+          },
+          {
+            "pre_type": "MeLo8",
+            "signed_syn_per_dst_cell": -49.30952380952381,
+            "total_signed_syn": -6213.0
+          }
+        ],
+        "LPLC2_incoming_top8": [
+          {
+            "pre_type": "LPLC2",
+            "signed_syn_per_dst_cell": 249.61081081081082,
+            "total_signed_syn": 46178.0
+          },
+          {
+            "pre_type": "Tm5Y",
+            "signed_syn_per_dst_cell": 146.25945945945946,
+            "total_signed_syn": 27058.0
+          },
+          {
+            "pre_type": "T5d",
+            "signed_syn_per_dst_cell": 103.5945945945946,
+            "total_signed_syn": 19165.0
+          },
+          {
+            "pre_type": "T5b",
+            "signed_syn_per_dst_cell": 98.62162162162163,
+            "total_signed_syn": 18245.0
+          },
+          {
+            "pre_type": "T5c",
+            "signed_syn_per_dst_cell": 92.81621621621622,
+            "total_signed_syn": 17171.0
+          },
+          {
+            "pre_type": "T4c",
+            "signed_syn_per_dst_cell": 83.1027027027027,
+            "total_signed_syn": 15374.0
+          },
+          {
+            "pre_type": "Tm20",
+            "signed_syn_per_dst_cell": 72.25405405405405,
+            "total_signed_syn": 13367.0
+          },
+          {
+            "pre_type": "T4b",
+            "signed_syn_per_dst_cell": 68.48108108108109,
+            "total_signed_syn": 12669.0
+          }
+        ]
+      }
+    },
+    "shakb_diagnosis": {
+      "mechanism_summary": "SURPRISING CAUSAL ABLATION RESULT: Under full ShakB (g_gap=5.0), GF dropped 2.14->0.00 Hz (3->0 spk) and TTMn jumped 3.57->9.29 Hz (5->13 spk) on Mac CPU (mirroring RTX exp_v2_05b GF 1.43->0.00 Hz, TTMn 2.14->7.14 Hz). Crucially, the 5-arm ablation disproves the naive 'direct GF->TTMn rectifying drive' explanation: (1) RECTIFYING-ONLY (4 GF->TTMn/PSI one-way pairs, no AMMC-A1 ohmic) was 100% SPIKE-IDENTICAL to chem_only (GF=2.14 Hz/3 spk, TTMn=3.57 Hz/5 spk, AMMC_A1=20 spk, LPLC2=6.76 Hz) despite raising TTMn mean v from -51.33 to -50.84 mV; (2) OHMIC-ONLY (6 GF<->AMMC-A1 pairs = 15.0*g_L load per GF, zero GF->TTMn gap junction) ALREADY quenched GF 2.14->0.71 Hz (1 spk) and AMMC_A1 20->3 spk AND caused the ENTIRE TTMn jump (3.57->10.71 Hz, 15 spk, TTMn max g_e 1.43->1.95) while also shifting LPLC2 (6.76->6.29) and LC4 (5.34->5.14) via AMMC-A1's recurrent brain pathways (AMMC-A1 receives 10,767 LC4 syn and projects back into the brain; RTX exp_v2_05b likewise shifted LPLC2 Shrink 5.65->5.32 Hz and DLMn_ab Shrink 195.0->203.6 Hz under ShakB); (3) FULL-SHAKB-AS-CODED & FULL-SHAKB-SYM-RECT both gave GF=0.00 Hz (0 spk), TTMn=9.29/10.00 Hz (13/14 spk), PSI=0.00 Hz. NOTE: max_g_gap_tot in JSON sums L+R pairs (30.0 = 15.0*g_L per GF; 10.0 = 5.0*g_L per TTMn; 45.0 = 22.5*g_L per GF sym_rect).",
+      "live_ablation_rates_GF_TTMn_PSI": {
+        "chem_only": [
+          2.142857142857143,
+          3.571428571428571,
+          0.0,
+          137.85714285714283
+        ],
+        "full_shakb_as_coded": [
+          0.0,
+          9.285714285714285,
+          0.0,
+          138.57142857142856
+        ],
+        "ohmic_ammc_only": [
+          0.7142857142857142,
+          10.714285714285714,
+          0.0,
+          138.57142857142856
+        ],
+        "rect_ttmn_psi_only": [
+          2.142857142857143,
+          3.571428571428571,
+          0.0,
+          137.85714285714283
+        ],
+        "full_shakb_sym_rect": [
+          0.0,
+          9.999999999999998,
+          0.0,
+          140.0
+        ]
+      },
+      "live_ablation_spikes_GF_TTMn_PSI": {
+        "chem_only": [
+          3,
+          5,
+          0
+        ],
+        "full_shakb_as_coded": [
+          0,
+          13,
+          0
+        ],
+        "ohmic_ammc_only": [
+          1,
+          15,
+          0
+        ],
+        "rect_ttmn_psi_only": [
+          3,
+          5,
+          0
+        ],
+        "full_shakb_sym_rect": [
+          0,
+          14,
+          0
+        ]
+      },
+      "max_g_gap_tot_note": "max_g_gap_tot values in ablations sum across L+R neurons: GF 30.0 = 15.0*g_L per GF (3 ohmic pairs x 5.0); GF 45.0 (sym_rect) = 22.5*g_L per GF (3 ohmic + 2 rectifying active x 5.0); TTMn 10.0 = 5.0*g_L per TTMn."
+    },
+    "live_cpu_looming_shakb_ablation": {
+      "parity_check_30_steps_vs_pytorch": {
+        "max_abs_v_diff_mv": 3.814697265625e-06,
+        "pt_spikes": 0,
+        "csc_spikes": 0,
+        "parity_pass": true
+      },
+      "reported_05b_reproduction_check": {
+        "chem_only": {
+          "pop_hz_sim_vs_rep": [
+            4.1592245178190606,
+            4.155689239501953
+          ],
+          "LPLC2_sim_vs_rep": [
+            6.764478764478764,
+            6.308900356292725
+          ],
+          "LC4_sim_vs_rep": [
+            5.340136054421769,
+            4.943301200866699
+          ],
+          "GF_sim_vs_rep": [
+            2.142857142857143,
+            1.4285714626312256
+          ],
+          "TTMn_sim_vs_rep": [
+            3.571428571428571,
+            2.142857074737549
+          ],
+          "PSI_sim_vs_rep": [
+            0.0,
+            0.0
+          ],
+          "DLMn_ab_sim_vs_rep": [
+            137.85714285714283,
+            145.0
+          ]
+        },
+        "full_shakb_as_coded": {
+          "pop_hz_sim_vs_rep": [
+            4.181453317351049,
+            4.113297462463379
+          ],
+          "LPLC2_sim_vs_rep": [
+            6.285714285714286,
+            6.362954616546631
+          ],
+          "LC4_sim_vs_rep": [
+            5.136054421768708,
+            4.9319634437561035
+          ],
+          "GF_sim_vs_rep": [
+            0.0,
+            0.0
+          ],
+          "TTMn_sim_vs_rep": [
+            9.285714285714285,
+            7.142857551574707
+          ],
+          "PSI_sim_vs_rep": [
+            0.0,
+            0.0
+          ],
+          "DLMn_ab_sim_vs_rep": [
+            138.57142857142856,
+            145.0
+          ]
+        }
+      },
+      "ablations": {
+        "chem_only": {
+          "pop_hz": 4.1592245178190606,
+          "rates_hz": {
+            "LPLC2": 6.764478764478764,
+            "LC4": 5.340136054421769,
+            "GF": 2.142857142857143,
+            "TTMn": 3.571428571428571,
+            "PSI": 0.0,
+            "DLMn_ab": 137.85714285714283,
+            "AMMC_A1": 4.761904761904762
+          },
+          "spike_counts_total_in_700ms": {
+            "LPLC2": 876,
+            "LC4": 471,
+            "GF": 3,
+            "TTMn": 5,
+            "PSI": 0,
+            "DLMn_ab": 193,
+            "AMMC_A1": 20
+          },
+          "GF_voltage_summary_mv": {
+            "mean": -55.73510783331735,
+            "min": -65.51431274414062,
+            "max": -48.14550018310547,
+            "max_g_e": 4.68782901763916,
+            "max_g_i": 10.951099395751953,
+            "max_g_gap_tot": 0.0
+          },
+          "TTMn_voltage_summary_mv": {
+            "mean": -51.33098507472447,
+            "min": -53.25613021850586,
+            "max": -47.26250457763672,
+            "max_g_e": 1.4251327514648438,
+            "max_g_i": 0.9887495040893555,
+            "max_g_gap_tot": 0.0
+          },
+          "AMMC_A1_mean_v_mv": -55.085888756343294,
+          "PSI_mean_v_mv": -57.93727991158622,
+          "frac_steps_v_GF_gt_v_TTMn": 0.2527142857142857,
+          "frac_steps_v_GF_gt_v_PSI": 0.7515714285714286,
+          "lamina_empirical_summary": {
+            "mean_v_all_mv": -51.30743868691581,
+            "mean_g_e_all": 0.002548751766672857,
+            "mean_g_i_all": 0.13200157238170504,
+            "max_g_e_all": 0.7904202342033386,
+            "max_g_i_all": 1.9295364618301392,
+            "mean_photoreceptor_control_frac": 0.9463177447947858,
+            "mean_tau_eff_ms": 0.14194766171921788,
+            "L1_mean_v_ge_gi": [
+              -51.35530210222517,
+              0.0028506595226125294,
+              0.0016729424184242297
+            ],
+            "L2_mean_v_ge_gi": [
+              -51.82711012704032,
+              0.002251582620192494,
+              0.211374838177913
+            ],
+            "L3_mean_v_ge_gi": [
+              -50.73774386814662,
+              0.0025445055536952818,
+              0.18293757728034896
+            ]
+          },
+          "runtime_sec": 50.45718866599782
+        },
+        "full_shakb_as_coded": {
+          "pop_hz": 4.181453317351049,
+          "rates_hz": {
+            "LPLC2": 6.285714285714286,
+            "LC4": 5.136054421768708,
+            "GF": 0.0,
+            "TTMn": 9.285714285714285,
+            "PSI": 0.0,
+            "DLMn_ab": 138.57142857142856,
+            "AMMC_A1": 0.7142857142857143
+          },
+          "spike_counts_total_in_700ms": {
+            "LPLC2": 814,
+            "LC4": 453,
+            "GF": 0,
+            "TTMn": 13,
+            "PSI": 0,
+            "DLMn_ab": 194,
+            "AMMC_A1": 3
+          },
+          "GF_voltage_summary_mv": {
+            "mean": -55.6661146812439,
+            "min": -63.572776794433594,
+            "max": -50.71352767944336,
+            "max_g_e": 4.0433573722839355,
+            "max_g_i": 12.176487922668457,
+            "max_g_gap_tot": 30.0
+          },
+          "TTMn_voltage_summary_mv": {
+            "mean": -50.781328471592495,
+            "min": -54.04402542114258,
+            "max": -47.75486755371094,
+            "max_g_e": 1.9611494541168213,
+            "max_g_i": 3.0055971145629883,
+            "max_g_gap_tot": 10.0
+          },
+          "AMMC_A1_mean_v_mv": -55.52045141547067,
+          "PSI_mean_v_mv": -55.90548683983939,
+          "frac_steps_v_GF_gt_v_TTMn": 0.24842857142857142,
+          "frac_steps_v_GF_gt_v_PSI": 0.7507142857142857,
+          "lamina_empirical_summary": {
+            "mean_v_all_mv": -51.30716318402972,
+            "mean_g_e_all": 0.0025774999323143026,
+            "mean_g_i_all": 0.1317499080273722,
+            "max_g_e_all": 0.7921703457832336,
+            "max_g_i_all": 1.986838936805725,
+            "mean_photoreceptor_control_frac": 0.9463277261649465,
+            "mean_tau_eff_ms": 0.14194915892474197,
+            "L1_mean_v_ge_gi": [
+              -51.35521984100342,
+              0.002884447350152186,
+              0.001671913374125974
+            ],
+            "L2_mean_v_ge_gi": [
+              -51.82622906821115,
+              0.002271291714428766,
+              0.21019592629080372
+            ],
+            "L3_mean_v_ge_gi": [
+              -50.73788272312709,
+              0.002577277423889817,
+              0.18336562600119838
+            ]
+          },
+          "runtime_sec": 51.86165629199968
+        },
+        "ohmic_ammc_only": {
+          "pop_hz": 4.1790316714824725,
+          "rates_hz": {
+            "LPLC2": 6.285714285714286,
+            "LC4": 5.136054421768708,
+            "GF": 0.7142857142857142,
+            "TTMn": 10.714285714285714,
+            "PSI": 0.0,
+            "DLMn_ab": 138.57142857142856,
+            "AMMC_A1": 0.7142857142857143
+          },
+          "spike_counts_total_in_700ms": {
+            "LPLC2": 814,
+            "LC4": 453,
+            "GF": 1,
+            "TTMn": 15,
+            "PSI": 0,
+            "DLMn_ab": 194,
+            "AMMC_A1": 3
+          },
+          "GF_voltage_summary_mv": {
+            "mean": -55.65145505741664,
+            "min": -63.572776794433594,
+            "max": -49.98481750488281,
+            "max_g_e": 4.119913578033447,
+            "max_g_i": 12.176487922668457,
+            "max_g_gap_tot": 30.0
+          },
+          "TTMn_voltage_summary_mv": {
+            "mean": -51.12026729311262,
+            "min": -54.11650848388672,
+            "max": -47.4707145690918,
+            "max_g_e": 1.9542853832244873,
+            "max_g_i": 2.600508689880371,
+            "max_g_gap_tot": 0.0
+          },
+          "AMMC_A1_mean_v_mv": -55.5031820400783,
+          "PSI_mean_v_mv": -57.8165082560948,
+          "frac_steps_v_GF_gt_v_TTMn": 0.3977142857142857,
+          "frac_steps_v_GF_gt_v_PSI": 0.8532857142857143,
+          "lamina_empirical_summary": {
+            "mean_v_all_mv": -51.30721506391253,
+            "mean_g_e_all": 0.002577618669290262,
+            "mean_g_i_all": 0.13181919821404986,
+            "max_g_e_all": 0.7921657562255859,
+            "max_g_i_all": 1.986838936805725,
+            "mean_photoreceptor_control_frac": 0.9463246182650872,
+            "mean_tau_eff_ms": 0.14194869273976307,
+            "L1_mean_v_ge_gi": [
+              -51.35521648951939,
+              0.0028861370154377904,
+              0.0016721991038918661
+            ],
+            "L2_mean_v_ge_gi": [
+              -51.826250893729075,
+              0.002271144322652877,
+              0.21017338636863445
+            ],
+            "L3_mean_v_ge_gi": [
+              -50.73802010672433,
+              0.002576088836758572,
+              0.18359626830289408
+            ]
+          },
+          "runtime_sec": 52.383099999999104
+        },
+        "rect_ttmn_psi_only": {
+          "pop_hz": 4.1592245178190606,
+          "rates_hz": {
+            "LPLC2": 6.764478764478764,
+            "LC4": 5.340136054421769,
+            "GF": 2.142857142857143,
+            "TTMn": 3.571428571428571,
+            "PSI": 0.0,
+            "DLMn_ab": 137.85714285714283,
+            "AMMC_A1": 4.761904761904762
+          },
+          "spike_counts_total_in_700ms": {
+            "LPLC2": 876,
+            "LC4": 471,
+            "GF": 3,
+            "TTMn": 5,
+            "PSI": 0,
+            "DLMn_ab": 193,
+            "AMMC_A1": 20
+          },
+          "GF_voltage_summary_mv": {
+            "mean": -55.73510630961827,
+            "min": -65.51431274414062,
+            "max": -48.14550018310547,
+            "max_g_e": 4.68782901763916,
+            "max_g_i": 10.95109748840332,
+            "max_g_gap_tot": 0.0
+          },
+          "TTMn_voltage_summary_mv": {
+            "mean": -50.8435639566694,
+            "min": -52.72535705566406,
+            "max": -47.217525482177734,
+            "max_g_e": 1.449307918548584,
+            "max_g_i": 0.9887495040893555,
+            "max_g_gap_tot": 10.0
+          },
+          "AMMC_A1_mean_v_mv": -55.085888756343294,
+          "PSI_mean_v_mv": -55.755515820639474,
+          "frac_steps_v_GF_gt_v_TTMn": 0.19614285714285715,
+          "frac_steps_v_GF_gt_v_PSI": 0.6551428571428571,
+          "lamina_empirical_summary": {
+            "mean_v_all_mv": -51.30743868691581,
+            "mean_g_e_all": 0.002548751766672857,
+            "mean_g_i_all": 0.13200157238170504,
+            "max_g_e_all": 0.7904202342033386,
+            "max_g_i_all": 1.9295364618301392,
+            "mean_photoreceptor_control_frac": 0.9463177447947858,
+            "mean_tau_eff_ms": 0.14194766171921788,
+            "L1_mean_v_ge_gi": [
+              -51.35530210222517,
+              0.0028506595226125294,
+              0.0016729424184242297
+            ],
+            "L2_mean_v_ge_gi": [
+              -51.82711012704032,
+              0.002251582620192494,
+              0.211374838177913
+            ],
+            "L3_mean_v_ge_gi": [
+              -50.73774386814662,
+              0.0025445055536952818,
+              0.18293757728034896
+            ]
+          },
+          "runtime_sec": 50.75249520900252
+        },
+        "full_shakb_sym_rect": {
+          "pop_hz": 4.179378860854311,
+          "rates_hz": {
+            "LPLC2": 6.293436293436294,
+            "LC4": 5.158730158730158,
+            "GF": 0.0,
+            "TTMn": 9.999999999999998,
+            "PSI": 0.0,
+            "DLMn_ab": 140.0,
+            "AMMC_A1": 0.7142857142857143
+          },
+          "spike_counts_total_in_700ms": {
+            "LPLC2": 815,
+            "LC4": 455,
+            "GF": 0,
+            "TTMn": 14,
+            "PSI": 0,
+            "DLMn_ab": 196,
+            "AMMC_A1": 3
+          },
+          "GF_voltage_summary_mv": {
+            "mean": -55.91676695196969,
+            "min": -63.57286834716797,
+            "max": -51.328529357910156,
+            "max_g_e": 4.217592716217041,
+            "max_g_i": 13.243753433227539,
+            "max_g_gap_tot": 45.0
+          },
+          "TTMn_voltage_summary_mv": {
+            "mean": -50.880304779052736,
+            "min": -54.11650848388672,
+            "max": -46.599578857421875,
+            "max_g_e": 1.9228322505950928,
+            "max_g_i": 2.971515417098999,
+            "max_g_gap_tot": 5.0
+          },
+          "AMMC_A1_mean_v_mv": -55.67175073242188,
+          "PSI_mean_v_mv": -56.035468438829696,
+          "frac_steps_v_GF_gt_v_TTMn": 0.214,
+          "frac_steps_v_GF_gt_v_PSI": 0.7561428571428571,
+          "lamina_empirical_summary": {
+            "mean_v_all_mv": -51.307219587053574,
+            "mean_g_e_all": 0.0025799681832722856,
+            "mean_g_i_all": 0.13180362756497094,
+            "max_g_e_all": 0.7914356589317322,
+            "max_g_i_all": 2.003047227859497,
+            "mean_photoreceptor_control_frac": 0.9463252102618003,
+            "mean_tau_eff_ms": 0.14194878153927004,
+            "L1_mean_v_ge_gi": [
+              -51.35520101274763,
+              0.0028932533377103806,
+              0.0016723813537412623
+            ],
+            "L2_mean_v_ge_gi": [
+              -51.82631765093122,
+              0.002271969521020115,
+              0.2102310474762427
+            ],
+            "L3_mean_v_ge_gi": [
+              -50.737982286725725,
+              0.0025751912147565495,
+              0.18349138754419983
+            ]
+          },
+          "runtime_sec": 50.14329079200252
+        }
+      },
+      "total_runtime_sec": 266.83514383299917,
+      "cpu_vs_rtx_drift_note": "30-step parity vs PyTorch V2BiophysicalSimulator._step_coba: max_abs_v_diff=3.815e-06 mV (float32 machine precision). Over 8000 deterministic recurrent LIF steps, CPU-CSC vs RTX-CUDA rounding causes slight 1-2 spike threshold drift (chem_only: pop=4.16 vs 4.16, GF=2.14 vs 1.43, TTMn=3.57 vs 2.14, DLMn=137.9 vs 145.0; full_shakb: pop=4.18 vs 4.11, GF=0.00 vs 0.00, TTMn=9.29 vs 7.14, DLMn=138.6 vs 145.0), confirming the same regime and causal mechanism."
+    }
+  },
+  "section_6_v2_3_gate_verdict": {
+    "v2_2b_rescue_status": "RESCUED_WITH_MATERIAL_CAVEATS (9/9 headline pass checks met on graded L1_truebio+L2+L3 COBA, zero per-edge edits)",
+    "v2_3_embodied_body_and_an_feedback_gate": "CONDITIONAL_GO",
+    "upgraded_from_job50": "In Job 50, V2.2 graded COBA was NO_GO (collapsed to pop=1.14/0.35 Hz, 0.0 Hz across all readouts). V2.2b GENUINELY rescues the graded L1_truebio+L2+L3 COBA optic-lobe front-end to 5/5 optomotor (HS CW=+52.55/CCW=-3.53, DNp15 CW=+9.41/CCW=-18.82, pop=7.51 Hz) and 4/4 looming on all 3 arms (LC4 4.94/0/0, LPLC2 6.31/0.05/5.65, TTMn 2.14->7.14 Hz with ShakB) with zero per-edge edits, clean hygiene, and unconditionally stable exponential-Euler integration. V2.3 embodied body & closed-loop AN feedback can now proceed as CONDITIONAL_GO directly on the V2.2b graded COBA front-end.",
+    "blockers_preventing_unqualified_go": [
+      "ShakB GF<->AMMC-A1 ohmic coupling (3 pairs/side = 15.0*g_L load per GF at g_gap=5.0) quenched BOTH GF (RTX 1.43->0.00 Hz; CPU 2.14->0.71/0.00 Hz) AND AMMC-A1 (CPU 20->3 spk), AND drove the ENTIRE TTMn jump (CPU ohmic_ammc_only: 3.57->10.71 Hz, 5->15 spk with ZERO GF->TTMn gap junction!) while perturbing LPLC2/LC4 via recurrent brain pathways; rect_ttmn_psi_only was 100% spike-identical to chem_only (GF=3 spk, TTMn=5 spk), and PSI=0.00 Hz everywhere. Moreover, coba_sim.py rectifying gap junctions are asymmetric (zero reverse load onto GF).",
+      "exp_v2_04c auto-selector quirk (line 266: abs(CW_HS - CCW_HS) > 0.5) chose FAIL 2/5 gi=0.0106 (HS=+0.78/0.0/+0.78, DNp15=0.0) over PASS 5/5 gi=0.0080; exp_v2_05b only used the winner via explicit CLI override.",
+      "All 54/54 statistical entries are zero-variance deterministic repeats (n_welch_t=0, n_eff=1, sd=0.0), so p=2.9225e-8 (asymptotic MW; exact 2/C(32,16)=3.3273e-9) overstates inferential confidence on small margins (notably LPLC2 Loom=6.31 vs Shrink=5.65 Hz, +11.7%; +19.5% with ShakB).",
+      "Looming readout defects not caught by 4/4 check suite: DLMn_ab is hyperactive and inverted (Shrink 195-206 Hz > Loom 145-154 Hz, Cloud 24-32 Hz) despite PSI=0.0 Hz; TTMn Loom is only 2.14 Hz (chem) / 7.14 Hz (shakb) with Cloud/Shrink nonzero (0.71/2.86-3.57 Hz).",
+      "ON-pathway T4a/T4b remain 0.0 Hz everywhere (rescue is 100% OFF/T5-driven) because L1_truebio clamps >=0.0 and Mi1/Tm3 lack spontaneous baseline activity to disinhibit.",
+      "Strong bilateral optomotor asymmetry persists: HS_R CW=52.55 vs HS_L CCW=3.53 (14.9x R>L), Flicker HS_RL=+4.31 & DNp15_RL=+1.18, while DNp15_L CCW=18.82 vs DNp15_R CW=9.41 (2.0x L>R, opposite sign to HS).",
+      "Heavy global scalar calibration: GRADED_GAIN_HZ=1000.0 (6.67x V2Params default 150.0), L3_DEPOL_MV=10.5 (1500 Hz-eq), L3 tau=45 ms (vs 60 ms), tau_m_graded_ms=3.0 ms, graded_ext_g=20.0*g_L (effective lamina tau_eff <= 0.143 ms).",
+      "Carried-forward Job 49/50 caveats: dark EPG persistence 0/32 without tonic drive, S2 180-deg bimodal saddle & FC2_SHUF seed-777 artifact, vPR6=0.0 Hz, CUBA vs COBA Sugar->DNa02 divergence (-95.9% vs -39.5%), TTMn latency vs <5 ms target."
+    ],
+    "mandatory_conditions_for_v2_3": [
+      "Fix exp_v2_04c line 266 auto-selector to require verdict=='PASS' (or sign-inversions + no_seizure) before selecting gi=0.0106; freeze explicit (ge=0.0053, gi=0.0080) V2.2b config for V2.3.",
+      "Make rectifying gap junctions current-conserving (apply symmetric load onto pre when dv>0) OR explicitly document voltage-follower semantics; sweep g_gap separately for ohmic GF<->AMMC-A1 vs rectifying GF->TTMn/PSI so GF actually spikes during escape loom without losing jump coupling.",
+      "Add realistic stochastic input noise (e.g. Poisson photoreceptor shot noise or background conductance fluctuation) across multi-seed runs so V2.3 statistical tests reflect true n>=16 variance rather than identical deterministic copies (n_eff=1).",
+      "Expand V2.3 check suites to monitor GF>0, PSI, DLMn_ab Loom vs Shrink (stop claiming clean looming-selective DLMn_ab while Shrink=195-206 Hz > Loom=145-154 Hz), LPLC2 Loom/Shrink ratio, and T4a/T4b activity.",
+      "Include sham/open-loop AN feedback ablation and mechanosensory sign/latency checks in V2.3 closed-loop body benchmarks; keep HS/DNp15 bilateral asymmetry and OFF-only (T5-driven) status explicitly disclosed.",
+      "Carry forward Job 49/50 disclaimers on dark EPG (0/32), S2 bimodal saddle, vPR6=0.0 Hz, and CUBA vs COBA Sugar->DNa02 regimes."
+    ],
+    "not_ready_without_fix": [
+      "Claims of ON-pathway (T4) motion contribution (T4a/T4b = 0.0 Hz everywhere)",
+      "Claims of expansion-selective LPLC2 (>1.2x over Shrink) or loom-specific DLMn_ab (Shrink > Loom, 195-206 vs 145-154 Hz)",
+      "Claims of live GF->TTMn/PSI spiking escape transmission under g_gap=5.0 (GF=0.00 Hz, PSI=0.00 Hz)",
+      "Inferential p=2.92e-8 claims without disclosing n_eff=1 zero-variance determinism"
+    ]
+  },
+  "total_runtime_sec": 298.82645491599396
+}

@@ -95,7 +95,7 @@ def build_malecns_2d_eye_map(
 
 
 class LaminaL1ONFilter:
-    """Canonical non-spiking ON-channel (L1, Glut): high-pass light-ON + sustained bright."""
+    """LEGACY V2.2 filter (inverted polarity; kept intact for exp_v2_04/04b/05 reproducibility)."""
 
     def __init__(self, n: int, frame_ms: float = 5.0, tau_adapt_ms: float = 120.0, sustained: float = 0.35) -> None:
         self.alpha = 1.0 - math.exp(-frame_ms / max(1.0, tau_adapt_ms))
@@ -107,6 +107,26 @@ class LaminaL1ONFilter:
         trans = np.maximum(0.0, light - self.base)
         self.base += self.alpha * (light - self.base)
         return np.clip(self.sustained * light + (1.0 - self.sustained) * 1.5 * trans, 0.0, 1.5).astype(np.float32)
+
+
+class LaminaL1TrueBioFilter:
+    """True in-vivo Drosophila L1 (100% Glu) polarity via R1-R6 histamine:
+
+    L1 hyperpolarizes to LIGHT (dark=0 -> 0.0 above rest) and depolarizes to DARK
+    (fast dark-onset transient + mild sustained dark), so its glutamatergic output
+    inhibits Mi1/Tm3 ON-pathway cells during darkness and disinhibits them on light.
+    """
+
+    def __init__(self, n: int, frame_ms: float = 2.0, tau_adapt_ms: float = 80.0, sustained: float = 0.25) -> None:
+        self.alpha = 1.0 - math.exp(-frame_ms / max(1.0, tau_adapt_ms))
+        self.sustained = float(sustained)
+        self.base = np.zeros(n, dtype=np.float32)
+
+    def step(self, dark: np.ndarray) -> np.ndarray:
+        d = np.clip(dark, 0.0, 1.0).astype(np.float32)
+        trans = np.maximum(0.0, d - self.base)
+        self.base += self.alpha * (d - self.base)
+        return np.clip(self.sustained * d + (1.0 - self.sustained) * trans, 0.0, 1.5).astype(np.float32)
 
 
 class LaminaL2OFFFastFilter:

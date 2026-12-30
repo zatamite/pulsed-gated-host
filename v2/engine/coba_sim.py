@@ -57,6 +57,8 @@ class V2Params:
     delta_sfa_mv: float = 0.0     # Slowpoke SFA increment per spike (mV)
     g_gap: float = 0.0            # Global ShakB gap-junction conductance (0.0 = chemical-only control)
     graded_gain_hz: float = 150.0 # Graded release rate at (v - v_rest) == (v_thresh - v_rest)
+    tau_m_graded_ms: float | None = None  # Optional fast membrane tau_m (ms) for graded lamina cells
+    graded_ext_g: float = 0.0     # Optional conductance-based external photoreceptor drive onto graded cells
     zero_ref_on_poi: bool = True  # Matches Shiu et al. rfc=0 for Poisson-driven sensory neurons
 
     @property
@@ -208,6 +210,14 @@ class V2BiophysicalSimulator:
             self.graded_t = None
             self.graded_mask = None
             self.k_graded = 0
+
+        # Optional per-neuron tau_m vector for fast graded lamina membrane dynamics
+        if p.tau_m_graded_ms is not None and self.graded_t is not None and p.mode == "coba":
+            tm_vec = torch.full((self.n_neurons, 1), float(p.tau_m), dtype=torch.float32, device=self.device)
+            tm_vec[self.graded_t, 0] = max(0.5, float(p.tau_m_graded_ms))
+            self._tau_m_vec: torch.Tensor | None = tm_vec
+        else:
+            self._tau_m_vec = None
 
         # Explicit ShakB electrical gap-junction pairs: (pre_idx, post_idx, rectifying)
         if gap_pairs and p.mode == "coba":
@@ -428,14 +438,24 @@ class V2BiophysicalSimulator:
             g_tot = g_tot + g_gap_tot
             num = num + num_gap
         if graded_ext_idx is not None and graded_ext_mv is not None and graded_ext_idx.numel() > 0:
-            # Analog external depolarization (mV above v_rest) for non-spiking graded cells
-            num.index_add_(0, graded_ext_idx, graded_ext_mv)
+            if p.graded_ext_g > 0.0:
+                # Conductance-based photoreceptor synapse (prevents feedback shunting collapse!)
+                gg = float(p.graded_ext_g)
+                g_ext_add = torch.full_like(graded_ext_mv, gg)
+                g_tot.index_add_(0, graded_ext_idx, g_ext_add)
+                num.index_add_(0, graded_ext_idx, (p.v_rest + graded_ext_mv) * gg)
+            else:
+                # Legacy additive analog depolarization (mV above v_rest)
+                num.index_add_(0, graded_ext_idx, graded_ext_mv)
         if self.sfa_epg is not None:
             self.sfa_epg.mul_(self._a_sfa)
             num.index_add_(0, self.epg_t, self.sfa_epg, alpha=-1.0)
 
         v_inf = num / g_tot
-        decay = torch.exp(-(p.dt / p.tau_m) * g_tot)
+        if self._tau_m_vec is not None:
+            decay = torch.exp(-(p.dt / self._tau_m_vec) * g_tot)
+        else:
+            decay = torch.exp(-(p.dt / p.tau_m) * g_tot)
         v_next = v_inf + (self.v - v_inf) * decay
 
         active = self.ref_counter <= 0

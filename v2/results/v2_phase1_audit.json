@@ -1,5 +1,5 @@
 {
-  "schema_version": "v2_audit_v2",
+  "schema_version": "v2_audit_v2b",
   "code_hygiene": {
     "status": "PASS",
     "zero_backprop": true,
@@ -42,7 +42,15 @@
         "py_compile": "OK",
         "backprop_tokens": []
       },
+      "v2/experiments/exp_v2_04c_graded_optomotor_v22b.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
       "v2/experiments/exp_v2_05_graded_looming_specificity.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_05b_graded_looming_v22b.py": {
         "py_compile": "OK",
         "backprop_tokens": []
       }
@@ -61,6 +69,10 @@
       },
       "audit_v2_job50_v22_mac.json": {
         "bytes": 102698,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job51_v22b_mac.json": {
+        "bytes": 112672,
         "rfc8259_finite": true
       },
       "exp_v2_00_parity_and_coba_bench.json": {
@@ -87,13 +99,22 @@
         "bytes": 43311,
         "rfc8259_finite": true
       },
+      "exp_v2_04c_graded_optomotor_v22b.json": {
+        "bytes": 47868,
+        "rfc8259_finite": true
+      },
       "exp_v2_05_graded_looming_specificity.json": {
         "bytes": 41194,
+        "rfc8259_finite": true
+      },
+      "exp_v2_05b_graded_looming_v22b.json": {
+        "bytes": 46884,
         "rfc8259_finite": true
       }
     }
   },
   "mac_job48_present": true,
   "mac_job49_present": true,
-  "mac_job50_present": true
+  "mac_job50_present": true,
+  "mac_job51_present": true
 }
