@@ -284,13 +284,15 @@ class V2BiophysicalSimulator:
         self,
         poi_idx: torch.Tensor | None = None,
         poi_probs: torch.Tensor | None = None,
+        graded_ext_idx: torch.Tensor | None = None,
+        graded_ext_mv: torch.Tensor | None = None,
     ) -> torch.Tensor:
         mode = self.params.mode
         if mode == "cuba_exact":
             return self._step_cuba_exact(poi_idx, poi_probs)
         if mode == "cuba_legacy":
             return self._step_cuba_legacy(poi_idx, poi_probs)
-        return self._step_coba(poi_idx, poi_probs)
+        return self._step_coba(poi_idx, poi_probs, graded_ext_idx=graded_ext_idx, graded_ext_mv=graded_ext_mv)
 
     @torch.no_grad()
     def _step_cuba_exact(
@@ -375,6 +377,8 @@ class V2BiophysicalSimulator:
         self,
         poi_idx: torch.Tensor | None,
         poi_probs: torch.Tensor | None,
+        graded_ext_idx: torch.Tensor | None = None,
+        graded_ext_mv: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """Unconditionally stable exponential-Euler conductance-based LIF + graded + ShakB."""
         p = self.params
@@ -394,19 +398,25 @@ class V2BiophysicalSimulator:
             syn_sl = torch.sparse.mm(self.W_slow, self._spk_del_f)
             self.g_slow.mul_(self._a_slow).add_(syn_sl, alpha=p.g_unit_slow)
 
-        # 3. Optional ShakB electrical gap-junction current (strictly documented pairs)
-        i_gap: torch.Tensor | None = None
+        # 3. Exact ShakB electrical gap-junction conductance (both num AND g_tot denominator!)
+        g_gap_tot: torch.Tensor | None = None
+        num_gap: torch.Tensor | None = None
         if self.gap_pre_t is not None and p.g_gap > 0.0:
             v_pre = self.v.index_select(0, self.gap_pre_t)
             v_post = self.v.index_select(0, self.gap_post_t)
             dv = v_pre - v_post
-            dv_eff = torch.where(self.gap_rect_t.unsqueeze(1), torch.clamp(dv, min=0.0), dv)
-            i_gap = torch.zeros_like(self.v)
-            i_gap.index_add_(0, self.gap_post_t, dv_eff * float(p.g_gap))
-            # Ohmic (non-rectifying) pairs draw equal-and-opposite current from pre
+            active_gap = torch.where(self.gap_rect_t.unsqueeze(1), dv > 0.0, torch.ones_like(dv, dtype=torch.bool))
+            g_eff = active_gap.to(torch.float32) * float(p.g_gap)
+            g_gap_tot = torch.zeros_like(self.v)
+            num_gap = torch.zeros_like(self.v)
+            g_gap_tot.index_add_(0, self.gap_post_t, g_eff)
+            num_gap.index_add_(0, self.gap_post_t, g_eff * v_pre)
+            # Ohmic (non-rectifying) pairs draw symmetric conductance & current from pre
             ohm_m = ~self.gap_rect_t
             if ohm_m.any():
-                i_gap.index_add_(0, self.gap_pre_t[ohm_m], -dv_eff[ohm_m] * float(p.g_gap))
+                g_ohm = g_eff[ohm_m]
+                g_gap_tot.index_add_(0, self.gap_pre_t[ohm_m], g_ohm)
+                num_gap.index_add_(0, self.gap_pre_t[ohm_m], g_ohm * v_post[ohm_m])
 
         # 4. Exponential-Euler conductance-based voltage update
         g_tot = 1.0 + self.g_e + self.g_i
@@ -414,8 +424,12 @@ class V2BiophysicalSimulator:
         if self.g_slow is not None:
             g_tot = g_tot + self.g_slow
             num = num + self.g_slow * p.E_e
-        if i_gap is not None:
-            num = num + i_gap
+        if g_gap_tot is not None and num_gap is not None:
+            g_tot = g_tot + g_gap_tot
+            num = num + num_gap
+        if graded_ext_idx is not None and graded_ext_mv is not None and graded_ext_idx.numel() > 0:
+            # Analog external depolarization (mV above v_rest) for non-spiking graded cells
+            num.index_add_(0, graded_ext_idx, graded_ext_mv)
         if self.sfa_epg is not None:
             self.sfa_epg.mul_(self._a_sfa)
             num.index_add_(0, self.epg_t, self.sfa_epg, alpha=-1.0)

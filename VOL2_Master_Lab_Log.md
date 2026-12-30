@@ -64,3 +64,24 @@
 | `GF → PSI` latency | — | `7.08 ms` (`16/16`) | `134.38 ms` (`13/16`) | **`8.26 ms` (`16/16`, `16.3×`)** |
 | `DLMn_ab` non-escape (`P1` / `JO`) | — | `161.0 / 182.7 Hz` | **`29.8 / 69.3 Hz`** | — |
 | `vPR6` (`P1_100`) | — | `0.00 Hz` | `0.00 Hz` | — |
+
+---
+
+## Milestone V2.2 — Graded Optic-Lobe Front-End (`L1/L2/L3` under `COBA`)
+- **`coba_sim.py` polish:** Exact `i_gap` conductance moved into `g_tot` denominator (Job 49 `~1.2%` note fixed) + analog `graded_ext_idx`/`graded_ext_mv` drive; parity regression = **`0` mismatches**.
+- **`optic_eye_map.py`:** `901/901` missing lamina hex coords recovered (`L1: 884/892, L2: 886/893, L3: 880/892`).
+- **`exp_v2_04` (`150 Hz` sub-threshold baseline, `355.1 s`, [v2/results/exp_v2_04_graded_optomotor.json](v2/results/exp_v2_04_graded_optomotor.json)):** **`FAIL (1/5)` all 3 arms** (`HS=0.00 Hz`, `pop=1.54 / 1.20 / 0.10 Hz` — confirmed `150 Hz` is `~10×` below Arc 5/8A lamina vesicle-release scale).
+- **`exp_v2_04b` (calibrated `L1/L2=990 Hz-eq / 7.0 mV`, `L3=1500 Hz-eq / 10.5 mV`, `FRAME_STEPS=20`, `356.7 s`, [v2/results/exp_v2_04b_graded_optomotor_cal.json](v2/results/exp_v2_04b_graded_optomotor_cal.json)):**
+  - **`cuba_exact_spiking_L2L3` = `PARTIAL (4/5)`** *(zero manual `T5` shunting hack!)*: `T5a_R DSI = +0.811`, `T5b_R DSI = +0.851`, **`HS(R−L)` `CW=+14.19` vs `CCW=−0.44` (`Fl=+5.69`, `p=8.37e-27`)**, **`DNp15(R−L)` `CW=+0.22` vs `CCW=−1.84` (`Fl=+4.26`, `p=7.92e-5`)**, `pop=14.55 Hz` (missed `<10 Hz`).
+  - `coba_spiking_L2L3` = `FAIL (0/5)`: **sharpened `T5` DSI (`T5a_R=+0.895, T5b_R=+0.960`)**, `pop=12.46 Hz`, yet `ge=0.0040` shunted `HS/DNp15` to `0.00 Hz`.
+  - `coba_graded_L1L2L3` = `FAIL (1/5)`: `pop=1.14 Hz`, `T5/HS/DNp15=0.00 Hz` (tonic `L1` Glut inhibition + `tau_m=20 ms` damped fast `L2` transient).
+- **`exp_v2_05` (true pixel-driven `Loom_Expand / Cloud_Dim / Shrink_Contract / Static_Bright`, `296.0 s`, [v2/results/exp_v2_05_graded_looming_specificity.json](v2/results/exp_v2_05_graded_looming_specificity.json)):**
+  - **`cuba_exact_spiking_L2L3` = `PARTIAL (3/4)`**: **`LC4` `L/C/S = 3.4 / 0.0 / 0.0`**, `LPLC2` `3.1 / 0.0 / 3.2`, **`GF` `4.6 / 0.0 / 0.9`** (`TTMn=1.1 Hz`, `pop=6.58 Hz < 10 Hz`).
+  - `coba_graded_L1L2L3_chem` & `_shakb` = `FAIL (1/4)` (`pop=0.35 Hz`, all readouts `0.0 Hz`).
+- **Mac Job 50 (`msg_id=617`, `t_ae2534bb`, `--model pro`, [v2/results/audit_v2_job50_v22_mac.json](v2/results/audit_v2_job50_v22_mac.json)):** **`PASS (ALL CORE CHECKS PASS)`**
+  - **Verified Integrity:** AST/hygiene `PASS` (zero hacks/edits/autograd/DC-sub/CPG); **Job 49 `i_gap` denominator fix `PASS`** (symmetric ohmic+rectifying, stable at `g_gap=1000`); `graded_ext_mv` unit-consistent; `3/3` JSONs strict RFC-8259 finite; **`72/72` stats & `22/22` Welch recomputed (`max_rel_p_err = 6.078e-16`)**; `901/901` missing lamina recovered (`880 L3_L, 12 L2_L, 9 L1_L`).
+  - **Two-Stage Collapse Root Cause (`coba_graded_L1L2L3`):**
+    1. Stage 1 (`cuba_exact → coba_spiking_L2L3`, no `L1`/graded): cuts `T5a_R` `6.4×` (`0.636 → 0.099`), `T5b_R` `9.4×`, `HS/DNp15 → 0.0` (locked `ge=0.0040` = `0.76×` CUBA EPSP + `2×` inh shunting).
+    2. Stage 2 (`coba_spiking → coba_graded_L1L2L3`): cuts `pop` **`11.0×`** (`12.46 → 1.14 Hz` in `04b`, `0.35 Hz` in `05`) via **(a) inverted `L1` polarity** (`LaminaL1ONFilter` depolarized `100%`-Glu `L1` on light, slamming `Mi1 −43.2→−56.9 mV`, `Tm3 −51.9→−61.6 mV`, `L5 −46.8→−58.8 mV` — in vivo, `L1` *hyperpolarizes* to light via `R1–R6` His for double-inversion!), **(b) feedback shunting** of `graded_ext_mv` onto `L2` (`207.4` inh/cell: `C3/Dm15/Dm6/C2`) & `L3` (`98.0` inh/cell: `Dm12/C2`), **(c) `tau_m = 20 ms` `L2` transient attenuation** (`990 → 587 Hz-eq = 59.3%`, `30 ms` lag), and **(d) lost shot-noise crossings**.
+  - **Additional Honest Caveats:** `cuba_exact` baseline carries `Flicker` R-bias (`HS=+5.69, DNp15=+4.26`), `pop = 14.55–15.38 Hz (>10 Hz)`, `LPLC2 Shrink=3.25 > Loom=3.15 (p=0.0091)`, `TTMn` non-selective, `Static_Dark` passed `dark=0.0` (treated as bright to `L1`), and `exp_v2_05` `chem == shakb` bit-identical (`GF=0`).
+  - **Gate Verdict:** **`V2.3 = CONDITIONAL_GO`** on verified spiking baseline (**do NOT wire collapsed `coba_graded_L1L2L3` until a V2.2b fix corrects `L1` polarity, `ge/inh_ratio`, and `tau_m`/shunting**).

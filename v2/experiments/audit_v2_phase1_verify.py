@@ -69,8 +69,9 @@ def main() -> None:
 
     j48 = V2_RES / "audit_v2_job48_biophysics_rosters_mac.json"
     j49 = V2_RES / "audit_v2_job49_phase1_mac.json"
+    j50 = V2_RES / "audit_v2_job50_v22_mac.json"
     out = {
-        "schema_version": "v2_phase1_audit_v1",
+        "schema_version": "v2_audit_v2",
         "code_hygiene": {
             "status": "PASS" if all_clean else "FAIL",
             "zero_backprop": all_clean,
@@ -84,9 +85,10 @@ def main() -> None:
         },
         "mac_job48_present": j48.is_file(),
         "mac_job49_present": j49.is_file(),
+        "mac_job50_present": j50.is_file(),
     }
     OUT_JSON.write_text(json.dumps(out, indent=2, allow_nan=False), encoding="utf-8")
-    print(f"[V2_AUDIT] hygiene={out['code_hygiene']['status']} | json={out['json_integrity']['status']} | j48={j48.is_file()} | j49={j49.is_file()} -> {OUT_JSON}")
+    print(f"[V2_AUDIT] hygiene={out['code_hygiene']['status']} | json={out['json_integrity']['status']} | j48={j48.is_file()} | j49={j49.is_file()} | j50={j50.is_file()} -> {OUT_JSON}")
 
 
 if __name__ == "__main__":

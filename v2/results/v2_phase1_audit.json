@@ -1,5 +1,5 @@
 {
-  "schema_version": "v2_phase1_audit_v1",
+  "schema_version": "v2_audit_v2",
   "code_hygiene": {
     "status": "PASS",
     "zero_backprop": true,
@@ -11,6 +11,10 @@
         "backprop_tokens": []
       },
       "v2/engine/coba_sim.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/optic_eye_map.py": {
         "py_compile": "OK",
         "backprop_tokens": []
       },
@@ -29,6 +33,18 @@
       "v2/experiments/exp_v2_03_shakb_escape_and_vnc.py": {
         "py_compile": "OK",
         "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_04_graded_optomotor.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_04b_graded_optomotor_cal.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_05_graded_looming_specificity.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
       }
     }
   },
@@ -41,6 +57,10 @@
       },
       "audit_v2_job49_phase1_mac.json": {
         "bytes": 42701,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job50_v22_mac.json": {
+        "bytes": 102698,
         "rfc8259_finite": true
       },
       "exp_v2_00_parity_and_coba_bench.json": {
@@ -58,9 +78,22 @@
       "exp_v2_03_shakb_escape_and_vnc.json": {
         "bytes": 12157,
         "rfc8259_finite": true
+      },
+      "exp_v2_04_graded_optomotor.json": {
+        "bytes": 37681,
+        "rfc8259_finite": true
+      },
+      "exp_v2_04b_graded_optomotor_cal.json": {
+        "bytes": 43311,
+        "rfc8259_finite": true
+      },
+      "exp_v2_05_graded_looming_specificity.json": {
+        "bytes": 41194,
+        "rfc8259_finite": true
       }
     }
   },
   "mac_job48_present": true,
-  "mac_job49_present": true
+  "mac_job49_present": true,
+  "mac_job50_present": true
 }
