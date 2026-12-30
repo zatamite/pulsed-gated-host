@@ -73,11 +73,12 @@ def main() -> None:
     j51 = V2_RES / "audit_v2_job51_v22b_mac.json"
     j52 = V2_RES / "audit_v2_job52_v23_embodied_wiring_mac.json"
     j53 = V2_RES / "audit_v2_job53_v23_mac.json"
+    j54 = V2_RES / "audit_v2_job54_release_v7_mac.json"
     e06 = V2_RES / "exp_v2_06_shakb_split_and_stochastic_check.json"
     e07 = V2_RES / "exp_v2_07_embodied_locomotion_an_feedback.json"
     e08 = V2_RES / "exp_v2_08_embodied_escape_and_grooming_loop.json"
     out = {
-        "schema_version": "v2_audit_v23",
+        "schema_version": "v2_audit_v70_release",
         "code_hygiene": {
             "status": "PASS" if all_clean else "FAIL",
             "zero_backprop": all_clean,
@@ -95,6 +96,7 @@ def main() -> None:
         "mac_job51_present": j51.is_file(),
         "mac_job52_present": j52.is_file(),
         "mac_job53_present": j53.is_file(),
+        "mac_job54_present": j54.is_file(),
         "exp_v2_06_present": e06.is_file(),
         "exp_v2_07_present": e07.is_file(),
         "exp_v2_08_present": e08.is_file(),
@@ -103,7 +105,7 @@ def main() -> None:
     print(
         f"[V2_AUDIT] hygiene={out['code_hygiene']['status']} | json={out['json_integrity']['status']} "
         f"| j48={j48.is_file()} | j49={j49.is_file()} | j50={j50.is_file()} | j51={j51.is_file()} "
-        f"| j52={j52.is_file()} | j53={j53.is_file()} "
+        f"| j52={j52.is_file()} | j53={j53.is_file()} | j54={j54.is_file()} "
         f"| e06={e06.is_file()} | e07={e07.is_file()} | e08={e08.is_file()} -> {OUT_JSON}"
     )
 
