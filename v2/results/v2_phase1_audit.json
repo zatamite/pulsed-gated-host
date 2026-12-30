@@ -1,0 +1,66 @@
+{
+  "schema_version": "v2_phase1_audit_v1",
+  "code_hygiene": {
+    "status": "PASS",
+    "zero_backprop": true,
+    "zero_per_edge_weight_edits": true,
+    "zero_dc_subtraction": true,
+    "scripts": {
+      "v2/engine/__init__.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/engine/coba_sim.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_00_parity_and_coba_bench.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_01_dark_epg_coba.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_02_closed_loop_and_sugar_conflict.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      },
+      "v2/experiments/exp_v2_03_shakb_escape_and_vnc.py": {
+        "py_compile": "OK",
+        "backprop_tokens": []
+      }
+    }
+  },
+  "json_integrity": {
+    "status": "PASS",
+    "files": {
+      "audit_v2_job48_biophysics_rosters_mac.json": {
+        "bytes": 3680684,
+        "rfc8259_finite": true
+      },
+      "audit_v2_job49_phase1_mac.json": {
+        "bytes": 42701,
+        "rfc8259_finite": true
+      },
+      "exp_v2_00_parity_and_coba_bench.json": {
+        "bytes": 5531,
+        "rfc8259_finite": true
+      },
+      "exp_v2_01_dark_epg_coba.json": {
+        "bytes": 3038,
+        "rfc8259_finite": true
+      },
+      "exp_v2_02_closed_loop_and_sugar_conflict.json": {
+        "bytes": 23107,
+        "rfc8259_finite": true
+      },
+      "exp_v2_03_shakb_escape_and_vnc.json": {
+        "bytes": 12157,
+        "rfc8259_finite": true
+      }
+    }
+  },
+  "mac_job48_present": true,
+  "mac_job49_present": true
+}
