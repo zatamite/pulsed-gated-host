@@ -1,0 +1,500 @@
+{
+  "schema_version": "arc7c_v1",
+  "gate": "G_7C",
+  "verdict": "PARTIAL",
+  "gate_checks": {
+    "hs_cw_vs_ccw_inversion_p_lt_0_001": true,
+    "dnp15_cw_vs_ccw_inversion_p_lt_0_001": false,
+    "closed_loop_hs_beats_open_and_t5abl_p_lt_0_01": true,
+    "closed_loop_dnp15_beats_open_p_lt_0_01": true
+  },
+  "wall_sec": {
+    "part1": 228.94,
+    "part2": 219.76,
+    "total": 455.63
+  },
+  "t5_split_stats": {
+    "n_t5_neurons": 6005,
+    "n_t5_exc_edges": 176180,
+    "n_t5_inh_edges": 97594,
+    "t5_exc_syn_mV_sum": 152869.203125,
+    "t5_inh_syn_mV_sum": 55213.40625,
+    "raw_t5_net_mV_sum": 97655.8046875,
+    "split_net_diff_mV": 0.0078125
+  },
+  "nt_hygiene": {
+    "inh_flipped_edges": 112609,
+    "mod_muted_edges": 831752,
+    "mute_fc2_5ht": false
+  },
+  "part1_open_loop_pixel_motion": {
+    "CW": {
+      "T5a_L": {
+        "mean_hz": 3.2342798709869385,
+        "sd_hz": 0.029495222494006157
+      },
+      "T5a_R": {
+        "mean_hz": 4.399045944213867,
+        "sd_hz": 0.0514068640768528
+      },
+      "T5b_L": {
+        "mean_hz": 3.046926975250244,
+        "sd_hz": 0.04559515416622162
+      },
+      "T5b_R": {
+        "mean_hz": 2.4766807556152344,
+        "sd_hz": 0.040579184889793396
+      },
+      "HS_L": {
+        "mean_hz": 31.458354949951172,
+        "sd_hz": 0.6651774644851685
+      },
+      "HS_R": {
+        "mean_hz": 34.041683197021484,
+        "sd_hz": 0.8625792860984802
+      },
+      "VS_L": {
+        "mean_hz": 1.762500286102295,
+        "sd_hz": 0.16850177943706512
+      },
+      "VS_R": {
+        "mean_hz": 3.662498712539673,
+        "sd_hz": 0.3335413336753845
+      },
+      "H2_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "H2_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp15_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp15_R": {
+        "mean_hz": 25.625,
+        "sd_hz": 1.4078859090805054
+      },
+      "DNp17_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp17_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp20_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp20_R": {
+        "mean_hz": 0.375,
+        "sd_hz": 0.7440237998962402
+      },
+      "CV_neck_L": {
+        "mean_hz": 0.02500000037252903,
+        "sd_hz": 0.04629100486636162
+      },
+      "CV_neck_R": {
+        "mean_hz": 0.6250000596046448,
+        "sd_hz": 0.19820627570152283
+      },
+      "DNa02_L": {
+        "mean_hz": 2.375,
+        "sd_hz": 1.1877349615097046
+      },
+      "DNa02_R": {
+        "mean_hz": 12.5,
+        "sd_hz": 2.9277002811431885
+      }
+    },
+    "CCW": {
+      "T5a_L": {
+        "mean_hz": 4.0497050285339355,
+        "sd_hz": 0.0337674655020237
+      },
+      "T5a_R": {
+        "mean_hz": 3.356618881225586,
+        "sd_hz": 0.03286493569612503
+      },
+      "T5b_L": {
+        "mean_hz": 2.4514873027801514,
+        "sd_hz": 0.027629300951957703
+      },
+      "T5b_R": {
+        "mean_hz": 2.8515281677246094,
+        "sd_hz": 0.04205607995390892
+      },
+      "HS_L": {
+        "mean_hz": 43.624977111816406,
+        "sd_hz": 1.2527706623077393
+      },
+      "HS_R": {
+        "mean_hz": 26.000011444091797,
+        "sd_hz": 0.47140541672706604
+      },
+      "VS_L": {
+        "mean_hz": 1.4625002145767212,
+        "sd_hz": 0.17677675187587738
+      },
+      "VS_R": {
+        "mean_hz": 1.2625001668930054,
+        "sd_hz": 0.1597990244626999
+      },
+      "H2_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "H2_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp15_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp15_R": {
+        "mean_hz": 14.125,
+        "sd_hz": 0.9910312294960022
+      },
+      "DNp17_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp17_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp20_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp20_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "CV_neck_L": {
+        "mean_hz": 0.012500000186264515,
+        "sd_hz": 0.0353553369641304
+      },
+      "CV_neck_R": {
+        "mean_hz": 0.6625000238418579,
+        "sd_hz": 0.19226104021072388
+      },
+      "DNa02_L": {
+        "mean_hz": 3.75,
+        "sd_hz": 1.6690459251403809
+      },
+      "DNa02_R": {
+        "mean_hz": 11.625,
+        "sd_hz": 1.1877349615097046
+      }
+    },
+    "Flicker": {
+      "T5a_L": {
+        "mean_hz": 3.638823986053467,
+        "sd_hz": 0.03598027303814888
+      },
+      "T5a_R": {
+        "mean_hz": 3.777892827987671,
+        "sd_hz": 0.05974944308400154
+      },
+      "T5b_L": {
+        "mean_hz": 2.718266010284424,
+        "sd_hz": 0.02582390606403351
+      },
+      "T5b_R": {
+        "mean_hz": 2.048530101776123,
+        "sd_hz": 0.023720966652035713
+      },
+      "HS_L": {
+        "mean_hz": 29.541685104370117,
+        "sd_hz": 0.711304247379303
+      },
+      "HS_R": {
+        "mean_hz": 20.958335876464844,
+        "sd_hz": 0.8625836372375488
+      },
+      "VS_L": {
+        "mean_hz": 5.012497901916504,
+        "sd_hz": 0.21671225130558014
+      },
+      "VS_R": {
+        "mean_hz": 5.849996566772461,
+        "sd_hz": 0.2725536823272705
+      },
+      "H2_L": {
+        "mean_hz": 2.0,
+        "sd_hz": 0.0
+      },
+      "H2_R": {
+        "mean_hz": 2.0,
+        "sd_hz": 0.0
+      },
+      "DNp15_L": {
+        "mean_hz": 3.375,
+        "sd_hz": 0.7440237998962402
+      },
+      "DNp15_R": {
+        "mean_hz": 10.125,
+        "sd_hz": 0.8345229625701904
+      },
+      "DNp17_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp17_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp20_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp20_R": {
+        "mean_hz": 9.625,
+        "sd_hz": 0.7440237998962402
+      },
+      "CV_neck_L": {
+        "mean_hz": 0.6000000238418579,
+        "sd_hz": 0.2507132887840271
+      },
+      "CV_neck_R": {
+        "mean_hz": 0.9625001549720764,
+        "sd_hz": 0.4206713140010834
+      },
+      "DNa02_L": {
+        "mean_hz": 22.875,
+        "sd_hz": 1.457737922668457
+      },
+      "DNa02_R": {
+        "mean_hz": 16.375,
+        "sd_hz": 1.3024702072143555
+      }
+    },
+    "Static_Dark": {
+      "T5a_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "T5a_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "T5b_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "T5b_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "HS_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "HS_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "VS_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "VS_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "H2_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "H2_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp15_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp15_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp17_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp17_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp20_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNp20_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "CV_neck_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "CV_neck_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNa02_L": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      },
+      "DNa02_R": {
+        "mean_hz": 0.0,
+        "sd_hz": 0.0
+      }
+    }
+  },
+  "part1_bilateral_stats": {
+    "hs_R_minus_L_cw_mean": 2.583326578140259,
+    "hs_R_minus_L_ccw_mean": -17.62496566772461,
+    "hs_R_minus_L_flicker_mean": -8.583349227905273,
+    "hs_cw_vs_ccw": {
+      "mean_a": 2.583326578140259,
+      "mean_b": -17.624966621398926,
+      "sd_a": 0.9553505026282232,
+      "sd_b": 1.4847070206374453,
+      "diff": 20.208293199539185,
+      "p": 5.230519116988715e-13,
+      "d": 16.18723908453648,
+      "test": "welch_t"
+    },
+    "dnp15_R_minus_L_cw_mean": 25.625,
+    "dnp15_R_minus_L_ccw_mean": 14.125,
+    "dnp15_R_minus_L_flicker_mean": 6.75,
+    "dnp15_cw_vs_ccw": {
+      "mean_a": 25.625,
+      "mean_b": 14.125,
+      "sd_a": 1.407885953173359,
+      "sd_b": 0.9910312089651149,
+      "diff": 11.5,
+      "p": 1.325382243763617e-10,
+      "d": 9.446105846466606,
+      "test": "welch_t"
+    }
+  },
+  "part2_closed_loop_optomotor": {
+    "hs_closed_loop": {
+      "driver": "hs",
+      "ablate_t5": false,
+      "world_slip_dps": 60.0,
+      "k_opt_dps_per_hz": 0.5,
+      "late_abs_slip_mean_dps": 58.0416660785675,
+      "late_abs_slip_sd_dps": 0.6770034653505521,
+      "late_abs_slip_lanes": [
+        57.3333324432373,
+        58.33333282470703,
+        58.66666679382324,
+        57.99999923706055,
+        58.999999618530275,
+        56.99999923706055,
+        57.666665649414064,
+        58.33333282470703
+      ],
+      "late_diff_mean_hz": 3.9166672468185424,
+      "slip_reduction_pct": 3.2638898690541596
+    },
+    "dnp15_closed_loop": {
+      "driver": "dnp15",
+      "ablate_t5": false,
+      "world_slip_dps": 60.0,
+      "k_opt_dps_per_hz": 0.5,
+      "late_abs_slip_mean_dps": 49.875,
+      "late_abs_slip_sd_dps": 0.6408699444616557,
+      "late_abs_slip_lanes": [
+        50.0,
+        49.0,
+        50.0,
+        49.0,
+        50.0,
+        50.0,
+        50.0,
+        51.0
+      ],
+      "late_diff_mean_hz": 20.25,
+      "slip_reduction_pct": 16.874999999999996
+    },
+    "open_loop": {
+      "driver": "open",
+      "ablate_t5": false,
+      "world_slip_dps": 60.0,
+      "k_opt_dps_per_hz": 0.0,
+      "late_abs_slip_mean_dps": 60.0,
+      "late_abs_slip_sd_dps": 0.0,
+      "late_abs_slip_lanes": [
+        60.0,
+        60.0,
+        60.0,
+        60.0,
+        60.0,
+        60.0,
+        60.0,
+        60.0
+      ],
+      "late_diff_mean_hz": 2.5000003814697265,
+      "slip_reduction_pct": 0.0
+    },
+    "t5_ablated_hs": {
+      "driver": "hs",
+      "ablate_t5": true,
+      "world_slip_dps": 60.0,
+      "k_opt_dps_per_hz": 0.5,
+      "late_abs_slip_mean_dps": 60.0,
+      "late_abs_slip_sd_dps": 0.0,
+      "late_abs_slip_lanes": [
+        60.0,
+        60.0,
+        60.0,
+        60.0,
+        60.0,
+        60.0,
+        60.0,
+        60.0
+      ],
+      "late_diff_mean_hz": 0.0,
+      "slip_reduction_pct": 0.0
+    },
+    "hs_vs_open": {
+      "mean_a": 58.0416660785675,
+      "mean_b": 60.0,
+      "sd_a": 0.6770034653505521,
+      "sd_b": 0.0,
+      "diff": -1.958333921432498,
+      "p": 7.895347230433221e-05,
+      "d": -4.090824542398876,
+      "test": "welch_t"
+    },
+    "hs_vs_t5_ablated": {
+      "mean_a": 58.0416660785675,
+      "mean_b": 60.0,
+      "sd_a": 0.6770034653505521,
+      "sd_b": 0.0,
+      "diff": -1.958333921432498,
+      "p": 7.895347230433221e-05,
+      "d": -4.090824542398876,
+      "test": "welch_t"
+    },
+    "dnp15_vs_open": {
+      "mean_a": 49.875,
+      "mean_b": 60.0,
+      "sd_a": 0.6408699444616557,
+      "sd_b": 0.0,
+      "diff": -10.125,
+      "p": 7.342703129100915e-10,
+      "d": -22.342930016878505,
+      "test": "welch_t"
+    }
+  }
+}

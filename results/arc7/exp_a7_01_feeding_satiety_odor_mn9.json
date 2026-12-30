@@ -1,0 +1,501 @@
+{
+  "schema_version": "arc7a_v1",
+  "gate": "G_7A",
+  "verdict": "PARTIAL",
+  "gate_checks": {
+    "dose_r_ge_0_90_hyg": true,
+    "bitter_200_supp_p_lt_0_001_hyg": true,
+    "isn_200_supp_p_lt_0_001_hyg": false,
+    "looming_escape_active_during_feeding": true,
+    "odor_primed_lh1_gt_lh2_mn9": false
+  },
+  "total_wall_sec": 706.76,
+  "nt_hygiene_meta": {
+    "n_neurons": 138639,
+    "min_w": 1,
+    "w_syn": 0.275,
+    "mute_fc2_5ht": false,
+    "n_edges_kept": 15091983,
+    "n_edges_total": 15091983,
+    "inh_mislabeled_pos_flipped_edges": 112609,
+    "mod_fast_epsp_muted_edges": 831752,
+    "split_d7_to_epg": false,
+    "n_glucl_edges": 0,
+    "glucl_signed_syn_sum": 0.0,
+    "split_conservation_diff_syn": 0.0
+  },
+  "rosters_used": {
+    "sugar_LB3bc_n": 57,
+    "bitter_LB1ad_n": 42,
+    "water_LB3a_n": 30,
+    "isn_n": 4,
+    "hugin_n": 4,
+    "fdg_n": 2,
+    "mn9_L": 34268,
+    "mn9_R": 138332
+  },
+  "part1_2_nt_hygiene": {
+    "dose_response_LB3bc": [
+      {
+        "sugar_hz": 0.0,
+        "mn9_L_mean_hz": 0.0,
+        "mn9_R_mean_hz": 0.0,
+        "mn9_mean_hz": 0.0,
+        "mn9_sd_hz": 0.0
+      },
+      {
+        "sugar_hz": 25.0,
+        "mn9_L_mean_hz": 0.3125,
+        "mn9_R_mean_hz": 2.1875,
+        "mn9_mean_hz": 1.25,
+        "mn9_sd_hz": 1.6021748781204224
+      },
+      {
+        "sugar_hz": 50.0,
+        "mn9_L_mean_hz": 20.78125,
+        "mn9_R_mean_hz": 40.0,
+        "mn9_mean_hz": 30.390625,
+        "mn9_sd_hz": 8.23712158203125
+      },
+      {
+        "sugar_hz": 75.0,
+        "mn9_L_mean_hz": 52.34375,
+        "mn9_R_mean_hz": 79.53125,
+        "mn9_mean_hz": 65.9375,
+        "mn9_sd_hz": 4.330127239227295
+      },
+      {
+        "sugar_hz": 100.0,
+        "mn9_L_mean_hz": 55.15625,
+        "mn9_R_mean_hz": 89.375,
+        "mn9_mean_hz": 72.265625,
+        "mn9_sd_hz": 3.749069929122925
+      },
+      {
+        "sugar_hz": 150.0,
+        "mn9_L_mean_hz": 64.0625,
+        "mn9_R_mean_hz": 108.4375,
+        "mn9_mean_hz": 86.25,
+        "mn9_sd_hz": 4.988826751708984
+      }
+    ],
+    "pearson_r": 0.9486452751476634,
+    "pearson_p": 0.0038882425396863135,
+    "spearman_rho": 1.0,
+    "spearman_p": 0.0,
+    "fdg_standalone_100hz": {
+      "fdg_hz": 100.0,
+      "mn9_L_mean_hz": 49.375,
+      "mn9_R_mean_hz": 51.875,
+      "mn9_mean_hz": 50.625
+    },
+    "suppression_vs_sugar_100hz": {
+      "Sugar_100Hz": {
+        "mn9_L_mean_hz": 57.5,
+        "mn9_R_mean_hz": 87.1875,
+        "mn9_mean_hz": 72.34375,
+        "mn9_sd_hz": 6.762471675872803,
+        "suppression_pct": 0.0,
+        "stats_vs_sugar100": {
+          "mean_a": 72.34375,
+          "mean_b": 72.34375,
+          "sd_a": 6.762471943432689,
+          "sd_b": 6.762471943432689,
+          "diff": 0.0,
+          "p": 1.0,
+          "d": 0.0,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+Bitter_LB1ad_100Hz": {
+        "mn9_L_mean_hz": 31.5625,
+        "mn9_R_mean_hz": 52.8125,
+        "mn9_mean_hz": 42.1875,
+        "mn9_sd_hz": 4.794900417327881,
+        "suppression_pct": 41.68466522678186,
+        "stats_vs_sugar100": {
+          "mean_a": 42.1875,
+          "mean_b": 72.34375,
+          "sd_a": 4.7949005650348395,
+          "sd_b": 6.762471943432689,
+          "diff": -30.15625,
+          "p": 1.6872567042051561e-07,
+          "d": -5.144511322946869,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+Bitter_LB1ad_200Hz": {
+        "mn9_L_mean_hz": 4.84375,
+        "mn9_R_mean_hz": 2.8125,
+        "mn9_mean_hz": 3.828125,
+        "mn9_sd_hz": 1.7177350521087646,
+        "suppression_pct": 94.70842332613391,
+        "stats_vs_sugar100": {
+          "mean_a": 3.828125,
+          "mean_b": 72.34375,
+          "sd_a": 1.7177350899616957,
+          "sd_b": 6.762471943432689,
+          "diff": -68.515625,
+          "p": 3.6715107305042088e-09,
+          "d": -13.887434338188333,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+ISN_200Hz": {
+        "mn9_L_mean_hz": 50.78125,
+        "mn9_R_mean_hz": 79.21875,
+        "mn9_mean_hz": 65.0,
+        "mn9_sd_hz": 9.739921569824219,
+        "suppression_pct": 10.151187904967607,
+        "stats_vs_sugar100": {
+          "mean_a": 65.0,
+          "mean_b": 72.34375,
+          "sd_a": 9.739921530924745,
+          "sd_b": 6.762471943432689,
+          "diff": -7.34375,
+          "p": 0.10433810169407272,
+          "d": -0.8758801883738385,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+Hugin_200Hz": {
+        "mn9_L_mean_hz": 55.3125,
+        "mn9_R_mean_hz": 90.625,
+        "mn9_mean_hz": 72.96875,
+        "mn9_sd_hz": 7.131967067718506,
+        "suppression_pct": -0.8639308855291628,
+        "stats_vs_sugar100": {
+          "mean_a": 72.96875,
+          "mean_b": 72.34375,
+          "sd_a": 7.131967144984815,
+          "sd_b": 6.762471943432689,
+          "diff": 0.625,
+          "p": 0.8598435413421309,
+          "d": 0.08993225513770724,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+ISN+Hugin_200Hz": {
+        "mn9_L_mean_hz": 49.6875,
+        "mn9_R_mean_hz": 79.21875,
+        "mn9_mean_hz": 64.453125,
+        "mn9_sd_hz": 6.9471659660339355,
+        "suppression_pct": 10.90712742980562,
+        "stats_vs_sugar100": {
+          "mean_a": 64.453125,
+          "mean_b": 72.34375,
+          "sd_a": 6.94716588540145,
+          "sd_b": 6.762471943432689,
+          "diff": -7.890625,
+          "p": 0.03722091051327676,
+          "d": -1.1510018222423433,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+Water_LB3a_100Hz": {
+        "mn9_L_mean_hz": 41.09375,
+        "mn9_R_mean_hz": 68.90625,
+        "mn9_mean_hz": 55.0,
+        "mn9_sd_hz": 4.381372928619385,
+        "suppression_pct": 23.974082073434122,
+        "stats_vs_sugar100": {
+          "mean_a": 55.0,
+          "mean_b": 72.34375,
+          "sd_a": 4.3813729094233205,
+          "sd_b": 6.762471943432689,
+          "diff": -17.34375,
+          "p": 5.441552677961394e-05,
+          "d": -3.043994136133725,
+          "test": "welch_t"
+        }
+      }
+    },
+    "wall_sec": 124.66
+  },
+  "part1_2_raw_sensitivity": {
+    "dose_response_LB3bc": [
+      {
+        "sugar_hz": 0.0,
+        "mn9_L_mean_hz": 0.0,
+        "mn9_R_mean_hz": 0.0,
+        "mn9_mean_hz": 0.0,
+        "mn9_sd_hz": 0.0
+      },
+      {
+        "sugar_hz": 25.0,
+        "mn9_L_mean_hz": 0.0,
+        "mn9_R_mean_hz": 0.0,
+        "mn9_mean_hz": 0.0,
+        "mn9_sd_hz": 0.0
+      },
+      {
+        "sugar_hz": 50.0,
+        "mn9_L_mean_hz": 24.21875,
+        "mn9_R_mean_hz": 36.40625,
+        "mn9_mean_hz": 30.3125,
+        "mn9_sd_hz": 8.26459789276123
+      },
+      {
+        "sugar_hz": 75.0,
+        "mn9_L_mean_hz": 44.21875,
+        "mn9_R_mean_hz": 64.0625,
+        "mn9_mean_hz": 54.140625,
+        "mn9_sd_hz": 20.588272094726562
+      },
+      {
+        "sugar_hz": 100.0,
+        "mn9_L_mean_hz": 24.21875,
+        "mn9_R_mean_hz": 43.125,
+        "mn9_mean_hz": 33.671875,
+        "mn9_sd_hz": 33.96498489379883
+      },
+      {
+        "sugar_hz": 150.0,
+        "mn9_L_mean_hz": 0.0,
+        "mn9_R_mean_hz": 6.09375,
+        "mn9_mean_hz": 3.046875,
+        "mn9_sd_hz": 1.2246309518814087
+      }
+    ],
+    "pearson_r": 0.21699942186583895,
+    "pearson_p": 0.6796099828657113,
+    "spearman_rho": 0.5797710356524484,
+    "spearman_p": 0.22778395671501606,
+    "fdg_standalone_100hz": {
+      "fdg_hz": 100.0,
+      "mn9_L_mean_hz": 54.84375,
+      "mn9_R_mean_hz": 63.4375,
+      "mn9_mean_hz": 59.140625
+    },
+    "suppression_vs_sugar_100hz": {
+      "Sugar_100Hz": {
+        "mn9_L_mean_hz": 25.9375,
+        "mn9_R_mean_hz": 43.59375,
+        "mn9_mean_hz": 34.765625,
+        "mn9_sd_hz": 21.8505916595459,
+        "suppression_pct": 0.0,
+        "stats_vs_sugar100": {
+          "mean_a": 34.765625,
+          "mean_b": 34.765625,
+          "sd_a": 21.85059225047295,
+          "sd_b": 21.85059225047295,
+          "diff": 0.0,
+          "p": 1.0,
+          "d": 0.0,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+Bitter_LB1ad_100Hz": {
+        "mn9_L_mean_hz": 0.0,
+        "mn9_R_mean_hz": 0.15625,
+        "mn9_mean_hz": 0.078125,
+        "mn9_sd_hz": 0.22097086906433105,
+        "suppression_pct": 99.7752808988764,
+        "stats_vs_sugar100": {
+          "mean_a": 0.078125,
+          "mean_b": 34.765625,
+          "sd_a": 0.2209708691207961,
+          "sd_b": 21.85059225047295,
+          "diff": -34.6875,
+          "p": 0.002831121887458625,
+          "d": -2.2449288397767355,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+Bitter_LB1ad_200Hz": {
+        "mn9_L_mean_hz": 0.0,
+        "mn9_R_mean_hz": 0.0,
+        "mn9_mean_hz": 0.0,
+        "mn9_sd_hz": 0.0,
+        "suppression_pct": 100.0,
+        "stats_vs_sugar100": {
+          "mean_a": 0.0,
+          "mean_b": 34.765625,
+          "sd_a": 0.0,
+          "sd_b": 21.85059225047295,
+          "diff": -34.765625,
+          "p": 0.0027976593749670545,
+          "d": -2.250100034625512,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+ISN_200Hz": {
+        "mn9_L_mean_hz": 24.0625,
+        "mn9_R_mean_hz": 42.03125,
+        "mn9_mean_hz": 33.046875,
+        "mn9_sd_hz": 21.32978057861328,
+        "suppression_pct": 4.943820224719097,
+        "stats_vs_sugar100": {
+          "mean_a": 33.046875,
+          "mean_b": 34.765625,
+          "sd_a": 21.329780646099348,
+          "sd_b": 21.85059225047295,
+          "diff": -1.71875,
+          "p": 0.8757831596841209,
+          "d": -0.07960213776432111,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+Hugin_200Hz": {
+        "mn9_L_mean_hz": 15.15625,
+        "mn9_R_mean_hz": 27.1875,
+        "mn9_mean_hz": 21.171875,
+        "mn9_sd_hz": 17.634803771972656,
+        "suppression_pct": 39.10112359550561,
+        "stats_vs_sugar100": {
+          "mean_a": 21.171875,
+          "mean_b": 34.765625,
+          "sd_a": 17.634804453835034,
+          "sd_b": 21.85059225047295,
+          "diff": -13.59375,
+          "p": 0.19341192608079388,
+          "d": -0.6846544083343307,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+ISN+Hugin_200Hz": {
+        "mn9_L_mean_hz": 17.5,
+        "mn9_R_mean_hz": 30.9375,
+        "mn9_mean_hz": 24.21875,
+        "mn9_sd_hz": 27.984272003173828,
+        "suppression_pct": 30.33707865168539,
+        "stats_vs_sugar100": {
+          "mean_a": 24.21875,
+          "mean_b": 34.765625,
+          "sd_a": 27.984270932844705,
+          "sd_b": 21.85059225047295,
+          "diff": -10.546875,
+          "p": 0.4157277331427026,
+          "d": -0.42010291188620735,
+          "test": "welch_t"
+        }
+      },
+      "Sugar+Water_LB3a_100Hz": {
+        "mn9_L_mean_hz": 23.125,
+        "mn9_R_mean_hz": 44.375,
+        "mn9_mean_hz": 33.75,
+        "mn9_sd_hz": 9.601431846618652,
+        "suppression_pct": 2.921348314606742,
+        "stats_vs_sugar100": {
+          "mean_a": 33.75,
+          "mean_b": 34.765625,
+          "sd_a": 9.60143218483576,
+          "sd_b": 21.85059225047295,
+          "diff": -1.015625,
+          "p": 0.9066785886342974,
+          "d": -0.0601796574722826,
+          "test": "welch_t"
+        }
+      }
+    },
+    "wall_sec": 125.83
+  },
+  "part3_looming_during_feeding": {
+    "DNp01_L_shadow_hz": 233.75,
+    "DNp01_L_noshadow_hz": 0.0,
+    "DNp01_L_stats": {
+      "mean_a": 233.75,
+      "mean_b": 0.0,
+      "sd_a": 4.06201920231798,
+      "sd_b": 0.0,
+      "diff": 233.75,
+      "p": 8.720386707550319e-14,
+      "d": 81.38130415928873,
+      "test": "welch_t"
+    },
+    "DNp04_L_shadow_hz": 318.0,
+    "DNp04_L_noshadow_hz": 0.0,
+    "DNp04_L_stats": {
+      "mean_a": 318.0,
+      "mean_b": 0.0,
+      "sd_a": 1.0690449676496976,
+      "sd_b": 0.0,
+      "diff": 318.0,
+      "p": 8.849706350426286e-19,
+      "d": 420.6744584592699,
+      "test": "welch_t"
+    },
+    "MN9_shadow_hz": 7.875,
+    "MN9_noshadow_hz": 69.375,
+    "MN9_supp_pct": 88.64864349365234,
+    "MN9_stats": {
+      "mean_a": 7.875,
+      "mean_b": 69.375,
+      "sd_a": 2.416461403433896,
+      "sd_b": 3.8890872965260113,
+      "diff": -61.5,
+      "p": 1.267414972827804e-13,
+      "d": -18.99547153063618,
+      "test": "welch_t"
+    },
+    "wall_sec": 33.25
+  },
+  "part4_odor_primed_feeding": {
+    "split_equiv_diff": 0.0006103515625,
+    "plasticity_frozen_during_test": true,
+    "sub_sugar_hz": 25.0,
+    "training_pam_hz": 142.68385314941406,
+    "training_ppl1_hz": 144.99673461914062,
+    "pre_lh1_val_hz": -3.3419981002807617,
+    "post_lh1_val_hz": -2.62545108795166,
+    "lh1_post_vs_pre": {
+      "mean_a": -2.6254511922597885,
+      "mean_b": -3.3419981002807617,
+      "sd_a": 0.27796637609047964,
+      "sd_b": 0.31155514931924844,
+      "diff": 0.7165469080209732,
+      "p": 1.3710086342228397e-07,
+      "d": 2.4270077931932152,
+      "test": "welch_t"
+    },
+    "pre_lh2_val_hz": -1.4400758743286133,
+    "post_lh2_val_hz": -1.595007061958313,
+    "lh2_post_vs_pre": {
+      "mean_a": -1.5950070694088936,
+      "mean_b": -1.440075796097517,
+      "sd_a": 0.323230671122467,
+      "sd_b": 0.3526172280027569,
+      "diff": -0.15493127331137657,
+      "p": 0.20508399339337444,
+      "d": -0.4580469196734951,
+      "test": "welch_t"
+    },
+    "mn9_sub_only_hz": 0.25,
+    "mn9_sub_plus_lh1_sugar_hz": 0.125,
+    "mn9_sub_plus_lh2_bitter_hz": 0.1875,
+    "mn9_lh1_vs_only": {
+      "mean_a": 0.125,
+      "mean_b": 0.25,
+      "sd_a": 0.5,
+      "sd_b": 0.5773502691896257,
+      "diff": -0.125,
+      "p": 0.5177800182276169,
+      "d": -0.23145502494313788,
+      "test": "welch_t"
+    },
+    "mn9_lh2_vs_only": {
+      "mean_a": 0.1875,
+      "mean_b": 0.25,
+      "sd_a": 0.4031128874149275,
+      "sd_b": 0.5773502691896257,
+      "diff": -0.0625,
+      "p": 0.7253399535339546,
+      "d": -0.12552411131335844,
+      "test": "welch_t"
+    },
+    "mn9_lh1_vs_lh2": {
+      "mean_a": 0.125,
+      "mean_b": 0.1875,
+      "sd_a": 0.5,
+      "sd_b": 0.4031128874149275,
+      "diff": -0.0625,
+      "p": 0.6999640639820301,
+      "d": -0.13762047064079505,
+      "test": "welch_t"
+    },
+    "val_sub_only_hz": 0.19004468619823456,
+    "val_sub_lh1_hz": -2.696873664855957,
+    "val_sub_lh2_hz": -1.5415843725204468,
+    "wall_sec": 420.39
+  }
+}
