@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Window Into the Mind v7.0 — COBA Biophysics &amp; AN Gain Control (Volume 2)</title>
+  <script type="module" crossorigin src="./assets/coba-DX_61RyN.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three.module-DfwWA5Jr.js">
+  <link rel="stylesheet" crossorigin href="./assets/coba-x2dDPUUP.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>COBA BIOPHYSICS <span class="ver-tag">v7.0</span></h1>
+        <p class="subtitle" id="sub-meta">MaleCNS v1.0 • Exponential-Euler COBA • Graded L2/L3 • AN+SA Gain Brake (Job 53 GO Gates)</p>
+      </div>
+    </div>
+
+    <div id="beh-badge" class="beh-badge">IDLE • 0.0 Hz</div>
+
+    <div class="topbar-right">
+      <nav class="connectome-tabs" aria-label="Connectome selector">
+        <a class="ctab ctab-v783" href="./index.html">v783 Brain</a>
+        <a class="ctab ctab-mcns" href="./malecns.html">MaleCNS +VNC</a>
+        <a class="ctab ctab-coba active" href="./coba.html">COBA v7.0</a>
+      </nav>
+      <span id="mode-badge" class="badge badge-loading">LOADING...</span>
+      <span id="rt-badge" class="badge badge-rt">0.00× RT</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Control Deck -->
+    <section class="panel left-panel">
+      <div class="deck-group">
+        <label>GO #1 — BIOPHYSICAL ENGINE</label>
+        <div class="seg-row" id="engine-mode-row">
+          <button class="seg active" data-mode="coba">COBA (E/I Shunt)</button>
+          <button class="seg" data-mode="cuba_exact">CUBA-exact (Parity)</button>
+        </div>
+        <p class="tiny-note"><code>E_e=0, E_i=−70, E_L=−52 mV</code> • <code>g_e=0.0053, g_i=0.0080</code> • <code>noise=0.35 mV</code></p>
+      </div>
+
+      <div class="deck-group">
+        <label>GO #2 — GRADED OFF-OPTOMOTOR (L2/L3 → T5 → HS/DNp15)</label>
+        <div class="btn-grid">
+          <button class="ctrl-btn ctrl-opto" data-opto="cw">↻ CW Grating</button>
+          <button class="ctrl-btn ctrl-opto" data-opto="ccw">↺ CCW Grating</button>
+          <button class="ctrl-btn ctrl-opto" data-opto="flicker">⚡ Flicker Ctrl</button>
+          <button class="ctrl-btn ctrl-opto" data-opto="static">☀ Static Bright</button>
+        </div>
+        <canvas id="retina-canvas" width="290" height="58"></canvas>
+      </div>
+
+      <div class="deck-group">
+        <label>GO #6 — AN+SA TONIC GAIN BRAKE (JOB 52 ROSTERS)</label>
+        <div class="btn-grid">
+          <button id="btn-proprio" class="ctrl-btn ctrl-an">🦶 Proprio Drive</button>
+          <button id="btn-sham" class="ctrl-btn ctrl-an">🔀 Sham Shuffled</button>
+          <button id="btn-sil-an" class="ctrl-btn ctrl-warn">🔇 Silence AN</button>
+          <button id="btn-sil-ansa" class="ctrl-btn ctrl-warn">🔇 Silence AN+SA</button>
+        </div>
+        <p class="tiny-note">Causal post-delay output masking (<code>silence_idx</code>); somas continue firing.</p>
+      </div>
+
+      <div class="deck-group">
+        <label>CONDITIONAL_GO PROBES (LABELED CAVEATS)</label>
+        <div class="btn-grid">
+          <button id="btn-loom-exp" class="ctrl-btn ctrl-cond">🦅 Loom Expand</button>
+          <button id="btn-loom-cld" class="ctrl-btn ctrl-cond">☁ Cloud Dim</button>
+          <button id="btn-sugar" class="ctrl-btn ctrl-cond">🍯 Sugar → MN9</button>
+          <button id="btn-clear" class="ctrl-btn">↺ Clear All</button>
+        </div>
+        <div class="seg-row" id="cx-goal-row" style="margin-top:6px">
+          <button class="seg active" data-goal="off">CX Off</button>
+          <button class="seg" data-goal="0">0°</button>
+          <button class="seg" data-goal="90">90°</button>
+          <button class="seg" data-goal="180">180°</button>
+          <button class="seg" data-goal="270">270°</button>
+        </div>
+      </div>
+
+      <div class="deck-group">
+        <label>HONEST NO_GO EXCLUSIONS (MAC JOB 53)</label>
+        <ul class="caveat-list">
+          <li><strong>T4 ON-pathway (0.00 Hz):</strong> Rescue is 100% OFF/T5-driven.</li>
+          <li><strong>Symmetric ShakB escape:</strong> Point-LIF GF shunts (2.05→0.00 Hz); omitted.</li>
+          <li><strong>MuJoCo body autopilot:</strong> Kinematics null / confounds; excluded.</li>
+          <li><strong>Also excluded:</strong> Dark EPG (0/32), S2 180° swap, vPR6 wing song, DLMn_ab inversion.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Center Live 3D Biophysical Spiking Stage -->
+    <section class="panel stage-panel">
+      <div class="stage-head">
+        <span>LIVE 3D COBA CONNECTOME <small>(Real MaleCNS v1.0, COBASUB1)</small></span>
+        <span id="active-stim" class="stim-pill">No stimulus active</span>
+      </div>
+      <div id="coba-3d-wrap" class="coba-3d-wrap"></div>
+      <div class="legend">
+        <span><i style="background:#2dd4bf"></i>Brain (MDN / DNa / CX / MN9)</span>
+        <span><i style="background:#38bdf8"></i>Graded Optic (L2/L3 / T5 / HS)</span>
+        <span><i style="background:#fb7185"></i>Ascending (AN / SA / DNs)</span>
+        <span><i style="background:#a78bfa"></i>VNC Sensory (CO / CS / HP / Haltere)</span>
+      </div>
+    </section>
+
+    <!-- Right Real Telemetry Deck -->
+    <section class="panel right-panel">
+      <div class="deck-group">
+        <label>OFF-PATHWAY OPTOMOTOR (GO #2)</label>
+        <div class="meter-row"><span>T5a (R−L)</span><div class="m-bar"><i id="m-t5a" class="fill-cyan"></i></div><strong id="v-t5a">0.0 Hz</strong></div>
+        <div class="meter-row"><span>T5b (R−L)</span><div class="m-bar"><i id="m-t5b" class="fill-cyan"></i></div><strong id="v-t5b">0.0 Hz</strong></div>
+        <div class="meter-row"><span>HS (R−L)</span><div class="m-bar"><i id="m-hs" class="fill-teal"></i></div><strong id="v-hs">0.0 Hz</strong></div>
+        <div class="meter-row"><span>DNp15 (R−L)</span><div class="m-bar"><i id="m-dn15" class="fill-violet"></i></div><strong id="v-dn15">0.0 Hz</strong></div>
+      </div>
+
+      <div class="deck-group">
+        <label>AN+SA TONIC GAIN BRAKE (GO #6)</label>
+        <div class="meter-row"><span>MDN (Back)</span><div class="m-bar"><i id="m-mdn" class="fill-rose"></i></div><strong id="v-mdn">0.0 Hz</strong></div>
+        <div class="meter-row"><span>DNa02 (Steer)</span><div class="m-bar"><i id="m-dna02" class="fill-amber"></i></div><strong id="v-dna02">0.0 Hz</strong></div>
+        <div class="meter-row"><span>DNa03</span><div class="m-bar"><i id="m-dna03" class="fill-amber"></i></div><strong id="v-dna03">0.0 Hz</strong></div>
+        <div class="meter-row"><span>DNp09 (Fwd)</span><div class="m-bar"><i id="m-dnp09" class="fill-teal"></i></div><strong id="v-dnp09">0.0 Hz</strong></div>
+        <div class="meter-row"><span>aDN1/2</span><div class="m-bar"><i id="m-adn" class="fill-violet"></i></div><strong id="v-adn">0.0 Hz</strong></div>
+        <div class="meter-row"><span>T1 Flex MN</span><div class="m-bar"><i id="m-t1" class="fill-cyan"></i></div><strong id="v-t1">0.0 Hz</strong></div>
+      </div>
+
+      <div class="deck-group">
+        <label>SENSORY PROBES (CONDITIONAL_GO)</label>
+        <div class="meter-row"><span>LPLC2</span><div class="m-bar"><i id="m-lplc2" class="fill-rose"></i></div><strong id="v-lplc2">0.0 Hz</strong></div>
+        <div class="meter-row"><span>LC4</span><div class="m-bar"><i id="m-lc4" class="fill-rose"></i></div><strong id="v-lc4">0.0 Hz</strong></div>
+        <div class="meter-row"><span>GF (chem)</span><div class="m-bar"><i id="m-gf" class="fill-rose"></i></div><strong id="v-gf">0.0 Hz</strong></div>
+        <div class="meter-row"><span>MN9 (Sugar)</span><div class="m-bar"><i id="m-mn9" class="fill-amber"></i></div><strong id="v-mn9">0.0 Hz</strong></div>
+        <div class="meter-row"><span>DNa02 (R−L)</span><div class="m-bar"><i id="m-d2rl" class="fill-teal"></i></div><strong id="v-d2rl">0.0 Hz</strong></div>
+      </div>
+
+      <div class="deck-group">
+        <label>PREPRINT v3.0 &amp; SOURCE</label>
+        <p class="tiny-note">Full Volume 2 results (V2.0–V2.3, Mac Jobs 48–53) and honest negative results: <a href="https://github.com/zatamite/pulsed-gated-host/releases/tag/v7.0" target="_blank" rel="noopener">Release v7.0 / Preprint v3.0 PDF</a>.</p>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
