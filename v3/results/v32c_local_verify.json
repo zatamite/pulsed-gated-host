@@ -1,0 +1,36 @@
+{
+  "ast_hygiene": {
+    "n_files": 6,
+    "violations": [],
+    "pass": true
+  },
+  "json_checks": {
+    "exp_v3_12_counterbalanced_cx_swap.json": {
+      "bytes": 28113,
+      "valid": true
+    },
+    "exp_v3_13_preadapted_v32b_escape.json": {
+      "bytes": 737310,
+      "valid": true
+    },
+    "exp_v3_14_fast_canonical_walking.json": {
+      "bytes": 342238,
+      "valid": true
+    },
+    "v3_embodied_traces_v8.json": {
+      "bytes": 357314,
+      "valid": true
+    }
+  },
+  "stats_recomputation": {
+    "n_tests": 69,
+    "max_rel_p_err": 0.0,
+    "pass": true
+  },
+  "frozen_science_diff": {
+    "base": "00c48e6",
+    "changed_files": [],
+    "pass": true
+  },
+  "all_passed": true
+}

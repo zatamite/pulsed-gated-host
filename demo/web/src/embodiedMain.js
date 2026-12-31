@@ -441,10 +441,24 @@ function drawCxCard(cx) {
   ctx.fillText('180°', 2, padT + 6);
   ctx.fillText('45°', 6, y45 + 3);
   ctx.fillText('0°', 12, padT + ph);
-  ctx.fillText('0° goal', padL + 8, h - 4);
-  ctx.fillText('180° swap', xSwap + 8, h - 4);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillText('Raw_DNa02', w - 62, padT + 9);
+  const isCB = (tr.design === 'counterbalanced_4x4_cardinal_swap');
+  ctx.fillText(isCB ? 'S1 (4 goals)' : '0° goal', padL + 8, h - 4);
+  ctx.fillText(isCB ? 'S2 (180° flip)' : '180° swap', xSwap + 8, h - 4);
+  // Crisp inline 4-series legend
+  ctx.font = '8px Consolas, monospace';
+  const legend = [
+    ['Raw', '#38bdf8'],
+    ['UNIF', '#fb7185'],
+    ['SHUF', '#a78bfa'],
+    ['OPEN', '#94a3b8'],
+  ];
+  let lx = padL + 4;
+  for (const [lbl, col] of legend) {
+    ctx.fillStyle = col;
+    ctx.fillRect(lx, 3, 7, 3);
+    ctx.fillText(lbl, lx + 9, 8);
+    lx += 9 + lbl.length * 5.2 + 9;
+  }
 }
 
 function selectClip(key) {

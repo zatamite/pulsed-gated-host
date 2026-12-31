@@ -228,3 +228,36 @@ Volume 2 (`COBA v7.0`) proved conductance-based shunting, graded OFF-pathway opt
 - Additive 4th tab wired to `demo/web/public/assets/v3_embodied_traces_v8.json` (`357,136 B`, `cx_available = True`, zero regressions to frozen `v5.0`/`v6.0`/`v7.0` tabs).
 - Realistic `NeuroMechFly v2` micro-CT PBR rig adapted with male melanized `A5–A6` abdomen, clearcoat red eyes, iridescent wings, and closed-form 2-bone analytical IK tracking exact MuJoCo V3.2b tarsus world targets (`1:1` capsule toggle preserved; async GLB loading flash eliminated).
 - **Disclosed caveats on-page:** modest walk speed (`~0.8 mm/s` vs `16.96 mm/s` kinematic ceiling), `pmax = 0.516` vs `0.983` `T6` reach, `proprio_open_loop` null at `sg = 0.05`, `Shrink_Contract` `t = 0` OFF flash in escape, `a25_gi68` `PARTIAL (3/4)` (`s2_beats_all3` missed due to `S1` drift head-start in `UNIF`/`SHUF`), and slightly lower PBR `lf` elbow pose during grooming.
+
+---
+
+## Volume 3 Physics Deepening Suite (`V3.2c` — `exp_v3_12`, `exp_v3_13`, `exp_v3_14` + Live 3D Spike Flares)
+
+### `exp_v3_12` — Zero-Loophole Counterbalanced 4-Goal `CX PFL3 → DNa02` Swap (`875.1 s`, `B = 64`)
+- Design: 4 cardinal swaps (`0↔180`, `90↔270`) × 4 cardinal starts (`0°, 90°, 180°, 270°`) = `16` trials/arm (every static bias has exact mathematical expected error `90.0°` on **both** `S1` and `S2`).
+
+| Arm (`α, g_i`) | Runtime | `Raw S1` | `Raw S2` | `UNIF S1/S2` | `SHUF S1/S2` | `OPEN S1/S2` | `bias (Hz)` | Verdict |
+|---|---:|---|---|---|---|---|---:|---|
+| **`a25_gi68_cb`** (`0.25, 0.0068`) | `437.8 s` | **`24.19° ± 19.94°`** (`12/16`) | **`22.31° ± 15.84°`** (`14/16`) | `83.6 / 82.5` | `58.5 / 50.4` | `90.0 / 90.0` | **`+1.81`** | **`PARTIAL (2/4)`** |
+| `a00_gi68_cb` (`0.00, 0.0068`) | `418.3 s` | `96.94° ± 21.15°` (`0/16`) | `108.56° ± 24.45°` (`1/16`) | `91.5 / 91.1` | `94.7 / 100.1` | `90.0 / 90.0` | `-57.29` | `FAIL (0/4)` |
+
+- **Per-goal mean error (`a25_gi68_cb`):** **`S1`** `0°: 29.25°, 90°: 11.25°, 180°: 42.0°, 270°: 14.25°`; **`S2`** `0°: 21.0°, 90°: 27.0°, 180°: 26.25°, 270°: 15.0°` — **all 4 cardinal goals locked `< 45°` before AND `< 27°` after the flip!**
+- **Exact Welch stats (`a25_gi68_cb`, `n = 16`):** `S1` vs `UNIF p = 1.300e-4 (d = -1.66)`, vs `SHUF p = 4.418e-3 (d = -1.12)`, vs `OPEN p = 1.247e-3 (d = -1.36)`; `S2` vs `UNIF p = 6.562e-4 (d = -1.46)`, vs `SHUF p = 1.007e-2 (d = -1.00)`, vs `OPEN p = 9.434e-4 (d = -1.42)`. Bias collapsed **`31.7×`** vs unscaled `a00_gi68_cb`. Missed strict `4/4` solely on `p < 0.001` simultaneously across all 3 controls.
+
+### `exp_v3_13` — Pre-Adapted `2-Comp GF` Escape (`250 ms` adapt + Cooperative `Hill n=2` `TTMn`, `638.6 s`, `ALL_BOUNDED = True`)
+- Engine: `mujoco_fly_v32c_worker.py` (`tau_j = 14 ms`, `j_drive = act_tt^2`, `cd > 0.65`, zero single-spike step; `test_v32c_escape_muscle.py` `3/3 PASS`: rest `1.410 mm / 0 ms`, single `2 ms/500 Hz` spike `1.418 mm / 0 ms`, `150 Hz/30 ms` burst `2.480 mm / 24 ms`).
+
+| Arm | `z_peak L/C/S (mm)` | `air L/C/S` | `GF L/C/S (Hz)` | `TTMn L/C/S (Hz)` | `PSI (L)` | `up_L` |
+|---|---|---|---|---|---:|---:|
+| `chem_only_a0` | `1.751 / 1.747 / 1.796` | `0/0/0` | `2.15 / 0.04 / 0.70` | `7.42 / 3.79 / 7.19` | `0.00` | `1.00` |
+| **`2comp_rect3_ax0.10_a0`** | **`1.826 / 1.729 / 1.817`** | `0/0/0` | **`3.87 / 0.00 / 0.70`** | **`13.32 / 3.12 / 9.10`** | **`1.72`** | **`1.00`** |
+| `2comp_rect3_ax0.10_a60` | `1.654 / 1.633 / 1.654` | `0/0/0` | `3.32 / 0.04 / 0.98` | `11.05 / 4.30 / 7.77` | `1.37` | `1.00` |
+| `2comp_rect3_ax0.10_an_sil_a0` | `1.787 / 1.760 / 1.048` | `16/5/16` (`268.2 ms`) | `50.66 / 2.38 / 39.73` | `66.88 / 5.04 / 63.36` | `37.03` | `0.48` |
+
+- Eliminated `Shrink`'s `2.81 mm` OFF-flash jump and all 48 false micro-hops (`Cloud_Dim 16/16 → 0/16`). `2comp_rect3_ax0.10_a0` selectivity: `GF` `Loom > Cloud p = 8.532e-10 (d = +4.77)`, `Loom > Shrink p = 1.113e-9 (d = +3.31)`; `TTMn` `Loom > Cloud p = 1.793e-7`, `> chem_only p = 8.845e-4` (`10 ms` peak `56.25 Hz`); `PSI` `1.72 vs 0.00 chem_only p = 7.695e-6`; `z_peak` `Loom > Cloud p = 1.277e-3`. Honest trade-off: `13.3 Hz` `TTMn` under smooth `14 ms` `Hill n=2` integration yields a crouch-push (`1.83 mm`, `air = 0/16`) rather than airborne liftoff.
+
+### `exp_v3_14` — Canonical Forward-Walking DNs incl. `DNb08` on Unmodified V3.2b Body (`753.7 s`, `BEATS_V307 = False`)
+- **Part A (`B = 4` screen, `1,000 ms`):** `DNg100` fastest raw (`+1.79 mm, +1.67 mm/s, up = 0.871`); `DNg52_gi68` cleanest (`+1.45 mm, +1.31 mm/s, up = 1.000, rmax = 18.4°`); `DNg52` (`+1.22 mm, +1.37 mm/s, up = 1.000`); `DNbe003` (`+1.05 mm, up = 1.000`); `DNb08` (`+1.01 mm, up = 0.816`); `DNg97` (`+1.29 mm, up = 0.778`); `DNp09` (`+0.43 mm, up = 1.000`); `DNg100+DNb08` (`+0.07 mm, up = 1.000`).
+- **Part B (`B = 16` confirm, `oDN1+BDN2+DNg52`, `gi = 0.0062`, `1,500 ms`):** `walk_canon_intact` **`dx = +0.72 mm, spd = +0.43 mm/s, up = 0.948, cyc = 7.8`** (beats `no_dn -2.24 mm p = 3.424e-3`, `path_fwd p = 3.027e-5`, `sfa0 cyc 0.3 p = 4.666e-16`, `an_sil up 0.334 p = 2.086e-10`; raw `a0_rms`: `+1.14 mm, up = 0.948, rmax = 33.8°`, `p = 0.450` vs intact). Did **not** beat `exp_v3_07` (`+1.20 mm, up = 0.980`), confirming that swapping DNs alone does not break the `~1 mm/s` zero-CPG ceiling (intraleg phase coupling / `gi = 0.0068` under audit in **Mac Job 59**).
+- **Web Visualization Upgrade (`malecns.html`, `coba.html`, `embodied.html`):** Pure-visual upgrade (zero engine/data changes) adding `OrbitControls`, radial glow sprite textures, 1,200-spike additive flare layer driven by real `m.spikes`, 4 real-rate-driven 3D signal-flow arcs + traveling pulse beads (`0 Hz` = hidden), corner region labels, `spikes/tick` HUD, idle hints, and inline 4-series CX chart legend (`Raw`, `UNIF`, `SHUF`, `OPEN`). `v3_embodied_traces_v8.json` updated with `exp_v3_12` (`a25_gi68_cb`).
+- **Verification (`v32c_local_verify.json`):** `all_passed = true` (`AST` clean, `zero` shortcuts, `4/4` strict RFC-8259 JSONs, all Welch stats `max_rel_p_err = 0.0`, `frozen_science_diff = []` vs `00c48e6`).

@@ -107,14 +107,16 @@ def main() -> None:
     d9 = json.loads((V3_RES / "exp_v3_09_embodied_v32b_escape.json").read_text(encoding="utf-8"), parse_constant=_reject)
 
     cx_section: dict[str, Any] = {"available": False}
+    p12 = V3_RES / "exp_v3_12_counterbalanced_cx_swap.json"
     p11 = V3_RES / "exp_v3_11_cx_dna02_rin_sweep.json"
-    if p11.exists():
-        d11 = json.loads(p11.read_text(encoding="utf-8"), parse_constant=_reject)
-        best_lbl = d11["best_label"]
-        best_run = next(r for r in d11["runs"] if r["label"] == best_lbl)
+    cx_path = p12 if p12.exists() else (p11 if p11.exists() else None)
+    if cx_path is not None:
+        dcx = json.loads(cx_path.read_text(encoding="utf-8"), parse_constant=_reject)
+        best_lbl = dcx["best_label"]
+        best_run = next(r for r in dcx["runs"] if r["label"] == best_lbl)
         cx_section = {
             "available": True,
-            "source": "exp_v3_11_cx_dna02_rin_sweep.json",
+            "source": cx_path.name,
             "best_label": best_lbl,
             "alpha": float(best_run["alpha"]),
             "gi": float(best_run["gi"]),
@@ -129,7 +131,7 @@ def main() -> None:
             "bias_hz": round(float(best_run["arms"]["Raw_DNa02"]["mean_dna2_rl_bias_hz"]), 2),
             "abs_rl_hz": round(float(best_run["arms"]["Raw_DNa02"]["mean_abs_dna2_rl_hz"]), 2),
             "pop_hz": round(float(best_run["arms"]["Raw_DNa02"]["pop_hz"]), 2),
-            "traces": d11["best_traces_100ms"],
+            "traces": dcx["best_traces_100ms"],
             "all_runs_summary": [
                 {
                     "label": r["label"], "alpha": r["alpha"], "gi": r["gi"],
@@ -138,7 +140,7 @@ def main() -> None:
                     "bias_hz": round(float(r["arms"]["Raw_DNa02"]["mean_dna2_rl_bias_hz"]), 2),
                     "checks_passed": r["checks_passed"], "verdict": r["verdict"],
                 }
-                for r in d11["runs"]
+                for r in dcx["runs"]
             ],
         }
 
@@ -213,10 +215,11 @@ def main() -> None:
         "cx_goal_swap": cx_section,
         "caveats": [
             "Pre-computed real GPU playback: every frame is an exact 10 ms MuJoCo 4.2.0 + 164,587-neuron MaleCNS v1.0 COBA simulation trace (no procedural animation or shortcuts).",
-            "Walking speed is modest (+1.20 mm / 1.5 s ≈ 0.8 mm/s vs 16.96 mm/s kinematic ceiling).",
+            "Walking speed is modest (+1.20 mm / 1.5 s ≈ 0.8 mm/s vs 16.96 mm/s kinematic ceiling); swapping DNg16 for canonical walking DNs incl. DNb08/DNg100/DNg52 (exp_v3_14) did not beat exp_v3_07 at B=16 (+0.72 mm, up=0.948).",
             "Upright T1L grooming reaches pmax = 0.516 (1.0 = eye touch <= 0.35 mm; full flexion test T6 = 0.983).",
             "At quiet sens_gain = 0.05, peripheral proprio_open_loop matched intact (AN+SA dominates feedback).",
-            "Escape Shrink_Contract (not shown as jump win) still peaked higher (2.81 vs 2.17 mm) due to its t=0 large dark disc OFF flash.",
+            "Escape clip uses exp_v3_09 airborne takeoff; pre-adapted cooperative Hill n=2 TTMn check (exp_v3_13) eliminated Shrink OFF-flash (2.81->1.82 mm) & all 48 false micro-hops (air=0/0/0), leaving a clean 1.83 mm crouch-push (GF p=8.53e-10 vs Cloud, 1.11e-9 vs Shrink).",
+            "Counterbalanced 4-goal CX swap (exp_v3_12, a25_gi68_cb): S1=24.2° (12/16), S2=22.3° (14/16), bias=+1.81 Hz (31.7× lower than raw a00 -57.29 Hz), PARTIAL (2/4) on strict p<0.001 bar (p≤0.010 vs all 3 controls).",
             "Frozen Volume 1 (v5.0/v6.0) and Volume 2 (v7.0) tabs remain completely untouched.",
         ],
     }
