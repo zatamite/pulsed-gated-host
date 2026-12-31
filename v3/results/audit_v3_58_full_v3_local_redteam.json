@@ -1,0 +1,258 @@
+{
+  "schema_version": "audit_v3_58_full_v3_local_redteam_v1",
+  "auditor_mode": "local_redteam_pc",
+  "independent_cross_machine": false,
+  "disclosure": "Executed locally on PC with identical deterministic checks after Mac :8770 LAN bridge became unresponsive.",
+  "ast_hygiene": {
+    "n_files": 19,
+    "violations": [],
+    "workers": {
+      "mujoco_fly_v32b_worker.py": {
+        "forbidden_found": [],
+        "xfrc_lines": [
+          "d.xfrc_applied[:] = 0.0",
+          "d.xfrc_applied[self.thorax_id, 0] = float(perturb[b, 0]) * self.total_weight_n",
+          "d.xfrc_applied[self.thorax_id, 1] = float(perturb[b, 1]) * self.total_weight_n",
+          "d.xfrc_applied[self.thorax_id, 2] = float(perturb[b, 2]) * self.total_weight_n",
+          "d.xfrc_applied[self.thorax_id, 5] = float(perturb[b, 3]) * self.total_weight_n * 0.1"
+        ],
+        "pass": true
+      },
+      "mujoco_fly_v32c_worker.py": {
+        "forbidden_found": [],
+        "xfrc_lines": [
+          "d.xfrc_applied[:] = 0.0",
+          "d.xfrc_applied[self.thorax_id, 0] = float(perturb[b, 0]) * self.total_weight_n",
+          "d.xfrc_applied[self.thorax_id, 1] = float(perturb[b, 1]) * self.total_weight_n",
+          "d.xfrc_applied[self.thorax_id, 2] = float(perturb[b, 2]) * self.total_weight_n",
+          "d.xfrc_applied[self.thorax_id, 5] = float(perturb[b, 3]) * self.total_weight_n * 0.1"
+        ],
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "json_checks": {
+    "exp_v3_07_v32b_confirmed_walk_and_groom.json": {
+      "exists": true,
+      "bytes": 1325600,
+      "valid": true
+    },
+    "exp_v3_08b_confirmed_upright_grooming.json": {
+      "exists": true,
+      "bytes": 401980,
+      "valid": true
+    },
+    "exp_v3_09_embodied_v32b_escape.json": {
+      "exists": true,
+      "bytes": 516370,
+      "valid": true
+    },
+    "exp_v3_10_whole_cns_rin_ceilings.json": {
+      "exists": true,
+      "bytes": 175532,
+      "valid": true
+    },
+    "exp_v3_11_cx_dna02_rin_sweep.json": {
+      "exists": true,
+      "bytes": 53376,
+      "valid": true
+    },
+    "exp_v3_12_counterbalanced_cx_swap.json": {
+      "exists": true,
+      "bytes": 28113,
+      "valid": true
+    },
+    "exp_v3_13_preadapted_v32b_escape.json": {
+      "exists": true,
+      "bytes": 737310,
+      "valid": true
+    },
+    "exp_v3_14_fast_canonical_walking.json": {
+      "exists": true,
+      "bytes": 342238,
+      "valid": true
+    },
+    "exp_v3_15_proprio_reflex_walking.json": {
+      "exists": true,
+      "bytes": 313518,
+      "valid": true
+    },
+    "exp_v3_16_directional_snpp_walking.json": {
+      "exists": true,
+      "bytes": 610168,
+      "valid": true
+    },
+    "exp_v3_17_vpr6_glu_and_gaba_wake.json": {
+      "exists": true,
+      "bytes": 198867,
+      "valid": true
+    },
+    "v3_smart_capability_matrix.json": {
+      "exists": true,
+      "bytes": 159674,
+      "valid": true
+    },
+    "audit_v3_job59_walk_phase_and_vpr6_mac.json": {
+      "exists": true,
+      "bytes": 1582053,
+      "valid": true
+    },
+    "audit_v3_60_three_ceilings_vinf.json": {
+      "exists": true,
+      "bytes": 488096,
+      "valid": true
+    },
+    "audit_v3_61_directional_proprio_and_unification.json": {
+      "exists": true,
+      "bytes": 165743,
+      "valid": true
+    },
+    "v3_embodied_traces_v8.json": {
+      "exists": true,
+      "bytes": 351613,
+      "valid": true
+    }
+  },
+  "stats_recomputation": {
+    "total_tests": 217,
+    "global_max_rel_p_err": 0.0,
+    "per_experiment": {
+      "exp_v3_07": {
+        "n_tests": 17,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_08b": {
+        "n_tests": 11,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_09": {
+        "n_tests": 40,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_11": {
+        "n_tests": 36,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_12": {
+        "n_tests": 12,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_13": {
+        "n_tests": 48,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_14": {
+        "n_tests": 9,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_15": {
+        "n_tests": 7,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_16": {
+        "n_tests": 8,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_17": {
+        "n_tests": 29,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      }
+    },
+    "supplementary_unlogged_exp_v3_15": {
+      "intact_vs_an_sil_dx": {
+        "mean_a": 1.1737885451984766,
+        "mean_b": -0.3222067353417515,
+        "sd_a": 1.409720698769683,
+        "sd_b": 2.3493197999118105,
+        "diff": 1.4959952805402281,
+        "p": 0.03872511201338271,
+        "d": 0.772188131140138,
+        "test": "welch_t"
+      },
+      "intact_vs_an_sil_speed_mm_s": {
+        "mean_a": 0.9025503521946562,
+        "mean_b": -1.0259599578521836,
+        "sd_a": 0.7377423631825848,
+        "sd_b": 1.1470832898434047,
+        "diff": 1.92851031004684,
+        "p": 6.346063262572809e-06,
+        "d": 1.999737701325524,
+        "test": "welch_t"
+      }
+    },
+    "pass": true
+  },
+  "frozen_science_diff": {
+    "base": "00c48e6",
+    "changed_files": [],
+    "pass": true
+  },
+  "web_js_hygiene": {
+    "unexpected_oscillator_hits": [],
+    "pass": true
+  },
+  "v8_web_gate_table": {
+    "walk_v316_directional_snpp_DNg16": {
+      "verdict": "GO",
+      "evidence": "dx=+2.37mm, spd=+1.30mm/s, up=0.973, cyc=9.0, vs_ol_dx_p=0.0071, vs_nodn_p=2.60e-07, vs_an_sil_p=8.06e-06",
+      "caveat": "Disclose modest absolute speed (1.30 mm/s vs 16.96 mm/s kinematic ceiling); raw a=0 walked +2.46 mm while tipping (up=0.439)."
+    },
+    "walk_v307_oDN1_BDN2_DNg16": {
+      "verdict": "CONDITIONAL_GO",
+      "evidence": "dx=+1.20mm, up=0.980, cyc=7.8, vs_nodn_p=9.487e-11",
+      "caveat": "Slow shuffling speed (~0.8 mm/s); open_loop null at sg=0.05."
+    },
+    "walk_v315_adapting_reflex_DNg52": {
+      "verdict": "CONDITIONAL_GO",
+      "evidence": "dx=+1.17mm, up=0.933, cyc=7.6, cyc_vs_ol_p=0.0381, an_sil_dx=-0.32mm (p=0.0387)",
+      "caveat": "Did not beat v3_07 dx (+1.20 mm) or open_loop dx (p=0.675); AN-silenced reverses walking!"
+    },
+    "groom_upright_v308b_T1L": {
+      "verdict": "GO",
+      "evidence": "up=1.000, rmax=15.5deg, pmax=0.516, vs_nodust_p=1.106e-23",
+      "caveat": "Disclose pmax=0.516 vs 0.983 T6 reach; open_loop null at sg=0.05."
+    },
+    "escape_v313_preadapted_2comp_GF": {
+      "verdict": "CONDITIONAL_GO",
+      "evidence": "GF L/C/S=3.87/0.00/0.70 Hz, TTMn=13.32 Hz, air=0/0/0 (Shrink OFF-flash eliminated)",
+      "caveat": "Crouch-push (z=1.83 mm, air=0/16) under smooth 14ms Hill n=2; airborne only in an_sil (16/16)."
+    },
+    "cx_swap_v312_counterbalanced_a25_gi68": {
+      "verdict": "CONDITIONAL_GO",
+      "evidence": "S1=24.19deg, S2=22.31deg, bias=+1.81Hz, all 6 Welch p<=0.0101",
+      "caveat": "PARTIAL (2/4) because strict p<0.001 missed on S1 vs SHUF (4.42e-3)/OPEN (1.25e-3) and S2 vs SHUF (1.01e-2)."
+    },
+    "courtship_vpr6_v317_counterfactual": {
+      "verdict": "NO_GO",
+      "evidence": "All 5 arms kept vPR6=0.00 Hz (incl. combined vMS11+DNp36 Glu->+1 + top-4 GABA IN silenced, where pop dropped 2.54->1.05 Hz & dPR1 107.2->63.3 Hz). Note: baseline P1->dPR1=107.2, wSteer=77.2, Loom slams dPR1->3.69 Hz.",
+      "caveat": "Keep vPR6 unshipped until live V_m / 471-DN nonlinear perturbation atlas identifies active driver."
+    },
+    "courtship_vpr6_and_dark_epg_and_on_t4": {
+      "verdict": "NO_GO",
+      "evidence": "See Audit 60 (audit_v3_60_three_ceilings_vinf.json) for exact analytical COBA V_inf & Glu sign proof.",
+      "caveat": "Keep honestly unshipped until solved under zero-cheat physics."
+    }
+  },
+  "all_passed": true
+}

@@ -1,0 +1,61 @@
+{
+  "ast_hygiene": {
+    "files_checked": 29,
+    "violations": [],
+    "pass": true
+  },
+  "zero_shortcut_worker_audit": {
+    "forbidden_found": [],
+    "xfrc_lines": [
+      "d.xfrc_applied[:] = 0.0",
+      "d.xfrc_applied[self.thorax_id, 0] = float(perturb[b, 0]) * self.total_weight_n",
+      "d.xfrc_applied[self.thorax_id, 1] = float(perturb[b, 1]) * self.total_weight_n",
+      "d.xfrc_applied[self.thorax_id, 2] = float(perturb[b, 2]) * self.total_weight_n",
+      "d.xfrc_applied[self.thorax_id, 5] = float(perturb[b, 3]) * self.total_weight_n * 0.1"
+    ],
+    "pass": true
+  },
+  "json_checks": {
+    "audit_v32b_dn_and_grooming_map.json": {
+      "exists": true,
+      "bytes": 35123,
+      "valid": true
+    },
+    "exp_v3_06_fast_walk_and_groom_screen.json": {
+      "exists": true,
+      "bytes": 45884,
+      "valid": true
+    },
+    "exp_v3_06b_tuning_probe.json": {
+      "exists": true,
+      "bytes": 45785,
+      "valid": true
+    },
+    "exp_v3_06c_sweet_spot_probe.json": {
+      "exists": true,
+      "bytes": 53927,
+      "valid": true
+    },
+    "exp_v3_06d_henneman_and_groom_circuit.json": {
+      "exists": true,
+      "bytes": 59269,
+      "valid": true
+    },
+    "exp_v3_07_v32b_confirmed_walk_and_groom.json": {
+      "exists": true,
+      "bytes": 1325600,
+      "valid": true
+    }
+  },
+  "stats_recomputation": {
+    "n_tests": 17,
+    "max_rel_p_err": 0.0,
+    "pass": true
+  },
+  "frozen_diff": {
+    "base": "00c48e6",
+    "changed_files": [],
+    "pass": true
+  },
+  "all_passed": true
+}

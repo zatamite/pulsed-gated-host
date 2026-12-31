@@ -1,0 +1,34 @@
+{
+  "ast_hygiene": {
+    "files_checked": 35,
+    "violations": [],
+    "pass": true
+  },
+  "zero_shortcut_worker_audit": {
+    "forbidden_found": [],
+    "pass": true
+  },
+  "json_checks": {
+    "exp_v3_09_embodied_v32b_escape.json": {
+      "exists": true,
+      "bytes": 516370,
+      "valid": true
+    },
+    "exp_v3_10_whole_cns_rin_ceilings.json": {
+      "exists": true,
+      "bytes": 175532,
+      "valid": true
+    }
+  },
+  "stats_recomputation": {
+    "n_tests": 92,
+    "max_rel_p_err": 0.0,
+    "pass": true
+  },
+  "frozen_diff": {
+    "base": "00c48e6",
+    "changed_files": [],
+    "pass": true
+  },
+  "all_passed": true
+}
