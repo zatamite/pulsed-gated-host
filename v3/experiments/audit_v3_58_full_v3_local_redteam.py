@@ -104,6 +104,9 @@ def main() -> None:
         V3_EXP / "exp_v3_13_preadapted_v32b_escape.py",
         V3_EXP / "exp_v3_14_fast_canonical_walking.py",
         V3_EXP / "exp_v3_15_proprio_reflex_walking.py",
+        V3_EXP / "exp_v3_16_directional_snpp_walking.py",
+        V3_EXP / "exp_v3_17_vpr6_glu_and_gaba_wake.py",
+        V3_EXP / "build_v3_smart_capability_matrix.py",
         V3_EXP / "audit_v3_60_three_ceilings_vinf.py",
         V3_EXP / "audit_v3_61_directional_proprio_and_unification.py",
         V3_EXP / "export_v8_embodied_asset.py",
@@ -149,6 +152,9 @@ def main() -> None:
         V3_RES / "exp_v3_13_preadapted_v32b_escape.json",
         V3_RES / "exp_v3_14_fast_canonical_walking.json",
         V3_RES / "exp_v3_15_proprio_reflex_walking.json",
+        V3_RES / "exp_v3_16_directional_snpp_walking.json",
+        V3_RES / "exp_v3_17_vpr6_glu_and_gaba_wake.json",
+        V3_RES / "v3_smart_capability_matrix.json",
         V3_RES / "audit_v3_job59_walk_phase_and_vpr6_mac.json",
         V3_RES / "audit_v3_60_three_ceilings_vinf.json",
         V3_RES / "audit_v3_61_directional_proprio_and_unification.json",
@@ -388,6 +394,43 @@ def main() -> None:
         ("intact_vs_raw_a0_dx", ri15["dx_mm_trials"], rraw15["dx_mm_trials"], st15["intact_vs_raw_a0_dx"]),
     ])
 
+    # exp_v3_16 (8 stats)
+    d16 = loaded["exp_v3_16_directional_snpp_walking.json"]
+    cf16, st16 = d16["part_b_confirm"], d16["stats"]
+    di16, dol16, dnd16, ds016, dan16, draw16 = (
+        cf16["walk_dir_intact"], cf16["walk_dir_open_loop"], cf16["walk_dir_no_dn_ctrl"],
+        cf16["walk_dir_sfa0_ctrl"], cf16["walk_dir_an_sil"], cf16["walk_dir_raw_a0_ctrl"],
+    )
+    _run_group("exp_v3_16", [
+        ("intact_vs_open_loop_dx", di16["dx_mm_trials"], dol16["dx_mm_trials"], st16["intact_vs_open_loop_dx"]),
+        ("intact_vs_open_loop_path_fwd", di16["path_fwd_mm_trials"], dol16["path_fwd_mm_trials"], st16["intact_vs_open_loop_path_fwd"]),
+        ("intact_vs_open_loop_cycles", di16["thc_cycles_trials"], dol16["thc_cycles_trials"], st16["intact_vs_open_loop_cycles"]),
+        ("intact_vs_nodn_dx", di16["dx_mm_trials"], dnd16["dx_mm_trials"], st16["intact_vs_nodn_dx"]),
+        ("intact_vs_sfa0_cycles", di16["thc_cycles_trials"], ds016["thc_cycles_trials"], st16["intact_vs_sfa0_cycles"]),
+        ("intact_vs_an_sil_dx", di16["dx_mm_trials"], dan16["dx_mm_trials"], st16["intact_vs_an_sil_dx"]),
+        ("intact_vs_an_sil_up", di16["upright_frac_trials"], dan16["upright_frac_trials"], st16["intact_vs_an_sil_up"]),
+        ("intact_vs_raw_a0_dx", di16["dx_mm_trials"], draw16["dx_mm_trials"], st16["intact_vs_raw_a0_dx"]),
+    ])
+
+    # exp_v3_17 (25 per-arm + 4 h2h = 29 stats)
+    d17 = loaded["exp_v3_17_vpr6_glu_and_gaba_wake.json"]
+    p17 = []
+    base17_p1_vpr6 = d17["arms"]["baseline_nt_hygiene"]["conditions"]["P1_150Hz"]["vPR6"]["trials"]
+    for aname, av in d17["arms"].items():
+        c17, s17 = av["conditions"], av["stats"]
+        p1c, bsc, psc, lmc = c17["P1_150Hz"], c17["baseline"], c17["P1_150Hz_pIP10_sil"], c17["P1_150Hz_plus_Loom"]
+        p17.extend([
+            (f"{aname}:P1_vs_base_vPR6", p1c["vPR6"]["trials"], bsc["vPR6"]["trials"], s17["P1_vs_base_vPR6"]),
+            (f"{aname}:P1_vs_pIP10sil_vPR6", p1c["vPR6"]["trials"], psc["vPR6"]["trials"], s17["P1_vs_pIP10sil_vPR6"]),
+            (f"{aname}:P1_vs_loom_vPR6_late", p1c["vPR6_late_500_1000"]["trials"], lmc["vPR6_late_500_1000"]["trials"], s17["P1_vs_loom_vPR6_late"]),
+            (f"{aname}:P1_vs_base_dPR1", p1c["dPR1"]["trials"], bsc["dPR1"]["trials"], s17["P1_vs_base_dPR1"]),
+            (f"{aname}:P1_vs_base_wSteer", p1c["wing_steering_MNs"]["trials"], bsc["wing_steering_MNs"]["trials"], s17["P1_vs_base_wSteer"]),
+        ])
+        if aname != "baseline_nt_hygiene":
+            hk = f"{aname}_vs_baseline_P1_vPR6"
+            p17.append((hk, p1c["vPR6"]["trials"], base17_p1_vpr6, d17["h2h_vs_baseline"][hk]))
+    _run_group("exp_v3_17", p17)
+
     # Supplementary unlogged exp_v3_15 stats
     ri_spd = [x / 1.5 for x in ri15["path_fwd_mm_trials"]]
     ra_spd = [x / 1.5 for x in ran15["path_fwd_mm_trials"]]
@@ -435,6 +478,11 @@ def main() -> None:
     # 6. Strict v8.0 Web Gate Table
     r12_best = [x for x in d12["runs"] if x.get("label") == "a25_gi68_cb"][0]
     report["v8_web_gate_table"] = {
+        "walk_v316_directional_snpp_DNg16": {
+            "verdict": "GO",
+            "evidence": f"dx={di16['dx_mm_mean']:+.2f}mm, spd={di16['fwd_speed_mm_s_mean']:+.2f}mm/s, up={di16['upright_frac_mean']:.3f}, cyc={di16['thc_cycles_mean']:.1f}, vs_ol_dx_p={st16['intact_vs_open_loop_dx']['p']:.4f}, vs_nodn_p={st16['intact_vs_nodn_dx']['p']:.2e}, vs_an_sil_p={st16['intact_vs_an_sil_dx']['p']:.2e}",
+            "caveat": "Disclose modest absolute speed (1.30 mm/s vs 16.96 mm/s kinematic ceiling); raw a=0 walked +2.46 mm while tipping (up=0.439).",
+        },
         "walk_v307_oDN1_BDN2_DNg16": {
             "verdict": "CONDITIONAL_GO",
             "evidence": f"dx={wi['dx_mm_mean']:+.2f}mm, up={wi['upright_frac_mean']:.3f}, cyc={wi['thc_cycles_mean']:.1f}, vs_nodn_p={st7['walk_best_vs_nodn_dx']['p']:.3e}",
@@ -459,6 +507,11 @@ def main() -> None:
             "verdict": "CONDITIONAL_GO",
             "evidence": f"S1={r12_best['arms']['Raw_DNa02']['s1_mean']:.2f}deg, S2={r12_best['arms']['Raw_DNa02']['s2_mean']:.2f}deg, bias={r12_best['arms']['Raw_DNa02']['mean_dna2_rl_bias_hz']:+.2f}Hz, all 6 Welch p<=0.0101",
             "caveat": "PARTIAL (2/4) because strict p<0.001 missed on S1 vs SHUF (4.42e-3)/OPEN (1.25e-3) and S2 vs SHUF (1.01e-2).",
+        },
+        "courtship_vpr6_v317_counterfactual": {
+            "verdict": "NO_GO",
+            "evidence": "All 5 arms kept vPR6=0.00 Hz (incl. combined vMS11+DNp36 Glu->+1 + top-4 GABA IN silenced, where pop dropped 2.54->1.05 Hz & dPR1 107.2->63.3 Hz). Note: baseline P1->dPR1=107.2, wSteer=77.2, Loom slams dPR1->3.69 Hz.",
+            "caveat": "Keep vPR6 unshipped until live V_m / 471-DN nonlinear perturbation atlas identifies active driver.",
         },
         "courtship_vpr6_and_dark_epg_and_on_t4": {
             "verdict": "NO_GO",

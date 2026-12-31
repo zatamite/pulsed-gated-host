@@ -4,7 +4,7 @@
   "independent_cross_machine": false,
   "disclosure": "Executed locally on PC with identical deterministic checks after Mac :8770 LAN bridge became unresponsive.",
   "ast_hygiene": {
-    "n_files": 16,
+    "n_files": 19,
     "violations": [],
     "workers": {
       "mujoco_fly_v32b_worker.py": {
@@ -78,6 +78,21 @@
       "bytes": 313518,
       "valid": true
     },
+    "exp_v3_16_directional_snpp_walking.json": {
+      "exists": true,
+      "bytes": 610168,
+      "valid": true
+    },
+    "exp_v3_17_vpr6_glu_and_gaba_wake.json": {
+      "exists": true,
+      "bytes": 198867,
+      "valid": true
+    },
+    "v3_smart_capability_matrix.json": {
+      "exists": true,
+      "bytes": 159674,
+      "valid": true
+    },
     "audit_v3_job59_walk_phase_and_vpr6_mac.json": {
       "exists": true,
       "bytes": 1582053,
@@ -95,12 +110,12 @@
     },
     "v3_embodied_traces_v8.json": {
       "exists": true,
-      "bytes": 357314,
+      "bytes": 351613,
       "valid": true
     }
   },
   "stats_recomputation": {
-    "total_tests": 180,
+    "total_tests": 217,
     "global_max_rel_p_err": 0.0,
     "per_experiment": {
       "exp_v3_07": {
@@ -150,6 +165,18 @@
         "max_rel_p_err": 0.0,
         "mismatches": [],
         "pass": true
+      },
+      "exp_v3_16": {
+        "n_tests": 8,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
+      },
+      "exp_v3_17": {
+        "n_tests": 29,
+        "max_rel_p_err": 0.0,
+        "mismatches": [],
+        "pass": true
       }
     },
     "supplementary_unlogged_exp_v3_15": {
@@ -186,6 +213,11 @@
     "pass": true
   },
   "v8_web_gate_table": {
+    "walk_v316_directional_snpp_DNg16": {
+      "verdict": "GO",
+      "evidence": "dx=+2.37mm, spd=+1.30mm/s, up=0.973, cyc=9.0, vs_ol_dx_p=0.0071, vs_nodn_p=2.60e-07, vs_an_sil_p=8.06e-06",
+      "caveat": "Disclose modest absolute speed (1.30 mm/s vs 16.96 mm/s kinematic ceiling); raw a=0 walked +2.46 mm while tipping (up=0.439)."
+    },
     "walk_v307_oDN1_BDN2_DNg16": {
       "verdict": "CONDITIONAL_GO",
       "evidence": "dx=+1.20mm, up=0.980, cyc=7.8, vs_nodn_p=9.487e-11",
@@ -210,6 +242,11 @@
       "verdict": "CONDITIONAL_GO",
       "evidence": "S1=24.19deg, S2=22.31deg, bias=+1.81Hz, all 6 Welch p<=0.0101",
       "caveat": "PARTIAL (2/4) because strict p<0.001 missed on S1 vs SHUF (4.42e-3)/OPEN (1.25e-3) and S2 vs SHUF (1.01e-2)."
+    },
+    "courtship_vpr6_v317_counterfactual": {
+      "verdict": "NO_GO",
+      "evidence": "All 5 arms kept vPR6=0.00 Hz (incl. combined vMS11+DNp36 Glu->+1 + top-4 GABA IN silenced, where pop dropped 2.54->1.05 Hz & dPR1 107.2->63.3 Hz). Note: baseline P1->dPR1=107.2, wSteer=77.2, Loom slams dPR1->3.69 Hz.",
+      "caveat": "Keep vPR6 unshipped until live V_m / 471-DN nonlinear perturbation atlas identifies active driver."
     },
     "courtship_vpr6_and_dark_epg_and_on_t4": {
       "verdict": "NO_GO",

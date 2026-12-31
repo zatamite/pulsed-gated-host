@@ -98,3 +98,16 @@ Volume 1 (`v6.0` / `72984df`) and Volume 2 (`v7.0` / `00c48e6`) remain **100% fr
   - Built zero-overlap MaleCNS v1.0 MB unification map (`KC_g=1,557, KC_ab=1,810, KC_apbp=695, MBON=97, PAM=316, PPL1=16, APL=2, DPM=2, LH=2,028`) confirming opposite multi-hop `MBON_approach` vs `MBON_avoid` polarity onto `DNg52` (`+3.96M` vs `-14.38M`), `MDN` (`-237.1M` vs `+196.6M`), and `MN9` (`+785,904` vs `-582,968`). Raw unsigned `DPM->KC=32,795, PAM->KC=173,789, PPL1->KC=49,256`.
 - **Audit 58 (`v3/results/audit_v3_58_full_v3_local_redteam.json`, `auditor_mode="local_redteam_pc"`, `independent_cross_machine=false`):** **`all_passed=true`** (`AST 16/16`, `13/13` strict RFC-8259 JSONs, **`180/180` Welch/exact stats `global_max_rel_p_err=0.0`**, `frozen_science_diff=[]` vs `00c48e6`, `web_js_hygiene=[]`).
 - **Mac LAN bridge skipped for this batch** after `:8770` timed out post-Job 59; all pure CPU audits and red-team math completed cleanly on PC.
+
+
+## 2026-12-31 — Smart Matrix, `exp_v3_16`, `exp_v3_17`, Final Audit 58 & Volume 3 `v8.0` Release
+- **Smart Pattern-Discovery Matrix (`v3/results/v3_smart_capability_matrix.json`, local CPU, `7.89 s`, `M=58`):**
+  - `V_inf_hi_gi0080_mv` / `E/I` separates `GO/COND` vs `FAIL` at **`AUROC=0.767, p=0.0130`** (`med_GO=-35.52 mV, E/I=1.466` vs `med_FAIL=-43.99 mV, E/I=0.894`).
+  - Scanned all `471` bilateral DNs; `324` untested sweet-spot candidates (top leg-motor: `DNp23, DNp35, pIP1, DNge139, DNpe045, DNpe050`). Top 5 cross-domain conflict hubs: `AN_all, LC10a, LC4, MBON_approach, pIP10`.
+- **`exp_v3_16` (`693.2 s`, directional `SNpp` `CO/HP` reflex walking, `BEATS_V307=True, BEATS_OL_DX=True, ALL_BOUNDED=True`):**
+  - `G16_gi72_resist_rg0.50` (`B=16, 1,500 ms`): **`dx=+2.37±1.19 mm, spd=+1.30 mm/s, up=0.973, rmax=43.3°, cyc=9.0, pop=2.70`** vs `open_loop` (`+1.35 mm, p=0.00706, d=+1.04`; `path_fwd p=0.0275`), `no_dn` (`-0.15 mm, up=1.000, rmax=3.9°, p=2.60e-7, d=+2.86`), `sfa0` (`cyc 7.3, p=0.00241`), `an_sil` (`+0.44 mm, spd=+0.13 mm/s, p=8.06e-6, d=+2.09`), `raw_a0` (`+2.46 mm, up=0.439, p=0.804`).
+  - Re-exported `demo/web/public/assets/v3_embodied_traces_v8.json` (`351,613 B`) with `exp_v3_16` `walk_dir_intact` + `walk_dir_no_dn_ctrl`.
+- **`exp_v3_17` (`822.4 s`, causal counterfactual `vPR6` wake probe, `NO_GO`):**
+  - All 5 arms kept `vPR6 = 0.00 Hz` (`baseline`, `dnp36_glu_exc`, `vms11_plus_dnp36_glu_exc`, `top4_gaba_silenced`, `top4_gaba_sil_plus_glu_exc`); Glu flip lowered global `pop` (`2.54 -> 1.05 Hz`) and `dPR1` (`107.2 -> 63.3 Hz`). Baseline loom (`LPLC2+LC4`) slammed `dPR1` `107.2 -> 3.69 Hz (-96.6%)`.
+- **Final Audit 58 (`audit_v3_58_full_v3_local_redteam.json`, `local_redteam_pc`):** **`all_passed=true`** (`AST 19/19`, `16/16` strict RFC-8259 JSONs, **`217/217` Welch/exact stats `global_max_rel_p_err=0.0`**, `frozen_science_diff=[]` vs `00c48e6`, `web_js_hygiene=[]`).
+- **Release `v8.0`:** Updated `README.md`, rebuilt `demo/web` (`945 ms`, HTTP 200 on all 4 tabs + assets), committed & pushed `origin/volume-3`, merged to `origin/main`, deployed `demo/web/dist/` to `origin/gh-pages`.

@@ -306,3 +306,35 @@ Volume 2 (`COBA v7.0`) proved conductance-based shunting, graded OFF-pathway opt
 - **Provenance disclosure:** `auditor_mode = "local_redteam_pc"`, `independent_cross_machine = false` (executed locally on PC after Mac `:8770` LAN bridge timed out; identical deterministic checks).
 - **`all_passed = true`:** `AST` clean `16/16` (both `v32b` & `v32c` workers strictly zero `xfrc_applied` except external `perturb`), `13/13` strict RFC-8259 finite JSONs, **`180/180` Welch/exact stats recomputed across `exp_v3_07, 08b, 09, 11, 12, 13, 14, 15` (`global_max_rel_p_err = 0.0`)**, `frozen_science_diff = []` vs `00c48e6`, `web_js_hygiene = []`.
 - **Honest `v8.0` Web Gate Table:** `GO` = `groom_upright_v308b_T1L`; `CONDITIONAL_GO` = `walk_v307_oDN1_BDN2_DNg16`, `walk_v315_adapting_reflex_DNg52`, `escape_v313_preadapted_2comp_GF`, `cx_swap_v312_counterbalanced_a25_gi68`; `NO_GO` = `courtship_vpr6`, `dark_epg`, `on_t4`.
+
+
+---
+
+## Volume 3 Close-Out — Smart Matrix, Directional `SNpp` Walking (`exp_v3_16`), `vPR6` Wake Test (`exp_v3_17`) & `v8.0` Release
+
+### Smart Pattern-Discovery Matrix (`v3_smart_capability_matrix.json`, local CPU, `7.89 s`, `M = 58` modules, `471` bilateral DNs)
+- **Empirical `GO/COND` vs `FAIL` separator:** **`V_inf_hi_gi0080_mv` / `E/I`** separates working from failing circuits at **`AUROC = 0.767, Mann-Whitney p = 0.0130`** (`median GO = -35.52 mV, E/I = 1.466` vs `median FAIL = -43.99 mV, E/I = 0.894`). Degree ratio trends higher (`5.28×` vs `1.57×`, `AUROC = 0.660, p = 0.138`). Global `glu_frac_of_inh` (`0.487`) and `lr_in_syn_asym` (`0.573`) alone do **not** separate `GO` from `FAIL`.
+- **Unbiased DN sweet-spot hunter:** Scanned all `471` bilateral `descending_neuron` types (`n ≥ 2, n_L ≥ 1, n_R ≥ 1`); `324` untested candidates clear `V_inf > -42 mV, asym < 0.20` (top leg-motor targets: `DNp23`, `DNp35`, `pIP1`, `DNge139`, `DNpe045`, `DNpe050`).
+- **Top 5 cross-domain conflict hubs (`4` domains each):** `AN_all`, `LC10a`, `LC4`, `MBON_approach`, `pIP10`.
+
+### `exp_v3_16` — Directional `SNpp` `CO/HP_leg` Reflex Walking (`693.2 s`, **`BEATS_V307 = True`, `BEATS_OL_DX = True`, `ALL_BOUNDED = True`**)
+- Drives Audit 61's zero-overlap `CO` (`403n`) & `HP_leg` (`78n`) directional `SNpp*` subtypes strictly by signed joint angle/velocity (`+j_thc` pro, `+j_ctr` lev, `+j_fti` flex; phasic tactile `|dF/dt|`, zero CPGs, unmodified `EmbodiedFlyV32bBody`).
+- **`Part A` winner:** `G16_gi72_resist_rg0.50` (`oDN1+BDN2+DNg16`, `gi = 0.0072`, `rg = 0.50`, `resist` negative feedback: `dx = +1.77 mm, spd = +1.74 mm/s, up = 1.000, rmax = 21.4°, cyc = 5.1`; `G16_gi72_nodn = +0.00 mm, up = 1.000, rmax = 0.0°`).
+- **`Part B` (`B = 16`, `1,500 ms`):**
+  - `walk_dir_intact`: **`dx = +2.37 ± 1.19 mm, spd = +1.30 mm/s, up = 0.973, rmax = 43.3°, cyc = 9.0, pop = 2.70`**
+  - `walk_dir_open_loop`: `dx = +1.35 ± 0.68 mm, spd = +0.85 mm/s, up = 1.000, cyc = 8.4` (`dx p = 0.00706, d = +1.04`; `path_fwd p = 0.0275, d = +0.82`)
+  - `walk_dir_no_dn_ctrl`: `dx = -0.15 ± 0.34 mm, up = 1.000, rmax = 3.9°, cyc = 0.9` (`dx p = 2.60e-7, d = +2.86`)
+  - `walk_dir_sfa0_ctrl`: `dx = +1.87 mm, up = 0.759, cyc = 7.3` (`cyc p = 0.00241, d = +1.19`)
+  - `walk_dir_an_sil`: `dx = +0.44 ± 0.52 mm, spd = +0.13 mm/s, up = 1.000` (`dx p = 8.06e-6, d = +2.09` — **`5.3×` slower without `AN+SA` feedback**)
+  - `walk_dir_raw_a0_ctrl`: `dx = +2.46 ± 1.00 mm, spd = +0.81 mm/s, up = 0.439, rmax = 142.3°` (`p = 0.804` vs intact `dx`, proving directional `SNpp` works even unscaled while `α = 0.85` preserves uprightness).
+- **Promoted to `v8.0` live observatory (`v3_embodied_traces_v8.json`, `351,613 B`).**
+
+### `exp_v3_17` — Courtship `vPR6` Causal Wake Counterfactual (`822.4 s`, **`NO_GO` — honest falsification**)
+- Explicit `experiment_type = "causal_counterfactual_receptor_and_disinhibition_probe"` (does not alter default `NT_HYGIENE`).
+- **ALL 5 arms kept `vPR6 = 0.00 Hz`:** `baseline_nt_hygiene` (`dPR1 = 107.2, wSteer = 77.2, pMP2 = 0.0, DNp36 = 76.25, pop = 2.54`), `dnp36_glu_exc` (`dPR1 = 81.8, wSteer = 65.6, pop = 1.55`), `vms11_plus_dnp36_glu_exc` (`dPR1 = 78.5, wSteer = 67.2, pop = 2.02`), `top4_gaba_silenced` (`dPR1 = 105.0, wSteer = 76.1, pop = 2.05`), `top4_gaba_sil_plus_glu_exc` (`dPR1 = 63.3, wSteer = 62.6, pop = 1.05`).
+- Flipping `DNp36` / `vMS11` Glu paradoxically dropped global `pop` (`2.54 → 1.05 Hz`) and `dPR1` (`107.2 → 63.3 Hz`), leaving `vPR6` silent — live `V_m` & the upcoming Volume 4 `471`-DN nonlinear perturbation atlas are needed to diagnose its active driver. Meanwhile **Loom (`LPLC2+LC4`) slammed `dPR1` from `107.2 → 3.69 Hz (-96.6%)`** while firing `GF = 408.8 Hz, TTMn = 144.2 Hz`.
+
+### Final Audit 58 (`audit_v3_58_full_v3_local_redteam.json`, `local_redteam_pc`, `independent_cross_machine = false`)
+- **`all_passed = true`:** `AST` clean `19/19` (zero thorax shortcuts in both `v32b` & `v32c` workers), `16/16` strict RFC-8259 finite JSONs, **`217/217` Welch/exact stats across all 10 experiments (`global_max_rel_p_err = 0.0`)**, `frozen_science_diff = []` vs `00c48e6`, `web_js_hygiene = []`.
+- **Gate Verdict:** `GO` = `walk_v316_directional_snpp_DNg16`, `groom_upright_v308b_T1L`; `CONDITIONAL_GO` = `walk_v307`, `walk_v315`, `escape_v313`, `cx_swap_v312`; `NO_GO` = `courtship_vpr6`, `dark_epg`, `on_t4`.
+- **Volume 3 Status:** **CLOSED & SHIPPED (`v8.0` 4-Tab Observatory on `main` & `gh-pages`).**

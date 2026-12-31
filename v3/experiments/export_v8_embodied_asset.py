@@ -103,6 +103,7 @@ def _pack_escape_clip(cond: dict[str, Any], arm: dict[str, Any], label: str, not
 
 def main() -> None:
     d7 = json.loads((V3_RES / "exp_v3_07_v32b_confirmed_walk_and_groom.json").read_text(encoding="utf-8"), parse_constant=_reject)
+    d16 = json.loads((V3_RES / "exp_v3_16_directional_snpp_walking.json").read_text(encoding="utf-8"), parse_constant=_reject)
     d8 = json.loads((V3_RES / "exp_v3_08b_confirmed_upright_grooming.json").read_text(encoding="utf-8"), parse_constant=_reject)
     d9 = json.loads((V3_RES / "exp_v3_09_embodied_v32b_escape.json").read_text(encoding="utf-8"), parse_constant=_reject)
 
@@ -172,19 +173,19 @@ def main() -> None:
         },
         "clips": {
             "walk_intact": _pack_clip(
-                d7["part_a_walk"]["walk_intact_best"],
-                "Forward Walking (Intact α=0.85)",
-                "oDN1+BDN2+DNg16, Slowpoke SFA=0.10, top2 Henneman readout, 16-fly median rep.",
+                d16["part_b_confirm"]["walk_dir_intact"],
+                "Forward Walking (Directional SNpp α=0.85)",
+                "oDN1+BDN2+DNg16, gi=0.0072, directional CO/HP resist rg=0.50, SFA=0.10, top2 (+2.37 mm, up=0.973, beats open-loop p=0.0071!).",
             ),
             "walk_raw_a0": _pack_clip(
                 d7["part_a_walk"]["walk_raw_a0_rms_ctrl"],
-                "Forward Walking (Raw α=0.00)",
-                "Unscaled raw MaleCNS connectome, RMS readout, gi=0.0065.",
+                "Forward Walking (Raw α=0.00, v3_07)",
+                "Unscaled raw MaleCNS connectome, RMS readout, gi=0.0065 (exp_v3_07 baseline trace).",
             ),
             "walk_nodn": _pack_clip(
-                d7["part_a_walk"]["walk_no_dn_standing_ctrl"],
+                d16["part_b_confirm"]["walk_dir_no_dn_ctrl"],
                 "No-DN Control (Walk)",
-                "Zero descending brain drive — spontaneous VNC noise drifts backward (-3.41 mm).",
+                "Zero descending brain drive with directional SNpp sensors — rock-steady stand (dx=-0.15 mm, up=1.000, rmax=3.9°).",
             ),
             "groom_intact": _pack_clip(
                 d8["arms"]["groom_upright_intact_best"],
@@ -215,9 +216,8 @@ def main() -> None:
         "cx_goal_swap": cx_section,
         "caveats": [
             "Pre-computed real GPU playback: every frame is an exact 10 ms MuJoCo 4.2.0 + 164,587-neuron MaleCNS v1.0 COBA simulation trace (no procedural animation or shortcuts).",
-            "Walking speed is modest (+1.20 mm / 1.5 s ≈ 0.8 mm/s vs 16.96 mm/s kinematic ceiling); swapping DNg16 for canonical walking DNs incl. DNb08/DNg100/DNg52 (exp_v3_14) did not beat exp_v3_07 at B=16 (+0.72 mm, up=0.948).",
-            "Upright T1L grooming reaches pmax = 0.516 (1.0 = eye touch <= 0.35 mm; full flexion test T6 = 0.983).",
-            "At quiet sens_gain = 0.05, peripheral proprio_open_loop matched intact (AN+SA dominates feedback).",
+            "Directional SNpp CO/HP walking (exp_v3_16, G16_gi72_resist_rg0.50): dx=+2.37 mm / 1.5 s (spd=+1.30 mm/s), up=0.973, cyc=9.0 — FIRST Volume 3 walk to beat open-loop (vs +1.35 mm, p=0.0071), no-DN (-0.15 mm, p<1e-6), AN-silenced (+0.44 mm, p=8.0e-6), and exp_v3_07 (+1.20 mm).",
+            "Upright T1L grooming reaches pmax = 0.516 (1.0 = eye touch <= 0.35 mm; full flexion test T6 = 0.983); grooming open_loop was null at quiet sens_gain = 0.05.",
             "Escape clip uses exp_v3_09 airborne takeoff; pre-adapted cooperative Hill n=2 TTMn check (exp_v3_13) eliminated Shrink OFF-flash (2.81->1.82 mm) & all 48 false micro-hops (air=0/0/0), leaving a clean 1.83 mm crouch-push (GF p=8.53e-10 vs Cloud, 1.11e-9 vs Shrink).",
             "Counterbalanced 4-goal CX swap (exp_v3_12, a25_gi68_cb): S1=24.2° (12/16), S2=22.3° (14/16), bias=+1.81 Hz (31.7× lower than raw a00 -57.29 Hz), PARTIAL (2/4) on strict p<0.001 bar (p≤0.010 vs all 3 controls).",
             "Frozen Volume 1 (v5.0/v6.0) and Volume 2 (v7.0) tabs remain completely untouched.",
