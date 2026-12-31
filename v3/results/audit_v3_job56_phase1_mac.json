@@ -1,0 +1,676 @@
+{
+  "schema_version": "audit_v3_job56_phase1_mac_v1",
+  "job_id": 56,
+  "thread_id": "t_2370cecc",
+  "project": "riverofconfruitfly",
+  "auditor": "mac_antigravity_independent_redteam",
+  "created_at_utc": "2026-12-31T00:51:04.355975+00:00",
+  "audited_files_dir": "/Users/peterfarell/mcp-bridge/agent-bridge/Drops/riverofconfruitfly",
+  "sections": {
+    "1_ast_hygiene": {
+      "pass": true,
+      "files_checked": 6,
+      "zero_autograd_optim_requires_grad": true,
+      "zero_runtime_per_edge_weight_edits": true,
+      "zero_neural_dc_subtraction": true,
+      "zero_neural_cpg_oscillators_in_exp_v3_03": true,
+      "per_file": {
+        "v3_sim.py": {
+          "sha256": "95a7ea8e666796217815682eff94ddca2a86bc3fb00c937616ff01cab8cf10e7",
+          "bytes": 31174,
+          "lines": 609,
+          "no_grad_decorators": 7,
+          "autograd_or_optim_hits": [],
+          "init_only_csr_bindings": [
+            {
+              "line": 91,
+              "token": "W_signed"
+            },
+            {
+              "line": 92,
+              "token": "W_exc"
+            },
+            {
+              "line": 93,
+              "token": "W_inh"
+            },
+            {
+              "line": 94,
+              "token": "W_slow"
+            }
+          ],
+          "runtime_per_edge_weight_mutations": [],
+          "mean_subtraction_occurrences": [],
+          "w_syn_scalar_calls": [],
+          "clean": true
+        },
+        "optic_v3.py": {
+          "sha256": "5b25f64b39353817bc4a7f38842c120f146e3be03c1955138c08bec5114b4e8f",
+          "bytes": 1941,
+          "lines": 52,
+          "no_grad_decorators": 0,
+          "autograd_or_optim_hits": [],
+          "init_only_csr_bindings": [],
+          "runtime_per_edge_weight_mutations": [],
+          "mean_subtraction_occurrences": [],
+          "w_syn_scalar_calls": [],
+          "clean": true
+        },
+        "test_v3_sim.py": {
+          "sha256": "c1009fc6b4d85f1a5897457a558395c0301d94d53b80d79ba438993113441676",
+          "bytes": 14196,
+          "lines": 325,
+          "no_grad_decorators": 0,
+          "autograd_or_optim_hits": [],
+          "init_only_csr_bindings": [],
+          "runtime_per_edge_weight_mutations": [],
+          "mean_subtraction_occurrences": [
+            {
+              "line": 223,
+              "code": "x = b0 - b0.mean()"
+            }
+          ],
+          "w_syn_scalar_calls": [],
+          "clean": true,
+          "mean_sub_note": "Line 223 `x = b0 - b0.mean()` is standard DC-bin removal inside unit-test FFT analysis, NOT neural state subtraction."
+        },
+        "exp_v3_01_active_ap_gf_shakb_escape.py": {
+          "sha256": "cfeabb82bfa8436d0d72171e81ef1944da388d1562cb99a445ddd4e59228b6ef",
+          "bytes": 21212,
+          "lines": 475,
+          "no_grad_decorators": 4,
+          "autograd_or_optim_hits": [],
+          "init_only_csr_bindings": [],
+          "runtime_per_edge_weight_mutations": [],
+          "mean_subtraction_occurrences": [],
+          "w_syn_scalar_calls": [
+            {
+              "line": 368,
+              "code": "csrs = build_v2_csrs_from_raw(raw, w_syn=0.275, device=dev)"
+            }
+          ],
+          "clean": true
+        },
+        "exp_v3_02_on_pathway_t4_and_dark_epg.py": {
+          "sha256": "9f4003f576c458a3fc45e13d9f7846c41de2ec5235eb1d3107f769606e3528f5",
+          "bytes": 26031,
+          "lines": 536,
+          "no_grad_decorators": 3,
+          "autograd_or_optim_hits": [],
+          "init_only_csr_bindings": [],
+          "runtime_per_edge_weight_mutations": [],
+          "mean_subtraction_occurrences": [],
+          "w_syn_scalar_calls": [
+            {
+              "line": 446,
+              "code": "csrs_nosplit = build_v2_csrs_from_raw(raw, w_syn=0.275, device=dev)"
+            },
+            {
+              "line": 448,
+              "code": "raw, w_syn=0.275, device=dev,"
+            }
+          ],
+          "clean": true
+        },
+        "exp_v3_03_emergent_vnc_stepping_cpg.py": {
+          "sha256": "eafc189a6fe9054a14c2d0473f34190cc42fe5eb8d6ccb86d73a5e82318bf8f8",
+          "bytes": 19888,
+          "lines": 439,
+          "no_grad_decorators": 2,
+          "autograd_or_optim_hits": [],
+          "init_only_csr_bindings": [],
+          "runtime_per_edge_weight_mutations": [],
+          "mean_subtraction_occurrences": [
+            {
+              "line": 80,
+              "code": "xc = x - x.mean()"
+            }
+          ],
+          "w_syn_scalar_calls": [
+            {
+              "line": 355,
+              "code": "csrs = build_v2_csrs_from_raw(raw, w_syn=0.275, device=dev)"
+            }
+          ],
+          "clean": true,
+          "cpg_oscillator_tokens": [],
+          "mean_sub_note": "Line 80 `xc = x - x.mean()` is standard DC-bin removal inside `_fft_band_metrics()` prior to rfft, NOT neural voltage/current DC subtraction."
+        }
+      },
+      "code_hygiene_notes": [
+        "exp_v3_02_on_pathway_t4_and_dark_epg.py loads `j55 = json.loads(JOB55_JSON...)` and records `job55_present: true`, but never reads rosters from `j55` (uses raw `node_type` for Mi1/Tm3 and `j48` for Delta7/PEN_a).",
+        "exp_v3_01_active_ap_gf_shakb_escape.py intentionally imports `LaminaL1TrueBioFilter` from `v2.engine.optic_eye_map` (apples-to-apples with V2.3; not `LaminaL1BipolarFilter`).",
+        "exp_v3_02_on_pathway_t4_and_dark_epg.py Part B omits `graded_gain_hz` in `V3Params(...)`, silently inheriting `V2Params.graded_gain_hz = 150.0` (vs `1000.0` in Part A), under-driving Delta7 inhibitory release relative to slow PEN_a->EPG excitation.",
+        "exp_v3_03_emergent_vnc_stepping_cpg.py stores only full-window means and summary scalars (`r0`, `LR`, `adj`, `t13`, `FFT frac`, `peak_hz`), omitting raw `[175, B]` traces needed to prove cyclic Tripod A<->B switching vs biased flickering."
+      ]
+    },
+    "2_rfc8259_json_integrity": {
+      "pass": true,
+      "files_checked": 3,
+      "per_file": {
+        "exp_v3_01_active_ap_gf_shakb_escape.json": {
+          "sha256": "65f93e5872fc0ffcd39fcf1aba38ded7c81b4012e0bb67a8bce4dc9411f4255c",
+          "bytes": 182680,
+          "strict_rfc8259_parse_ok": true,
+          "nonfinite_count": 0,
+          "nonfinite_samples": [],
+          "schema_version": "exp_v3_01_v1",
+          "dataset": "malecns_v1.0_traced_only",
+          "pass": true
+        },
+        "exp_v3_02_on_pathway_t4_and_dark_epg.json": {
+          "sha256": "5a9e104e7a3b4b97d62c7793558a3cb33aa63f794550cb45f7606ab534963f91",
+          "bytes": 192504,
+          "strict_rfc8259_parse_ok": true,
+          "nonfinite_count": 0,
+          "nonfinite_samples": [],
+          "schema_version": "exp_v3_02_v1",
+          "dataset": "malecns_v1.0_traced_only",
+          "pass": true
+        },
+        "exp_v3_03_emergent_vnc_stepping_cpg.json": {
+          "sha256": "5cd524ba580090917fa8d79f0a3606f451df1a6ea0a550dc0c08e92de3e08e4b",
+          "bytes": 65861,
+          "strict_rfc8259_parse_ok": true,
+          "nonfinite_count": 0,
+          "nonfinite_samples": [],
+          "schema_version": "exp_v3_03_v1",
+          "dataset": "malecns_v1.0_traced_only",
+          "pass": true
+        }
+      }
+    },
+    "3_kcl_2comp_gf_symmetry_audit": {
+      "pass": true,
+      "code_inspection": {
+        "active_ap_clamp_mv": 20.0,
+        "active_ap_dur_ms": 0.8,
+        "ap_steps_at_dt_0_1ms": 8,
+        "verified_clamped_steps_in_state_machine": 8,
+        "g_axial_gf": 0.5,
+        "dend_axial_decoupled_during_ap": "ax_passive = (self.ap_timer <= 0).to(torch.float32) isolates v_dend from +20 mV clamp",
+        "rectifying_pre_voltage_source": "v_pre = v_axon for pairs where rectifying=True AND pre in gf_2comp_idx",
+        "rectifying_reverse_kcl_target": "v_axon (g_axon_gap_tot denominator AND num_axon_gap numerator updated; zero reverse load placed on v_dend)",
+        "ohmic_pairs_target": "v_dend symmetrically (AMMC_A1 / GCI coupled dendritically, matching biological dendrite-gap geometry)",
+        "double_counting_check": "PASS \u2014 `non_ax_m = ~ax_m` partitions pairs strictly; no edge contributes reverse load to both v_axon and v_dend",
+        "default_off_mechanisms": {
+          "g_axial_gf": "0.5 (inactive while gf_2comp_idx=None)",
+          "ap_peak_mv": 20.0,
+          "ap_dur_ms": 0.8,
+          "delta_g_sfa": 0.0,
+          "g_ih_max": 0.0,
+          "g_tonic_e": 0.0
+        },
+        "v1_cuba_exact_body_identical": true,
+        "v1_cuba_legacy_body_identical": true,
+        "v2_coba_default_off_bypass_verified": true,
+        "v3_added_lines_count_vs_coba": 70,
+        "note_on_execution_scope": "Static code/AST parity + exact Python equation replay verified on Mac (CUDA/PyTorch whole-CNS `.venv` not installed with `src.connectome` dataset on Mac; GPU test_v3_sim.py 6/6 not re-executed locally)."
+      },
+      "kcl_numerical_checks": {
+        "passive_rect_gap_kcl_residual": 0.0,
+        "passive_axial_kcl_residual": 0.0,
+        "v_dend_inf_passive_mv": -51.3333,
+        "v_axon_inf_passive_mv": -51.6923,
+        "v_post_inf_passive_mv": -50.3333,
+        "toy_gf_to_ttmn_cross_delay_ms_at_rect5": 0.5,
+        "dend_axial_drain_at_vthresh_mv_gL": 3.5,
+        "l1_bipolar_polarity": {
+          "grey": 0.65,
+          "dark_onset": 1.0,
+          "bright_onset": 0.0
+        }
+      },
+      "latent_edge_cases_for_v32": [
+        "gap_use_axon_t only routes rectifying pairs where `pre` is in `gf_2comp_idx`; ohmic pairs or rectifying pairs where a 2-comp cell is `post` silently route to `v_dend`.",
+        "v_axon passive update reads `v_dend_prev` (pre-step dendrite voltage), an explicit-Euler split coupling that is accurate at dt=0.1 ms for moderate g_axial but worth noting if g_axial is raised sharply.",
+        "With g_axial_gf=0.5, passive dendrite->axon drain at v_thresh (-45 mV) is 3.5 mV*g_L (vs 7 mV threshold gap), partially explaining the modest GF Loom rate dip vs chem_only (1.83 -> 1.12-1.47 Hz).",
+        "reset_state() zeroes g_sfa and resets h_act to h_inf(v_rest); spiking resets g_e/g_i/g_slow to 0 while leaving h_act continuous (biophysically correct)."
+      ]
+    },
+    "4_independent_stat_recomputation": {
+      "pass": true,
+      "n_tests_recomputed": 195,
+      "breakdown": {
+        "exp_v3_01_part_a_h2h": 15,
+        "exp_v3_01_part_b_h2h": 20,
+        "exp_v3_01_part_b_loom_vs_cloud_and_shrink": 84,
+        "exp_v3_02_part_a_bright_and_dark": 30,
+        "exp_v3_02_part_b_dark_epg": 6,
+        "exp_v3_03_arms_vs_off_ctrl": 40
+      },
+      "max_rel_p_err": 1.2474305307892468e-15,
+      "max_abs_diff_err": 0.0,
+      "max_abs_d_err": 1.4210854715202004e-14,
+      "test_type_mapping": {
+        "welch_t": "welch_t",
+        "identical_zero_var": "exact_zero_var"
+      },
+      "top_5_rel_p_err_rows": [
+        {
+          "name": "v3_01.B.2comp_sym_ohm0.0_rect8.0.TTMn_vs_chem",
+          "rec_test": "welch_t",
+          "ind_test": "welch_t",
+          "p_rec": 0.02225019745032854,
+          "p_ind": 0.02225019745032857,
+          "rel_p_err": 1.2474305307892468e-15,
+          "abs_diff_err": 0.0,
+          "abs_d_err": 0.0
+        },
+        {
+          "name": "v3_01.A.2comp_sym_ohm0.0_rect1.5.PSI_hz_vs_chem",
+          "rec_test": "welch_t",
+          "ind_test": "welch_t",
+          "p_rec": 1.3225261890934073e-20,
+          "p_ind": 1.3225261890934085e-20,
+          "rel_p_err": 9.10156808363215e-16,
+          "abs_diff_err": 0.0,
+          "abs_d_err": 0.0
+        },
+        {
+          "name": "v3_03.sfa_2.5_ih_2.5.oDN1_plus_BDN2.thc_fft_3_15hz_vs_ctrl",
+          "rec_test": "welch_t",
+          "ind_test": "welch_t",
+          "p_rec": 0.39240612192186103,
+          "p_ind": 0.39240612192186136,
+          "rel_p_err": 8.487811193064658e-16,
+          "abs_diff_err": 0.0,
+          "abs_d_err": 0.0
+        },
+        {
+          "name": "v3_02.A.g0.00.DNp15_RL_cw_vs_ccw",
+          "rec_test": "welch_t",
+          "ind_test": "welch_t",
+          "p_rec": 2.557045970862642e-10,
+          "p_ind": 2.557045970862644e-10,
+          "rel_p_err": 8.087267710266961e-16,
+          "abs_diff_err": 0.0,
+          "abs_d_err": 0.0
+        },
+        {
+          "name": "v3_03.sfa_0.8_ih_0.8.oDN1_only.fft_3_15hz_vs_ctrl",
+          "rec_test": "welch_t",
+          "ind_test": "welch_t",
+          "p_rec": 0.0001354490618477279,
+          "p_ind": 0.00013544906184772778,
+          "rel_p_err": 8.00450115855632e-16,
+          "abs_diff_err": 0.0,
+          "abs_d_err": 0.0
+        }
+      ],
+      "statistical_design_red_flags": [
+        "exp_v3_02 Part B NoCue pseudoreplication: all 32 NoCue lanes receive zero Poisson rate and zero graded noise, yielding 1 unique deterministic trajectory (`unique_nocue = 1/32`, `sd = 0.0000`) yet Welch t-tests treat n_b = 32 independent samples (producing misleadingly tiny p=0.0000..0.0001).",
+        "exp_v3_01 Part B low-SNR discrete spike quantum: 2-neuron pools over 0.700 s have minimum rate step 1/(2*0.7) = 0.7143 Hz; GF fires only 1.3-1.5 Hz (~2 spikes/trial), so adding 1:1 GF->TTMn spikes atop ~4.5 Hz chemical baseline (sd=2.0-2.7 Hz) is underpowered at n=16.",
+        "exp_v3_03 FFT 3-15 Hz band fraction lacks a white-noise/renewal-process null: for N=175 bins at 10 ms, discrete flat white noise places 21/52 = 0.4038 (continuous 12/29.5 = 0.4068) of 0.5-30 Hz power in 3-15 Hz."
+      ]
+    },
+    "5_critical_scientific_review": {
+      "exp_v3_01_active_ap_gf_shakb": {
+        "source_verdict": "PARTIAL",
+        "red_team_assessment": "STRONG_PARTIAL_PASS_WITH_HONEST_CEILINGS",
+        "part_a_sub_5ms_rescue": {
+          "chem_only_ttmn_ms": 7.069,
+          "chem_only_psi_ms": 7.181,
+          "one_comp_sym_rect5_ttmn_ms": 6.631,
+          "two_comp_rect1_5_ttmn_psi_ms": [
+            3.113,
+            3.056
+          ],
+          "two_comp_rect3_0_ttmn_psi_ms": [
+            0.7,
+            0.7
+          ],
+          "two_comp_rect5_0_ttmn_psi_ms": [
+            0.5,
+            0.5
+          ],
+          "two_comp_rect8_0_ttmn_psi_ms": [
+            0.3,
+            0.3
+          ],
+          "two_comp_ohm0_5_rect5_0_ttmn_psi_ms": [
+            0.5,
+            0.5
+          ],
+          "all_responders_16_of_16": true,
+          "zero_sd_deterministic_lock": "rect=5.0 and ohm=0.5+rect=5.0 show sd=0.0 ms (16/16 trials at 0.50 ms); rect=3.0 is 0.70 ms, nearest to biological ~0.8 ms GF->TTMn latency (rect=5-8 are slightly faster than in vivo).",
+          "ammc_a1_preserved_hz": [
+            200.68,
+            201.77
+          ]
+        },
+        "part_b_pixel_loom_escape": {
+          "gf_rescue_vs_1comp_hz": {
+            "chem_only": 1.83,
+            "1comp_sym_rect5": 0.268,
+            "2comp_range": [
+              1.116,
+              1.741
+            ],
+            "2comp_ohm0_5_rect5": 1.473,
+            "gf_vs_1comp_p_range": [
+              1.5147127578360775e-06,
+              0.0012201156331820737
+            ]
+          },
+          "psi_unlock_hz": {
+            "chem_only": 0.0,
+            "1comp_sym_rect5": 0.0,
+            "2comp_rect5_0": 1.25,
+            "2comp_rect8_0": 1.339,
+            "2comp_ohm0_5_rect5": 1.473,
+            "ohm0_5_rect5_exact_1to1_trials_with_gf": "16/16",
+            "psi_vs_chem_p_rect5_to_ohm0_5": [
+              0.00010420971568957243,
+              5.731776088097815e-07
+            ]
+          },
+          "ttmn_marginal_p_diagnosis": {
+            "chem_only_hz": 4.509,
+            "two_comp_rect5_0_hz": 6.518,
+            "two_comp_rect8_0_hz": 6.205,
+            "two_comp_ohm0_5_rect5_hz": 5.982,
+            "p_vs_chem": {
+              "rect5_0": 0.01461686969633183,
+              "rect8_0": 0.02225019745032854,
+              "ohm0_5_rect5": 0.086629169448487
+            },
+            "root_cause": "Exact additive superposition (chem 4.51 Hz + GF 1.47 Hz = 5.98 Hz observed in ohm0.5_rect5.0) masked by 4.51 Hz chemical/descending background noise (sd=1.95-2.68 Hz) at n=16; unlike PSI (0.00 Hz chem background), TTMn lacks statistical power to clear p<0.001 when pixel-driven GF fires only 1.3-1.5 Hz."
+          },
+          "dlmn_ab_inversion_persists": {
+            "chem_only_loom_vs_shrink": [
+              143.44,
+              199.96
+            ],
+            "two_comp_range_ratio_LS": [
+              0.678,
+              0.722
+            ],
+            "rect5_0_ratio_LS": 0.69,
+            "rect5_0_p_loom_vs_shrink": 9.413258603408425e-10,
+            "interpretation": "Upstream of GF/TTMn (unchanged from chem_only=0.717); DLMn_ab fires ~139-143 Hz in Loom vs ~194-203 Hz in Shrink, meaning either receding/brightening excitation or looming-triggered inhibitory visual->DLMn pathways dominate flight MN activity."
+          },
+          "passive_dendritic_dip": "GF Loom rate in 2-comp (1.12-1.74 Hz) remains slightly below chem_only (1.83 Hz), consistent with passive g_axial_gf=0.5 loading v_dend (3.5 mV*g_L drain at threshold)."
+        }
+      },
+      "exp_v3_02_on_pathway_and_dark_epg": {
+        "source_verdict": "FAIL",
+        "red_team_assessment": "HONEST_NEGATIVE_WITH_CLEAR_MECHANISTIC_DIAGNOSIS",
+        "part_a_on_pathway": {
+          "t4a_t4b_all_zero_hz": true,
+          "mi1_rate_sweep_hz": [
+            2.2,
+            4.88,
+            5.7,
+            6.55,
+            7.52
+          ],
+          "tm3_rate_sweep_hz": [
+            0.0,
+            0.01,
+            0.03,
+            0.23,
+            0.96
+          ],
+          "estimated_mi1_to_t4a_ge_at_g023": 0.0136,
+          "estimated_mi1_to_t4a_depol_mv_at_g023": 0.7,
+          "root_cause_t4_silence": "At g_tonic_e=0.23, spiking LIF Mi1 reaches only 7.52 Hz and Tm3 only 0.96 Hz; mean Mi1->T4a conductance is ~0.0136*g_L (~+0.7 mV depolarization, 10% of the 7 mV gap), and T4a/T4b have zero resting tonic conductance. In vivo Mi1/Tm3 are graded non-spiking interneurons releasing continuously.",
+          "bright_cw_pop_seizure_hz_range": [
+            11.25,
+            11.38
+          ],
+          "dark_cw_pop_hz_range": [
+            7.45,
+            7.59
+          ],
+          "bright_cw_seizure_cause": "2/3-dark duty cycle (`sin >= -0.5`) plus L1 bipolar resting baseline (`rest=0.65`) and L2/L3 OFF drive elevate whole-CNS rate to 11.25-11.38 Hz (>10 Hz gate), whereas Static_Bright is 0.024 Hz and Dark_CW is 7.45-7.59 Hz.",
+          "dark_cw_t5_intact": {
+            "T5a_R_DSI_range": [
+              0.702,
+              0.707
+            ],
+            "T5b_R_DSI_range": [
+              0.801,
+              0.802
+            ],
+            "HS_RL_cw_vs_ccw_p_range": [
+              3.8676470058129055e-46,
+              5.560890118431613e-30
+            ]
+          },
+          "flicker_lr_asymmetry_note": {
+            "HS_RL_hz": 6.1,
+            "DNp15_RL_hz": 1.91,
+            "T5a_RL_hz": 0.473,
+            "note": "Non-directional Flicker produces +6.10 Hz HS R-L bias (structural L/R asymmetry in MaleCNS v1.0 optic lobe)."
+          }
+        },
+        "part_b_dark_epg": {
+          "split_slow_conservation_diff_syn": 0.0,
+          "n_slow_edges_pena_to_epg": 426,
+          "slow_pena_kept_epg_alive_hz_range": [
+            8.04,
+            37.95
+          ],
+          "slow_vs_fast_g020_R_late": {
+            "slow_pena": 0.0958,
+            "fast_pena": 0.0294,
+            "ratio_slow_over_fast": 3.261,
+            "slow_epg_late_hz": 34.92,
+            "fast_epg_late_hz": 61.48,
+            "slow_pena_late_hz": 21.31,
+            "fast_pena_late_hz": 69.25
+          },
+          "uniform_smear_fail": "Max R_late = 0.0958 (gate >0.40), err_late = 83.4-100.3 deg (chance 90 deg), persistent_lanes = 0/32 across all 6 arms.",
+          "nocue_beats_cue_bias": {
+            "g0_17_cue_vs_nocue_R": [
+              0.0931,
+              0.1704
+            ],
+            "g0_20_cue_vs_nocue_R": [
+              0.0958,
+              0.144
+            ],
+            "g0_23_cue_vs_nocue_R": [
+              0.0896,
+              0.1118
+            ],
+            "diagnosis": "For g_tonic_e >= 0.17 (strictly above g_crit=0.1556), all 32 NoCue lanes collapse deterministically (1 unique trajectory, sd=0.0000) to an intrinsic MaleCNS structural bump bias that is SHARPER than the cued average (d = -2.42, -1.14, -0.60)."
+          },
+          "mechanistic_6x_ei_imbalance": {
+            "g_tonic_crit_suprathreshold": 0.1556,
+            "d7_graded_gain_hz_inherited_default": 150.0,
+            "est_mean_d7_to_epg_gi_at_norm1": 0.56,
+            "est_mean_slow_pena_to_epg_gslow_g020": 3.535,
+            "slow_exc_over_d7_inh_ratio": 6.31,
+            "explanation": "Slow PEN_a->EPG (14,398 syn, tau_slow=100 ms, 21.3 Hz) delivers ~6.31x more conductance than Delta7->EPG (4,294 syn, tau_i=5 ms, graded_gain_hz=150 Hz default; still >3.1x at norm_dep=2.0 max), AND g_tonic_e=0.17-0.23 drives every EPG+PEN_a above threshold simultaneously, erasing any localized winner-take-all pocket."
+          }
+        }
+      },
+      "exp_v3_03_emergent_vnc_stepping": {
+        "source_verdict": "FAIL",
+        "red_team_assessment": "HONEST_FAIL_WITH_INTRIGUING_BASELINE_TRIPOD_POLARITY_UNPROVEN_AS_CYCLIC",
+        "baseline_sfa0_ih0_tripod_polarity": {
+          "oDN1_plus_BDN2": {
+            "ThC_pro_ret_r0": -0.5491,
+            "ThC_lr_contra_r0": -0.2319,
+            "ThC_ipsi_adj_r0": -0.0735,
+            "ThC_ipsi_t1_t3_r0": 0.0117,
+            "ThC_fft_3_15hz_frac": 0.4827,
+            "ThC_peak_hz": 7.77,
+            "per_leg_pro_ret_hz": {
+              "T1L": [
+                62.89,
+                22.13
+              ],
+              "T1R": [
+                34.01,
+                59.48
+              ],
+              "T2L": [
+                15.71,
+                39.6
+              ],
+              "T2R": [
+                66.24,
+                29.0
+              ],
+              "T3L": [
+                52.24,
+                32.23
+              ],
+              "T3R": [
+                14.1,
+                59.7
+              ]
+            },
+            "tripod_A_T1L_T2R_T3L_pro_minus_ret_hz": [
+              40.76,
+              37.24,
+              20.01
+            ],
+            "tripod_B_T1R_T2L_T3R_pro_minus_ret_hz": [
+              -25.47,
+              -23.89,
+              -45.61
+            ]
+          },
+          "oDN1_only_T2L_flip_note": {
+            "T2L_oDN1_only_pro_ret": [
+              30.76,
+              16.68
+            ],
+            "T2L_oDN1_plus_BDN2_pro_ret": [
+              15.71,
+              39.6
+            ]
+          },
+          "proven_cyclic_tripod_switching": false,
+          "explicit_static_or_flickering_bias_flag": "NOT proven cyclic tripod switching. Only 1.75 s mean rates and within-lane summary correlations were stored (zero raw time traces, zero autocorrelation/periodicity, zero dwell-time histograms, zero Tripod A<->B transition counts). Although within-lane temporal pro-vs-ret r0=-0.549 and L/R r0=-0.232 prove genuine temporal anti-correlation (not purely flat DC), Tripod A/B mean rates are strongly polarized (1.6x-4.2x ratios), ThC_ipsi_t1_t3_r0=+0.012 (near zero, NOT positive in-phase T1-T3 tripod coupling), ThC_ipsi_adj_r0=-0.073 (weak), and Job 55 shows large intrinsic L/R asymmetry in BDN2 hop-2 VNC pathways (e.g., T2L ext_pre=+107,501 vs T2R=-56,059; T3L=+156,382 vs T3R=-89,427). Thus the data are equally compatible with connectome-biased winner-take-all dominance + stochastic flickering/rebound dips."
+        },
+        "why_strong_sfa_collapsed_rates_and_raised_flex_ext_fft": {
+          "rate_collapse_oDN1_plus_BDN2": {
+            "ThC_hz_0_0_to_3_5": [
+              40.61,
+              8.28,
+              5.32
+            ],
+            "ThC_collapse_factor_0_8_and_3_5": [
+              4.9,
+              7.63
+            ],
+            "MN_hz_0_0_to_3_5": [
+              22.37,
+              3.43,
+              2.95
+            ],
+            "premotor_hz_0_0_to_3_5": [
+              5.88,
+              1.32,
+              1.6
+            ],
+            "ThC_r0_collapse": [
+              -0.5491,
+              -0.0116,
+              0.0284
+            ],
+            "ThC_LR_flip": [
+              -0.2319,
+              0.1567,
+              0.1639
+            ]
+          },
+          "sfa_biophysical_overshoot": {
+            "delta_g_0_8_single_spike_I_at_vth_mV_gL": -24.0,
+            "delta_g_0_8_steady_g_sfa_at_20hz": 1.92,
+            "delta_g_3_5_single_spike_I_at_vth_mV_gL": -105.0,
+            "delta_g_3_5_steady_g_sfa_at_20hz": 8.4,
+            "rest_to_thresh_gap_mV": 7.0,
+            "explanation": "Even the smallest tested delta_g_sfa=0.8 delivers -24 mV*g_L per spike (3.4x the 7 mV threshold gap) and 1.92*g_L steady shunt at 20 Hz; 3.5 delivers -105 mV*g_L (15x gap). This starves reciprocal inhibition, destroying ThC pro/ret anti-correlation (-0.549 -> +0.028) and flipping L/R and adjacent legs positive (+0.15..+0.24 global slow co-fluctuation)."
+          },
+          "flex_ext_fft_rise_mechanism": {
+            "baseline_sfa0_flex_ext_fft": 0.3479,
+            "sfa3_5_flex_ext_fft": 0.4724,
+            "p_value_sfa3_5_vs_ctrl_oDN1_plus_BDN2": 1.8412658350643151e-06,
+            "white_noise_discrete_3_15_over_0_5_30_frac": 0.4038,
+            "white_noise_continuous_frac": 0.4068,
+            "flex_ext_r0_degraded": [
+              -0.1027,
+              -0.0409
+            ],
+            "ThC_fft_unchanged": [
+              0.4827,
+              0.4765
+            ],
+            "explanation": "Baseline flex/ext FFT (0.348) lies BELOW flat white noise (0.404 discrete) because slow <3 Hz tonic drift dominates. Heavy SFA (tau=120 ms) acts as a high-pass adaptation filter on sparse Poisson spikes, shifting spectral power out of <3 Hz into ~8-11 Hz (0.407-0.472) while DEGRADING anti-phase correlation (FE r0: -0.103 -> -0.041, p=0.010)."
+          },
+          "ih_fixed_point_check": {
+            "h_inf_at_v_rest_m52": 0.2689,
+            "isolated_vnc_neuron_fires_without_syn": false,
+            "fixed_points": {
+              "g_ih_0.0": {
+                "v_fp_mv": -52.0,
+                "gap_to_thresh_mv": 7.0
+              },
+              "g_ih_0.8": {
+                "v_fp_mv": -49.46,
+                "gap_to_thresh_mv": 4.46
+              },
+              "g_ih_1.5": {
+                "v_fp_mv": -48.4,
+                "gap_to_thresh_mv": 3.4
+              },
+              "g_ih_2.5": {
+                "v_fp_mv": -47.43,
+                "gap_to_thresh_mv": 2.43
+              },
+              "g_ih_3.5": {
+                "v_fp_mv": -46.74,
+                "gap_to_thresh_mv": 1.74
+              }
+            },
+            "interpretation": "I_h self-deactivates as v approaches -45 mV, so isolated neurons remain subthreshold at rest; however g_ih_max=2.5-3.5 narrows the gap to threshold to 1.74-2.43 mV across all 13,858 neurons and produces post-inhibitory rebound, explaining the non-monotonic oDN1_only pop_hz jump (2.40 Hz at 0.8/0.8, 2.12 Hz at 1.5/1.5) and partial rate/r0 rescue of sfa_0.8_ih_0.8 over sfa_0.8_ih_0.0."
+          }
+        }
+      }
+    },
+    "6_v32_gate_decision": {
+      "decision": "CONDITIONAL_GO",
+      "rationale": "V3.0 simulator infrastructure (v3_sim.py, optic_v3.py), AST hygiene, RFC-8259 integrity, statistical reproducibility (max_rel_p_err=1.247e-15 across 195 tests), exact slow-synapse conservation (diff=0.0), and the 2-comp Active-AP GF + KCL-exact symmetric ShakB escape breakthrough (Part A 0.30-0.70 ms sub-5 ms; Part B PSI 0->1.47 Hz at 16/16 exact 1:1 fidelity) are verified and ready to drive Volume 3 Phase 2 (V3.2 zero-shortcut 3-DoF/leg MuJoCo body). However, an unconditional GO is withheld because (1) VNC cyclic tripod switching is unproven (sfa_0.0 lacks time traces; delta_g_sfa=0.8-3.5 collapsed rates 5-8x and destroyed ThC_r), (2) Dark EPG (0/32, NoCue > Cue) and ON-pathway T4a/T4b (0.00 Hz, Bright_CW pop=11.3 Hz seizure) remain unresolved, and (3) DLMn_ab remains inverted in Loom vs Shrink.",
+      "mandatory_caveats": [
+        "Do NOT claim proven cyclic tripod CPG in V3.1/V3.2 text until full `[n_bins, B]` traces show periodic Tripod A<->B switching, autocorrelation peaks, and dwell-time stats beyond connectome-biased flickering.",
+        "Do NOT treat Dark EPG heading persistence (`R_late<=0.096`, `0/32`, deterministic `NoCue > Cue`) or ON-pathway `T4a/T4b` (`0.00 Hz`, `Bright_CW pop=11.25-11.38 Hz > 10 Hz`) as working V3.2 dependencies.",
+        "Keep `delta_g_sfa=0.0` (or gentle `0.02-0.15` validated by Mini-Probe 1) in V3.2 MuJoCo walking runs; do NOT carry forward `delta_g_sfa>=0.8` or `g_ih_max>=1.5`.",
+        "Use `2comp_sym` with `g_gap_rect=3.0` (0.70 ms latency, closest to biological ~0.8 ms) or explicitly disclose that `rect=5.0-8.0` (0.30-0.50 ms) is faster than in vivo; keep `DLMn_ab` inversion (`LS=0.68-0.75`) and `TTMn` marginal `p=0.015-0.022` (`0.087` with `ohm=0.5`) explicitly reported.",
+        "Record full time-series joint/MN/ThC traces in V3.2 (not just window means) and always include a white-noise/renewal null for any FFT band-power metric.",
+        "Document `v3_sim.py` contract (`gap_use_axon_t` routes only `rectifying` edges with `pre in gf_2comp_idx` to `v_axon`) and clean up unused `j55` load in `exp_v3_02`.",
+        "Fix `exp_v3_02` Part B `NoCue` pseudoreplication (`sd=0.0`, 1 unique trajectory treated as n=32) by adding matched input noise to `NoCue` before citing cue-vs-nocue p-values."
+      ],
+      "top_3_pre_v32_mini_probes": [
+        {
+          "rank": 1,
+          "id": "exp_v3_03b_gentle_sfa_ih_and_tripod_traces",
+          "goal": "Test whether gentle intrinsic adaptation produces genuine cyclic Tripod A<->B switching while preserving VNC firing rates and baseline ThC anti-correlation.",
+          "design": "Sweep `delta_g_sfa in {0.0, 0.02, 0.05, 0.10, 0.20, 0.40}` x `g_ih_max in {0.0, 0.2, 0.4, 0.8}` on `vnc_intrinsic + vnc_motor` under pure constant `oDN1` and `oDN1+BDN2` across multiple seeds. Save raw `[n_bins, B]` ThC/flex/ext traces. Report autocorrelation period/peak, Tripod A<->B flip count, dwell-time CV, lag cross-correlations (`T1L-T3L`, `T1L-T1R`, `pro-ret`), per-seed polarity consistency (connectome bias vs spontaneous symmetry break), and a rate-matched Poisson/renewal FFT null.",
+          "pass_target": "`ThC >= 20 Hz`, `pop < 5 Hz`, periodic Tripod A<->B switching (>2 full cycles/1.75 s), `T1-T3 r > +0.25`, `LR r < -0.25`, FFT above matched renewal null (`p < 0.001`)."
+        },
+        {
+          "rank": 2,
+          "id": "exp_v3_02b_dark_epg_delta7_ei_balance",
+          "goal": "Eliminate the ~6.31x slow `PEN_a->EPG` over-excitation of `Delta7` and sub-threshold `g_tonic_e` tuning so a localized heading bump persists in darkness without collapsing to a NoCue structural bias.",
+          "design": "Explicitly set `Delta7` `graded_gain_hz in {500, 1000}` (instead of silent `150 Hz` default), sweep `g_tonic_e in {0.08, 0.11, 0.13, 0.145, 0.155}` (strictly below `g_crit=0.1556`), test `tau_slow in {30, 60, 100} ms` and `PEN_b` ablation, and inject small independent noise (`0.2-0.5 mV`) into `NoCue` lanes so `n_eff=32` (removing zero-variance pseudoreplication).",
+          "pass_target": "`persistent_lanes > 16/32`, `R_late > 0.40`, `err_late < 35 deg`, `Cue R_late > NoCue R_late` (`p < 0.001`), `pop < 10 Hz`."
+        },
+        {
+          "rank": 3,
+          "id": "exp_v3_02c_and_v3_01b_graded_on_and_escape_power",
+          "goal": "Unlock ON-pathway `T4a/T4b` without triggering `Bright_CW` seizure (>10 Hz), boost statistical power on `TTMn_vs_chem`, and diagnose `DLMn_ab` looming inversion.",
+          "design": "(a) Test graded (non-spiking) `Mi1/Tm3` release or gentle `T4a/T4b` resting conductance on a 50/50 duty-cycle mean-luminance-matched bright-bar grating (`pop < 10 Hz`). (b) Run `n_reps=64` on `exp_v3_01` Part B at `g_gap_rect=3.0` and `g_axial_gf in {0.1, 0.25, 0.5}`, and log `1-2` hop visual->`DLMn_ab` inputs during `Loom` vs `Shrink`.",
+          "pass_target": "`T4a/T4b DSI > 0.30` (`p < 0.001`) with `pop < 10 Hz`; `TTMn_vs_chem p < 0.001` at `n=64`; mechanistic map of `DLMn_ab` Loom<Shrink inversion."
+        }
+      ]
+    }
+  },
+  "overall_audit_integrity_pass": true,
+  "v32_gate_decision": "CONDITIONAL_GO"
+}

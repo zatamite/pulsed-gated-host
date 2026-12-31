@@ -1,0 +1,62 @@
+{
+  "json_checks": {
+    "audit_v3_job55_vnc_cpg_and_rosters_mac.json": {
+      "exists": true,
+      "bytes": 1109124,
+      "valid": true
+    },
+    "exp_v3_01_active_ap_gf_shakb_escape.json": {
+      "exists": true,
+      "bytes": 175435,
+      "valid": true
+    },
+    "exp_v3_02_on_pathway_t4_and_dark_epg.json": {
+      "exists": true,
+      "bytes": 185926,
+      "valid": true
+    },
+    "exp_v3_03_emergent_vnc_stepping_cpg.json": {
+      "exists": true,
+      "bytes": 64132,
+      "valid": true
+    },
+    "audit_v3_job56_phase1_mac.json": {
+      "exists": true,
+      "bytes": 32326,
+      "valid": true
+    }
+  },
+  "ast_hygiene": {
+    "files_checked": 9,
+    "violations": [],
+    "pass": true
+  },
+  "frozen_diff": {
+    "base": "00c48e6",
+    "changed_files": [],
+    "pass": true
+  },
+  "mac_audits": {
+    "job55": {
+      "pass": true
+    },
+    "job56": {
+      "exists": true,
+      "keys": [
+        "schema_version",
+        "job_id",
+        "thread_id",
+        "project",
+        "auditor",
+        "created_at_utc",
+        "audited_files_dir",
+        "sections",
+        "overall_audit_integrity_pass",
+        "v32_gate_decision"
+      ],
+      "overall_verdict": "",
+      "v32_gate": ""
+    }
+  },
+  "all_passed": true
+}
