@@ -1,0 +1,35 @@
+{
+  "ast_violations": [],
+  "json_checks": {
+    "exp_v3_03b_gentle_sfa_ih_and_tripod_traces.json": {
+      "bytes": 4478970,
+      "finite": true
+    },
+    "exp_v3_02b_dark_epg_delta7_ei_balance.json": {
+      "bytes": 31798,
+      "finite": true
+    },
+    "exp_v3_02c_and_v3_01b_graded_on_and_escape_power.json": {
+      "bytes": 195793,
+      "finite": true
+    }
+  },
+  "n_stats_recomputed": 52,
+  "max_rel_p_err": 0.0,
+  "raw_trace_cycles_check": {
+    "sfa_0.00_ih_0.0": {
+      "recomputed_full_cycles": 0.8125,
+      "stored_full_cycles": 0.8125
+    },
+    "sfa_0.05_ih_0.0": {
+      "recomputed_full_cycles": 6.1875,
+      "stored_full_cycles": 6.1875
+    },
+    "sfa_0.15_ih_0.0": {
+      "recomputed_full_cycles": 9.0,
+      "stored_full_cycles": 9.0
+    }
+  },
+  "frozen_diff": "",
+  "all_passed": true
+}
