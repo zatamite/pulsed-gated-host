@@ -156,3 +156,25 @@ Volume 2 (`COBA v7.0`) proved conductance-based shunting, graded OFF-pathway opt
   - Peripheral `proprio_open_loop` matched intact at quiet `sens_gain = 0.05` (`walk p = 0.653`, `groom p = 0.571`) — `AN+SA` dominates feedback over leg proprioceptors.
   - Bilateral `DNg12_all` lifts both forelegs simultaneously, capping grooming `up = 0.519` (vs `1.000` in single-leg `T6`).
   - Compact `10 ms` full 18-DoF articulated traces (`com`, `rpy`, `jpos[18]`, `tars_bw[6]`, `t1l_prox`, `mn36[36]`) saved in `exp_v3_07_v32b_confirmed_walk_and_groom.json` for honest V3.3 (`v8.0`) live playback.
+
+---
+
+## Volume 3 Phase 2b Follow-Up — Upright `T1L` Eye Grooming (`exp_v3_08` & `exp_v3_08b`, Target `up >= 0.85`)
+- **Diagnosis of `exp_v3_07` tipping (`up = 0.519`):** `alpha = 0.85` + `gi = 0.0062` + `sfa = 0.00` over-excited `T3L/T3R CTr_lev` (`149/101` vs `dep 45/75`), lifting both hind legs by `t = 100 ms`, while bilateral `DNg12_all (21 L + 21 R)` + bilateral `DNg16 (1 L + 1 R)` lifted both forelegs together (`T1L lev = 333`, `T1R lev = 256`).
+- **Fast screen (`exp_v3_08_upright_grooming_screen.json`, `264.0 s`, `B = 4`/arm, 3 packed batches):** Almost every unilateral/gentler-`gi` arm cleared `up >= 0.85`. Winner: **`DNg12_all_L (200) + BM_InOm_L (50) + DNg16_L (300)`** at `alpha = 0.60 [0.4, 5.0]`, `gi = 0.0075`, `sfa = 0.00`, `sens_gain = 0.05`, `top2` readout (`up = 1.000`, `rmax = 17.0°`, `pmax = 0.541`, `pmean = 0.398`, `pop = 1.93 Hz`; `nodust up = 1.000, pmax = 0.105, pmean = 0.006`).
+- **Confirmed `B = 16` (`exp_v3_08b_confirmed_upright_grooming.json`, `264.9 s`, `ALL_BOUNDED = True`):**
+
+| Arm (`n = 16`, `1,000 ms`, zero shortcuts) | `up` | `rmax` | `pmax` | `pmean` | `aDN (Hz)` | `T1L (pro/ret/lev/dep/flx/ext)` | `pop (Hz)` |
+|---|---:|---:|---:|---:|---:|---|---:|
+| **`groom_upright_intact_best`** (`α=0.60, top2`) | **`1.000 ± 0.000`** | **`15.5°`** | **`0.516 ± 0.043`** | **`0.378`** | `138.7` | `284/6/243/0/34/55` | `1.91` |
+| `groom_upright_nodust_ctrl` | `0.974 ± 0.106` | `38.3°` | `0.083 ± 0.036` | `0.004` | `0.0` | `65/46/17/49/10/31` | `1.88` |
+| `groom_upright_proprio_open_loop` | `1.000 ± 0.000` | `14.7°` | `0.533 ± 0.052` | `0.401` | `156.9` | `305/1/259/0/34/60` | `1.92` |
+| `groom_upright_an_plus_sa_silenced` | `0.919 ± 0.159` | `64.8°` | `0.419 ± 0.023` | `0.294` | `184.8` | `249/19/163/0/10/42` | `2.37` |
+| `groom_upright_raw_a0_ctrl` (`α=0.00, top2`) | `0.994 ± 0.023` | `26.2°` | `0.380 ± 0.018` | `0.282` | `152.6` | `366/6/168/1/26/91` | `1.95` |
+
+- **Exact causal stats (`n = 16`, Welch's `t`):**
+  - vs `nodust`: **`pmax +0.433 (p = 1.11e-23, d = +10.87)`**, **`pmean +0.374 (p = 1.41e-13, d = +8.73)`**, **`aDN +138.7 Hz (p = 4.20e-8)`**.
+  - vs `AN+SA` silenced: **`pmax +0.097 (p = 5.81e-8, d = +2.80)`** (`T1L lev 243 → 163`, `flx 34 → 10`, `rmax 15.5° → 64.8°`, `up 1.000 → 0.919, p = 0.0591`).
+  - vs raw `α = 0.00`: **`pmax +0.136 (p = 2.76e-10, d = +4.09)`** (even raw unscaled `α = 0.00` stayed `up = 0.994 ± 0.023`!).
+  - vs `proprio_open_loop`: `pmax -0.017 (p = 0.321)`, `up = 1.000 vs 1.000` (honestly null at quiet `sg = 0.05`).
+- **Verification (`v32b_groom_local_verify.json`):** `all_passed = true` (`AST` clean, zero shortcuts, `2/2` RFC-8259 finite JSONs, `11/11` stats `max_rel_p_err = 0.0`, `frozen_diff = []` vs `00c48e6`). Compact `10 ms` 18-DoF traces saved in `exp_v3_08b_confirmed_upright_grooming.json` for V3.3 (`v8.0`).

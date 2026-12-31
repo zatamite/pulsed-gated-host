@@ -1,0 +1,2041 @@
+{
+  "schema_version": "exp_v3_08_v1",
+  "dataset": "malecns_v1.0_traced_only",
+  "body_backend": "mujoco_4_2_v32b_splayed_bio_t1_hill_zero_shortcut",
+  "roster_counts": {
+    "DNg12_all": 42,
+    "DNg12_all_L": 21,
+    "DNg12_e_L": 3,
+    "DNg16": 2,
+    "DNg16_L": 1,
+    "BM_InOm_L": 340
+  },
+  "rin_metas": {
+    "a85": {
+      "alpha": 0.85,
+      "lo": 0.3,
+      "hi": 10.0,
+      "deg_med": 2573.0,
+      "scale_min": 0.30000001192092896,
+      "scale_med": 1.0000001192092896,
+      "scale_max": 10.0
+    },
+    "a60": {
+      "alpha": 0.6,
+      "lo": 0.4,
+      "hi": 5.0,
+      "deg_med": 2573.0,
+      "scale_min": 0.4000000059604645,
+      "scale_med": 1.0000001192092896,
+      "scale_max": 5.0
+    }
+  },
+  "batches": {
+    "b1_a85_gi68_sfa08": {
+      "DNg12_all_L_BM50_DNg16_L_top2": {
+        "name": "DNg12_all_L_BM50_DNg16_L_top2",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.85,
+        "clamp_bounds": [
+          0.3,
+          10.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0068,
+        "delta_g_sfa": 0.08,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.332258701324463,
+        "t1l_prox_max_mean": 0.5412031263113022,
+        "t1l_prox_max_trials": [
+          0.4858427047729492,
+          0.5019950866699219,
+          0.5517544150352478,
+          0.6252202987670898
+        ],
+        "t1l_prox_mean": 0.36664599645726415,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 28.660055604113424,
+        "aDN_hz_mean": 173.4375,
+        "pop_hz_mean": 2.3072975873947144,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.336,
+          "T1R": 0.7115,
+          "T2L": 0.836,
+          "T2R": 0.862,
+          "T3L": 0.2455,
+          "T3R": 0.08549999999999999
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 225.25,
+            "ThC_ret": 4.0,
+            "CTr_lev": 205.875,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 30.125,
+            "FTi_ext": 42.25
+          },
+          "T1R": {
+            "ThC_pro": 216.625,
+            "ThC_ret": 2.125,
+            "CTr_lev": 142.75,
+            "CTr_dep_full": 2.5,
+            "FTi_flex": 3.375,
+            "FTi_ext": 33.0
+          },
+          "T2L": {
+            "ThC_pro": 8.0,
+            "ThC_ret": 38.875,
+            "CTr_lev": 54.875,
+            "CTr_dep_full": 28.375,
+            "FTi_flex": 13.375,
+            "FTi_ext": 7.375
+          },
+          "T2R": {
+            "ThC_pro": 14.0,
+            "ThC_ret": 15.5,
+            "CTr_lev": 30.375,
+            "CTr_dep_full": 23.375,
+            "FTi_flex": 2.125,
+            "FTi_ext": 8.5
+          },
+          "T3L": {
+            "ThC_pro": 16.5,
+            "ThC_ret": 42.5,
+            "CTr_lev": 43.75,
+            "CTr_dep_full": 22.0,
+            "FTi_flex": 42.625,
+            "FTi_ext": 1.75
+          },
+          "T3R": {
+            "ThC_pro": 8.625,
+            "ThC_ret": 35.5,
+            "CTr_lev": 44.125,
+            "CTr_dep_full": 11.75,
+            "FTi_flex": 54.875,
+            "FTi_ext": 0.375
+          }
+        }
+      },
+      "DNg12_all_L_BM50_DNg16_top2": {
+        "name": "DNg12_all_L_BM50_DNg16_top2",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.85,
+        "clamp_bounds": [
+          0.3,
+          10.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0068,
+        "delta_g_sfa": 0.08,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.9967167377471924,
+        "t1l_prox_max_mean": 0.5058299079537392,
+        "t1l_prox_max_trials": [
+          0.4665096700191498,
+          0.508238673210144,
+          0.5002564191818237,
+          0.5483148694038391
+        ],
+        "t1l_prox_mean": 0.36388987003415973,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 27.82457704644053,
+        "aDN_hz_mean": 172.75,
+        "pop_hz_mean": 2.2760791778564453,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.34249999999999997,
+          "T1R": 0.825,
+          "T2L": 0.7965,
+          "T2R": 0.7845,
+          "T3L": 0.361,
+          "T3R": 0.265
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 225.75,
+            "ThC_ret": 4.625,
+            "CTr_lev": 206.5,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 29.125,
+            "FTi_ext": 41.25
+          },
+          "T1R": {
+            "ThC_pro": 216.75,
+            "ThC_ret": 3.25,
+            "CTr_lev": 144.0,
+            "CTr_dep_full": 3.375,
+            "FTi_flex": 11.625,
+            "FTi_ext": 26.375
+          },
+          "T2L": {
+            "ThC_pro": 6.25,
+            "ThC_ret": 43.0,
+            "CTr_lev": 50.625,
+            "CTr_dep_full": 27.625,
+            "FTi_flex": 9.75,
+            "FTi_ext": 8.25
+          },
+          "T2R": {
+            "ThC_pro": 10.625,
+            "ThC_ret": 48.5,
+            "CTr_lev": 40.375,
+            "CTr_dep_full": 18.375,
+            "FTi_flex": 18.625,
+            "FTi_ext": 7.375
+          },
+          "T3L": {
+            "ThC_pro": 16.75,
+            "ThC_ret": 40.25,
+            "CTr_lev": 33.625,
+            "CTr_dep_full": 31.375,
+            "FTi_flex": 37.25,
+            "FTi_ext": 3.375
+          },
+          "T3R": {
+            "ThC_pro": 7.25,
+            "ThC_ret": 51.875,
+            "CTr_lev": 33.75,
+            "CTr_dep_full": 38.5,
+            "FTi_flex": 39.625,
+            "FTi_ext": 3.375
+          }
+        }
+      },
+      "DNg12_all_bilat_BM50_DNg16_top2": {
+        "name": "DNg12_all_bilat_BM50_DNg16_top2",
+        "drives": {
+          "DNg12_all": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.85,
+        "clamp_bounds": [
+          0.3,
+          10.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0068,
+        "delta_g_sfa": 0.08,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.760059118270874,
+        "t1l_prox_max_mean": 0.5325305163860321,
+        "t1l_prox_max_trials": [
+          0.528798520565033,
+          0.5338594913482666,
+          0.5463458895683289,
+          0.5211181640625
+        ],
+        "t1l_prox_mean": 0.37572446675452376,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 25.079085179358234,
+        "aDN_hz_mean": 177.0625,
+        "pop_hz_mean": 2.3627501130104065,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.487,
+          "T1R": 0.748,
+          "T2L": 0.8029999999999999,
+          "T2R": 0.8364999999999999,
+          "T3L": 0.259,
+          "T3R": 0.216
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 234.75,
+            "ThC_ret": 3.75,
+            "CTr_lev": 206.75,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 31.625,
+            "FTi_ext": 40.625
+          },
+          "T1R": {
+            "ThC_pro": 239.75,
+            "ThC_ret": 2.625,
+            "CTr_lev": 165.875,
+            "CTr_dep_full": 2.25,
+            "FTi_flex": 10.0,
+            "FTi_ext": 35.625
+          },
+          "T2L": {
+            "ThC_pro": 6.0,
+            "ThC_ret": 41.375,
+            "CTr_lev": 47.0,
+            "CTr_dep_full": 32.125,
+            "FTi_flex": 11.125,
+            "FTi_ext": 7.75
+          },
+          "T2R": {
+            "ThC_pro": 11.0,
+            "ThC_ret": 44.875,
+            "CTr_lev": 38.375,
+            "CTr_dep_full": 17.375,
+            "FTi_flex": 17.375,
+            "FTi_ext": 5.75
+          },
+          "T3L": {
+            "ThC_pro": 16.25,
+            "ThC_ret": 42.125,
+            "CTr_lev": 32.375,
+            "CTr_dep_full": 28.625,
+            "FTi_flex": 35.25,
+            "FTi_ext": 2.75
+          },
+          "T3R": {
+            "ThC_pro": 7.25,
+            "ThC_ret": 52.125,
+            "CTr_lev": 33.25,
+            "CTr_dep_full": 34.0,
+            "FTi_flex": 40.25,
+            "FTi_ext": 3.25
+          }
+        }
+      },
+      "DNg12_all_L_only_top2": {
+        "name": "DNg12_all_L_only_top2",
+        "drives": {
+          "DNg12_all_L": 200.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.85,
+        "clamp_bounds": [
+          0.3,
+          10.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0068,
+        "delta_g_sfa": 0.08,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.331303596496582,
+        "t1l_prox_max_mean": 0.4382736012339592,
+        "t1l_prox_max_trials": [
+          0.47712504863739014,
+          0.46504858136177063,
+          0.34566444158554077,
+          0.46525633335113525
+        ],
+        "t1l_prox_mean": 0.26588107666798166,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 22.875113548119586,
+        "aDN_hz_mean": 136.25,
+        "pop_hz_mean": 4.094782650470734,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.27,
+          "T1R": 0.6155,
+          "T2L": 0.718,
+          "T2R": 0.694,
+          "T3L": 0.34400000000000003,
+          "T3R": 0.2555
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 194.75,
+            "ThC_ret": 8.75,
+            "CTr_lev": 167.0,
+            "CTr_dep_full": 4.375,
+            "FTi_flex": 13.5,
+            "FTi_ext": 46.5
+          },
+          "T1R": {
+            "ThC_pro": 183.375,
+            "ThC_ret": 8.5,
+            "CTr_lev": 115.25,
+            "CTr_dep_full": 15.25,
+            "FTi_flex": 6.0,
+            "FTi_ext": 30.75
+          },
+          "T2L": {
+            "ThC_pro": 24.375,
+            "ThC_ret": 12.375,
+            "CTr_lev": 55.75,
+            "CTr_dep_full": 36.25,
+            "FTi_flex": 5.0,
+            "FTi_ext": 17.75
+          },
+          "T2R": {
+            "ThC_pro": 26.5,
+            "ThC_ret": 22.25,
+            "CTr_lev": 42.0,
+            "CTr_dep_full": 19.25,
+            "FTi_flex": 2.125,
+            "FTi_ext": 17.0
+          },
+          "T3L": {
+            "ThC_pro": 21.75,
+            "ThC_ret": 25.5,
+            "CTr_lev": 54.75,
+            "CTr_dep_full": 14.625,
+            "FTi_flex": 39.0,
+            "FTi_ext": 3.625
+          },
+          "T3R": {
+            "ThC_pro": 14.5,
+            "ThC_ret": 37.25,
+            "CTr_lev": 50.625,
+            "CTr_dep_full": 16.75,
+            "FTi_flex": 33.0,
+            "FTi_ext": 3.5
+          }
+        }
+      },
+      "DNg12_e_L_BM50_DNg16_L_top2": {
+        "name": "DNg12_e_L_BM50_DNg16_L_top2",
+        "drives": {
+          "DNg12_e_L": 250.0,
+          "BM_InOm_L": 50.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.85,
+        "clamp_bounds": [
+          0.3,
+          10.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0068,
+        "delta_g_sfa": 0.08,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.93084716796875,
+        "t1l_prox_max_mean": 0.5250720828771591,
+        "t1l_prox_max_trials": [
+          0.6159264445304871,
+          0.5136481523513794,
+          0.47808775305747986,
+          0.49262598156929016
+        ],
+        "t1l_prox_mean": 0.3656254834777937,
+        "upright_frac_mean": 0.966,
+        "upright_frac_trials": [
+          0.864,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 65.59728705296419,
+        "aDN_hz_mean": 173.875,
+        "pop_hz_mean": 2.2411962151527405,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.28800000000000003,
+          "T1R": 0.632,
+          "T2L": 0.827,
+          "T2R": 0.794,
+          "T3L": 0.252,
+          "T3R": 0.091
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 229.875,
+            "ThC_ret": 4.375,
+            "CTr_lev": 207.25,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 30.25,
+            "FTi_ext": 42.75
+          },
+          "T1R": {
+            "ThC_pro": 218.25,
+            "ThC_ret": 0.875,
+            "CTr_lev": 143.0,
+            "CTr_dep_full": 2.75,
+            "FTi_flex": 3.0,
+            "FTi_ext": 32.875
+          },
+          "T2L": {
+            "ThC_pro": 7.25,
+            "ThC_ret": 40.125,
+            "CTr_lev": 56.0,
+            "CTr_dep_full": 29.75,
+            "FTi_flex": 13.75,
+            "FTi_ext": 7.25
+          },
+          "T2R": {
+            "ThC_pro": 13.625,
+            "ThC_ret": 14.25,
+            "CTr_lev": 27.5,
+            "CTr_dep_full": 22.625,
+            "FTi_flex": 2.0,
+            "FTi_ext": 7.75
+          },
+          "T3L": {
+            "ThC_pro": 16.5,
+            "ThC_ret": 44.25,
+            "CTr_lev": 45.125,
+            "CTr_dep_full": 22.125,
+            "FTi_flex": 42.75,
+            "FTi_ext": 1.375
+          },
+          "T3R": {
+            "ThC_pro": 10.5,
+            "ThC_ret": 31.875,
+            "CTr_lev": 45.375,
+            "CTr_dep_full": 11.25,
+            "FTi_flex": 57.875,
+            "FTi_ext": 0.375
+          }
+        }
+      },
+      "DNg12_all_L_BM50_DNg16_L_rms": {
+        "name": "DNg12_all_L_BM50_DNg16_L_rms",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "rms",
+        "alpha_rin": 0.85,
+        "clamp_bounds": [
+          0.3,
+          10.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0068,
+        "delta_g_sfa": 0.08,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.2483971118927,
+        "t1l_prox_max_mean": 0.4791032001376152,
+        "t1l_prox_max_trials": [
+          0.45942673087120056,
+          0.4970107078552246,
+          0.4648180305957794,
+          0.4951573312282562
+        ],
+        "t1l_prox_mean": 0.3380839406569357,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 26.322269681420234,
+        "aDN_hz_mean": 172.875,
+        "pop_hz_mean": 2.3072007298469543,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.278,
+          "T1R": 0.698,
+          "T2L": 0.8445,
+          "T2R": 0.8300000000000001,
+          "T3L": 0.22799999999999998,
+          "T3R": 0.0675
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 147.86887615895688,
+            "ThC_ret": 2.4494907340937444,
+            "CTr_lev": 108.08594295164173,
+            "CTr_dep_full": 9.999999974752427e-07,
+            "FTi_flex": 15.420490469247166,
+            "FTi_ext": 56.5884679770686
+          },
+          "T1R": {
+            "ThC_pro": 141.81528259480362,
+            "ThC_ret": 1.2500009949999975,
+            "CTr_lev": 80.06521956952898,
+            "CTr_dep_full": 1.3258262641064427,
+            "FTi_flex": 1.6035685539179665,
+            "FTi_ext": 44.03732210802758
+          },
+          "T2L": {
+            "ThC_pro": 8.406602198306595,
+            "ThC_ret": 26.43613292756074,
+            "CTr_lev": 31.99276392791181,
+            "CTr_dep_full": 22.854968481444043,
+            "FTi_flex": 7.95464762148041,
+            "FTi_ext": 8.23007876830657
+          },
+          "T2R": {
+            "ThC_pro": 13.141324595416094,
+            "ThC_ret": 11.285447342374036,
+            "CTr_lev": 16.029166383179287,
+            "CTr_dep_full": 19.58078058708611,
+            "FTi_flex": 0.9228247707451147,
+            "FTi_ext": 10.881729304019533
+          },
+          "T3L": {
+            "ThC_pro": 18.76388505975602,
+            "ThC_ret": 33.22330784407737,
+            "CTr_lev": 24.954067944636897,
+            "CTr_dep_full": 18.571883438953734,
+            "FTi_flex": 19.81347748860879,
+            "FTi_ext": 2.4748748333319965
+          },
+          "T3R": {
+            "ThC_pro": 11.113993866163081,
+            "ThC_ret": 24.286778358320515,
+            "CTr_lev": 26.935004415298053,
+            "CTr_dep_full": 7.664418430709896,
+            "FTi_flex": 23.385788109721855,
+            "FTi_ext": 0.5303311071425756
+          }
+        }
+      },
+      "nodust_a85_gi68_sfa08_top2": {
+        "name": "nodust_a85_gi68_sfa08_top2",
+        "drives": {},
+        "readout": "top2",
+        "alpha_rin": 0.85,
+        "clamp_bounds": [
+          0.3,
+          10.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0068,
+        "delta_g_sfa": 0.08,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.4472439289093018,
+        "t1l_prox_max_mean": 0.18684005364775658,
+        "t1l_prox_max_trials": [
+          0.1665581911802292,
+          0.179378941655159,
+          0.17617714405059814,
+          0.22524593770503998
+        ],
+        "t1l_prox_mean": 0.030163492579107696,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 28.31074649646746,
+        "aDN_hz_mean": 0.0,
+        "pop_hz_mean": 5.99705308675766,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.38,
+          "T1R": 0.776,
+          "T2L": 0.242,
+          "T2R": 0.22849999999999998,
+          "T3L": 0.718,
+          "T3R": 0.6295000000000001
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 60.25,
+            "ThC_ret": 15.5,
+            "CTr_lev": 38.625,
+            "CTr_dep_full": 44.5,
+            "FTi_flex": 16.5,
+            "FTi_ext": 23.5
+          },
+          "T1R": {
+            "ThC_pro": 48.125,
+            "ThC_ret": 17.875,
+            "CTr_lev": 8.75,
+            "CTr_dep_full": 73.125,
+            "FTi_flex": 9.125,
+            "FTi_ext": 14.5
+          },
+          "T2L": {
+            "ThC_pro": 37.625,
+            "ThC_ret": 12.5,
+            "CTr_lev": 80.625,
+            "CTr_dep_full": 36.75,
+            "FTi_flex": 7.875,
+            "FTi_ext": 29.375
+          },
+          "T2R": {
+            "ThC_pro": 46.0,
+            "ThC_ret": 31.125,
+            "CTr_lev": 65.875,
+            "CTr_dep_full": 31.625,
+            "FTi_flex": 0.625,
+            "FTi_ext": 28.0
+          },
+          "T3L": {
+            "ThC_pro": 27.25,
+            "ThC_ret": 32.0,
+            "CTr_lev": 75.125,
+            "CTr_dep_full": 23.25,
+            "FTi_flex": 64.125,
+            "FTi_ext": 6.875
+          },
+          "T3R": {
+            "ThC_pro": 27.625,
+            "ThC_ret": 36.5,
+            "CTr_lev": 73.125,
+            "CTr_dep_full": 29.375,
+            "FTi_flex": 38.75,
+            "FTi_ext": 7.125
+          }
+        }
+      }
+    },
+    "b2_a60_gi70_sfa05": {
+      "DNg12_all_L_BM50_DNg16_L_a60_top2": {
+        "name": "DNg12_all_L_BM50_DNg16_L_a60_top2",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.007,
+        "delta_g_sfa": 0.05,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.2075517177581787,
+        "t1l_prox_max_mean": 0.46359477937221527,
+        "t1l_prox_max_trials": [
+          0.46932366490364075,
+          0.44495898485183716,
+          0.4758201539516449,
+          0.4642763137817383
+        ],
+        "t1l_prox_mean": 0.3416513544161389,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 24.14768600630262,
+        "aDN_hz_mean": 167.375,
+        "pop_hz_mean": 2.1166781783103943,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.188,
+          "T1R": 0.886,
+          "T2L": 0.7805,
+          "T2R": 0.847,
+          "T3L": 0.458,
+          "T3R": 0.08549999999999999
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 270.5,
+            "ThC_ret": 3.875,
+            "CTr_lev": 201.375,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 22.5,
+            "FTi_ext": 55.25
+          },
+          "T1R": {
+            "ThC_pro": 263.125,
+            "ThC_ret": 0.5,
+            "CTr_lev": 107.875,
+            "CTr_dep_full": 1.5,
+            "FTi_flex": 1.25,
+            "FTi_ext": 36.0
+          },
+          "T2L": {
+            "ThC_pro": 6.0,
+            "ThC_ret": 61.5,
+            "CTr_lev": 53.0,
+            "CTr_dep_full": 41.875,
+            "FTi_flex": 5.0,
+            "FTi_ext": 8.625
+          },
+          "T2R": {
+            "ThC_pro": 17.25,
+            "ThC_ret": 20.25,
+            "CTr_lev": 26.0,
+            "CTr_dep_full": 27.125,
+            "FTi_flex": 4.0,
+            "FTi_ext": 10.375
+          },
+          "T3L": {
+            "ThC_pro": 18.0,
+            "ThC_ret": 63.5,
+            "CTr_lev": 9.125,
+            "CTr_dep_full": 24.875,
+            "FTi_flex": 27.125,
+            "FTi_ext": 1.625
+          },
+          "T3R": {
+            "ThC_pro": 11.25,
+            "ThC_ret": 42.0,
+            "CTr_lev": 35.625,
+            "CTr_dep_full": 10.875,
+            "FTi_flex": 47.25,
+            "FTi_ext": 0.625
+          }
+        }
+      },
+      "DNg12_all_bilat_BM50_DNg16_a60_top2": {
+        "name": "DNg12_all_bilat_BM50_DNg16_a60_top2",
+        "drives": {
+          "DNg12_all": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.007,
+        "delta_g_sfa": 0.05,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.277069330215454,
+        "t1l_prox_max_mean": 0.47679850459098816,
+        "t1l_prox_max_trials": [
+          0.5185505151748657,
+          0.44164642691612244,
+          0.4529612362384796,
+          0.49403584003448486
+        ],
+        "t1l_prox_mean": 0.3501128162043315,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 28.225288023345904,
+        "aDN_hz_mean": 173.4375,
+        "pop_hz_mean": 2.207348644733429,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.3085,
+          "T1R": 0.9289999999999999,
+          "T2L": 0.776,
+          "T2R": 0.7170000000000001,
+          "T3L": 0.42499999999999993,
+          "T3R": 0.33749999999999997
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 287.875,
+            "ThC_ret": 2.875,
+            "CTr_lev": 204.5,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 22.25,
+            "FTi_ext": 56.0
+          },
+          "T1R": {
+            "ThC_pro": 293.25,
+            "ThC_ret": 1.5,
+            "CTr_lev": 131.25,
+            "CTr_dep_full": 0.625,
+            "FTi_flex": 6.5,
+            "FTi_ext": 38.625
+          },
+          "T2L": {
+            "ThC_pro": 6.125,
+            "ThC_ret": 57.875,
+            "CTr_lev": 47.75,
+            "CTr_dep_full": 42.75,
+            "FTi_flex": 2.375,
+            "FTi_ext": 8.875
+          },
+          "T2R": {
+            "ThC_pro": 12.125,
+            "ThC_ret": 74.5,
+            "CTr_lev": 34.25,
+            "CTr_dep_full": 20.25,
+            "FTi_flex": 14.125,
+            "FTi_ext": 5.875
+          },
+          "T3L": {
+            "ThC_pro": 18.375,
+            "ThC_ret": 67.25,
+            "CTr_lev": 6.125,
+            "CTr_dep_full": 37.25,
+            "FTi_flex": 20.5,
+            "FTi_ext": 3.375
+          },
+          "T3R": {
+            "ThC_pro": 9.125,
+            "ThC_ret": 69.75,
+            "CTr_lev": 24.125,
+            "CTr_dep_full": 49.0,
+            "FTi_flex": 28.125,
+            "FTi_ext": 5.625
+          }
+        }
+      },
+      "DNg12_all_L_BM50_DNg16_a60_top2": {
+        "name": "DNg12_all_L_BM50_DNg16_a60_top2",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.007,
+        "delta_g_sfa": 0.05,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.879504680633545,
+        "t1l_prox_max_mean": 0.5004323646426201,
+        "t1l_prox_max_trials": [
+          0.504409909248352,
+          0.5024067759513855,
+          0.4856080710887909,
+          0.5093047022819519
+        ],
+        "t1l_prox_mean": 0.3400065640606772,
+        "upright_frac_mean": 0.8485,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          0.394
+        ],
+        "roll_max_deg_mean": 64.01655801721475,
+        "aDN_hz_mean": 169.9375,
+        "pop_hz_mean": 2.1168712973594666,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.186,
+          "T1R": 0.7945,
+          "T2L": 0.6104999999999999,
+          "T2R": 0.58,
+          "T3L": 0.3765,
+          "T3R": 0.306
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 281.25,
+            "ThC_ret": 2.625,
+            "CTr_lev": 199.875,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 23.0,
+            "FTi_ext": 54.75
+          },
+          "T1R": {
+            "ThC_pro": 261.0,
+            "ThC_ret": 1.125,
+            "CTr_lev": 109.5,
+            "CTr_dep_full": 1.875,
+            "FTi_flex": 3.5,
+            "FTi_ext": 28.25
+          },
+          "T2L": {
+            "ThC_pro": 6.875,
+            "ThC_ret": 58.25,
+            "CTr_lev": 47.375,
+            "CTr_dep_full": 45.125,
+            "FTi_flex": 4.75,
+            "FTi_ext": 11.25
+          },
+          "T2R": {
+            "ThC_pro": 12.25,
+            "ThC_ret": 68.875,
+            "CTr_lev": 34.75,
+            "CTr_dep_full": 17.875,
+            "FTi_flex": 13.125,
+            "FTi_ext": 7.625
+          },
+          "T3L": {
+            "ThC_pro": 18.25,
+            "ThC_ret": 64.375,
+            "CTr_lev": 5.25,
+            "CTr_dep_full": 37.625,
+            "FTi_flex": 19.375,
+            "FTi_ext": 4.75
+          },
+          "T3R": {
+            "ThC_pro": 7.875,
+            "ThC_ret": 72.0,
+            "CTr_lev": 19.5,
+            "CTr_dep_full": 52.875,
+            "FTi_flex": 25.875,
+            "FTi_ext": 5.375
+          }
+        }
+      },
+      "DNg12_all_L_BM100_DNg16_L_a60_top2": {
+        "name": "DNg12_all_L_BM100_DNg16_L_a60_top2",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 100.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.007,
+        "delta_g_sfa": 0.05,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.1697120666503906,
+        "t1l_prox_max_mean": 0.43696001172065735,
+        "t1l_prox_max_trials": [
+          0.4698207676410675,
+          0.37713679671287537,
+          0.47553983330726624,
+          0.4253426492214203
+        ],
+        "t1l_prox_mean": 0.2983002976613134,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 22.044352089842235,
+        "aDN_hz_mean": 156.5625,
+        "pop_hz_mean": 6.068559110164642,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.142,
+          "T1R": 0.853,
+          "T2L": 0.6045,
+          "T2R": 0.7295,
+          "T3L": 0.6960000000000001,
+          "T3R": 0.114
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 271.75,
+            "ThC_ret": 12.375,
+            "CTr_lev": 190.125,
+            "CTr_dep_full": 2.75,
+            "FTi_flex": 12.5,
+            "FTi_ext": 63.625
+          },
+          "T1R": {
+            "ThC_pro": 249.375,
+            "ThC_ret": 3.75,
+            "CTr_lev": 86.875,
+            "CTr_dep_full": 14.375,
+            "FTi_flex": 1.625,
+            "FTi_ext": 40.125
+          },
+          "T2L": {
+            "ThC_pro": 31.25,
+            "ThC_ret": 45.5,
+            "CTr_lev": 83.0,
+            "CTr_dep_full": 41.5,
+            "FTi_flex": 2.125,
+            "FTi_ext": 27.0
+          },
+          "T2R": {
+            "ThC_pro": 56.625,
+            "ThC_ret": 12.625,
+            "CTr_lev": 48.125,
+            "CTr_dep_full": 25.125,
+            "FTi_flex": 1.75,
+            "FTi_ext": 26.25
+          },
+          "T3L": {
+            "ThC_pro": 14.375,
+            "ThC_ret": 74.625,
+            "CTr_lev": 11.625,
+            "CTr_dep_full": 38.875,
+            "FTi_flex": 35.625,
+            "FTi_ext": 6.25
+          },
+          "T3R": {
+            "ThC_pro": 34.25,
+            "ThC_ret": 30.25,
+            "CTr_lev": 71.5,
+            "CTr_dep_full": 8.875,
+            "FTi_flex": 45.0,
+            "FTi_ext": 3.75
+          }
+        }
+      },
+      "DNg12_all_L_only_a60_top2": {
+        "name": "DNg12_all_L_only_a60_top2",
+        "drives": {
+          "DNg12_all_L": 200.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.007,
+        "delta_g_sfa": 0.05,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.5635619163513184,
+        "t1l_prox_max_mean": 0.39234544336795807,
+        "t1l_prox_max_trials": [
+          0.43164142966270447,
+          0.4025237262248993,
+          0.43022748827934265,
+          0.30498912930488586
+        ],
+        "t1l_prox_mean": 0.24813239968657216,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 26.802693234807883,
+        "aDN_hz_mean": 129.125,
+        "pop_hz_mean": 1.9553236663341522,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.11800000000000001,
+          "T1R": 0.8255,
+          "T2L": 0.7205,
+          "T2R": 0.7160000000000001,
+          "T3L": 0.2955,
+          "T3R": 0.20700000000000002
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 229.0,
+            "ThC_ret": 11.75,
+            "CTr_lev": 159.125,
+            "CTr_dep_full": 6.375,
+            "FTi_flex": 13.25,
+            "FTi_ext": 56.625
+          },
+          "T1R": {
+            "ThC_pro": 211.375,
+            "ThC_ret": 11.625,
+            "CTr_lev": 87.5,
+            "CTr_dep_full": 17.25,
+            "FTi_flex": 1.75,
+            "FTi_ext": 31.125
+          },
+          "T2L": {
+            "ThC_pro": 21.5,
+            "ThC_ret": 19.375,
+            "CTr_lev": 49.25,
+            "CTr_dep_full": 53.25,
+            "FTi_flex": 7.625,
+            "FTi_ext": 20.0
+          },
+          "T2R": {
+            "ThC_pro": 21.0,
+            "ThC_ret": 41.25,
+            "CTr_lev": 47.875,
+            "CTr_dep_full": 20.25,
+            "FTi_flex": 1.875,
+            "FTi_ext": 14.875
+          },
+          "T3L": {
+            "ThC_pro": 30.625,
+            "ThC_ret": 33.375,
+            "CTr_lev": 19.75,
+            "CTr_dep_full": 10.75,
+            "FTi_flex": 21.25,
+            "FTi_ext": 3.375
+          },
+          "T3R": {
+            "ThC_pro": 8.25,
+            "ThC_ret": 62.625,
+            "CTr_lev": 41.25,
+            "CTr_dep_full": 20.375,
+            "FTi_flex": 34.75,
+            "FTi_ext": 0.875
+          }
+        }
+      },
+      "DNg12_all_L_BM50_DNg16_L_a60_rms": {
+        "name": "DNg12_all_L_BM50_DNg16_L_a60_rms",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "rms",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.007,
+        "delta_g_sfa": 0.05,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.8303818702697754,
+        "t1l_prox_max_mean": 0.4129427820444107,
+        "t1l_prox_max_trials": [
+          0.4230199158191681,
+          0.4722525477409363,
+          0.38715630769729614,
+          0.3693423569202423
+        ],
+        "t1l_prox_mean": 0.30008996210388067,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 20.068076340530183,
+        "aDN_hz_mean": 173.875,
+        "pop_hz_mean": 3.9954447746276855,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.22999999999999998,
+          "T1R": 0.909,
+          "T2L": 0.72,
+          "T2R": 0.8645,
+          "T3L": 0.5599999999999999,
+          "T3R": 0.101
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 181.59181208711288,
+            "ThC_ret": 3.9629107405214565,
+            "CTr_lev": 101.86177852567201,
+            "CTr_dep_full": 9.999999974752427e-07,
+            "FTi_flex": 8.162691202840826,
+            "FTi_ext": 80.10192458160765
+          },
+          "T1R": {
+            "ThC_pro": 174.49902759773198,
+            "ThC_ret": 0.1250009994999975,
+            "CTr_lev": 62.954842892268246,
+            "CTr_dep_full": 2.0329330716298655,
+            "FTi_flex": 0.5345235179726537,
+            "FTi_ext": 53.44938052318968
+          },
+          "T2L": {
+            "ThC_pro": 20.466922532341812,
+            "ThC_ret": 36.327851187555865,
+            "CTr_lev": 41.77604712831317,
+            "CTr_dep_full": 31.545786023491438,
+            "FTi_flex": 2.5240490802030937,
+            "FTi_ext": 21.483127500396535
+          },
+          "T2R": {
+            "ThC_pro": 35.49064332629605,
+            "ThC_ret": 12.347777064046937,
+            "CTr_lev": 17.50470929765288,
+            "CTr_dep_full": 17.80607416868763,
+            "FTi_flex": 1.2060464021562474,
+            "FTi_ext": 24.17031209072667
+          },
+          "T3L": {
+            "ThC_pro": 17.176171793161245,
+            "ThC_ret": 54.12479840343966,
+            "CTr_lev": 5.851445455025302,
+            "CTr_dep_full": 25.268850452469398,
+            "FTi_flex": 12.235862100425342,
+            "FTi_ext": 6.187185583330062
+          },
+          "T3R": {
+            "ThC_pro": 22.825852485500107,
+            "ThC_ret": 26.202609787477677,
+            "CTr_lev": 28.969522254081244,
+            "CTr_dep_full": 6.653634072416915,
+            "FTi_flex": 18.308472193735458,
+            "FTi_ext": 4.065865154759767
+          }
+        }
+      },
+      "nodust_a60_gi70_sfa05_top2": {
+        "name": "nodust_a60_gi70_sfa05_top2",
+        "drives": {},
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.007,
+        "delta_g_sfa": 0.05,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 2.4043421745300293,
+        "t1l_prox_max_mean": 0.15098599903285503,
+        "t1l_prox_max_trials": [
+          0.15789292752742767,
+          0.08612386137247086,
+          0.1858752816915512,
+          0.1740519255399704
+        ],
+        "t1l_prox_mean": 0.014309758025111478,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 24.410549251605147,
+        "aDN_hz_mean": 0.0,
+        "pop_hz_mean": 3.741127222776413,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.33799999999999997,
+          "T1R": 0.8035,
+          "T2L": 0.1605,
+          "T2R": 0.197,
+          "T3L": 0.669,
+          "T3R": 0.6295
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 67.625,
+            "ThC_ret": 27.5,
+            "CTr_lev": 35.5,
+            "CTr_dep_full": 50.375,
+            "FTi_flex": 15.625,
+            "FTi_ext": 27.375
+          },
+          "T1R": {
+            "ThC_pro": 56.0,
+            "ThC_ret": 32.875,
+            "CTr_lev": 2.125,
+            "CTr_dep_full": 71.375,
+            "FTi_flex": 3.0,
+            "FTi_ext": 14.25
+          },
+          "T2L": {
+            "ThC_pro": 41.375,
+            "ThC_ret": 22.25,
+            "CTr_lev": 85.0,
+            "CTr_dep_full": 47.75,
+            "FTi_flex": 8.5,
+            "FTi_ext": 37.625
+          },
+          "T2R": {
+            "ThC_pro": 44.625,
+            "ThC_ret": 61.875,
+            "CTr_lev": 74.25,
+            "CTr_dep_full": 31.125,
+            "FTi_flex": 0.5,
+            "FTi_ext": 34.0
+          },
+          "T3L": {
+            "ThC_pro": 43.5,
+            "ThC_ret": 33.5,
+            "CTr_lev": 35.625,
+            "CTr_dep_full": 28.0,
+            "FTi_flex": 37.125,
+            "FTi_ext": 9.25
+          },
+          "T3R": {
+            "ThC_pro": 23.875,
+            "ThC_ret": 73.25,
+            "CTr_lev": 56.375,
+            "CTr_dep_full": 46.625,
+            "FTi_flex": 24.5,
+            "FTi_ext": 6.0
+          }
+        }
+      }
+    },
+    "b3_a60_gi75_sfa00": {
+      "DNg12_all_L_BM50_DNg16_L_a60_gi75_top2": {
+        "name": "DNg12_all_L_BM50_DNg16_L_a60_gi75_top2",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0075,
+        "delta_g_sfa": 0.0,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.5900622606277466,
+        "t1l_prox_max_mean": 0.5413333624601364,
+        "t1l_prox_max_trials": [
+          0.5262423753738403,
+          0.5233218669891357,
+          0.5892692804336548,
+          0.5264999270439148
+        ],
+        "t1l_prox_mean": 0.3979105557220973,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 16.976380327109922,
+        "aDN_hz_mean": 158.1875,
+        "pop_hz_mean": 1.9307006895542145,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.181,
+          "T1R": 0.9485000000000001,
+          "T2L": 0.9515,
+          "T2R": 0.9694999999999999,
+          "T3L": 0.109,
+          "T3R": 0.0405
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 310.5,
+            "ThC_ret": 0.625,
+            "CTr_lev": 255.75,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 35.75,
+            "FTi_ext": 59.625
+          },
+          "T1R": {
+            "ThC_pro": 300.0,
+            "ThC_ret": 0.0,
+            "CTr_lev": 154.125,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 0.25,
+            "FTi_ext": 44.25
+          },
+          "T2L": {
+            "ThC_pro": 3.75,
+            "ThC_ret": 37.5,
+            "CTr_lev": 28.375,
+            "CTr_dep_full": 66.0,
+            "FTi_flex": 15.25,
+            "FTi_ext": 0.25
+          },
+          "T2R": {
+            "ThC_pro": 18.625,
+            "ThC_ret": 22.625,
+            "CTr_lev": 19.75,
+            "CTr_dep_full": 18.75,
+            "FTi_flex": 10.0,
+            "FTi_ext": 6.125
+          },
+          "T3L": {
+            "ThC_pro": 28.0,
+            "ThC_ret": 106.5,
+            "CTr_lev": 14.75,
+            "CTr_dep_full": 13.375,
+            "FTi_flex": 15.125,
+            "FTi_ext": 2.0
+          },
+          "T3R": {
+            "ThC_pro": 13.375,
+            "ThC_ret": 44.625,
+            "CTr_lev": 49.5,
+            "CTr_dep_full": 3.375,
+            "FTi_flex": 74.875,
+            "FTi_ext": 0.125
+          }
+        }
+      },
+      "DNg12_all_bilat_BM50_DNg16_a60_gi75_top2": {
+        "name": "DNg12_all_bilat_BM50_DNg16_a60_gi75_top2",
+        "drives": {
+          "DNg12_all": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0075,
+        "delta_g_sfa": 0.0,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.5142279863357544,
+        "t1l_prox_max_mean": 0.5265548154711723,
+        "t1l_prox_max_trials": [
+          0.5471099019050598,
+          0.5538401007652283,
+          0.48881909251213074,
+          0.5164501667022705
+        ],
+        "t1l_prox_mean": 0.4163576699330952,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 23.576582513616355,
+        "aDN_hz_mean": 169.625,
+        "pop_hz_mean": 2.0044466257095337,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.45449999999999996,
+          "T1R": 0.9594999999999999,
+          "T2L": 0.9005,
+          "T2R": 0.8605,
+          "T3L": 0.11649999999999999,
+          "T3R": 0.36150000000000004
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 323.625,
+            "ThC_ret": 0.625,
+            "CTr_lev": 264.625,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 35.75,
+            "FTi_ext": 62.375
+          },
+          "T1R": {
+            "ThC_pro": 328.125,
+            "ThC_ret": 0.25,
+            "CTr_lev": 198.125,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 7.125,
+            "FTi_ext": 51.375
+          },
+          "T2L": {
+            "ThC_pro": 4.75,
+            "ThC_ret": 54.125,
+            "CTr_lev": 22.25,
+            "CTr_dep_full": 62.75,
+            "FTi_flex": 8.5,
+            "FTi_ext": 1.375
+          },
+          "T2R": {
+            "ThC_pro": 8.5,
+            "ThC_ret": 87.625,
+            "CTr_lev": 25.75,
+            "CTr_dep_full": 10.75,
+            "FTi_flex": 32.0,
+            "FTi_ext": 1.375
+          },
+          "T3L": {
+            "ThC_pro": 26.5,
+            "ThC_ret": 114.125,
+            "CTr_lev": 9.125,
+            "CTr_dep_full": 35.0,
+            "FTi_flex": 6.75,
+            "FTi_ext": 4.75
+          },
+          "T3R": {
+            "ThC_pro": 8.25,
+            "ThC_ret": 57.625,
+            "CTr_lev": 11.0,
+            "CTr_dep_full": 69.625,
+            "FTi_flex": 38.375,
+            "FTi_ext": 2.75
+          }
+        }
+      },
+      "DNg12_all_L_BM50_DNg16_a60_gi75_top2": {
+        "name": "DNg12_all_L_BM50_DNg16_a60_gi75_top2",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0075,
+        "delta_g_sfa": 0.0,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.8734859228134155,
+        "t1l_prox_max_mean": 0.48629899322986603,
+        "t1l_prox_max_trials": [
+          0.5152232646942139,
+          0.5423033237457275,
+          0.4064481258392334,
+          0.4812212586402893
+        ],
+        "t1l_prox_mean": 0.35881926861078683,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 21.966539586609684,
+        "aDN_hz_mean": 122.5,
+        "pop_hz_mean": 1.8773839175701141,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.2395,
+          "T1R": 0.988,
+          "T2L": 0.8495,
+          "T2R": 0.604,
+          "T3L": 0.2875,
+          "T3R": 0.40449999999999997
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 255.0,
+            "ThC_ret": 9.875,
+            "CTr_lev": 232.625,
+            "CTr_dep_full": 0.0,
+            "FTi_flex": 35.125,
+            "FTi_ext": 47.375
+          },
+          "T1R": {
+            "ThC_pro": 228.0,
+            "ThC_ret": 13.375,
+            "CTr_lev": 119.5,
+            "CTr_dep_full": 19.0,
+            "FTi_flex": 4.125,
+            "FTi_ext": 30.375
+          },
+          "T2L": {
+            "ThC_pro": 4.625,
+            "ThC_ret": 61.75,
+            "CTr_lev": 24.125,
+            "CTr_dep_full": 61.875,
+            "FTi_flex": 6.5,
+            "FTi_ext": 6.125
+          },
+          "T2R": {
+            "ThC_pro": 11.375,
+            "ThC_ret": 99.5,
+            "CTr_lev": 46.625,
+            "CTr_dep_full": 8.5,
+            "FTi_flex": 22.5,
+            "FTi_ext": 7.5
+          },
+          "T3L": {
+            "ThC_pro": 27.75,
+            "ThC_ret": 101.875,
+            "CTr_lev": 9.125,
+            "CTr_dep_full": 46.75,
+            "FTi_flex": 7.375,
+            "FTi_ext": 8.875
+          },
+          "T3R": {
+            "ThC_pro": 6.625,
+            "ThC_ret": 76.375,
+            "CTr_lev": 12.375,
+            "CTr_dep_full": 81.25,
+            "FTi_flex": 31.625,
+            "FTi_ext": 5.875
+          }
+        }
+      },
+      "DNg12_all_L_BM100_DNg16_L_a60_gi75_top2": {
+        "name": "DNg12_all_L_BM100_DNg16_L_a60_gi75_top2",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 100.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0075,
+        "delta_g_sfa": 0.0,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.9246349334716797,
+        "t1l_prox_max_mean": 0.4989844560623169,
+        "t1l_prox_max_trials": [
+          0.4358917474746704,
+          0.4941104054450989,
+          0.5282690525054932,
+          0.5376666188240051
+        ],
+        "t1l_prox_mean": 0.33561679959182583,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 24.042160864286394,
+        "aDN_hz_mean": 124.8125,
+        "pop_hz_mean": 5.278417527675629,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.08299999999999999,
+          "T1R": 0.8015,
+          "T2L": 0.7305,
+          "T2R": 0.7795000000000001,
+          "T3L": 0.5874999999999999,
+          "T3R": 0.1005
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 259.375,
+            "ThC_ret": 16.25,
+            "CTr_lev": 229.375,
+            "CTr_dep_full": 0.25,
+            "FTi_flex": 19.0,
+            "FTi_ext": 52.875
+          },
+          "T1R": {
+            "ThC_pro": 232.0,
+            "ThC_ret": 7.0,
+            "CTr_lev": 90.375,
+            "CTr_dep_full": 24.5,
+            "FTi_flex": 0.125,
+            "FTi_ext": 36.5
+          },
+          "T2L": {
+            "ThC_pro": 33.0,
+            "ThC_ret": 30.875,
+            "CTr_lev": 61.375,
+            "CTr_dep_full": 64.125,
+            "FTi_flex": 2.625,
+            "FTi_ext": 28.5
+          },
+          "T2R": {
+            "ThC_pro": 61.0,
+            "ThC_ret": 16.75,
+            "CTr_lev": 25.125,
+            "CTr_dep_full": 25.25,
+            "FTi_flex": 3.75,
+            "FTi_ext": 30.375
+          },
+          "T3L": {
+            "ThC_pro": 21.375,
+            "ThC_ret": 130.75,
+            "CTr_lev": 9.875,
+            "CTr_dep_full": 51.25,
+            "FTi_flex": 38.875,
+            "FTi_ext": 3.875
+          },
+          "T3R": {
+            "ThC_pro": 27.125,
+            "ThC_ret": 46.75,
+            "CTr_lev": 123.875,
+            "CTr_dep_full": 2.5,
+            "FTi_flex": 46.0,
+            "FTi_ext": 4.125
+          }
+        }
+      },
+      "DNg12_all_L_only_a60_gi75_top2": {
+        "name": "DNg12_all_L_only_a60_gi75_top2",
+        "drives": {
+          "DNg12_all_L": 200.0
+        },
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0075,
+        "delta_g_sfa": 0.0,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.90092933177948,
+        "t1l_prox_max_mean": 0.41385966539382935,
+        "t1l_prox_max_trials": [
+          0.45138052105903625,
+          0.4459453523159027,
+          0.4713245630264282,
+          0.2867882251739502
+        ],
+        "t1l_prox_mean": 0.3155090190165174,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 30.57947749910452,
+        "aDN_hz_mean": 127.5,
+        "pop_hz_mean": 1.7030586898326874,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.1445,
+          "T1R": 0.9285,
+          "T2L": 0.7735,
+          "T2R": 0.759,
+          "T3L": 0.15300000000000002,
+          "T3R": 0.1795
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 265.625,
+            "ThC_ret": 7.25,
+            "CTr_lev": 210.875,
+            "CTr_dep_full": 0.25,
+            "FTi_flex": 19.5,
+            "FTi_ext": 60.25
+          },
+          "T1R": {
+            "ThC_pro": 244.625,
+            "ThC_ret": 16.875,
+            "CTr_lev": 126.5,
+            "CTr_dep_full": 18.125,
+            "FTi_flex": 1.25,
+            "FTi_ext": 36.0
+          },
+          "T2L": {
+            "ThC_pro": 13.125,
+            "ThC_ret": 10.0,
+            "CTr_lev": 14.625,
+            "CTr_dep_full": 82.125,
+            "FTi_flex": 6.625,
+            "FTi_ext": 8.125
+          },
+          "T2R": {
+            "ThC_pro": 29.375,
+            "ThC_ret": 31.125,
+            "CTr_lev": 45.0,
+            "CTr_dep_full": 10.875,
+            "FTi_flex": 4.375,
+            "FTi_ext": 10.625
+          },
+          "T3L": {
+            "ThC_pro": 37.375,
+            "ThC_ret": 60.0,
+            "CTr_lev": 24.75,
+            "CTr_dep_full": 7.75,
+            "FTi_flex": 9.0,
+            "FTi_ext": 3.375
+          },
+          "T3R": {
+            "ThC_pro": 5.625,
+            "ThC_ret": 68.625,
+            "CTr_lev": 59.625,
+            "CTr_dep_full": 15.625,
+            "FTi_flex": 50.5,
+            "FTi_ext": 0.75
+          }
+        }
+      },
+      "DNg12_all_L_BM50_DNg16_L_a60_gi75_rms": {
+        "name": "DNg12_all_L_BM50_DNg16_L_a60_gi75_rms",
+        "drives": {
+          "DNg12_all_L": 200.0,
+          "BM_InOm_L": 50.0,
+          "DNg16_L": 300.0
+        },
+        "readout": "rms",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0075,
+        "delta_g_sfa": 0.0,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.5887434482574463,
+        "t1l_prox_max_mean": 0.49049830436706543,
+        "t1l_prox_max_trials": [
+          0.47292402386665344,
+          0.5033925771713257,
+          0.4566023051738739,
+          0.5290743112564087
+        ],
+        "t1l_prox_mean": 0.37268673085915,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 15.590299302987969,
+        "aDN_hz_mean": 162.625,
+        "pop_hz_mean": 1.9356364607810974,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.1605,
+          "T1R": 0.9705,
+          "T2L": 0.9465,
+          "T2R": 0.9500000000000001,
+          "T3L": 0.242,
+          "T3R": 0.034999999999999996
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 199.41124573217445,
+            "ThC_ret": 0.612373433523435,
+            "CTr_lev": 134.02149970340724,
+            "CTr_dep_full": 9.999999974752427e-07,
+            "FTi_flex": 16.525518211984483,
+            "FTi_ext": 79.01093425917992
+          },
+          "T1R": {
+            "ThC_pro": 190.72183200935018,
+            "ThC_ret": 9.999999974752427e-07,
+            "CTr_lev": 87.10677232243911,
+            "CTr_dep_full": 0.17677770188085684,
+            "FTi_flex": 0.06681631474657951,
+            "FTi_ext": 59.545574782092025
+          },
+          "T2L": {
+            "ThC_pro": 4.967264944791915,
+            "ThC_ret": 30.977294084649618,
+            "CTr_lev": 18.466722151941546,
+            "CTr_dep_full": 42.4068548993122,
+            "FTi_flex": 6.680855236064386,
+            "FTi_ext": 1.9445447261894269
+          },
+          "T2R": {
+            "ThC_pro": 22.959932317984517,
+            "ThC_ret": 14.515968764972776,
+            "CTr_lev": 10.359416399549774,
+            "CTr_dep_full": 12.575694438074747,
+            "FTi_flex": 5.879472335511647,
+            "FTi_ext": 9.16205941566207
+          },
+          "T3L": {
+            "ThC_pro": 29.444865216847838,
+            "ThC_ret": 80.45868094359295,
+            "CTr_lev": 7.379696880851535,
+            "CTr_dep_full": 18.37357992438051,
+            "FTi_flex": 5.992354634471601,
+            "FTi_ext": 2.474874833332005
+          },
+          "T3R": {
+            "ThC_pro": 16.165808805328226,
+            "ThC_ret": 32.79387326300605,
+            "CTr_lev": 33.35944050087763,
+            "CTr_dep_full": 1.717545150935521,
+            "FTi_flex": 31.28911145575602,
+            "FTi_ext": 0.707107809523435
+          }
+        }
+      },
+      "nodust_a60_gi75_sfa00_top2": {
+        "name": "nodust_a60_gi75_sfa00_top2",
+        "drives": {},
+        "readout": "top2",
+        "alpha_rin": 0.6,
+        "clamp_bounds": [
+          0.4,
+          5.0
+        ],
+        "ge": 0.0053,
+        "gi": 0.0075,
+        "delta_g_sfa": 0.0,
+        "sens_gain": 0.05,
+        "finite_and_bounded": true,
+        "max_z_mm_global": 1.9253767728805542,
+        "t1l_prox_max_mean": 0.10516282171010971,
+        "t1l_prox_max_trials": [
+          0.11118923872709274,
+          0.07305139303207397,
+          0.17688114941120148,
+          0.05952950567007065
+        ],
+        "t1l_prox_mean": 0.005672114831128056,
+        "upright_frac_mean": 1.0,
+        "upright_frac_trials": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roll_max_deg_mean": 24.849384636910234,
+        "aDN_hz_mean": 0.0,
+        "pop_hz_mean": 1.4187908470630646,
+        "tarsal_duty_per_leg": {
+          "T1L": 0.44200000000000006,
+          "T1R": 0.894,
+          "T2L": 0.23099999999999998,
+          "T2R": 0.189,
+          "T3L": 0.627,
+          "T3R": 0.717
+        },
+        "leg_mn_rates_hz": {
+          "T1L": {
+            "ThC_pro": 56.75,
+            "ThC_ret": 47.125,
+            "CTr_lev": 23.25,
+            "CTr_dep_full": 44.625,
+            "FTi_flex": 10.625,
+            "FTi_ext": 27.125
+          },
+          "T1R": {
+            "ThC_pro": 44.5,
+            "ThC_ret": 50.875,
+            "CTr_lev": 0.25,
+            "CTr_dep_full": 78.5,
+            "FTi_flex": 0.5,
+            "FTi_ext": 13.5
+          },
+          "T2L": {
+            "ThC_pro": 17.875,
+            "ThC_ret": 34.0,
+            "CTr_lev": 48.625,
+            "CTr_dep_full": 33.625,
+            "FTi_flex": 3.875,
+            "FTi_ext": 37.125
+          },
+          "T2R": {
+            "ThC_pro": 34.5,
+            "ThC_ret": 56.375,
+            "CTr_lev": 71.125,
+            "CTr_dep_full": 17.5,
+            "FTi_flex": 0.25,
+            "FTi_ext": 29.5
+          },
+          "T3L": {
+            "ThC_pro": 63.625,
+            "ThC_ret": 25.5,
+            "CTr_lev": 33.625,
+            "CTr_dep_full": 24.5,
+            "FTi_flex": 22.875,
+            "FTi_ext": 6.75
+          },
+          "T3R": {
+            "ThC_pro": 6.25,
+            "ThC_ret": 109.0,
+            "CTr_lev": 34.25,
+            "CTr_dep_full": 55.125,
+            "FTi_flex": 27.125,
+            "FTi_ext": 4.0
+          }
+        }
+      }
+    }
+  },
+  "all_finite_bounded": true,
+  "total_runtime_sec": 263.9668773000594
+}

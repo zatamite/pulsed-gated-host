@@ -48,3 +48,10 @@ Volume 1 (`v6.0` / `72984df`) and Volume 2 (`v7.0` / `00c48e6`) remain **100% fr
   - Grooming: `groom_intact_best` **`pmax = 0.519 ± 0.032, up = 0.519, aDN = 192.1 Hz`** (`p = 3.67e-18` vs `nodust 0.123`, `p = 2.04e-13` vs raw `a0_top2 0.388`); `an_plus_sa_silenced` disinhibited `T1L FTi_flex (26→95 Hz)` to `pmax = 0.619 ± 0.093` (`p = 7.26e-4`, `up = 0.363`).
   - Honest ceilings: modest speed (`~0.8 mm/s` vs `16.96 mm/s` kinematic ceiling), `proprio_open_loop` null at quiet `sg=0.05` (`p=0.653 / 0.571`), bilateral `DNg12_all` grooming `up=0.519`.
 - Mac Ethernet check: Hub `:8765` OPEN (`169.254.50.110`), `:8770` wake daemon still timed out — ran local verifier `v3/experiments/audit_v32b_verify.py` (`v3/results/v32b_local_verify.json`).
+
+## 2026-12-31 — Volume 3 V3.2b Upright Grooming Rescue Complete (`exp_v3_08` & `exp_v3_08b`)
+- Diagnosed `exp_v3_07` grooming tipping (`up=0.519`): bilateral `DNg12_all`/`DNg16` lifted both forelegs (`T1L/R lev=333/256`) while `alpha=0.85/gi=0.0062/sfa=0.00` lifted both hind legs (`T3L/R lev=149/101`).
+- **`exp_v3_08` (`264.0 s`, `B=4`/arm):** Unilateral left `DNg12_all_L (200) + BM_InOm_L (50) + DNg16_L (300)` at `alpha=0.60 [0.4, 5.0], gi=0.0075, sfa=0.00, top2` hit **`up=1.000, rmax=17.0°, pmax=0.541, pmean=0.398, pop=1.93`** (`nodust up=1.000, pmax=0.105`).
+- **`exp_v3_08b` (`264.9 s`, `B=16`/arm, `ALL_BOUNDED=True`, compact `10 ms` 18-DoF traces saved):**
+  - `groom_upright_intact_best`: **`up = 1.000 ± 0.000 (16/16!), rmax = 15.5°, pmax = 0.516 ± 0.043, pmean = 0.378, aDN = 138.7, pop = 1.91`** (`p=1.11e-23` vs `nodust 0.083`, `p=5.81e-8` vs `AN+SA` silenced `0.419` [silencing now cleanly impairs grooming!], `p=2.76e-10` vs raw `α=0.00` `0.380 [up=0.994]`; `open_loop` null `p=0.321`).
+- Local verifier `v3/experiments/audit_v32b_groom_verify.py` → `v3/results/v32b_groom_local_verify.json`: **`all_passed = true`**.
