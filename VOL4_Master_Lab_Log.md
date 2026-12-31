@@ -240,3 +240,27 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
 - `CO_swing + PFL3` → `GF = 63.85 Hz (+63.46)` · `CO_stance + CO_swing` → `GF = 31.54 Hz (+31.15)`.
 - `LPLC2 + LB3bc_sugar` & `LC4 + LB3bc_sugar` → `MN9 = 0.00 Hz (-116.54)` (predator-loom feeding abort fully replicated).
 - All 3 CPU companion libraries (`v4_upstream_trigger_library.json`, `v4_winner_deep_dive.json`, `v4_mb_bridge_audit.json`) rebuilt cleanly against `exp_v4_00_h100_471dn_atlas.json`, and `v4/tools/atlas_query.py` upgraded to serve `n=8` Welch stats + BOTH `seeded` (`n=2`) and `publishable` (`n=4`) pairwise matrices.
+
+---
+
+## 12. Milestone `V4.3` — Live `MaleCNS` MB Learning (`V4.3a`) & Symmetric Eye-to-Body Optomotor (`V4.3b`)
+
+### `V4.3a` — `v4/results/exp_v4_08_malecns_mb_learning_to_motor.json` (`819.7 s`)
+- **Split Parity (`E_pl = 58,025` `KC -> MBON` edges: `34,734` app, `23,291` av):** `200` steps, `13,350` spikes, **`0` mismatches (`PASS`)**.
+- **Stage 0 Separability (`apl_gain = 0.0002`, `ODOR_HZ = 220`):** `active_KCs = {'A': 66, 'B': 81, 'C': 60}`, `Jaccard = {'AB': 0.1575, 'AC': 0.1455, 'BC': 0.093}` (**`PASS`**).
+- **Natural Taste -> DA Recruitment (`Block 1`):** `sugar_PAM = 4.30 Hz`, **`sugar_PPL1 = 101.49 Hz`**, `bitter_PAM = 4.00 Hz`, **`bitter_PPL1 = 105.71 Hz`** (`PPL1` odor baseline `~24×` louder than `PAM`!).
+- **Valence Deltas (`CS+ - CS-`):** `frozen_ctrl`: `P0=-0.07, P1=+0.12, P2=+0.58, P3=+0.28`; `keyed_direct_dan`: `P0=+0.00, P1=-0.28, P2=+0.46, P3=-0.47`; `keyed_natural_taste`: `P0=-0.35, P1=-0.42, P2=+0.03, P3=-0.50`; `shuffled_locks_ctrl`: `P0=-0.99, P1=-0.34, P2=-0.48, P3=-0.10`. Honest `NO_GO` -> needs baseline-subtracted phasic DA gating (`SplitPEGate`) in `V4.4`.
+
+### `V4.3b` — `v4/results/exp_v4_09_v42b_eye_to_body_optomotor.json` (`241.0 s`, `ALL_BOUNDED = True`)
+- **Verdict:** `HS_SYMMETRIC_CW_CCW_P001=True`, `DNP15_CW_CCW_P05=True`, `DNA02_CW_CCW_P05=True`, `EMBODIED_YAW_CW_CCW_P05=False`, `ALL_BOUNDED=True`.
+- **Part A (Whole-CNS Cascade, `B = 64, n_reps = 16, 1,000 ms`, `pop = 9.86–9.88 Hz`):**
+
+| Readout (`R - L`, Hz) | `Bright_CW` | `Bright_CCW` | `Flicker` | `Static_Grey` | `CW vs CCW diff` | Welch `p` | Cohen's `d` |
+|---|---|---|---|---|---|---|---|
+| `HS_RL` | **`+54.46`** | **`-60.22`** | `-10.66` | `+0.00` | **`+114.68`** | **`1.146e-44`** | **`+70.53`** |
+| `DNp15_RL` | **`+25.22`** | **`-32.57`** | `+4.26` | `-0.15` | **`+57.79`** | **`1.993e-28`** | **`+15.55`** |
+| `DNa02_RL` | `-15.29` | `-27.28` | `-15.52` | `-31.54` | **`+11.99`** | **`6.389e-03`** | **`+1.04`** |
+| `DNa01_RL` | `-60.00` | `-46.10` | `-38.97` | `-44.63` | **`-13.90`** | **`6.407e-06`** | **`-1.96`** |
+| `LegPro_RL` | `-13.96` | `-17.56` | `-9.61` | `-14.70` | **`+3.60`** | **`1.139e-03`** | **`+1.28`** |
+
+- **Part B (Closed-Loop 3D MuJoCo, `3 × 8 = 24` flies, `1,200 ms`):** `Bright_CW`: `yaw = +22.27 ± 63.43°, dx = +2.46 mm, up = 0.654, HS = +61.63, DNp15 = +41.67, DNa02 = +2.29, pop = 11.65 Hz`; `Bright_CCW`: `yaw = +21.34 ± 66.01°, dx = +1.99 mm, up = 0.660, HS = -90.90, DNp15 = -19.58, DNa02 = -25.62, pop = 12.18 Hz`; `Static_Grey`: `yaw = -26.31 ± 49.47°, dx = +1.97 mm, up = 0.890, HS = 0.00, pop = 9.28 Hz`. `HS CW vs CCW`: `diff = +152.54 Hz, p = 7.023e-16, d = +34.20`. `yaw CW vs CCW`: `diff = +0.93°, p = 0.978`.

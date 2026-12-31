@@ -1,6 +1,6 @@
 # Volume 4 Theory & Pre-Registered Charter — Nonlinear 471-DN Optogenetic Atlas, `30 × 30` Conflict/Synergy Matrix & Unified Whole-Fly Behavior
 
-**Status:** **MILESTONES `V4.0` (PUBLISHABLE A100 `n=8/4`), `V4.1`, AND `V4.2b` COMPLETE (2026-12-31)**  
+**Status:** **MILESTONES `V4.0` (A100 `n=8/4`), `V4.1`, `V4.2b`, AND `V4.3` COMPLETE (2026-12-31)**  
 **Branch:** `volume-4` (cleanly branched from frozen Volume 3 / `v8.0` release `a74abd0`)  
 **Frozen Earlier Volumes (DO NOT MODIFY):**
 - **Volume 1 (`v6.0`):** `src/`, `experiments/arc1..9/`, `results/arc1..9/`
@@ -120,10 +120,26 @@ Empirical validation inside `v4_upstream_trigger_library.json` (`n = 57` modules
 
 ---
 
-## Revised Volume 4 Roadmap (Grounded in `V4.0`–`V4.2b` Data)
+## Milestone `V4.3` Results — MB Learning & Live Eye-to-Body Optomotor (`exp_v4_08`, `exp_v4_09`)
+
+- **`V4.3a` — Live `MaleCNS v1.0` Mushroom Body Learning + Reversal (`v4/results/exp_v4_08_malecns_mb_learning_to_motor.json`, `819.7 s`):**
+  - Split parity (`V4MBPlasticitySimulator`, `E_pl = 58,025` `KC -> MBON` edges): **`200` steps, `13,350` spikes, `0` mismatches (`PASS`)**.
+  - Stage 0 olfactory separability (`apl_gain = 0.0002`): **`active_KCs = {'A': 66, 'B': 81, 'C': 60}`**, **`Jaccard = 0.093–0.158` (`PASS`)**.
+  - **Honest verdict: `NO_GO` on un-gated raw-DA learning** — and instantly pinpointed the real-connectome mechanism: raw `220 Hz` olfactory PN drive already drove the 16 `DAN_PPL1` neurons to **`101.5–106.1 Hz`** on *both* sugar and bitter trials (`24×` louder than 316 `DAN_PAM` at `4.0–4.3 Hz`), saturating `d_ppl1` and punishing both `CS+` and `CS-` (`P1_Acq = -0.28 / -0.42`, `P3_Rev = -0.47 / -0.50`). Next MB step (`V4.3c`): apply Volume 1's baseline-subtracted **phasic/burst DA gating (`SplitPEGate`)**.
+- **`V4.3b` — Symmetric `V4.2b` `ON + OFF` Eye -> `DNp15/DNa02/DNa01/LegPro` & Embodied MuJoCo Optomotor (`v4/results/exp_v4_09_v42b_eye_to_body_optomotor.json`, `241.0 s`, `ALL_BOUNDED = True`):** **4/5 PASS (`GO` on full whole-CNS cascade!)**
+  - **Part A (`B = 64, n_reps = 16, 1,000 ms`, `pop = 9.86–9.88 Hz < 10.0 Hz`) — unbroken 5-stage sensorimotor cascade from rotating pixels to leg motor neurons:**
+    - `HS_RL` (`CW vs CCW`): **`+114.68 Hz` (`+54.46` vs `-60.22`, `p = 1.15e-44, d = +70.53`)**
+    - `DNp15_RL`: **`+57.79 Hz` (`+25.22` vs `-32.57`, `p = 1.99e-28, d = +15.55`)**
+    - `DNa02_RL`: **`+11.99 Hz` (`-15.29` vs `-27.28`, `p = 6.39e-3, d = +1.04`)**
+    - `DNa01_RL`: **`-13.90 Hz` (`-60.00` vs `-46.10`, `p = 6.41e-6, d = -1.96`)**
+    - `LegPro_RL` (`T1–T3 R − L`): **`+3.60 Hz` (`-13.96` vs `-17.56`, `p = 1.14e-3, d = +1.28`)**
+  - **Part B (Closed-loop 3D MuJoCo walking fly viewing rotating drum, `3 × 8 = 24` flies, `1,200 ms`):** `HS_RL` stayed strongly differential (`+61.63` vs `-90.90 Hz`, **`diff = +152.54 Hz, p = 7.02e-16, d = +34.20`**) and drove a **`+27.91 Hz` `DNa02_RL` shift** (`+2.29` vs `-25.62 Hz`), while 3D `delta_yaw` (`+22.27 ± 63.43°` vs `+21.34 ± 66.01°`, `p = 0.978`) remained noisy because added optic drive (`pop = 11.7–12.2 Hz`) lowered upright stability (`0.654–0.660` vs `0.890` grey).
+
+---
+
+## Revised Volume 4 Roadmap (Grounded in `V4.0`–`V4.3` Data)
 
 | Milestone | Goal | Status / Next Step |
 |---|---|---|
-| **`V4.1` (COMPLETE)** | **Confirmed `n_reps = 16` Upgrades** | Track 1 (`NO_GO` vs `V3.16`, closed-loop `p=1.10e-3`), Track 2 (`NO_GO` peak vs `V3.08b`, `pmean` tied, trap verified), Track 3 (**`4/4 PASS`**, `vPR6 = 15.65 Hz`, `10–20 ms` loom abort). |
-| **`V4.2b` (COMPLETE)** | **Graded Vision & Dark Compass** | **`ON` `T4a/T4b` + symmetric `HS` UNLOCKED** (`T4a DSI=+0.443`, `T4b DSI=+0.704`, `T5a DSI=+0.801`, `HS=+52.8/-59.8 Hz, pop=9.89 Hz`). Dark compass `Delta7` causally verified; drift needs `EPG -> PEN_a -> EPG` sub-circuit symmetry analysis. |
-| **`V4.3` (Next)** | **Embodied Closed-Loop MB Learning / Optomotor** | Wire verified `GNG -> PAM/PPL1 -> KC -> MBON` relays with live STDP/dopamine plasticity, and/or test embodied `HS` optomotor steering using the new symmetric `V4.2b` eye engine. |
+| **`V4.0`–`V4.3` (COMPLETE)** | **A100 `n=8/4` Atlas · `V4.1` Tracks · `V4.2b` Vision · `V4.3` MB & Optomotor** | `16/16` RFC-8259 JSONs verified, frozen Volumes 1–3 untouched. **Major wins:** `vPR6` super-linear song + `10–20 ms` loom abort (`4/4 PASS`), `ON+OFF` `T4/T5` + unbroken 5-stage `HS -> DNp15 -> DNa02/DNa01 -> LegPro` steering cascade (`p < 0.007`). |
+| **`V4.4` (Next)** | **Phasic DA Gating (`SplitPEGate`) + Posturally Tuned Optomotor Turning** | (a) Subtract tonic `102 Hz` `PPL1` odor baseline via phasic burst gating in `v4_mb_coba_sim.py` to unlock live `MaleCNS` learning/reversal; (b) raise `gi` slightly (`0.0072 -> 0.0076`) during embodied `V4.3b` optomotor walking so `up >= 0.90` converts the `+27.9 Hz` `DNa02_RL` differential into clean 3D CW vs CCW yaw turning. |
