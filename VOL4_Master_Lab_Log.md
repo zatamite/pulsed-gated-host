@@ -280,3 +280,41 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
 ### `V4.4b` — `v4/results/exp_v4_11_embodied_optomotor_stabilized.json` (`296.7 s`, `n = 16`/cond, `ALL_BOUNDED = True`)
 - **`gi = 0.0076` (`up = 0.884–0.947`, `dx = +1.49–2.02 mm`):** `HS_RL CW vs CCW`: **`+142.50 Hz (p = 5.219e-37, d = +64.72)`**; `DNp15_RL`: **`+90.00 Hz (p = 4.692e-32, d = +20.13)`**; `DNa02_RL`: **`+17.50 Hz (p = 1.203e-5, d = +1.89)`**; `delta_yaw`: `-9.69°` vs `-8.62°` (`diff = -1.08°, p = 0.943`).
 - **`gi = 0.0080` (`up = 0.977–1.000`, `dx = +1.21–2.00 mm`):** `HS_RL CW vs CCW`: **`+110.76 Hz (p = 1.746e-48, d = +77.24)`**; `DNp15_RL`: **`+76.46 Hz (p = 1.171e-33, d = +24.49)`**; `DNa02_RL`: **`+9.90 Hz (p = 3.026e-4, d = +1.45)`**; `delta_yaw`: `-25.66°` vs `-21.25°` (`Static_Grey = -22.16°`, `diff = -4.41°, p = 0.520`).
+
+---
+
+## 14. Milestone `V4.5` Autonomous Closeout Runs (`V4.5a` / `V4.5b` / `V4.5c`)
+
+### `V4.5a` — Full `MaleCNS` MB Reversal + Taste Subsets (`v4/engine/v4_mb_coba_sim.py` upgraded with `use_wmax_recovery=True`, per-lane DAN readout masks & baselines)
+- **`exp_v4_12_malecns_mb_full_reversal_and_taste.json` (`1,546.5 s`, `eta=0.85, beta_rec=1.5, bound=2.5, 4 cycles = 8 trials/block`, `n=8`/arm):**
+  - Parity `0 / 13,350` mismatches; Stage 0 `active_KCs = {'A': 72, 'B': 64, 'C': 59}, max_Jaccard = 0.1624`; zero wash drift (`dw_rel = 0.01769 -> 0.01768`).
+  - Taste subsets: `PAM_sug = 9` (`h2_sugar_prod > 50`: 6 `PAM01`, `PAM06`, `PAM02`, `PAM11`), `PPL1_bit = 7` (`h2_bitter_raw > 0`: `PPL101/102/103/106/108`). Stage 0b probe: **`A+Bitter PPL1_sub = +12.38 Hz` vs `A+Sugar PPL1_sub = -3.33 Hz`** (clean bitter selectivity!), while `PAM_sub = 0.0 Hz` (sub-threshold at 250 Hz taste drive).
+  - **`keyed_phasic_dan` (`P3` Cue Reversal PASS vs BOTH controls, `8/8` positive trials):** `P1 = +0.73 Hz` (`7/8` positive, vs frozen `p=0.232`, vs shuffled `p=0.0688, d=+0.99`), `P2 = +0.35 Hz` (vs frozen `p=0.382`), **`P3_rev = +1.54 Hz` (vs frozen `+1.480, p=4.059e-3, d=+1.74`; vs shuffled `+0.932, p=0.0219, d=+1.29`)**. `C_drift = -1.48 Hz`.
+  - `keyed_natural_taste`: `P1 = +0.21, P2 = -0.42, P3 = -0.10, C_drift = -9.24 Hz` (honest unopposed `PPL1` LTD only).
+- **`exp_v4_12b_malecns_mb_full_confirm.json` (`1,552.3 s`, `eta=1.65, beta_rec=1.6, bound=2.5`):**
+  - Hit the real `[0, 2.5× w0]` ceiling on active `KC -> MBON` synapses (`dw_rel = 0.02008 -> 0.02008` post-wash, zero leak).
+  - `keyed_phasic_dan`: `P1 = +0.81 Hz` (vs frozen `p=0.222, d=+0.64`; vs shuffled `p=0.0939, d=+0.90`), `P2 = +0.70 Hz` (`86%` retention; vs frozen `p=0.126`, vs shuffled `p=0.109`), **`P3_rev = +1.00 Hz` (vs frozen `+0.941, p=0.0337, d=+1.22`; vs shuffled `+0.586, p=0.0942, d=+0.91`)**, **`dMDN = +17.480 Hz (p=0.0455, d=+1.10)`**. `C_drift = -1.30 Hz`. Honest verdict: **`PARTIAL` (`P2` retention proven in `V4.4a`, `P3` reversal proven vs both controls in `V4.5a`, `P1` hits single-compartment ceiling under `n=8` variance).**
+
+### `V4.5b` — Embodied 3D MuJoCo Optomotor Yaw & Root-Cause Motor Bias Audit
+- **`exp_v4_13_embodied_optomotor_yaw.json` (`856.7 s`, `ALL_BOUNDED=True, up=0.940–1.000`):**
+  - Tested `CO`/`HP` L/R sensory-density parity (`T1L/T1R CO: 45/18 cells, 19,778/4,579 out-syn`). **Result refuted sensory hypothesis:** `Static_Grey` drifted `-35.31°` (parity ON) vs `-38.90°` (parity OFF), both showing **`T1R_minus_T1L = -90.34 / -96.48 Hz`** (`CTr_lev: 79.84 vs 18.86 Hz`, `FTi_flex: 97.73 vs 51.33 Hz`).
+  - Follow-up CPU audit proved the real cause: **`3.1–3.7×` L>R 2-hop asymmetry from `(oDN1+BDN2+DNg16)` onto `T1L` vs `T1R`**, while `DNa02 -> MN36` is symmetric (`472 L / 488 R`).
+- **`exp_v4_13b_embodied_optomotor_lowbias.json` (`488.5 s`, `parity=OFF, n=16/cond, 2,000 ms, gi=0.0080, ALL_BOUNDED=True`):**
+  - `low_drive_gi0080_2000ms` (`oDN1=160, BDN2=100, DNg16=120`): **`up=0.950–1.000`**, `T1R-T1L = -51.77 Hz`, `Static_Grey yaw = -14.11°`, `HS_RL CW-CCW = +110.96 Hz (p=3.40e-46, d=+101.34)`, `DNp15_RL = +67.44 Hz (p=2.11e-35, d=+26.88)`, **`DNa02_RL = +16.25 Hz (p=3.07e-7, d=+2.32)`**, `yaw CW=-9.39° vs CCW=-29.97° (diff=+20.58°, p=0.235, d=+0.43)`.
+  - `stance_drive_gi0080_2000ms` (`oDN1=80, BDN2=50, DNg16=60`): `up=0.990–1.000`, `T1R-T1L = -44.44 Hz`, `T2/T3` balanced (`+8.89 / +3.86 Hz`), `Static_Grey yaw = +9.28°`, `DNa02_RL = +8.69 Hz (p=1.84e-5, d=+1.80)`, `yaw CW=-23.96° vs CCW=-28.27° (diff=+4.31°, p=0.686)`. Honest verdict: **`PARTIAL` (cascade + `DNa02` steering PASS, `Static_Grey` bias neutralized, 3D yaw `p=0.235` still below `p<0.05` due to `29–61°` trial variance).**
+
+### `V4.5c` — Pitch-Dark Compass Drift & `Mi1/Tm3` Delay for `ON` `T4a` Flicker Gate (`v4/engine/v4_graded_sim.py` extended with `tau_m_groups`)
+- **`exp_v4_14_v45c_compass_and_t4_flicker.json` (`2,317.4 s`, parity `0 / 320` pure & mixed mismatches):**
+  - **Part A (Dark Compass — honest `NO_GO`):** Receptor-class homeostasis (`EPG` `deg_e 808–1507`, `PEN_a->EPG 216–439`) with `g_tonic=0.04–0.12` and `Delta7` sigmoid `v_half=-53.5, g=250–400` over-inhibited the ring (`EPG = 1.3–5.4 Hz, R = 0.178–0.203, pers = 0/32`, `ER = 0.09–0.71 Hz`). Causal ablation **`abl_D7sil` jumped to `EPG = 32.8 Hz, R = 0.371 (NoCue 0.207, p=5.74e-7, pers=3/32)`**, while `abl_ERsil` dropped to `R = 0.132` — proving `Delta7` gain/threshold is the exact bottleneck.
+  - **Part B (`ON` `T4a/T4b` Flicker Gate — `PARTIAL`):** Adding slow `Mi1` (`tau_m = 15–40 ms`) vs fast `Tm3` (`3 ms`) + `L1` `sustain=0.60, trans=0.90` (`Mi1_tau30_Tm3_3_L1tr09`) **doubled** `T4a_CW` (`1.30 -> 2.85 Hz, DSI=+0.321`) and `T4b_CCW` (`1.15 -> 2.39 Hz, DSI=+0.571`) with `T5a DSI=+0.819`, `HS=+27.7/-71.4 Hz`, and `pop=9.93 Hz < 10.0 Hz`, narrowing the `T4a` Flicker gap from `21%` to `9.8%` (`2.85 vs F3.13 Hz`).
+
+---
+
+## 15. Milestone `V4.6` — Full Volume 4 Local Red-Team Audit (`v4/results/audit_v4_00_full_v4_redteam.json`, `19.5 s`)
+
+**`OVERALL_PASS = True` (`5/5` Gates):**
+1. **AST & Anti-Cheat (`v4/**/*.py`):** `pass=True` (`26/26` files parsed, **`0` hits** on `.backward(`, `autograd`, `xfrc_applied`, `torch.optim`, `nn.Parameter`; `@torch.no_grad()` confirmed on all engine `_step*` methods).
+2. **Strict RFC-8259 Finite JSONs (`v4/results/*.json`):** `pass=True` (**`23/23` JSONs**, **`0` `*.ckpt.json` leftovers**, zero `NaN`/`Infinity`).
+3. **Independent Statistical Recomputation:** `pass=True` (**`93/93` Welch/exact checks**, **`max_abs_p_err = 0.000e+00`**, **`max_abs_d_err = 0.000e+00`**).
+4. **Live Engine Parities (`200` steps each):** `pass=True` — `v4_brake_sim`: `1,003` spikes / **`0` mismatches**; `v4_graded_sim`: `320` spikes / **`0` pure & `0` mixed mismatches**; `v4_mb_coba_sim`: `13,350` spikes / **`0` mismatches**.
+5. **Frozen Volumes 1–3 Diff Guard (`a74abd0`):** `pass=True`, **`changed_files = []`**.

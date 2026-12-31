@@ -49,6 +49,7 @@ class V4GradedBiophysicalSimulator(V3BiophysicalSimulator):
         ih_idx=None,
         tonic_idx=None,
         tonic_groups=None,
+        tau_m_groups: list[tuple[np.ndarray, float]] | None = None,
         device: str | torch.device = "cuda",
         seed: int = 42,
     ) -> None:
@@ -120,6 +121,15 @@ class V4GradedBiophysicalSimulator(V3BiophysicalSimulator):
             self._gr_k_t = torch.from_numpy(kk).to(self.device).unsqueeze(1)
             self._gr_gain_t = torch.from_numpy(gn).to(self.device).unsqueeze(1)
             self._gr_is_sig_t = torch.from_numpy(is_sig).to(self.device).unsqueeze(1)
+
+        # Optional per-group membrane time constants (e.g., slow Mi1 vs fast Tm3 delay line)
+        if tau_m_groups and params.mode == "coba":
+            if self._tau_m_vec is None:
+                self._tau_m_vec = torch.full((self.n_neurons, 1), float(params.tau_m), dtype=torch.float32, device=self.device)
+            for grp_idx, tau_ms in tau_m_groups:
+                if len(grp_idx) > 0:
+                    ix_t = torch.as_tensor(np.asarray(grp_idx, dtype=np.int64), dtype=torch.int64, device=self.device)
+                    self._tau_m_vec[ix_t, 0] = max(0.5, float(tau_ms))
 
     @torch.no_grad()
     def _step_coba_v3(

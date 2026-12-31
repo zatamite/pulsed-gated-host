@@ -1,0 +1,205 @@
+{
+  "schema_version": "audit_v4_00_full_v4_redteam_v1",
+  "ast_and_anticheat": {
+    "n_py_files": 26,
+    "ast_parsed_ok": 26,
+    "ast_errors": [],
+    "anti_cheat_hits": [],
+    "engine_step_no_grad": {
+      "v4_brake_sim.py": true,
+      "v4_graded_sim.py": true,
+      "v4_mb_coba_sim.py": true
+    },
+    "pass": true
+  },
+  "json_finiteness": {
+    "n_json_files": 23,
+    "n_ckpt_leftovers": 0,
+    "ckpt_leftovers": [],
+    "errors": [],
+    "checked_files": [
+      {
+        "file": "exp_v4_00_h100_30x30_pairs.json",
+        "bytes": 658299,
+        "numeric_leaves": 21673,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_00_h100_471dn_atlas.json",
+        "bytes": 1741756,
+        "numeric_leaves": 54425,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_00_local_fast_atlas.json",
+        "bytes": 1093223,
+        "numeric_leaves": 36869,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_01_30x30_seeded_pairs.json",
+        "bytes": 802161,
+        "numeric_leaves": 26207,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_02_brakes_and_release_atlas.json",
+        "bytes": 253241,
+        "numeric_leaves": 7865,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_03_walking_dnge037_in19a016.json",
+        "bytes": 310419,
+        "numeric_leaves": 11533,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_04_grooming_dnge178_adn.json",
+        "bytes": 219339,
+        "numeric_leaves": 7938,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_05_courtship_vpr6_loom_abort.json",
+        "bytes": 162519,
+        "numeric_leaves": 6292,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_06_v42_dark_compass_and_on_t4.json",
+        "bytes": 159962,
+        "numeric_leaves": 4331,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_07_v42b_compass_rin_and_on_t4_gain.json",
+        "bytes": 133730,
+        "numeric_leaves": 4095,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_08_malecns_mb_learning_to_motor.json",
+        "bytes": 18344,
+        "numeric_leaves": 546,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_09_v42b_eye_to_body_optomotor.json",
+        "bytes": 19510,
+        "numeric_leaves": 791,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_10_malecns_mb_phasic_learning.json",
+        "bytes": 26971,
+        "numeric_leaves": 952,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_11_embodied_optomotor_stabilized.json",
+        "bytes": 132393,
+        "numeric_leaves": 3422,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_12_malecns_mb_full_reversal_and_taste.json",
+        "bytes": 36146,
+        "numeric_leaves": 1270,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_12b_malecns_mb_full_confirm.json",
+        "bytes": 36124,
+        "numeric_leaves": 1270,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_13_embodied_optomotor_yaw.json",
+        "bytes": 456794,
+        "numeric_leaves": 11552,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_13b_embodied_optomotor_lowbias.json",
+        "bytes": 213617,
+        "numeric_leaves": 5444,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_14_v45c_compass_and_t4_flicker.json",
+        "bytes": 135634,
+        "numeric_leaves": 5218,
+        "finite_ok": true
+      },
+      {
+        "file": "sanity_v4_00.json",
+        "bytes": 12708,
+        "numeric_leaves": 413,
+        "finite_ok": true
+      },
+      {
+        "file": "v4_mb_bridge_audit.json",
+        "bytes": 12343,
+        "numeric_leaves": 221,
+        "finite_ok": true
+      },
+      {
+        "file": "v4_upstream_trigger_library.json",
+        "bytes": 1014192,
+        "numeric_leaves": 21453,
+        "finite_ok": true
+      },
+      {
+        "file": "v4_winner_deep_dive.json",
+        "bytes": 30277,
+        "numeric_leaves": 598,
+        "finite_ok": true
+      }
+    ],
+    "pass": true
+  },
+  "stat_recomputation": {
+    "n_checks": 93,
+    "n_failed": 0,
+    "max_abs_p_err": 0.0,
+    "max_abs_d_err": 0.0,
+    "failed_checks": [],
+    "pass": true
+  },
+  "engine_parities": {
+    "v4_brake_sim": {
+      "steps": 200,
+      "total_ref_spikes": 1003,
+      "mismatches": 0
+    },
+    "v4_graded_sim": {
+      "steps": 200,
+      "total_ref_spikes": 320,
+      "mismatches": 0,
+      "mismatches_mixed": 0
+    },
+    "v4_mb_coba_sim": {
+      "steps": 200,
+      "total_ref_spikes": 13350,
+      "mismatches": 0
+    },
+    "pass": true
+  },
+  "frozen_git_diff": {
+    "base_commit": "a74abd0",
+    "frozen_paths": [
+      "src",
+      "experiments",
+      "results",
+      "v2",
+      "v3",
+      "paper",
+      "demo"
+    ],
+    "changed_files": [],
+    "pass": true
+  },
+  "overall_pass": true,
+  "total_runtime_sec": 19.48
+}
