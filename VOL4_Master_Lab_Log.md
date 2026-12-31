@@ -264,3 +264,19 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
 | `LegPro_RL` | `-13.96` | `-17.56` | `-9.61` | `-14.70` | **`+3.60`** | **`1.139e-03`** | **`+1.28`** |
 
 - **Part B (Closed-Loop 3D MuJoCo, `3 × 8 = 24` flies, `1,200 ms`):** `Bright_CW`: `yaw = +22.27 ± 63.43°, dx = +2.46 mm, up = 0.654, HS = +61.63, DNp15 = +41.67, DNa02 = +2.29, pop = 11.65 Hz`; `Bright_CCW`: `yaw = +21.34 ± 66.01°, dx = +1.99 mm, up = 0.660, HS = -90.90, DNp15 = -19.58, DNa02 = -25.62, pop = 12.18 Hz`; `Static_Grey`: `yaw = -26.31 ± 49.47°, dx = +1.97 mm, up = 0.890, HS = 0.00, pop = 9.28 Hz`. `HS CW vs CCW`: `diff = +152.54 Hz, p = 7.023e-16, d = +34.20`. `yaw CW vs CCW`: `diff = +0.93°, p = 0.978`.
+
+---
+
+## 13. Milestone `V4.4` — Phasic DA Burst-Gated Retention (`V4.4a`) & Stabilized Embodied Optomotor (`V4.4b`)
+
+### `V4.4a` — `v4/results/exp_v4_10_malecns_mb_phasic_learning.json` (`1,073.0 s`, `B = 32`, `n = 8`/arm)
+- **Parity & Stage 0:** `200` steps, `13,350` spikes, `0` mismatches; `active_KCs = {'A': 66, 'B': 66, 'C': 65}`, `Jaccard = 0.139–0.180`; measured tonic odor baselines `d_pam_base_hz = 3.19 Hz`, `d_ppl1_base_hz = 98.54 Hz` (`thresh = 20.0 Hz`).
+- **Zero-leak wash:** `keyed_phasic_dan` `dw_rel`: `P1 = 0.00718 -> P2 (post-wash) = 0.00718 -> P3 = 0.00855`; `frozen_ctrl`: `0.0000`; `natural_taste`: `0.0000` (`sugar_PAM_ex = +0.97 > bitter +0.71`; `bitter_PPL1_ex = +7.12 > sugar +2.86`).
+- **Baseline-corrected `ΔΔV` & Welch stats (`n = 8`/arm):**
+  - `keyed_phasic_dan`: `P1 = +0.18`, **`P2 = +0.71` (`vs frozen -0.49: diff = +1.204 Hz, p = 0.0201, d = +1.35`, `PHASIC_RET_BEATS_FROZEN_P05 = True`)**, `P3_rev = -0.27` (`vs frozen +0.73: diff = -0.993, p = 0.0475, d = -1.09`).
+  - `frozen_ctrl`: `P1 = -0.16, P2 = -0.49, P3_rev = +0.73`.
+  - `shuffled_locks_ctrl`: `P1 = -0.26, P2 = -0.15, P3_rev = +0.03`.
+
+### `V4.4b` — `v4/results/exp_v4_11_embodied_optomotor_stabilized.json` (`296.7 s`, `n = 16`/cond, `ALL_BOUNDED = True`)
+- **`gi = 0.0076` (`up = 0.884–0.947`, `dx = +1.49–2.02 mm`):** `HS_RL CW vs CCW`: **`+142.50 Hz (p = 5.219e-37, d = +64.72)`**; `DNp15_RL`: **`+90.00 Hz (p = 4.692e-32, d = +20.13)`**; `DNa02_RL`: **`+17.50 Hz (p = 1.203e-5, d = +1.89)`**; `delta_yaw`: `-9.69°` vs `-8.62°` (`diff = -1.08°, p = 0.943`).
+- **`gi = 0.0080` (`up = 0.977–1.000`, `dx = +1.21–2.00 mm`):** `HS_RL CW vs CCW`: **`+110.76 Hz (p = 1.746e-48, d = +77.24)`**; `DNp15_RL`: **`+76.46 Hz (p = 1.171e-33, d = +24.49)`**; `DNa02_RL`: **`+9.90 Hz (p = 3.026e-4, d = +1.45)`**; `delta_yaw`: `-25.66°` vs `-21.25°` (`Static_Grey = -22.16°`, `diff = -4.41°, p = 0.520`).

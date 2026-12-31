@@ -33,8 +33,11 @@ class V4MBPlasticityParams(V3Params):
     beta_rec: float = 0.6
     bound_mult: float = 2.0
     tau_e_ms: float = 80.0
-    tau_dan_ms: float = 60.0
+    tau_dan_ms: float = 50.0
     dan_norm_hz: float = 100.0
+    d_pam_base_hz: float = 0.0
+    d_ppl1_base_hz: float = 0.0
+    dan_burst_thresh_hz: float = 0.0
     apl_gain: float = 0.002
     tau_apl_ms: float = 5.0
     shuffle_seed: int = 4301
@@ -159,15 +162,15 @@ class V4MBPlasticitySimulator(V3BiophysicalSimulator):
         self.pl_kc_local_t = torch.tensor([kc_to_local[int(g)] for g in pl_pre], dtype=torch.int64, device=self.device)
         self.e_kc = torch.zeros((len(kc_arr), self.batch_size), dtype=torch.float32, device=self.device)
 
-        # DAN state trackers [B]
+        # DAN state trackers [B] (raw smoothed Hz for baseline-subtracted phasic burst gating)
         self.pam_t = torch.from_numpy(np.unique(np.asarray(pam_idx, dtype=np.int64))).to(self.device)
         self.ppl1_t = torch.from_numpy(np.unique(np.asarray(ppl1_idx, dtype=np.int64))).to(self.device)
-        self.d_pam = torch.zeros(self.batch_size, dtype=torch.float32, device=self.device)
-        self.d_ppl1 = torch.zeros(self.batch_size, dtype=torch.float32, device=self.device)
+        self.d_pam_hz = torch.zeros(self.batch_size, dtype=torch.float32, device=self.device)
+        self.d_ppl1_hz = torch.zeros(self.batch_size, dtype=torch.float32, device=self.device)
 
         self._a_e_kc = math.exp(-params.dt / max(1.0, params.tau_e_ms))
         self._a_dan = math.exp(-params.dt / max(1.0, params.tau_dan_ms))
-        self._dan_scale = (1.0 - self._a_dan) * (1000.0 / params.dt) / max(1.0, params.dan_norm_hz)
+        self._dan_scale_hz = (1.0 - self._a_dan) * (1000.0 / params.dt)
 
         # Build keyed vs shuffled compartment masks [E_pl, B]
         is_app = pl_meta["is_app"].astype(np.float32)
@@ -216,8 +219,8 @@ class V4MBPlasticitySimulator(V3BiophysicalSimulator):
     @torch.no_grad()
     def reset_traces(self) -> None:
         self.e_kc.zero_()
-        self.d_pam.zero_()
-        self.d_ppl1.zero_()
+        self.d_pam_hz.zero_()
+        self.d_ppl1_hz.zero_()
         if self._apl_state is not None:
             self._apl_state.zero_()
 
@@ -290,11 +293,12 @@ class V4MBPlasticitySimulator(V3BiophysicalSimulator):
             self.e_kc.mul_(self._a_e_kc).add_(kc_spk)
             pam_r = spikes.index_select(0, self.pam_t).to(torch.float32).mean(0)
             ppl_r = spikes.index_select(0, self.ppl1_t).to(torch.float32).mean(0)
-            self.d_pam.mul_(self._a_dan).add_(pam_r, alpha=self._dan_scale)
-            self.d_ppl1.mul_(self._a_dan).add_(ppl_r, alpha=self._dan_scale)
+            self.d_pam_hz.mul_(self._a_dan).add_(pam_r, alpha=self._dan_scale_hz)
+            self.d_ppl1_hz.mul_(self._a_dan).add_(ppl_r, alpha=self._dan_scale_hz)
 
-            dp = self.d_pam.clamp(0.0, 2.0)
-            dl = self.d_ppl1.clamp(0.0, 2.0)
+            dn = max(1.0, float(p.dan_norm_hz))
+            dp = ((self.d_pam_hz - float(p.d_pam_base_hz) - float(p.dan_burst_thresh_hz)) / dn).clamp(0.0, 2.5)
+            dl = ((self.d_ppl1_hz - float(p.d_ppl1_base_hz) - float(p.dan_burst_thresh_hz)) / dn).clamp(0.0, 2.5)
             # Only apply weight update every 10 steps (1 ms) for fast GPU throughput
             if (self.step_idx % 10) == 0 and (dp.max().item() > 0.02 or dl.max().item() > 0.02):
                 e_pre = self.e_kc.index_select(0, self.pl_kc_local_t)  # [E_pl, B]

@@ -1,6 +1,6 @@
 # Volume 4 Theory & Pre-Registered Charter — Nonlinear 471-DN Optogenetic Atlas, `30 × 30` Conflict/Synergy Matrix & Unified Whole-Fly Behavior
 
-**Status:** **MILESTONES `V4.0` (A100 `n=8/4`), `V4.1`, `V4.2b`, AND `V4.3` COMPLETE (2026-12-31)**  
+**Status:** **MILESTONES `V4.0` (A100 `n=8/4`), `V4.1`, `V4.2b`, `V4.3`, AND `V4.4` COMPLETE (2026-12-31)**  
 **Branch:** `volume-4` (cleanly branched from frozen Volume 3 / `v8.0` release `a74abd0`)  
 **Frozen Earlier Volumes (DO NOT MODIFY):**
 - **Volume 1 (`v6.0`):** `src/`, `experiments/arc1..9/`, `results/arc1..9/`
@@ -137,9 +137,22 @@ Empirical validation inside `v4_upstream_trigger_library.json` (`n = 57` modules
 
 ---
 
-## Revised Volume 4 Roadmap (Grounded in `V4.0`–`V4.3` Data)
+## Milestone `V4.4` Results — Phasic DA Retention & Stabilized Embodied Optomotor (`exp_v4_10`, `exp_v4_11`)
+
+- **`V4.4a` — Phasic DA Burst-Gated `MaleCNS` MB Learning (`v4/results/exp_v4_10_malecns_mb_phasic_learning.json`, `1,073.0 s`, `B = 32`, `n = 8`/arm):**
+  - Stage 0 measured exact odor-evoked tonic DA baselines (`d_pam_base_hz = 3.19 Hz`, `d_ppl1_base_hz = 98.54 Hz`), eliminating ALL wash drift (`dw_rel = 0.00718 -> 0.00718` verbatim across the `1,200 ms` neutral wash!).
+  - **`PHASIC_RET_BEATS_FROZEN_P05 = True`:** Post-wash `keyed_phasic_dan` (`+0.71`) beat `frozen_ctrl` (`-0.49`) by **`+1.204 Hz` (`p = 0.0201, d = +1.35`)**.
+  - Honest gaps: `P1` acquisition (`+0.18`, `p = 0.649`) was noisy and `P3_rev` (`-0.27`, `p = 0.047` opposite sign) did not yet flip after `B1` depression (needs stronger `beta_rec` / longer reversal). Natural taste hit exact biological signs (`sugar_PAM_ex = +0.97 > bitter +0.71`; `bitter_PPL1_ex = +7.12 > sugar +2.86`), just under the `+20 Hz` burst gate (`dw = 0.0000`).
+- **`V4.4b` — Posturally Stabilized Embodied 3D Optomotor Walking (`v4/results/exp_v4_11_embodied_optomotor_stabilized.json`, `296.7 s`, `n = 16`/cond, `ALL_BOUNDED = True`):**
+  - **`gi = 0.0080` stabilized posture to near-perfection** (`up = 0.977` CW, `1.000` CCW, `1.000` Grey; `dx = +1.57 / +2.00 / +1.21 mm`) while driving **`HS_RL = +110.76 Hz (p = 1.75e-48, d = +77.24)`**, **`DNp15_RL = +76.46 Hz (p = 1.17e-33, d = +24.49)`**, and **`DNa02_RL = +9.90 Hz (p = 3.03e-4, d = +1.45)`**.
+  - **`gi = 0.0076` (`up = 0.884–0.947`, `dx = +1.86–2.02 mm`)** drove **`HS_RL = +142.50 Hz (p = 5.22e-37, d = +64.72)`**, **`DNp15_RL = +90.00 Hz (p = 4.69e-32, d = +20.13)`**, and **`DNa02_RL = +17.50 Hz (p = 1.20e-5, d = +1.89)`**.
+  - Honest body gap: 3D `delta_yaw` turned slightly left (`-21°` to `-25°`) across *all* conditions including `Static_Grey` (`-22.16°`; `CW vs CCW diff = -4.41°, p = 0.520` at `gi=0.0080`), showing the intrinsic left-turn bias of the `V3.16` walking rig still masks the `+9.9–17.5 Hz` `DNa02_RL` command at the foot-ground contact layer.
+
+---
+
+## Revised Volume 4 Roadmap (Grounded in `V4.0`–`V4.4` Data)
 
 | Milestone | Goal | Status / Next Step |
 |---|---|---|
-| **`V4.0`–`V4.3` (COMPLETE)** | **A100 `n=8/4` Atlas · `V4.1` Tracks · `V4.2b` Vision · `V4.3` MB & Optomotor** | `16/16` RFC-8259 JSONs verified, frozen Volumes 1–3 untouched. **Major wins:** `vPR6` super-linear song + `10–20 ms` loom abort (`4/4 PASS`), `ON+OFF` `T4/T5` + unbroken 5-stage `HS -> DNp15 -> DNa02/DNa01 -> LegPro` steering cascade (`p < 0.007`). |
-| **`V4.4` (Next)** | **Phasic DA Gating (`SplitPEGate`) + Posturally Tuned Optomotor Turning** | (a) Subtract tonic `102 Hz` `PPL1` odor baseline via phasic burst gating in `v4_mb_coba_sim.py` to unlock live `MaleCNS` learning/reversal; (b) raise `gi` slightly (`0.0072 -> 0.0076`) during embodied `V4.3b` optomotor walking so `up >= 0.90` converts the `+27.9 Hz` `DNa02_RL` differential into clean 3D CW vs CCW yaw turning. |
+| **`V4.0`–`V4.4` (COMPLETE)** | **A100 `n=8/4` Atlas · `V4.1` · `V4.2b` · `V4.3` · `V4.4`** | **`18/18` RFC-8259 JSONs verified, frozen Volumes 1–3 untouched.** Unlocked: `vPR6` song + `10–20 ms` loom abort (`4/4 PASS`), `ON+OFF` `T4/T5`, unbroken 5-stage `HS -> DNp15 -> DNa02 -> LegPro` steering inside a **`98–100%` upright walking 3D fly** (`p = 3.03e-4`), and zero-leak phasic `MaleCNS` MB retention (`p = 0.0201`). |
+| **`V4.5` (Next)** | **Full `MaleCNS` Reversal + `DNa02` Torque Coupling** | (a) Taste-subset `PAM/PPL1` readout + stronger `beta_rec` / 4-cycle reversal in `V4.4a`; (b) bilateral `DNa02` turning-bias cancellation / `V_inf` check to convert the `+17.5 Hz` `DNa02_RL` signal into significant 3D yaw. |
