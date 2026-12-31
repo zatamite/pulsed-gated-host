@@ -108,3 +108,51 @@ Volume 2 (`COBA v7.0`) proved conductance-based shunting, graded OFF-pathway opt
 ### Local Independent V3.2 Verifier (`v3/results/v32_local_verify.json`)
 - Verified `AST` hygiene, zero-shortcut `mujoco_fly_v3_worker.py` (`xfrc_applied` strictly zero except external `perturb`), strict RFC-8259 finite JSONs, **`33/33` Welch/exact stats (`max_rel_p_err = 0.0`)**, and **`frozen_diff = []`** vs `00c48e6`.
 - Mac `:8770` wake daemon remains offline (Hub `:8765` live at `169.254.50.110`, `4.3 ms`); Job 57/58 independent Mac audits can run once `:8770` restarts.
+
+---
+
+## Volume 3 Phase 2b Results (`V3.2b` — Splayed Bio-T1 Hill-Saturated Body, `CTr_dep_full`, Turrigiano `R_in` & Henneman Readout)
+
+### Root Causes Fixed From `V3.2` (Zero Thorax Shortcuts, Zero Per-Edge Edits)
+1. **Missing `CTr_aux` depressors (`job55_rosters.py::load_v32b_embodied_rosters`):** `V3.2` omitted `CTr_sternotrochanter_aux + CTr_tergotrochanter_aux` (`89%` of anti-gravity depressor drive). `CTr_dep_full` restores `252` unique zero-overlap MNs across 36 pools.
+2. **Splayed + Bio-Proportioned `T1` + Hill Saturation (`mujoco_fly_v32b_worker.py`, `embodied_fly_v32b.py`):** `SPLAY = 45°`, `T1` bio-proportioned lengths (`fem=(0.105, -0.035)`, `tib=(0.0, -0.079)` vs old `0.073:0.129`), Hill saturation (`K_half = 50 Hz`), and global quiet `sens_gain = 0.05` (eliminating `4.91 Hz` standing sensory flood). **`test_v32b_mujoco_body.py`: 8/8 PASS** (`T1` `roll=0.0°, pitch=0.251°, bw=1.0`; `T4` splayed pull/push exact; `T5` pure-friction walk **`dx = +10.755 mm, 16.96 mm/s, up = 1.000`**; `T6` `T1L` eye touch **`prox_max = 0.983, up = 1.000`** vs `T7` ext `0.328`; `T8` jump `z_peak = 3.808 mm, air = 42.0 ms`).
+3. **Connectome Degree Gap (`exc_in`: `FTi_ext = 4,336` [2 MNs] vs `T1L_Ti_flx = 816` [5 MNs], `Acc_ti_flx = 543` [10 MNs], `CTr_lev = 370` [11 MNs] at identical `net_frac = +0.200/+0.202`):** Addressed strictly by **global, label-free biophysical laws**:
+   - Unsupervised Turrigiano surface-area `R_in` scaling on `vnc_motor`: `s_i = clip((deg_med / max(deg_i, 50))^alpha, 0.3, 10.0)` (`alpha = 0.85`, `deg_med = 2,573`, vs `alpha = 0.00` raw reference arms).
+   - Uniform Henneman recruitment-ordered pool readout (`top2` / `rms` / `mean`) applied identically to all 36 MN pools.
+4. **Canonical Command DNs Discovered by Linear 2-Hop Audit (`audit_v32b_dn_and_grooming_map.json` + CPU sensitivity):** Walking `oDN1 (350) + BDN2 (250) + DNg16 (300)`; grooming `BM_InOm_L (50) + DNg12_all (200) + DNg16 (300)` (`DNg12_all` `ThC_pro h2 = +42.9k, CTr_lev +2.9k vs dep -26.7k, Ti_flx_5 +3.3k`; `DNg16` `Ti_flx_5 +3.4k vs FTi_ext -23.3k`).
+
+### Fast Screening Progression (`B = 4`/arm, RTX 5070 Ti)
+- **`exp_v3_06` (`423.2 s`, `sg = 0.25–0.35`, `gi = 0.0080`, `alpha = 0.0`):** Tipping completely cured — **17/17 arms `up = 1.000`** (`roll_max = 10.5°–20.1°`); `nodust_ctrl` flooded at `pop = 4.91 Hz` (`dx = -0.65 to +0.32 mm`, `pmax = 0.201–0.224`).
+- **`exp_v3_06b` (`303.6 s`):** `sg = 0.05` dropped rest `pop` `4.91 → 1.38 Hz`. `oDN1_BDN2_500_sg0.05` raised `T1L Ti_flex_5` `0.1 → 14.4 Hz` (`dx = +0.66, up = 1.00`). Relaxed `gi = 0.0055` hit `dx = +1.61 mm` (`up = 0.47`) vs `BM_InOm_L -5.00 mm`. `alpha = 0.50` kept **6/6 `up = 1.000`** (`oDN1_BDN2 dx +0.09 → +0.60 mm`, `BM_InOm_L pmax = 0.247`).
+- **`exp_v3_06c` (`310.2 s`, `sg = 0.05, gi = 0.0062–0.0065`):** `alpha = 0.50` beat `alpha = 0.00` on every paired walking arm (`up = 1.00`): `oDN1_BDN2_DNg16` **`+0.43 → +1.07 mm`** (`+2.56 mm` vs `nodrive = -1.49`). `BM_50_DNg16_a05` reached `pmax = 0.327` (`up = 0.67`, `pop = 3.52`).
+- **`exp_v3_06d` (`317.6 s`):** Henneman `rms`/`top2` + `alpha = 0.85` + `DNg12_all` broke both ceilings: raw `a0_rms` **`dx = +1.90 mm, up = 0.97`** (`3.2×` `mean +0.60`), `a85_top2` **`dx = +1.55 mm, up = 1.00, cyc = 5.6`** (`+4.05 mm` vs `nodrive -2.50`), `BM_50_DNg12_all_DNg16_top2` **`pmax = 0.532`** (`up = 0.39`, `pop = 3.64`).
+
+### Full `B = 16` Confirmation (`exp_v3_07_v32b_confirmed_walk_and_groom.json`, `790.8 s`, `ALL_BOUNDED = True`)
+
+| Part / Arm | `dx (mm)` | `up` | `rmax` | `cyc` | `pmax` | `aDN (Hz)` | `pop (Hz)` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **WK `walk_intact_best`** (`α=0.85, top2, sfa=0.10`) | **`+1.20 ± 1.37`** | **`0.980`** | `37.9°` | **`7.8`** | `0.395` | `0.0` | `3.96` |
+| WK `walk_proprio_open_loop` | `+0.97 ± 1.54` | `0.996` | `36.3°` | `7.9` | `0.410` | `0.0` | `3.99` |
+| WK `walk_no_dn_standing_ctrl` | `-3.41 ± 1.33` | `0.505` | `132.5°` | `2.6` | `0.160` | `0.0` | `10.32` |
+| WK `walk_sfa_0.00_ctrl` | `+2.52 ± 0.72` | `0.260` | `180.0°` | `0.2` | `0.413` | `0.0` | `4.46` |
+| WK `walk_an_plus_sa_silenced` | `-0.60 ± 3.37` | `0.691` | `112.4°` | `4.9` | `0.556` | `0.0` | `11.97` |
+| WK `walk_raw_a0_rms_ctrl` (`α=0.00, rms, gi=0.0065`) | `+1.23 ± 0.97` | `0.882` | `62.2°` | `4.2` | `0.135` | `0.0` | `3.18` |
+| WK `walk_raw_a0_mean_ctrl` (`α=0.00, mean, gi=0.0065`) | `+0.90 ± 0.51` | `1.000` | `16.5°` | `2.4` | `0.079` | `0.0` | `3.18` |
+| **GR `groom_intact_best`** (`α=0.85, top2, sfa=0.00`) | `+1.70 ± 1.75` | `0.519` | `179.6°` | `0.8` | **`0.519 ± 0.032`** | `192.1` | `4.76` |
+| GR `groom_nodust_ctrl` | `-2.52 ± 2.43` | `0.426` | `151.5°` | `0.0` | `0.123 ± 0.057` | `0.0` | `9.74` |
+| GR `groom_proprio_open_loop` | `+1.09 ± 2.22` | `0.356` | `179.8°` | `0.2` | `0.511 ± 0.044` | `189.4` | `4.79` |
+| GR `groom_an_plus_sa_silenced` | `+1.62 ± 1.74` | `0.363` | `153.5°` | `1.1` | **`0.619 ± 0.093`** | `144.9` | `4.47` |
+| GR `groom_raw_a0_top2_ctrl` (`α=0.00, top2, gi=0.0065`) | `+1.32 ± 1.42` | `0.345` | `170.5°` | `2.6` | `0.388 ± 0.021` | `187.1` | `3.51` |
+
+- **Key Exact Causal Stats (`n = 16`, Welch's `t`):**
+  - Walking vs no-DN: **`dx +4.61 mm (p = 9.49e-11, d = +3.43)`**, **`path_fwd +4.02 mm (p = 5.30e-8)`**, **`cyc +5.25 (p = 1.57e-11, d = +3.83)`**.
+  - `Slowpoke K_Ca SFA = 0.10` essential for cycling & stability: **`cyc 7.84 vs 0.19 (p = 3.04e-15, d = +8.78)`**, `up 0.980 vs 0.260` (note: `sfa=0.00` slid `+2.52 mm` inverted on its back, `p = 2.40e-3`).
+  - `AN+SA` feedback essential for stability & damping: `up 0.980 vs 0.691 (p = 0.0126)`, `dx +1.20 vs -0.60 (p = 0.0608)`, `pop 3.96 vs 11.97 Hz`.
+  - `α = 0.85 + top2` vs raw `a0_rms`: **`cyc 7.84 vs 4.16 (p = 9.35e-8, d = +2.55)`**; even raw `α = 0.00` genuinely walked forward (`+0.90 to +1.23 mm`, `up = 0.88–1.00`).
+  - Grooming vs `nodust_ctrl`: **`pmax 0.519 vs 0.123 (p = 3.67e-18, d = +8.57)`**, **`pmean 0.400 vs 0.005 (p = 1.20e-22)`**, **`aDN 192.1 vs 0.0 (p = 2.01e-24)`**; `α = 0.85` vs raw `α = 0.00`: **`pmax 0.519 vs 0.388 (p = 2.04e-13, d = +4.84)`**.
+  - Surprising real finding: silencing `AN+SA` during grooming disinhibited `T1L FTi_flex (26 → 95 Hz)` and suppressed `FTi_ext (92 → 42 Hz)`, raising **`pmax 0.519 → 0.619 (p = 7.26e-4)`** while lowering uprightness (`0.519 → 0.363`).
+- **Honest Ceilings (Before V3.3 `v8.0` Web Tab):**
+  - Forward walking speed is modest (`+1.20 mm / 1.5 s ≈ 0.8 mm/s` vs kinematic ceiling `16.96 mm/s`).
+  - Peripheral `proprio_open_loop` matched intact at quiet `sens_gain = 0.05` (`walk p = 0.653`, `groom p = 0.571`) — `AN+SA` dominates feedback over leg proprioceptors.
+  - Bilateral `DNg12_all` lifts both forelegs simultaneously, capping grooming `up = 0.519` (vs `1.000` in single-leg `T6`).
+  - Compact `10 ms` full 18-DoF articulated traces (`com`, `rpy`, `jpos[18]`, `tars_bw[6]`, `t1l_prox`, `mn36[36]`) saved in `exp_v3_07_v32b_confirmed_walk_and_groom.json` for honest V3.3 (`v8.0`) live playback.
