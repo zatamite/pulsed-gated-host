@@ -1,6 +1,6 @@
 # Volume 4 Theory & Pre-Registered Charter — Nonlinear 471-DN Optogenetic Atlas, `30 × 30` Conflict/Synergy Matrix & Unified Whole-Fly Behavior
 
-**Status:** **MILESTONE `V4.0` COMPLETE (2026-12-31)**  
+**Status:** **MILESTONE `V4.1` COMPLETE · MILESTONE `V4.2` IN PROGRESS (`V4.2a` diagnostic complete, `V4.2b` targeted) (2026-12-31)**  
 **Branch:** `volume-4` (cleanly branched from frozen Volume 3 / `v8.0` release `a74abd0`)  
 **Frozen Earlier Volumes (DO NOT MODIFY):**
 - **Volume 1 (`v6.0`):** `src/`, `experiments/arc1..9/`, `results/arc1..9/`
@@ -71,10 +71,40 @@ Empirical validation inside `v4_upstream_trigger_library.json` (`n = 57` modules
 
 ---
 
-## Revised Volume 4 Roadmap (Grounded in `V4.0` Data)
+## Milestone `V4.1` Confirmed Results (`n_reps = 16`, Zero Weight/Sign Edits)
+
+- **Track 1 — Fast Walking (`v4/results/exp_v4_03_walking_dnge037_in19a016.json`, `633.1 s`):** **`NO_GO` on beating `V3.16` (`+2.37 mm, up = 0.973`).**
+  - Winner `DNge037 + DNg52` (`n = 16, 1,500 ms`): `dx = +0.88 ± 2.79 mm, up = 0.682, cyc = 6.9, pop = 4.20 Hz`.
+  - Strong closed-loop proprioceptive steering confirmed: beat frozen `open_loop` (`-1.98 mm`: **`+2.86 mm, p = 1.10e-3, d = +1.36`**) and `AN + SA` silenced (`-3.30 mm`: **`+4.18 mm, p = 6.37e-4, d = +1.35`**).
+  - `DNge037 + DNg16` surged to `+4.20 mm` in the screen but flipped (`up = 0.192`) without `oDN1 + BDN2` posture stabilization. Silencing `IN19A016` boosted `DNg16` `2.5×` in the screen (`+0.64 -> +1.59 mm`) but destabilized `DNge037 + DNg52` (`up 0.682 -> 0.575, dx +0.88 -> +0.32 mm, p = 0.613`).
+- **Track 2 — Eye-Touch Grooming (`v4/results/exp_v4_04_grooming_dnge178_adn.json`, `432.9 s`):** **`NO_GO` on beating `V3.08b` peak reach (`pmax = 0.507`).**
+  - `aDN_L + PFL3_L` (`n = 16, 1,000 ms`): `up = 1.000, pmax = 0.453 ± 0.012` (`vs V3.08b ref 0.507: diff = -0.0543, p = 2.26e-5, d = -2.00`), while **tying mean reach** (`pmean 0.367 vs 0.378, p = 0.449`) at `pop = 1.74 Hz`, with strong left-vs-right chirality (`0.453 vs 0.421, p = 2.93e-9, d = +3.08`) and `AN + SA` dependence (`0.453 vs 0.340, p = 9.13e-20, d = +8.13`).
+  - Confirmed `DNge178_L` solo fails to recruit `aDN` (`aDN = 0.0 Hz, pmax = 0.126`) and empirically validated the `30 × 30` `DNg16 + DNge178` conflict trap in MuJoCo (`pop = 7.27 Hz, pmax = 0.185, aDN = 0.0 Hz`).
+- **Track 3 — Courtship Pulse Song `vPR6` + Dynamic Loom Abort (`v4/results/exp_v4_05_courtship_vpr6_loom_abort.json`, `388.6 s`):** **FULL `4/4` PASS (`GO`).**
+  - `DNge035 + DNpe050` wakes `vPR6` to **`15.65 ± 4.53 Hz`** (`vs baseline 0.00 Hz: p = 6.12e-10, d = +4.89`) with confirmed **super-linearity** over `4.52 + 4.51 = 9.03 Hz` (**`+6.63 Hz, p = 3.08e-5, d = +1.83`**, `pop = 2.10 Hz`).
+  - Confirmed high-rate `P1_strict = 250 Hz` shunts `vPR6` to `0.00 Hz` (`p = 2.98e-7, d = -3.08`), whereas physiological `P1_strict = 50 Hz` preserves `vPR6 = 14.95 ± 3.29 Hz` (`p = 0.619`) and lifts `dPR1` (`21.7 -> 28.0 Hz`).
+  - Dynamic mid-song predator-loom abort (`t = 800 ms`, song commands remain ON): `LPLC2` drops `vPR6` **`15.70 -> 0.22 Hz` (`-98.6%` in `10.0 ms`, `p = 9.70e-9, d = -3.97`, `GF = 402.4 Hz`)**; `LC4` drops `vPR6` **`16.91 -> 0.12 Hz` (`-99.3%` in `20.0 ms`, `p = 9.11e-9, d = -4.01`, `GF = 398.2 Hz`)** vs `song_sustained_ctrl` (`15.19 -> 14.35 Hz`).
+
+**Key Takeaway on the `V4.0` Matrix:** Brain-only screens excel on pure circuit-routing mysteries (Track 3 `4/4 PASS`, Track 2 conflict trap confirmed, Track 4 `L1 -> Mi1` diagnosis), while 3D balance and limb aim still require MuJoCo physics confirmation (Tracks 1–2).
+
+---
+
+## Milestone `V4.2a` Kickoff Results (`v4_graded_sim.py` + `exp_v4_06_v42_dark_compass_and_on_t4.json`, `2,014.7 s`)
+
+- **Parity Verified (`verify_v42_parity()`):** `200` steps, `320` reference spikes, **`0` mismatches** (`relu_vrest == V3BiophysicalSimulator`).
+- **Part A — Pitch-Dark Compass (`EPG/PEN_a/Delta7`, `PASS = False`):**
+  - Continuous sigmoid `Delta7` release **causally sharpened** the dark ring bump by **`+53%`** vs `V3` ReLU (`R_late 0.228 -> 0.348`, `EPG 16.0 -> 4.2 Hz`, `pop 1.18 -> 0.27 Hz`), and silencing `Delta7` collapsed `R_late` to **`0.082`** (`EPG = 64.5 Hz` uniform washout).
+  - Failed `err < 35°` / `Cue > NoCue` (`err = 79.7°`, `NoCue R = 0.368`) because heterogeneous `EPG` wedge synaptic gain causes fixed-point drift -> **`V4.2b` target:** homeostatic `EPG` `R_in` wedge equalization + moderate `Delta7` gain.
+- **Part B — Bright-Bar 50/50 `ON` Motion (`L1/L2/L3/L5 -> Mi1/Tm3 -> T4a/T4b`, `PASS = False`):**
+  - **First-ever escape from `T4 = 0.00 Hz`!** Sign-inverting dark-tonic `L1` (`+4.5 mV` dark, `-2.5 mV` bright) + sigmoid release lifted `Mi1` **`+6.0 mV` (`-56.8 -> -50.8 mV`)** and woke `T4a/T4b` from `0.00 Hz -> 188.9 / 179.5 Hz`.
+  - Overshot straight into refractory saturation (`pop = 71.6 Hz`, `DSI = 0.000`) because `graded_gain_hz = 1000 Hz` at `v_half = -54.5 mV` across `L1/L2/L3/L5/Mi1/Tm3` saturated the optic lobe -> **`V4.2b` target:** lower `Mi1/Tm3/L5` graded gain (`50–150 Hz`) and center `Mi1/Tm3` `v_half` at `-50.5` to `-49.5 mV` to land `T4a/T4b` in the unsaturated `10–40 Hz` directional zone (`pop < 10 Hz`).
+
+---
+
+## Revised Volume 4 Roadmap (Grounded in `V4.0`–`V4.2a` Data)
 
 | Milestone | Goal | Key Hypotheses / Biophysical Upgrades |
 |---|---|---|
-| **`V4.1` (Next)** | **Confirmed `n_reps = 16` Embodied MuJoCo Upgrades** | (a) Fast walking: `DNge037` (+ `DNg52` / `BDN2_DNg100`) & `IN19A016` brake-release counterfactuals; (b) Eye-touch grooming: `DNge178_L` **solo** & with `aDN` (avoiding the `DNg16 + DNge178` trap); (c) Courtship song + loom abort: `DNge035 + DNpe050 -> vPR6` pulse song + `LPLC2/LC4` abort. |
-| **`V4.2`** | **Biophysical Mechanism Upgrades (Vision & Compass)** | Matrix diagnostics showed these are missing physics, not missing DN switches: (a) graded non-spiking sign-inverting early vision (`L1/L3/L5/Mi1 -> T4`) since spiking `L1` slammed `Mi1` to `-59.30 mV` while `L3` depolarized it to `-48.37 mV`; (b) slow NMDA-like `PEN_a` persistence + graded `Delta7` release threshold + quiet dark `ER4m/ER2_c/ER4d` ring brakes to sustain pitch-dark compass bumps (`EPG/Delta7`). |
+| **`V4.1` (COMPLETE)** | **Confirmed `n_reps = 16` Upgrades** | Track 1 (`NO_GO` vs `V3.16`, closed-loop `p=1.10e-3`), Track 2 (`NO_GO` peak vs `V3.08b`, `pmean` tied, trap verified), Track 3 (**`4/4 PASS`**, `vPR6 = 15.65 Hz`, `10–20 ms` loom abort). |
+| **`V4.2b` (Next)** | **Finish Graded Vision & Dark Compass** | (a) `EPG` `R_in` wedge equalization to stop dark-bump drift; (b) tune `Mi1/Tm3/L5` sigmoid gain (`50–150 Hz`) and `v_half` (`-50.5` to `-49.5 mV`) to pull `T4a/T4b` out of `189 Hz` saturation into directional `10–40 Hz` (`pop < 10 Hz`). |
 | **`V4.3`** | **Embodied Closed-Loop MB Learning** | Connect verified `GNG -> PAM/PPL1 -> KC -> MBON` relays with live STDP/dopamine plasticity on the `MaleCNS v1.0` body loop. |

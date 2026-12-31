@@ -118,3 +118,67 @@ Seeded 6 `V4.00` winners (`DNge035`, `DNpe050`, `DNge037`, `DNge178`, `DNge080`,
 .\.venv\Scripts\python.exe v4\tools\atlas_query.py pair DNge035 DNpe050
 .\.venv\Scripts\python.exe v4\tools\atlas_query.py pair DNg52 DNge037
 ```
+
+---
+
+## 8. Milestone `V4.1` Confirmed Tracks 1–3 (`n_reps = 16`, Zero Weight/Sign Edits)
+
+### Track 1 — Walking (`v4/results/exp_v4_03_walking_dnge037_in19a016.json`, `633.1 s`, `310,419 B`)
+Verdict: `BEATS_V316_DX = False`, `BEATS_SESSION_REF_P05 = False`, **`BEATS_OPEN_LOOP = True`**, `ALL_BOUNDED = True`.
+
+| Arm | `dx (mm)` | `spd (mm/s)` | `upright` | `roll_max` | `cycles` | `pop (Hz)` | Notes |
+|---|---|---|---|---|---|---|---|
+| Screen `DNge037 + DNg16` (`n=6`) | `+4.20 ± 0.59` | `+1.15` | `0.192` | `179.2°` | `4.7` | `1.65` | Flipped without `oDN1+BDN2` |
+| Screen `DNg16` solo / `IN19A016_sil` (`n=6`) | `+0.64` / `+1.59` | `+0.37` / `+0.48` | `0.849` / `0.805` | `48.7°` / `72.6°` | `4.2` / `2.8` | `2.99` / `5.38` | `2.5×` `DNg16` boost |
+| **Confirm `winner` `DNge037+DNg52` (`n=16`)** | **`+0.88 ± 2.79`** | `-0.13` | `0.682` | `102.7°` | `6.9` | `4.20` | Still below `V3.16` (`+2.37, up=0.973`) |
+| Confirm `ref_v316_DNg16_intact` (`n=16`) | `+1.50 ± 1.99` | `+0.33` | `0.747` | `72.2°` | `6.8` | `4.10` | `vs winner: -0.62 mm, p=0.475` |
+| Confirm `winner_open_loop` (`n=16`) | `-1.98 ± 1.04` | `-1.19` | `0.980` | `36.7°` | `6.5` | `1.50` | `winner vs OL: +2.86 mm, p=1.10e-3, d=+1.36` |
+| Confirm `winner_an_sa_silenced` (`n=16`) | `-3.30 ± 3.36` | `-2.40` | `0.749` | `102.9°` | `8.5` | `1.92` | `winner vs AN+SA: +4.18 mm, p=6.37e-4, d=+1.35` |
+| Confirm `winner_brake_counterfactual` (`n=16`) | `+0.32 ± 3.37` | `-0.68` | `0.575` | `109.8°` | `5.2` | `5.52` | `vs winner: +0.56 mm, p=0.613` |
+
+### Track 2 — Eye-Touch Grooming (`v4/results/exp_v4_04_grooming_dnge178_adn.json`, `432.9 s`, `219,339 B`)
+Verdict: `BEATS_V308B_PMAX = False`, `BEATS_SESSION_REF_P05 = False`, **`UNILATERAL_LEFT_SPECIFIC = True`**, `ALL_BOUNDED = True`.
+
+| Arm | `upright` | `roll_max` | `pmax` | `pmean` | `T1L/R/T23 (Hz)` | `aDN (Hz)` | `pop (Hz)` |
+|---|---|---|---|---|---|---|---|
+| Screen `DNge178_L_solo_200` (`n=6`) | `1.000` | `30.9°` | `0.126 ± 0.054` | `0.010` | `33.2 / 32.5 / 34.5` | `0.0` | `1.44` |
+| Screen `trap DNg16_L + DNge178_L` (`n=6`) | `1.000` | `28.5°` | `0.185 ± 0.070` | `0.023` | `44.7 / 37.5 / 46.5` | `0.0` | `7.27` |
+| **Confirm `aDN_L + PFL3_L` (`n=16`)** | **`1.000`** | `22.8°` | `0.453 ± 0.012` | **`0.367`** | `106.5 / 99.6 / 23.3` | `289.8` | `1.74` |
+| Confirm `ref_v308b_intact` (`n=16`) | `1.000` | `15.7°` | **`0.507 ± 0.037`** | `0.378` | `103.3 / 75.9 / 26.3` | `141.0` | `1.91` |
+| Confirm `v4_winner_nodust_ctrl` (`n=16`) | `1.000` | `26.9°` | `0.079 ± 0.024` | `0.003` | `36.3 / 33.9 / 35.5` | `0.0` | `1.89` |
+| Confirm `right_chirality_ctrl` (`n=16`) | `1.000` | `36.8°` | `0.421 ± 0.008` | `0.348` | `112.3 / 90.6 / 30.2` | `283.2` | `1.98` |
+| Confirm `v4_winner_open_loop` (`n=16`) | `1.000` | `24.5°` | `0.450 ± 0.013` | `0.367` | `106.1 / 99.2 / 23.6` | `288.6` | `1.76` |
+| Confirm `v4_winner_an_sa_silenced` (`n=16`) | `0.962` | `48.2°` | `0.340 ± 0.016` | `0.240` | `72.7 / 67.0 / 27.5` | `298.4` | `1.64` |
+
+Stats (`aDN_L + PFL3_L`): `vs ref pmax: -0.0543, p = 2.264e-5, d = -2.00`; `vs ref pmean: -0.0112, p = 0.449, d = -0.27`; `vs nodust pmax: +0.3737, p = 4.611e-25, d = +19.62`; `vs right_chirality pmax: +0.0315, p = 2.934e-9, d = +3.08`; `vs an_sa pmax: +0.1128, p = 9.125e-20, d = +8.13`.
+
+### Track 3 — Courtship `vPR6` + Dynamic Loom Abort (`v4/results/exp_v4_05_courtship_vpr6_loom_abort.json`, `388.6 s`, `162,519 B`)
+Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`, `LPLC2_DYNAMIC_ABORT_P001=True`, `LC4_DYNAMIC_ABORT_P001=True`).
+
+- **Part A (Static, `B=128, n=16, 800 ms`):**
+  - `baseline`: `vPR6 = 0.00 Hz (vm = -52.00 mV)`, `pop = 0.00 Hz`.
+  - `DNge035_solo`: `vPR6 = 4.52 ± 1.40 Hz`, `pop = 1.53 Hz`.
+  - `DNpe050_solo`: `vPR6 = 4.51 ± 2.07 Hz`, `dPR1 = 39.7 Hz`, `pop = 1.34 Hz`.
+  - **`DNge035 + DNpe050`**: **`vPR6 = 15.65 ± 4.53 Hz`** (`vm = -49.41 mV`, `dPR1 = 21.7 Hz`, `vMS11 = 14.6 Hz`, `pop = 2.10 Hz`) — **`vs baseline: p = 6.123e-10, d = +4.89`; super-linear vs sum: `+6.63 Hz, p = 3.080e-5, d = +1.83`**.
+  - `P1_strict_250 + DNpe050`: `vPR6 = 0.00 Hz` (`vs DNpe050: -4.51 Hz, p = 2.981e-7, d = -3.08`), `dPR1 = 279.5 Hz`, `pop = 9.92 Hz`.
+  - `DNge035 + DNpe050 + P1_strict_50Hz`: `vPR6 = 14.95 ± 3.29 Hz` (`p = 0.619`, no shunt), `dPR1 = 28.0 Hz`, `pop = 2.13 Hz`.
+  - `+ LPLC2` / `+ LC4`: `vPR6 = 0.36 Hz (GF=403.1)` / `0.16 Hz (GF=399.1)`.
+- **Part B (Dynamic Loom Abort @ `t = 800 ms`, `B=64, n=16, 1,600 ms`):**
+  - `song_sustained_ctrl`: `vPR6 15.19 -> 14.35 Hz (-5.5%)`, `dPR1_post = 35.8 Hz`.
+  - **`song_then_LPLC2_loom`**: `vPR6 15.70 -> 0.22 Hz` (**`-98.6%`, latency `10.0 ms`, `p = 9.703e-9, d = -3.97`**), `dPR1_post = 0.0 Hz`, `GF_post = 402.4 Hz`.
+  - **`song_then_LC4_loom`**: `vPR6 16.91 -> 0.12 Hz` (**`-99.3%`, latency `20.0 ms`, `p = 9.113e-9, d = -4.01`**), `dPR1_post = 0.0 Hz`, `GF_post = 398.2 Hz`.
+  - `song_off_decay_ctrl`: `vPR6 15.58 -> 0.00 Hz (-100.0%, latency 0.0 ms)`.
+
+---
+
+## 9. Milestone `V4.2a` Kickoff — Continuous Sub-Resting Sigmoid Graded Release (`v4/results/exp_v4_06_v42_dark_compass_and_on_t4.json`, `2,014.7 s`, `159,962 B`)
+
+- **Parity (`V4GradedBiophysicalSimulator` `relu_vrest` vs `V3BiophysicalSimulator`):** `200` steps, `320` spikes, **`0` mismatches (`PASS`)**.
+- **Part A — Pitch-Dark Compass (`EPG/PEN_a/Delta7`, `32 Cue + 32 NoCue, 1,200 ms, bg = 1.0 Hz`):**
+  - `v3_relu_ref`: `EPG 20.5(R=0.817) -> 16.0(R=0.228, err=84.5°, pers=2/32)`, `NoCue R=0.349`, `D7v=-53.8 mV`, `pop=1.18 Hz`.
+  - Best sigmoid `sig_vh-53.0_g1000_t0.155`: `EPG 20.3(R=0.811) -> 4.2(R=0.348, err=79.7°, pers=2/32)`, `NoCue R=0.368`, `D7v=-59.8 mV`, `pop=0.27 Hz` (**`+53%` bump sharpness vs V3 ReLU**).
+  - `best_arm_Delta7_silenced_ablation`: `EPG 35.5(R=0.824) -> 64.5(R=0.082, err=83.7°, pers=0/32)`, `pop=1.29 Hz` (**causal proof that sigmoid `Delta7` shapes the bump**).
+- **Part B — Bright-Bar 50/50 `ON` Motion (`Bright_CW/CCW/Flicker/Static_Grey × 16, 1,000 ms`):**
+  - `v3_relu_ref`: `T4a = 0.00 / 0.00`, `T4b = 0.00 / 0.00`, `Mi1v = -56.8 mV`, `T5a DSI = +0.775`, `HS = +42.8/-1.8`, `pop = 9.44 Hz`.
+  - `sig_darktonic_L1_Mi1Tm3_g0.00`: **`T4a = 188.86 / 188.86`, `T4b = 179.52 / 179.57`**, `Mi1v = -50.8 mV (+6.0 mV)`, `pop = 71.61 Hz` (refractory saturation; `DSI = 0.000`). All 4 sigmoid arms saturated (`T4a 188.9–201.5 Hz`, `pop 71.6–72.9 Hz`).
+  - **Next (`V4.2b`):** `EPG` `R_in` wedge equalization (stop dark drift) + lower `Mi1/Tm3/L5` graded gain (`50–150 Hz`) and higher `v_half` (`-50.5` to `-49.5 mV`) to place `T4a/T4b` in unsaturated directional `10–40 Hz`.
