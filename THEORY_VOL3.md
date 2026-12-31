@@ -201,3 +201,30 @@ Volume 2 (`COBA v7.0`) proved conductance-based shunting, graded OFF-pathway opt
 
 - **Biggest scientific surprise:** Whole-CNS `R_in` scaling at `α = 0.35` cut `DNa02 (R - L)` zero-DC bias **`18×`** (`-16.85 → +0.92 Hz`) and dropped post-swap `180°` error from `87.0° → 35.1° (med = 27.0°, 10/16 < 45°)` — the first genuine zero-DC-subtraction `MaleCNS COBA` `0° → 180°` goal tracking — while honestly falsifying degree starvation as the cause of `vPR6 = 0.00 Hz`, Dark `EPG`, and spiking `T4a/T4b`.
 - **Verification (`v3_09_10_local_verify.json`):** `all_passed = true` (`92/92` stats recomputed, `max_rel_p_err = 0.0`, `frozen_diff = []` vs `00c48e6`).
+
+---
+
+## Volume 3 Targeted `CX PFL3 → DNa02` Sweep & V3.3 (`v8.0`) Live 3D Embodied Tab
+
+### `exp_v3_11` — Whole-CNS `R_in` × `gi` Bracket on Zero-DC `CX PFL3 → DNa02` (`2,661.8 s`, `B = 64 × 30,000` steps)
+- Law: `s_i = clip((737.0 / max(deg_i, 50.0))^α, 0.25, 3.0)` across all `164,587` neurons (`k_turn = 15.0 deg/s/Hz`, zero DC subtraction, zero clamping).
+
+| Label (`α, g_i`) | Runtime | `Raw S1` (`0°`) | `Raw S2` (`180°`) | `L / R (Hz)` | `bias (Hz)` | `\|D2\|` | `UNIF S1/S2` | `SHUF S1/S2` | `OPEN S1/S2` | Verdict |
+|---|---:|---|---|---|---|---:|---|---|---|---:|
+| **`a25_gi74`** (`0.25, 0.0074`) | `433.5 s` | **`21.94° ± 15.44°`** (`13/16`) | **`29.44° ± 20.21°`** (`11/16`) | `2.19 / 3.71` | `+1.52` | `5.60` | `128.1 / 48.2` | `86.4 / 23.2` | `90.0 / 90.0` | **`PARTIAL (3/4)`** |
+| **`a25_gi68`** (`0.25, 0.0068`) | `409.9 s` | **`19.88° ± 17.86°`** (`14/16`) | **`26.81° ± 29.48°`** (`13/16`) | **`3.98 / 4.33`** | **`+0.35`** | **`7.06`** | `133.3 / 59.2` | `77.2 / 28.3` | `90.0 / 90.0` | **`PARTIAL (3/4)`** |
+| `a35_gi74` (`0.35, 0.0074`) | `421.3 s` | `58.12° ± 55.78°` (`8/16`) | `27.38° ± 26.65°` (`10/16`) | `1.27 / 1.73` | `+0.46` | `2.96` | `90.0 / 90.0` | `90.0 / 58.1` | `90.0 / 90.0` | `FAIL (1/4)` |
+| `a35_gi68` (`0.35, 0.0068`) | `505.9 s` | `48.19° ± 42.06°` (`8/16`) | `27.56° ± 18.98°` (`11/16`) | `1.23 / 2.65` | `+1.42` | `3.79` | `90.0 / 90.0` | `90.8 / 37.9` | `90.0 / 90.0` | `FAIL (1/4)` |
+| `a15_gi74` (`0.15, 0.0074`) | `437.7 s` | `80.62° ± 24.07°` (`1/16`) | `79.12° ± 23.72°` (`1/16`) | `31.48 / 8.15` | `-23.33` | `27.75` | `120.4 / 63.4` | `108.8 / 47.4` | `90.0 / 90.0` | `FAIL (0/4)` |
+| `a15_gi68` (`0.15, 0.0068`) | `439.0 s` | `81.00° ± 19.84°` (`1/16`) | `88.12° ± 24.66°` (`1/16`) | `46.94 / 15.77` | `-31.17` | `35.50` | `87.0 / 91.9` | `105.6 / 92.8` | `90.0 / 90.0` | `FAIL (0/4)` |
+
+- **Exact `a25_gi68` stats (`n = 16`, Welch's `t`):**
+  - `S1`: vs `UNIF p = 1.964e-8`, vs `SHUF p = 8.319e-7`, vs `OPEN p = 1.796e-4` (**beats all 3 controls**).
+  - `S2`: vs `OPEN p = 6.697e-4`, vs `UNIF p = 5.477e-2`, vs `SHUF p = 8.776e-1` (**missed only `s2_beats_all3`**).
+  - **Honest interpretation:** Sharp inverted-U in `α` — `α = 0.15` floods left-biased (`-23` to `-31 Hz`), `α = 0.35` over-damps `DNa02` (`1–2 Hz`), and **`α = 0.25, g_i = 0.0068` cuts zero-DC bias `48×` (`-16.85 → +0.35 Hz`)**, locks `0°` (`19.9°`), bursts `+11.25 Hz` immediately on the `180°` swap, and re-locks `22.5°` by `3,000 ms`. `s2_beats_all3` missed because `FC2_UNIFORM` (`133.3°` error from `0°`) and `FC2_SHUF` (`77.2°`) drifted opposite `0°` during `S1` and therefore inherited a free head-start toward `180°` when the goal flipped.
+- **Verification (`v3_11_local_verify.json`):** `all_passed = true` (`AST` clean, `2/2` strict RFC-8259 JSONs, **`36/36` stats `max_rel_p_err = 0.0`**, **`frozen_science_diff = []`** vs `00c48e6`).
+
+### V3.3 (`v8.0`) — Live 3D Embodied Web Observatory (`demo/web/embodied.html`)
+- Additive 4th tab wired to `demo/web/public/assets/v3_embodied_traces_v8.json` (`357,136 B`, `cx_available = True`, zero regressions to frozen `v5.0`/`v6.0`/`v7.0` tabs).
+- Realistic `NeuroMechFly v2` micro-CT PBR rig adapted with male melanized `A5–A6` abdomen, clearcoat red eyes, iridescent wings, and closed-form 2-bone analytical IK tracking exact MuJoCo V3.2b tarsus world targets (`1:1` capsule toggle preserved; async GLB loading flash eliminated).
+- **Disclosed caveats on-page:** modest walk speed (`~0.8 mm/s` vs `16.96 mm/s` kinematic ceiling), `pmax = 0.516` vs `0.983` `T6` reach, `proprio_open_loop` null at `sg = 0.05`, `Shrink_Contract` `t = 0` OFF flash in escape, `a25_gi68` `PARTIAL (3/4)` (`s2_beats_all3` missed due to `S1` drift head-start in `UNIF`/`SHUF`), and slightly lower PBR `lf` elbow pose during grooming.

@@ -1,0 +1,27 @@
+{
+  "ast_hygiene": {
+    "violations": [],
+    "pass": true
+  },
+  "json_checks": {
+    "exp_v3_11_cx_dna02_rin_sweep.json": {
+      "bytes": 53376,
+      "valid": true
+    },
+    "v3_embodied_traces_v8.json": {
+      "bytes": 357136,
+      "valid": true
+    }
+  },
+  "stats_recomputation": {
+    "n_tests": 36,
+    "max_rel_p_err": 0.0,
+    "pass": true
+  },
+  "frozen_science_diff": {
+    "base": "00c48e6",
+    "changed_files": [],
+    "pass": true
+  },
+  "all_passed": true
+}

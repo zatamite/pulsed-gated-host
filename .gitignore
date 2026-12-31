@@ -27,6 +27,9 @@ __pycache__/
 # Demo binaries & build artifacts (hosted on GitHub Releases / gh-pages)
 demo/assets/*.bin
 demo/assets/*.glb
+demo/web/public/assets/*.bin
+demo/web/public/assets/*.glb
+exports/notebooklm/
 demo/dist_portable/
 demo/*.zip
 demo/web/node_modules/

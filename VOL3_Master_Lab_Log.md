@@ -62,3 +62,14 @@ Volume 1 (`v6.0` / `72984df`) and Volume 2 (`v7.0` / `00c48e6`) remain **100% fr
   - **BREAKTHROUGH (`PARTIAL`, `1/4`) on Closed-Loop `CX PFL3→DNa02` (`α=0.35`, zero DC sub!):** bias collapsed **`-16.85 → +0.92 Hz` (`18×`)**, **`S1=59.1° (med 45.0°, 7/16)`**, **`S2=35.1° (med 27.0°, 10/16)`** (`s2 vs unif/open p=2.04e-3, vs shuf p=1.79e-2`); `α=0.50` quenched `DNa02` (`0.00 Hz`).
   - Honest `FAIL`s: **Dark `EPG`** (`R=0.396` vs `NoCue 0.384, p=0.734, D7v=-54.8 mV`), **Courtship `vPR6`** (`0.00 Hz` across all `α`, ruling out degree starvation), **ON `T4a/T4b`** (`0.0/0.0` spiking; `graded250` cured seizure `max_pop=2.97` but `T4a/b=0.2/0.1, HS=0.0`).
 - Local verifier `v3/experiments/audit_v3_09_10_verify.py` → `v3/results/v3_09_10_local_verify.json`: **`all_passed = true`** (`92/92` stats `max_rel_p_err=0.0`, `frozen_diff=[]`).
+
+## 2026-12-31 — Targeted `CX PFL3→DNa02` Sweep (`exp_v3_11`) & V3.3 (`v8.0`) Live 3D Tab
+- **`exp_v3_11` (`2,661.8 s`, `B=64 × 30,000`, `alpha ∈ {0.25, 0.35, 0.15} × gi ∈ {0.0074, 0.0068}`):**
+  - **`a25_gi68` (best, `PARTIAL 3/4`):** `S1=19.88°±17.86° (med 22.5°, 14/16)` (`p=1.964e-8` vs `UNIF 133.3°`, `8.319e-7` vs `SHUF 77.2°`, `1.796e-4` vs `OPEN 90.0°`), `S2=26.81°±29.48° (med 16.5°, 13/16)` (`p=6.697e-4` vs `OPEN`, `0.0548` vs `UNIF 59.2°`, `0.8776` vs `SHUF 28.3°`), `L/R=3.98/4.33`, **`bias=+0.35 Hz` (`48×` lower than `-16.85 Hz`)**, `|D2|=7.06 Hz`, `pop=0.10`.
+  - `a25_gi74` (`PARTIAL 3/4`): `S1=21.94° (13/16)`, `S2=29.44° (11/16)`, `bias=+1.52 Hz`.
+  - `a35_gi74/68` (`FAIL 1/4`): over-damped (`L/R≈1.2–1.3 / 1.7–2.6 Hz`, `S1=48–58°`, `S2=27.4–27.6°`).
+  - `a15_gi74/68` (`FAIL 0/4`): left-bias blowup (`bias=-23.33 / -31.17 Hz`, `S1/S2=79–88°`).
+  - Missed check (`s2_beats_all3`) explained honestly: `FC2_UNIFORM` and `FC2_SHUF` drifted opposite `0°` during `S1` (`133.3° / 77.2°`), giving them a free head-start toward `180°` after the swap, while `Raw_DNa02` spiked `+11.25 Hz` on the swap and swung cleanly from `19.9°` to `22.5°`.
+- **Verification (`v3_11_local_verify.json`):** `all_passed = true` (`AST` clean, `2/2` strict RFC-8259 JSONs, `36/36` stats `max_rel_p_err=0.0`, `frozen_science_diff=[]`).
+- **V3.3 (`v8.0`) Live 3D Embodied Web Tab (`demo/web/embodied.html`):** Re-exported `v3_embodied_traces_v8.json` (`357,136 B`, `cx_available=True`), rebuilt `demo/web` (`vite build`, `770 ms`, all 6 dist assets intact), fixed async capsule-fly loading flash (`flyRoot.visible = (rigMode === 'mujoco')`), added `.gitignore` entries for `demo/web/public/assets/*.bin`, `*.glb`, and `exports/notebooklm/`. Committed & pushed to `origin/volume-3` (leaving `main` and `gh-pages` untouched).
+- **Backlog notes logged:** (1) Package V2/V3 engine + verified rosters cleanly for outside labs; (2) Male courtship arc (`LC10a`/`ppk23` → `P1` → `pIP10`/`pMP2` → `vPR6` root-cause audit + 2-DoF wing extension + loom interrupt).
