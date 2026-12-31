@@ -33,7 +33,8 @@ from v3.engine.job55_rosters import load_v32b_embodied_rosters
 
 OUT_JSON = REPO_ROOT / "v4" / "results" / "v4_upstream_trigger_library.json"
 V3_MAT_JSON = REPO_ROOT / "v3" / "results" / "v3_smart_capability_matrix.json"
-V4_ATLAS_JSON = REPO_ROOT / "v4" / "results" / "exp_v4_00_local_fast_atlas.json"
+V4_ATLAS_PUB_JSON = REPO_ROOT / "v4" / "results" / "exp_v4_00_h100_471dn_atlas.json"
+V4_ATLAS_JSON = V4_ATLAS_PUB_JSON if V4_ATLAS_PUB_JSON.exists() else (REPO_ROOT / "v4" / "results" / "exp_v4_00_local_fast_atlas.json")
 
 
 def _build_23_sources(raw: dict[str, Any], ro_v3: dict[str, Any], core_mods: dict[str, np.ndarray]) -> dict[str, np.ndarray]:

@@ -58,45 +58,45 @@
     "comparisons": {
       "ThC_ret_vs_walk_stance_hz": {
         "n_modules": 57,
-        "pearson_r": -0.2366,
-        "pearson_p": 0.07639389625188443,
-        "spearman_rho": 0.0988,
-        "spearman_p": 0.4644551461501015
+        "pearson_r": -0.23,
+        "pearson_p": 0.08528202792337503,
+        "spearman_rho": 0.1061,
+        "spearman_p": 0.43210470595361566
       },
       "ThC_pro_vs_walk_swing_hz": {
         "n_modules": 57,
-        "pearson_r": -0.1703,
-        "pearson_p": 0.20545709236269927,
-        "spearman_rho": 0.0738,
-        "spearman_p": 0.5854020496134534
+        "pearson_r": -0.1774,
+        "pearson_p": 0.18667968998361992,
+        "spearman_rho": 0.0297,
+        "spearman_p": 0.8265148584009182
       },
       "wing_steering_MNs_vs_wing_steering_MNs": {
         "n_modules": 57,
-        "pearson_r": 0.4767,
-        "pearson_p": 0.00017781635572832434,
-        "spearman_rho": 0.5891,
-        "spearman_p": 1.4295233354167255e-06
+        "pearson_r": 0.4758,
+        "pearson_p": 0.0001835221026739111,
+        "spearman_rho": 0.5638,
+        "spearman_p": 4.9490618481523815e-06
       },
       "GF_vs_GF": {
         "n_modules": 57,
-        "pearson_r": 0.6725,
-        "pearson_p": 1.0122226771078995e-08,
-        "spearman_rho": 0.2936,
-        "spearman_p": 0.026631829173629332
+        "pearson_r": 0.6732,
+        "pearson_p": 9.641399542613442e-09,
+        "spearman_rho": 0.2447,
+        "spearman_p": 0.06658029337675687
       },
       "MN9_vs_MN9": {
         "n_modules": 57,
-        "pearson_r": 0.0815,
-        "pearson_p": 0.5469467715493108,
-        "spearman_rho": -0.0444,
-        "spearman_p": 0.7431029268713948
+        "pearson_r": 0.0847,
+        "pearson_p": 0.5312614532584846,
+        "spearman_rho": 0.026,
+        "spearman_p": 0.8478251144782654
       },
       "MDN_vs_MDN": {
         "n_modules": 57,
-        "pearson_r": 0.0876,
-        "pearson_p": 0.5171116162351908,
-        "spearman_rho": 0.0585,
-        "spearman_p": 0.6655573341149356
+        "pearson_r": 0.0898,
+        "pearson_p": 0.5066220668807185,
+        "spearman_rho": 0.1203,
+        "spearman_p": 0.3726282855069142
       }
     }
   },
@@ -38270,5 +38270,5 @@
       ]
     }
   },
-  "elapsed_sec": 6.819
+  "elapsed_sec": 6.672
 }

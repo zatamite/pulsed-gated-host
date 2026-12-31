@@ -29,7 +29,8 @@ for sub in ("", "experiments/arc8", "v2", "v3"):
 
 import malecns_loader as mcl
 
-V4_ATLAS_JSON = REPO_ROOT / "v4" / "results" / "exp_v4_00_local_fast_atlas.json"
+V4_ATLAS_PUB_JSON = REPO_ROOT / "v4" / "results" / "exp_v4_00_h100_471dn_atlas.json"
+V4_ATLAS_JSON = V4_ATLAS_PUB_JSON if V4_ATLAS_PUB_JSON.exists() else (REPO_ROOT / "v4" / "results" / "exp_v4_00_local_fast_atlas.json")
 AUDIT61_JSON = REPO_ROOT / "v3" / "results" / "audit_v3_61_directional_proprio_and_unification.json"
 OUT_JSON = REPO_ROOT / "v4" / "results" / "v4_mb_bridge_audit.json"
 

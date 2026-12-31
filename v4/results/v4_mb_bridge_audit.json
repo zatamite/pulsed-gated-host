@@ -3,56 +3,56 @@
   "dataset": "malecns_v1.0_traced_only",
   "nonlinear_outputs_comparison": {
     "MOD::MBON_approach": {
-      "walk_stance_hz": 3.896,
-      "walk_swing_hz": 17.82,
-      "T1_groom_ratio": 0.532,
-      "DNa02_RL": 35.385,
-      "MN9": 62.308,
+      "walk_stance_hz": 3.962,
+      "walk_swing_hz": 17.721,
+      "T1_groom_ratio": 0.534,
+      "DNa02_RL": 27.308,
+      "MN9": 66.346,
       "MDN": 0.0,
-      "wing_steering_MNs": 66.24,
-      "dPR1": 321.538,
-      "vPR6_vm_mv": -53.664,
+      "wing_steering_MNs": 66.144,
+      "dPR1": 321.154,
+      "vPR6_vm_mv": -53.692,
       "GF": 0.0,
-      "pop_hz": 10.11
+      "pop_hz": 10.073
     },
     "MOD::MBON_avoid": {
-      "walk_stance_hz": 4.891,
-      "walk_swing_hz": 13.533,
+      "walk_stance_hz": 4.853,
+      "walk_swing_hz": 13.334,
       "T1_groom_ratio": 0.456,
-      "DNa02_RL": 0.769,
-      "MN9": 50.0,
-      "MDN": 27.308,
-      "wing_steering_MNs": 42.308,
-      "dPR1": 119.231,
-      "vPR6_vm_mv": -53.673,
+      "DNa02_RL": 2.308,
+      "MN9": 51.058,
+      "MDN": 25.144,
+      "wing_steering_MNs": 40.481,
+      "dPR1": 112.5,
+      "vPR6_vm_mv": -53.641,
       "GF": 0.0,
-      "pop_hz": 9.563
+      "pop_hz": 9.537
     },
     "MOD::LB3bc_sugar": {
-      "walk_stance_hz": 2.314,
-      "walk_swing_hz": 7.501,
-      "T1_groom_ratio": 0.469,
-      "DNa02_RL": -10.0,
-      "MN9": 122.308,
-      "MDN": 29.038,
-      "wing_steering_MNs": 12.991,
-      "dPR1": 2.308,
-      "vPR6_vm_mv": -53.067,
+      "walk_stance_hz": 2.582,
+      "walk_swing_hz": 7.618,
+      "T1_groom_ratio": 0.428,
+      "DNa02_RL": -18.462,
+      "MN9": 122.981,
+      "MDN": 34.279,
+      "wing_steering_MNs": 12.949,
+      "dPR1": 0.0,
+      "vPR6_vm_mv": -53.101,
       "GF": 0.0,
-      "pop_hz": 1.394
+      "pop_hz": 1.441
     },
     "MOD::LB1ad_bitter": {
-      "walk_stance_hz": 6.192,
-      "walk_swing_hz": 10.319,
-      "T1_groom_ratio": 0.49,
-      "DNa02_RL": -37.692,
+      "walk_stance_hz": 6.501,
+      "walk_swing_hz": 9.852,
+      "T1_groom_ratio": 0.5,
+      "DNa02_RL": -38.846,
       "MN9": 0.0,
-      "MDN": 67.308,
-      "wing_steering_MNs": 22.863,
+      "MDN": 69.087,
+      "wing_steering_MNs": 23.6,
       "dPR1": 0.0,
-      "vPR6_vm_mv": -53.331,
+      "vPR6_vm_mv": -53.437,
       "GF": 0.0,
-      "pop_hz": 1.706
+      "pop_hz": 1.664
     }
   },
   "taste_to_dan_2hop_relays": {
@@ -553,5 +553,5 @@
       "total_KC": 13925.0
     }
   ],
-  "elapsed_sec": 9.017
+  "elapsed_sec": 8.13
 }

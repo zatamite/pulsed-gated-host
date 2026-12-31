@@ -214,3 +214,29 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
 - `T4b_R CW vs CCW`: `diff = -0.935 Hz, p = 1.110e-23, d = -35.20`; `CCW vs Flicker (0.872)`: `diff = +0.259 Hz, p = 1.962e-18, d = +6.82`.
 - `HS_RL CW vs CCW`: **`diff = +112.598 Hz, p = 2.343e-48, d = +71.05`**.
 - **Strict `V4.2b` script flag:** `ON_T4_PASS = False` (strict `> 5.0 Hz` floor + `T4a_CW < Flicker`), **while passing EVERY original `exp_v3_02c` gate (`DSI > 0.30, p < 0.001, max_pop < 10.0`)** with simultaneous `ON + OFF` direction selectivity and symmetric `HS` steering.
+
+---
+
+## 11. Publishable Colab A100 Atlas Upgrade (`NVIDIA A100-SXM4-80GB`, `n_reps = 8` / `n_reps = 4`)
+
+- **`v4/results/exp_v4_00_h100_471dn_atlas.json`** (`1,741,756 B`): `533` conditions × `n_reps = 8` (`B = 512`, `2,109.59 s`), with `welch_vs_baseline` (`diff, p, d`) on every condition.
+- **`v4/results/exp_v4_00_h100_30x30_pairs.json`** (`658,299 B`): canonical `30 × 30` matrix (`435` pairs × `n_reps = 4`, `B = 512`, `931.72 s`; `3,071.33 s` total).
+- **Cross-GPU Reproducibility (`RTX 5070 Ti n=2` vs `A100 n=8`, `n = 533` conditions):**
+  `vPR6 r=+1.0000`, `GF r=+0.9995`, `walk_stance_hz r=+0.9961 (rho=+0.9808)`, `TTMn r=+0.9958 (rho=+0.9631)`, `vPR6_vm_mv r=+0.9919 (rho=+0.9771)`, `wing_steering_MNs r=+0.9780 (rho=+0.9740)`, `T1_groom_ratio r=+0.9715 (rho=+0.9633)`, `MDN r=+0.9694 (rho=+0.9558)`, `MN9 r=+0.9598`, `pop_hz r=+0.9451 (rho=+0.9456)`.
+
+### Headline Publishable `n_reps = 8` DN Drivers (Welch `p` & Cohen's `d` vs Baseline)
+| DN | Target | Mean (`n=8`) | `pop (Hz)` | Welch `p` | Cohen's `d` | Note |
+|---|---|---|---|---|---|---|
+| `DN::DNpe050` | `vPR6` | `4.135 Hz` | `0.95` | **`6.39e-5`** | `+4.23` | Confirmed sole-pair #1 |
+| `DN::DNge035` | `vPR6` | `3.822 Hz` | `1.53` | **`9.44e-6`** | `+5.66` | Confirmed sole-pair #2 |
+| `DN::DNpe056` | `vPR6` | `0.072 Hz` | `5.12` | `0.351` | `+0.50` | Rejected as noise by `n=8` |
+| `DN::DNge037` | `walk_stance_hz` | `10.720 Hz` | `1.54` | **`1.16e-11`** | `+40.47` | #1 walking DN (ahead of `DNg61 9.83`, `DNg100 9.79`) |
+| `DN::DNge024` | `T1_groom_ratio` | `15.305×` | `0.01` | **`8.11e-9`** | `+15.83` | #1 ratio at `n=8` (`DNge178 9.618×, p=3.71e-3, d=+2.13`) |
+| `DN::DNge080` | `MN9` | `125.096 Hz` | `1.56` | **`1.95e-8`** | `+13.95` | #1 feeding DN |
+| `DN::DNp06` | `TTMn` | `22.981 Hz` | `1.68` | **`4.35e-8`** | `+12.43` | Jump MN driver |
+
+### Canonical A100 `30 × 30` Highlights (`n_reps = 4`)
+- `LPLC2 + GF` → `GF = 1,125.96 Hz (+476.92)` · `LC4 + GF` → `GF = 1,117.31 Hz (+470.96)` (massive loom+GF synergy).
+- `CO_swing + PFL3` → `GF = 63.85 Hz (+63.46)` · `CO_stance + CO_swing` → `GF = 31.54 Hz (+31.15)`.
+- `LPLC2 + LB3bc_sugar` & `LC4 + LB3bc_sugar` → `MN9 = 0.00 Hz (-116.54)` (predator-loom feeding abort fully replicated).
+- All 3 CPU companion libraries (`v4_upstream_trigger_library.json`, `v4_winner_deep_dive.json`, `v4_mb_bridge_audit.json`) rebuilt cleanly against `exp_v4_00_h100_471dn_atlas.json`, and `v4/tools/atlas_query.py` upgraded to serve `n=8` Welch stats + BOTH `seeded` (`n=2`) and `publishable` (`n=4`) pairwise matrices.

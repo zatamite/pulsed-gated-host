@@ -1,6 +1,6 @@
 # Volume 4 Theory & Pre-Registered Charter — Nonlinear 471-DN Optogenetic Atlas, `30 × 30` Conflict/Synergy Matrix & Unified Whole-Fly Behavior
 
-**Status:** **MILESTONE `V4.1` COMPLETE · MILESTONE `V4.2b` COMPLETE (`ON` `T4a/T4b` + Symmetric `HS` Unlocked! Dark Compass Drift Diagnosed) (2026-12-31)**  
+**Status:** **MILESTONES `V4.0` (PUBLISHABLE A100 `n=8/4`), `V4.1`, AND `V4.2b` COMPLETE (2026-12-31)**  
 **Branch:** `volume-4` (cleanly branched from frozen Volume 3 / `v8.0` release `a74abd0`)  
 **Frozen Earlier Volumes (DO NOT MODIFY):**
 - **Volume 1 (`v6.0`):** `src/`, `experiments/arc1..9/`, `results/arc1..9/`
@@ -25,9 +25,11 @@ Empirical validation inside `v4_upstream_trigger_library.json` (`n = 57` modules
 
 ---
 
-## Milestone `V4.0` — Completed 5-Matrix Smart Atlas Suite (Local RTX 5070 Ti)
+## Milestone `V4.0` — Completed Smart Atlas Suite (`MaleCNS-OptoAtlas`, Publishable A100 `n_reps=8/4` + Local RTX `n_reps=2`)
 
-> **Compute Note & `n_reps = 2` Radar Caveat:** Midday Colab H100/A100 quota repeatedly fell back to L4, so the H100 notebook (`notebooks/Vol4_H100_471DN_Nonlinear_Atlas.ipynb`, guarded at `>= 38 GB VRAM`) remains parked on Google Drive for a future `n_reps = 8` publishable run. All `V4.0` matrices below ran locally on the RTX 5070 Ti (`16 GB`, peak VRAM `<= 2.41 GB`) at `n_reps = 2` as **radar screens** to pick the highest-value hypotheses. Publishable statistical confirmation moves to **`n_reps = 16`** in `V4.1+`.
+> **Publishable A100 Upgrade Completed (`NVIDIA A100-SXM4-80GB`, `B=512`, `3,071.3 s` total):** Both `exp_v4_00_h100_471dn_atlas.json` (`n_reps=8`, Welch `p` & Cohen's `d` vs baseline, `2,109.6 s`) and `exp_v4_00_h100_30x30_pairs.json` (`n_reps=4`, canonical 30 hubs, `931.7 s`) landed cleanly from Google Drive. All 3 CPU companion libraries and `v4/tools/atlas_query.py` now default to the publishable `n_reps=8` A100 atlas and serve both `seeded` (`n=2`) and `publishable` (`n=4`) pairwise matrices. Cross-GPU reproducibility vs our local RTX 5070 Ti (`n_reps=2`) across all `533` conditions: **`vPR6 r=+1.0000`, `GF r=+0.9995`, `walk_stance r=+0.9961`, `TTMn r=+0.9958`, `vPR6_vm r=+0.9919`, `wing_steering r=+0.9780`, `T1_groom_ratio r=+0.9715`, `MDN r=+0.9694`, `MN9 r=+0.9598`, `pop_hz r=+0.9451`.**
+>
+> **Headline Publishable `n_reps=8` Welch-Confirmed Drivers:** `DNpe050 -> vPR6 = 4.135 Hz (p=6.39e-5, d=+4.23)`, `DNge035 -> vPR6 = 3.822 Hz (p=9.44e-6, d=+5.66)` (`DNpe056` `0.072 Hz, p=0.351` cleanly rejected as noise), `DNge037 -> walk_stance = 10.720 Hz (p=1.16e-11, d=+40.47)`, `DNge024 -> T1_groom_ratio = 15.305× (p=8.11e-9, d=+15.83)`, `DNge178 -> T1_groom_ratio = 9.618× (p=3.71e-3, d=+2.13)`, `DNge080 -> MN9 = 125.096 Hz (p=1.95e-8, d=+13.95)`, `DNp06 -> TTMn = 22.981 Hz (p=4.35e-8, d=+12.43)`.
 
 | # | Artifact | Script / Tool | Scope | Runtime |
 |---|---|---|---|---|

@@ -28,7 +28,8 @@ import malecns_loader as mcl
 from v2.engine.job52_rosters import LEGS
 from v3.engine.job55_rosters import load_v32b_embodied_rosters
 
-V4_ATLAS_JSON = REPO_ROOT / "v4" / "results" / "exp_v4_00_local_fast_atlas.json"
+V4_ATLAS_PUB_JSON = REPO_ROOT / "v4" / "results" / "exp_v4_00_h100_471dn_atlas.json"
+V4_ATLAS_JSON = V4_ATLAS_PUB_JSON if V4_ATLAS_PUB_JSON.exists() else (REPO_ROOT / "v4" / "results" / "exp_v4_00_local_fast_atlas.json")
 OUT_JSON = REPO_ROOT / "v4" / "results" / "v4_winner_deep_dive.json"
 
 
