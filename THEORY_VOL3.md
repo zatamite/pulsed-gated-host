@@ -178,3 +178,26 @@ Volume 2 (`COBA v7.0`) proved conductance-based shunting, graded OFF-pathway opt
   - vs raw `α = 0.00`: **`pmax +0.136 (p = 2.76e-10, d = +4.09)`** (even raw unscaled `α = 0.00` stayed `up = 0.994 ± 0.023`!).
   - vs `proprio_open_loop`: `pmax -0.017 (p = 0.321)`, `up = 1.000 vs 1.000` (honestly null at quiet `sg = 0.05`).
 - **Verification (`v32b_groom_local_verify.json`):** `all_passed = true` (`AST` clean, zero shortcuts, `2/2` RFC-8259 finite JSONs, `11/11` stats `max_rel_p_err = 0.0`, `frozen_diff = []` vs `00c48e6`). Compact `10 ms` 18-DoF traces saved in `exp_v3_08b_confirmed_upright_grooming.json` for V3.3 (`v8.0`).
+
+---
+
+## Volume 3 Retroactive Ceiling Tests (`exp_v3_09` & `exp_v3_10`)
+
+### `exp_v3_09` — Embodied V3.2b 2-Comp `GF` Escape at Quiet `sens_gain = 0.05` (`434.4 s`, `ALL_BOUNDED = True`)
+- **Neural selectivity & `2-comp + ShakB` (`up_L = 0.97–1.00`, zero thorax jump impulse):**
+  - `2comp_rect3_ax0.10_sg0.05_a60` (`α = 0.60 [0.4, 5.0]`): **`GF = 3.97` (`Loom`) vs `0.00 Hz` (`Cloud`, `p = 2.00e-7`)**, **`LC4` `p = 7.11e-19`**, **`TTMn = 13.75` vs `3.79 Hz` (`p = 8.09e-8`)**, **`PSI = 1.34` vs `0.09` (`p = 4.91e-5`)**, **`z_peak = 2.17` vs `2.00 mm` (`p = 0.0261`)**, `up_L = 0.97`.
+  - `2comp_rect3_ax0.10_sg0.05_a0` (`α = 0.00`): `GF = 3.53 vs 0.00`, `TTMn = 12.01 vs 3.39`, `PSI = 1.21` (vs `0.00` in `chem_only`, `p = 1.24e-3`), `air_ms = 19.5` vs `10.1 ms` (`z_peak = 2.16` vs `2.06 mm`), `up_L = 1.00`.
+  - `an_silenced`: exploded **`GF = 57.63 Hz` (`p = 4.64e-24`)**, **`TTMn = 75.98 Hz` (`p = 1.21e-25`)**, **`PSI = 41.79 Hz`**, `air_ms = 298.4 ms`, tipping `up_L = 0.45`.
+- **Honest physical caveat:** `Cloud_Dim` still lifted off briefly (`14–16/16` flies) and `Shrink_Contract` peaked higher (`z_peak = 2.81` vs `2.16–2.17 mm`, `p = 2.24e-10`) because the shrinking disc opens with a large dark disc (`r = 0.95`) that fires an immediate `t = 0` OFF flash.
+
+### `exp_v3_10` — Whole-CNS Global Turrigiano `R_in` Scaling (`s_i = clip((737.0 / max(deg_i, 50.0))^α, 0.25, 3.0)`, `2,614.9 s`)
+
+| Ceiling | `α = 0.00` Baseline | **`α = 0.35` Whole-CNS** | `α = 0.50` Whole-CNS | Verdict |
+|---|---|---|---|---|
+| **Part A: Dark `EPG` (`d7_ton = 0.14`)** | `R = 0.324`, `err = 76.7°`, `pers = 3/32`, `NoCue = 0.341`, `D7v = -55.2 mV` | `R = 0.396`, `err = 89.0°`, `pers = 4/32`, `NoCue = 0.384` (`p = 0.734`), `D7v = -54.8 mV`, `pop = 0.00` | `R = 0.280`, `err = 85.8°`, `pers = 0/32`, `NoCue = 0.320`, `D7v = -54.6 mV` | **`FAIL`** (`Delta7` stays `< -52 mV`) |
+| **Part B: Closed-Loop `CX PFL3→DNa02` (zero DC sub!)** | `S1 = 92.1°`, `S2 = 87.0° (73.5°)`, `bias = -16.85 Hz`, `0/4` | **`S1 = 59.1° (med 45.0°, 7/16)`, `S2 = 35.1° (med 27.0°, 10/16)`, `bias = +0.92 Hz`**, `s2 vs unif/open p = 2.04e-3`, `vs shuf p = 1.79e-2`, `pop = 0.08`, **`1/4`** | `S1 = 90.0°`, `S2 = 90.0°`, `bias = 0.00` (`DNa02` quenched), `0/4` | **BREAKTHROUGH (`PARTIAL`, `18×` lower bias!)** |
+| **Part C: Courtship `vPR6`** | `pIP10 = 76.4`, `dPR1 = 106.6`, **`vPR6 = 0.00`**, `wSteer = 76.1` | `pIP10 = 52.1`, `dPR1 = 74.1`, **`vPR6 = 0.00`**, `wSteer = 34.6` | `pIP10 = 41.9`, `dPR1 = 67.7`, **`vPR6 = 0.00`**, `wSteer = 28.1` | **`FAIL`** (rules out degree starvation; `E/I = 0.63`) |
+| **Part D: ON `T4a/T4b` 50/50** | `Mi1 = 2.6`, `T4a/b = 0.0/0.0`, `max_pop = 10.96` | Spiking: `T4a/b = 0.0/0.0`; `graded250`: `T4a/b = 0.2/0.1 (DSI = -0.007/-0.003)`, `HS = 0.0`, `max_pop = 2.97` | Spiking: `T4a/b = 0.0/0.0`, `max_pop = 12.16` | **`FAIL`** (no seizure at `250`, too weak to drive `T4/HS`) |
+
+- **Biggest scientific surprise:** Whole-CNS `R_in` scaling at `α = 0.35` cut `DNa02 (R - L)` zero-DC bias **`18×`** (`-16.85 → +0.92 Hz`) and dropped post-swap `180°` error from `87.0° → 35.1° (med = 27.0°, 10/16 < 45°)` — the first genuine zero-DC-subtraction `MaleCNS COBA` `0° → 180°` goal tracking — while honestly falsifying degree starvation as the cause of `vPR6 = 0.00 Hz`, Dark `EPG`, and spiking `T4a/T4b`.
+- **Verification (`v3_09_10_local_verify.json`):** `all_passed = true` (`92/92` stats recomputed, `max_rel_p_err = 0.0`, `frozen_diff = []` vs `00c48e6`).

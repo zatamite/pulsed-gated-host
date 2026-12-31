@@ -55,3 +55,10 @@ Volume 1 (`v6.0` / `72984df`) and Volume 2 (`v7.0` / `00c48e6`) remain **100% fr
 - **`exp_v3_08b` (`264.9 s`, `B=16`/arm, `ALL_BOUNDED=True`, compact `10 ms` 18-DoF traces saved):**
   - `groom_upright_intact_best`: **`up = 1.000 ± 0.000 (16/16!), rmax = 15.5°, pmax = 0.516 ± 0.043, pmean = 0.378, aDN = 138.7, pop = 1.91`** (`p=1.11e-23` vs `nodust 0.083`, `p=5.81e-8` vs `AN+SA` silenced `0.419` [silencing now cleanly impairs grooming!], `p=2.76e-10` vs raw `α=0.00` `0.380 [up=0.994]`; `open_loop` null `p=0.321`).
 - Local verifier `v3/experiments/audit_v32b_groom_verify.py` → `v3/results/v32b_groom_local_verify.json`: **`all_passed = true`**.
+
+## 2026-12-31 — Retroactive Ceiling Tests Complete (`exp_v3_09` & `exp_v3_10`)
+- **`exp_v3_09` (`434.4 s`, `ALL_BOUNDED=True`, V3.2b escape at `sg=0.05, gi=0.0075`):** `2comp_rect3_ax0.10_sg0.05_a60` gave **`GF=3.97 vs 0.00 (p=2.00e-7), TTMn=13.75 vs 3.79 (p=8.09e-8), PSI=1.34 vs 0.09 (p=4.91e-5), z_peak=2.17 vs 2.00 mm (p=0.0261), up_L=0.97`**; `a0` gave `air_ms=19.5 vs 10.1 ms, up_L=1.00`; `an_silenced` exploded `GF=57.63, TTMn=75.98, air_ms=298.4 ms, up_L=0.45`. Honest caveat: `Shrink_Contract` still peaked higher (`z_peak=2.81` vs `2.16–2.17 mm`) from its `t=0` large dark disc OFF flash, and `Cloud_Dim` still lifted off briefly.
+- **`exp_v3_10` (`2,614.9 s`, whole-CNS global `R_in` `ref=737.0, clamp=[0.25, 3.0]`):**
+  - **BREAKTHROUGH (`PARTIAL`, `1/4`) on Closed-Loop `CX PFL3→DNa02` (`α=0.35`, zero DC sub!):** bias collapsed **`-16.85 → +0.92 Hz` (`18×`)**, **`S1=59.1° (med 45.0°, 7/16)`**, **`S2=35.1° (med 27.0°, 10/16)`** (`s2 vs unif/open p=2.04e-3, vs shuf p=1.79e-2`); `α=0.50` quenched `DNa02` (`0.00 Hz`).
+  - Honest `FAIL`s: **Dark `EPG`** (`R=0.396` vs `NoCue 0.384, p=0.734, D7v=-54.8 mV`), **Courtship `vPR6`** (`0.00 Hz` across all `α`, ruling out degree starvation), **ON `T4a/T4b`** (`0.0/0.0` spiking; `graded250` cured seizure `max_pop=2.97` but `T4a/b=0.2/0.1, HS=0.0`).
+- Local verifier `v3/experiments/audit_v3_09_10_verify.py` → `v3/results/v3_09_10_local_verify.json`: **`all_passed = true`** (`92/92` stats `max_rel_p_err=0.0`, `frozen_diff=[]`).
