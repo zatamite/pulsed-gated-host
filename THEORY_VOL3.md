@@ -261,3 +261,48 @@ Volume 2 (`COBA v7.0`) proved conductance-based shunting, graded OFF-pathway opt
 - **Part B (`B = 16` confirm, `oDN1+BDN2+DNg52`, `gi = 0.0062`, `1,500 ms`):** `walk_canon_intact` **`dx = +0.72 mm, spd = +0.43 mm/s, up = 0.948, cyc = 7.8`** (beats `no_dn -2.24 mm p = 3.424e-3`, `path_fwd p = 3.027e-5`, `sfa0 cyc 0.3 p = 4.666e-16`, `an_sil up 0.334 p = 2.086e-10`; raw `a0_rms`: `+1.14 mm, up = 0.948, rmax = 33.8°`, `p = 0.450` vs intact). Did **not** beat `exp_v3_07` (`+1.20 mm, up = 0.980`), confirming that swapping DNs alone does not break the `~1 mm/s` zero-CPG ceiling (intraleg phase coupling / `gi = 0.0068` under audit in **Mac Job 59**).
 - **Web Visualization Upgrade (`malecns.html`, `coba.html`, `embodied.html`):** Pure-visual upgrade (zero engine/data changes) adding `OrbitControls`, radial glow sprite textures, 1,200-spike additive flare layer driven by real `m.spikes`, 4 real-rate-driven 3D signal-flow arcs + traveling pulse beads (`0 Hz` = hidden), corner region labels, `spikes/tick` HUD, idle hints, and inline 4-series CX chart legend (`Raw`, `UNIF`, `SHUF`, `OPEN`). `v3_embodied_traces_v8.json` updated with `exp_v3_12` (`a25_gi68_cb`).
 - **Verification (`v32c_local_verify.json`):** `all_passed = true` (`AST` clean, `zero` shortcuts, `4/4` strict RFC-8259 JSONs, all Welch stats `max_rel_p_err = 0.0`, `frozen_science_diff = []` vs `00c48e6`).
+
+
+---
+
+## Volume 3 Mechanistic Audits & Adapting Reflex Walking (`Job 59`, `exp_v3_15`, `Audit 60`, `Audit 61`, `Audit 58 Local`)
+
+### Mac Job 59 — Intraleg Phase Audit & `vPR6` Blueprint (`audit_v3_job59_walk_phase_and_vpr6_mac.json`, `11.77 s`, `6/6` checks PASS)
+- **DN Alias Catch:** `oDN1` IS `DNg97` (`13805 L, 230783 R`) and `BDN2` IS `DNg100` (`10045 L, 10056 R`).
+- **Walking Phase-Coupling Ceiling:** Shared 1-hop excitatory premotor cosine overlap is high for stance (`0.191`) and swing (`0.190`), **but cross-phase overlap (`0.164`) is nearly as high**, causing co-activation under constant DC drive. Leg campaniform sensilla (`CS_leg`) are sparse in `MaleCNS v1.0` (`12` `SNpp53` neurons total vs `135` wing CS and `403` leg `CO`).
+- **Sensory Gain Unlock:** Old `sens_gain = 0.35` flooded standing posture via `1,665` continuously driven tactile bristles (`6.34×` 2-hop gain), whereas `sens_gain = 0.05` muted `HP_leg` (`78n`, `2.69×` 1-hop MN drive) and `CO` (`403n`, `2.04×` 1-hop MN drive) to `0.004–0.03%` of MN input.
+- **`vPR6 = 0.00 Hz` Analytical Proof:** Pooled `vPR6` (`8n`) receives `E = 5,253, I = 8,199` (`E/I = 0.6407`, excl. `915` self-syn `0.5291`), giving asymptotic `V_inf = -49.14 mV < -45 mV` under `V3 COBA` (`g_e = 0.0053, g_i = 0.0080`).
+
+### `exp_v3_15` — Adapting Phasic-Tactile + `HP`/`CO` Reflex Walking (`611.5 s`, `BEATS_V307 = False`, `BEATS_OL = False`, `ALL_BOUNDED = True`)
+- Rapidly-adapting phasic tactile bristles (`|dF/dt|`, `0 Hz` static) eliminated the standing flood even at `14×` higher gain (`DNg52_gi68_rg0.70_nodn`: `up = 1.000, rmax = 13.5°, pop = 0.61 Hz`).
+- **`Part A` (`B = 4` screen):** `DNg52_gi68_rg0.35` (`+1.09 mm, +1.08 mm/s, up = 0.981`) beat `rg0.70` (`+1.99 mm, up = 0.685`); **`DNg16_gi62_rg0.35/0.70/1.00` surged to `+2.80 / +4.37 / +4.10 mm` while tipping (`up = 0.08–0.20` at `gi = 0.0062` — warrants `gi = 0.0070–0.0075` follow-up)**.
+- **`Part B` (`B = 16` confirm, `DNg52_gi68_rg0.35`, `1,500 ms`):**
+  - `walk_reflex_intact`: **`dx = +1.17 ± 1.41 mm, spd = +0.90 ± 0.74 mm/s, up = 0.933, rmax = 45.4°, cyc = 7.6, pop = 2.75`**
+  - `walk_reflex_open_loop`: `dx = +1.00 ± 0.73 mm, spd = +0.69 mm/s, up = 1.000, rmax = 21.0°, cyc = 6.6, pop = 2.45`
+  - `walk_reflex_no_dn_ctrl`: `dx = +0.20 ± 0.80 mm, spd = +0.03 mm/s, up = 0.976, rmax = 11.2°, cyc = 0.2, pop = 0.29` (cleanest resting standing control across Volumes 1–3)
+  - `walk_reflex_sfa0_ctrl`: `dx = +2.42 mm, up = 0.564, cyc = 1.6`
+  - `walk_reflex_an_sil`: **`dx = -0.32 ± 2.35 mm, spd = -1.03 ± 1.15 mm/s, up = 0.947, pop = 5.88`**
+  - `walk_reflex_raw_a0_ctrl`: `dx = +1.45 ± 2.42 mm, up = 0.563, cyc = 7.9`
+- **Key stats (`n = 16`, Welch's `t`):** `intact vs open_loop`: `cyc p = 0.0381 (d = +0.77)`, `dx p = 0.6750`, `path_fwd p = 0.3430`; `vs no_dn dx p = 0.0243`; `vs sfa0 cyc p < 1e-16`; **supplementary `Audit 58` `intact vs an_sil`: `dx p = 0.0387 (d = +0.77)`, `speed p = 6.346e-6 (d = +2.00)`** — silencing `AN+SA` reverses forward walking into backward walking! Did not overwrite `v3_embodied_traces_v8.json` because `BEATS_V307 = False` (`+1.17` vs `+1.20 mm`).
+
+### Audit 60 (Local CPU, `19.12 s`) — Three-Ceilings `COBA V_inf` & `Glu` Sign Autopsy (`audit_v3_60_three_ceilings_vinf.json`)
+1. **Wall 1 (`Dark EPG Ring`):** `EPG` (`E/I = 0.357, V_inf_hi = -56.61 mV`, needs `r_E/r_I ≥ 2.35×`) and `R_ring_ER` (`E/I = 0.265, V_inf_hi = -59.55 mV`, needs `r_E/r_I ≥ 3.17×`) are heavily crushed by GABAergic `ER4m` (`21,202`, 10.9%) + `ER2_c` (`14,590`, 7.5%) + `ER4d` (`12,335`, 6.4%). `Delta7` (`E/I = 0.840, V_inf_hi = -44.97 mV`) gets **53.4% (`26,539` syn) self-inhibition (`Glu = -1.0`)** vs `40.0%` (`19,896`) `EPG` excitation. `PEN_a` (`1.504, -35.07 mV`) and `PEN_b` (`1.335, -37.14 mV`) are excitatory-dominated.
+2. **Wall 2 (`ON T4a/T4b` vs `OFF T5a/T5b`):** `T4a/T4b` themselves are NOT chronically inhibited (`E/I = 1.148 / 1.125, V_inf_hi = -39.75 / -40.10 mV`, vs `T5a/T5b` `1.701 / 1.844, -32.91 / -31.51 mV`). The true upstream choke point is **`Mi1`** (`27.8%` of `T4a` input, `115,153` syn): **`E/I = 0.432, V_inf_hi = -54.42 mV`**, dominated by `L1` (`Glu, 142,185, 20.8%`) + `Pm2b` (`GABA, 64,508, 9.4%`) + `Mi13` (`Glu, 38,775, 5.7%`), vs `T5a`'s pure-ACh `Tm2+Tm9+Tm1+Tm4` (`50.8%`).
+3. **Wall 3 (`Courtship vPR6`, `8n`):** Baseline `incl_self` reproduces `E/I = 0.6407, V_inf_hi = -49.14 mV, P1 2-hop = -83,373` (`excl_self = 0.5291, -51.83 mV`). Just **2 glutamatergic neurons (`DNp36`) inject `-94,052` 2-hop negative weight from `P1 → vPR6`**, drowning `pIP10` (`+11,205`) + `pMP2` (`+615`) by `8×`! Flipping `DNp36 Glu → +1` swings `P1 2-hop` from **`-83,373 → +104,731`**; flipping `vMS11 + DNp36 Glu → +1` lifts `V_inf_hi` to **`-44.93 mV`** (excl. self `-47.45 mV`); silencing top 4 GABA INs (`IN05B037, IN06B059, IN05B057, IN00A032`) gives `-44.52 mV` (`-39.19 mV` combined with `vMS11 + DNp36`).
+
+### Audit 61 (Local CPU, `7.06 s`) — Directional `CO`/`HP_leg` Subtypes & Volume 1+3 MB Unification Map (`audit_v3_61_directional_proprio_and_unification.json`)
+- **Part A (Directional Proprioceptor Subtypes — why `exp_v3_15` `abs()` `CO` cancelled out!):** `CO` (`403n`) and `HP_leg` (`78n`) `SNpp*` subtypes have **exact `+1.0 / -1.0` anatomical stance/swing & flex/ext polarity**:
+  - Pure stance/flex (`SI = +1.0 / +1.0`): `SNpp39` (`39n`), `SNpp51` (`30n`), `SNpp42` (`20n`).
+  - Pure swing/ext (`SI = -1.0 / -0.86 to -1.0`): `SNpp50` (`61n`), `SNpp47` (`40n`), `SNpp41` (`21n`).
+  - Pure pro/flex-swing (`stance = -1.0`): `SNpp60` (`41n`), `SNpp40` (`30n`).
+  - `HP_leg`: `SNpp52` (`26n`) is pure `ret = -1.0, stance = +1.0`; `SNpp45` (`52n`) is `flex_vs_ext = -1.0`.
+  - **Asymmetry catch:** `T1R` carries only `18` `CO` neurons (`d2 = 32,787`) vs `T1L = 45` (`d2 = 311,702`, `9.5×` L/R gap), whereas `T2` (`76/79`) and `T3` (`89/96`) are symmetric and balanced stance/swing (`T2: 28/47, 24/53`; `T3: 45/36, 44/47`).
+- **Part B (Volume 1+3 MB Unification Map, `zero_overlap_core_mb = True`):**
+  - Exact MaleCNS v1.0 rosters: `KC_gamma = 1,557`, `KC_ab = 1,810`, `KC_apbp = 695`, `MBON_approach = 49`, `MBON_avoid = 46`, `MBON_other = 2`, `DAN_PAM = 316`, `DAN_PPL1 = 16`, `APL = 2`, `DPM = 2`, `LB3bc = 34`, `LB1ad = 16`, `LH = 2,028`.
+  - Fast `NT_HYGIENE` links: `APL ↔ KC` (`g: -90,460 / +90,164; ab: -60,737 / +78,603; apbp: -44,981 / +41,569`), `KC → MBON` (`g: 220,795; ab: 129,011; apbp: 113,831`). Raw unsigned modulatory counts (muted by `NT_HYGIENE`): `DPM→KC = 32,795`, `PAM→KC = 173,789`, `PPL1→KC = 49,256` (`LB3bc→PAM = 0, LB1ad→PPL1 = 0` at 1-hop; projects via SEZ INs).
+  - **Signed multi-hop polarity onto Volume 3 DNs/MNs:** `MBON_approach` vs `MBON_avoid` already pull oppositely on forward walking `DNg52` (`+10,852 / +3.96M` vs `-4,667 / -14.38M`), backward retreat `MDN` (`-237.1M` vs `+196.6M` 3-hop), and feeding `MN9` (`+785,904` vs `-582,968` 3-hop)!
+
+### Audit 58 (Local PC Red-Team — `audit_v3_58_full_v3_local_redteam.json`)
+- **Provenance disclosure:** `auditor_mode = "local_redteam_pc"`, `independent_cross_machine = false` (executed locally on PC after Mac `:8770` LAN bridge timed out; identical deterministic checks).
+- **`all_passed = true`:** `AST` clean `16/16` (both `v32b` & `v32c` workers strictly zero `xfrc_applied` except external `perturb`), `13/13` strict RFC-8259 finite JSONs, **`180/180` Welch/exact stats recomputed across `exp_v3_07, 08b, 09, 11, 12, 13, 14, 15` (`global_max_rel_p_err = 0.0`)**, `frozen_science_diff = []` vs `00c48e6`, `web_js_hygiene = []`.
+- **Honest `v8.0` Web Gate Table:** `GO` = `groom_upright_v308b_T1L`; `CONDITIONAL_GO` = `walk_v307_oDN1_BDN2_DNg16`, `walk_v315_adapting_reflex_DNg52`, `escape_v313_preadapted_2comp_GF`, `cx_swap_v312_counterbalanced_a25_gi68`; `NO_GO` = `courtship_vpr6`, `dark_epg`, `on_t4`.
