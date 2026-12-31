@@ -1,0 +1,41 @@
+{
+  "ast_hygiene": {
+    "files_checked": 19,
+    "violations": [],
+    "pass": true
+  },
+  "zero_shortcut_worker_audit": {
+    "forbidden_found": [],
+    "xfrc_lines": [
+      "d.xfrc_applied[:] = 0.0",
+      "d.xfrc_applied[self.thorax_id, 0] = float(perturb[b, 0]) * self.total_weight_n",
+      "d.xfrc_applied[self.thorax_id, 1] = float(perturb[b, 1]) * self.total_weight_n",
+      "d.xfrc_applied[self.thorax_id, 2] = float(perturb[b, 2]) * self.total_weight_n",
+      "d.xfrc_applied[self.thorax_id, 5] = float(perturb[b, 3]) * self.total_weight_n * 0.1"
+    ],
+    "pass": true
+  },
+  "json_checks": {
+    "exp_v3_04_embodied_3dof_walking_and_an_feedback.json": {
+      "exists": true,
+      "bytes": 905934,
+      "valid": true
+    },
+    "exp_v3_05_embodied_2comp_escape_and_grooming.json": {
+      "exists": true,
+      "bytes": 55662,
+      "valid": true
+    }
+  },
+  "stats_recomputation": {
+    "n_tests": 33,
+    "max_rel_p_err": 0.0,
+    "pass": true
+  },
+  "frozen_diff": {
+    "base": "00c48e6",
+    "changed_files": [],
+    "pass": true
+  },
+  "all_passed": true
+}

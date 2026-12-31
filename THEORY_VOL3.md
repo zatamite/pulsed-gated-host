@@ -82,3 +82,29 @@ Volume 2 (`COBA v7.0`) proved conductance-based shunting, graded OFF-pathway opt
 ### Local Independent Probe Verifier & Mac Job 57 Status
 - **`v3/results/v3_probes_local_verify.json` (`all_passed = true`):** `AST` clean (`0` violations, `0` oscillators in `exp_v3_03b`), `3/3` strict RFC-8259 finite JSONs, **`52/52` Welch/exact stats recomputed (`max_rel_p_err = 0.0`)**, exact raw `[175, 16]` trace cycle match (`0.8125`, `6.1875`, `9.0`), **`frozen_diff = ""`** vs `00c48e6`.
 - **Mac Job 57 (`audit_v3_job57_probes_mac.json`) deferred:** Mac `:8770` wake daemon timed out during upload (Mac Ethernet IP shifted from `169.254.112.216` to `169.254.50.110`; Hub `:8765` is online at `3.6 ms`). Dispatch Job 57 once Mac `:8770` restarts.
+
+---
+
+## Volume 3 Phase 2 Results (`V3.2` — Zero-Shortcut 3-DoF/Leg Articulated MuJoCo `4.2.0`)
+
+### Hardware & Physics Validation (`v3/engine/mujoco_fly_v3_worker.py`, `job55_rosters.py`, `test_v32_mujoco_body.py`)
+- **Zero-shortcut charter enforced:** removed V2.3's `0.18 N·m/rad` passive righting spring, `fwd_thrust`, `yaw_torque`, magic thorax jump impulse, and `groom_hz` flag hack. `d.xfrc_applied[thorax_id]` is **strictly zero** except explicit external slip perturbations. Exact Earth-gravity time-invariant scaling (`S_LEN = 100.0`, `S_TIME = 10.0`, `G_SIM = 9.81 m/s²`, `<compiler angle="radian"/>`).
+- **7/7 Mandatory Zero-Shortcut Unit Tests PASS:**
+  - `T1` standing: `upright = 1.0`, `roll = 0.000°`, `pitch = 0.004°`, `tot_bw = 1.000`, `6/6` contacts, `z = 1.346 mm`.
+  - `T2` `ThC` signs: `T1L +0.725 / -0.999 mm`, `T1R +0.869 / -0.740 mm`.
+  - `T3` `CTr` signs: `T1L df_lev = -0.165 / df_dep = +0.096`, `T1R df_lev = -0.165 / df_dep = +0.291`.
+  - `T4` `FTi` signs: `T1L +1.643 / -0.984 rad`, `T1R +1.609 / -0.983 rad`.
+  - `T5` pure-friction walking (`7.0 Hz` ramped tripod, test only): `dx = +4.474 mm`, `fwd_speed = 9.97 mm/s`, `upright_frac = 1.000`.
+  - `T6` `T1L` grooming reach: `t1l_prox_max = 0.704`, `end = 0.638`, `upright = 1.000` (vs V2.3's `0.010`).
+  - `T7` `TTMn` `T2`-leg jump takeoff (zero thorax force): `z_peak = 5.123 mm`, `air_ms = 54.0 ms`, `finite = True`.
+
+### Embodied Closed-Loop Experiments (RTX 5070 Ti)
+
+| Experiment | Runtime | Key Honest Results (Zero Shortcuts) |
+|---|---|---|
+| **`exp_v3_04`** (3-DoF walking + `SFA` + `AN+SA` feedback, `B = 16`, `1,500 ms`) | `534.9 s` | **`ALL_BOUNDED = True`.** Gentle `SFA` **unlocked cycling & doubled upright stability** inside the live body (`intact_sfa_0.00 → 0.05 → 0.15`: `cyc = 1.1 → 2.3 → 5.6` [`p = 8.98e-10`], `up = 0.197 → 0.329 → 0.417` [`4×` vs `open_loop` `0.105`], `roll_pk = 176.5° → 148.6° → 131.5°`). Live `AN+SA` tonic brake confirmed (**`MDN 6.7 → 134.1 Hz, p = 3.20e-10`**, **`DNa02 12.7 → 46.4 Hz, p = 1.17e-11`**; `up = 0.329` vs `an_silenced 0.140` vs `open_loop 0.105`). **Honest kinematic gap:** zero net forward walking (`dx = -0.22` to `-1.12 mm`, `spd = -0.48` to `+0.13 mm/s`), and all flies eventually tipped (`post_roll = 141–169°`) under unbalanced raw MN torques. |
+| **`exp_v3_05`** (2-comp `GF` escape + `T1L` dust grooming, `B = 48/16`) | `533.7 s` | **`ESC_BOUNDED = True` (zero outliers: `max = 4.99 mm` vs V2.3's `896.82 mm`!).** **Escape:** `2comp_rect3_ax0.10` drove `TTMn = 3.21`, `PSI = 6.70` (vs `chem_only 2.86 / 5.80`, `p = 0.57 / 0.48`); `an_silenced` disinhibited **`GF 1.29 → 22.54 Hz (p = 2.63e-9)`**, `TTMn 3.21 → 24.64`, `PSI 6.70 → 69.82`. **Honest gap:** `z_peak` stayed flat/inverted (`3.55 / 3.68 / 7.61 mm`, `air = 16/16` across all conds) due to background leg/DLMn drive. **Grooming (`BM_InOm_L`, zero flag hack):** `dust_intact` drove **`aDN = 176.0 Hz` (`p = 1.82e-19` vs `NoDust 0.0`, `p = 1.19e-23` vs `open_loop 59.0`)**, **`prox_mean = 0.132` (`22×` `NoDust 0.006`)**, **`T1L pro/lev = 110.4 / 20.1 Hz`**, **`up = 0.489` (`2.5×` `NoDust 0.196` & `open_loop 0.195`)**. **Honest gap:** `FTi_flex = 0.6 Hz` (low inward flexion), capping `prox_max = 0.205 (sd = 0.018)` below head touch (`0.704` in `T6`). |
+
+### Local Independent V3.2 Verifier (`v3/results/v32_local_verify.json`)
+- Verified `AST` hygiene, zero-shortcut `mujoco_fly_v3_worker.py` (`xfrc_applied` strictly zero except external `perturb`), strict RFC-8259 finite JSONs, **`33/33` Welch/exact stats (`max_rel_p_err = 0.0`)**, and **`frozen_diff = []`** vs `00c48e6`.
+- Mac `:8770` wake daemon remains offline (Hub `:8765` live at `169.254.50.110`, `4.3 ms`); Job 57/58 independent Mac audits can run once `:8770` restarts.
