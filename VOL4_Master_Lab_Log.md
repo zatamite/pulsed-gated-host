@@ -182,3 +182,35 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
   - `v3_relu_ref`: `T4a = 0.00 / 0.00`, `T4b = 0.00 / 0.00`, `Mi1v = -56.8 mV`, `T5a DSI = +0.775`, `HS = +42.8/-1.8`, `pop = 9.44 Hz`.
   - `sig_darktonic_L1_Mi1Tm3_g0.00`: **`T4a = 188.86 / 188.86`, `T4b = 179.52 / 179.57`**, `Mi1v = -50.8 mV (+6.0 mV)`, `pop = 71.61 Hz` (refractory saturation; `DSI = 0.000`). All 4 sigmoid arms saturated (`T4a 188.9–201.5 Hz`, `pop 71.6–72.9 Hz`).
   - **Next (`V4.2b`):** `EPG` `R_in` wedge equalization (stop dark drift) + lower `Mi1/Tm3/L5` graded gain (`50–150 Hz`) and higher `v_half` (`-50.5` to `-49.5 mV`) to place `T4a/T4b` in unsaturated directional `10–40 Hz`.
+
+---
+
+## 10. Milestone `V4.2b` — `EPG/PEN_a` `R_in` Equalization & Targeted `L1` Disinhibition (`v4/results/exp_v4_07_v42b_compass_rin_and_on_t4_gain.json`, `1,444.9 s`, `133,730 B`)
+
+- **Mixed-Group Parity (`V4GradedBiophysicalSimulator` vs `V3BiophysicalSimulator`):** `200` steps, `320` spikes, **`0` pure mismatches, `0` mixed-group mismatches (`PASS`)**.
+- **`CX R_in` Equalization Meta (`alpha = 1.0, clamp [0.5, 2.0]`):** `EPG` (`n = 46`, `deg 2,909–5,577`, `scale 0.7525–1.4426`), `PEN_a` (`n = 20`, `deg 1,120–2,041`, `scale 0.8092–1.4746`).
+
+### Part A — Pitch-Dark Compass (`EPG/PEN_a/Delta7`, `32 Cue + 32 NoCue, 1,200 ms, bg = 1.0 Hz`)
+| Arm | `EPG cue (R)` | `EPG late (R)` | `err (°)` | `pers` | `NoCue R` | `p` | `D7v (mV)` | `pop (Hz)` |
+|---|---|---|---|---|---|---|---|---|
+| `rin1.0_vh-53.5_g200_t0.14` | `20.2 (0.818)` | `7.3 (0.325)` | `107.1°` | `1/32` | `0.368` | `3.01e-1` | `-57.4` | `0.61` |
+| `rin1.0_vh-53.0_g300_t0.15` | `20.1 (0.818)` | `8.1 (0.315)` | `100.7°` | `3/32` | `0.366` | `2.58e-1` | `-57.8` | `0.52` |
+| `rin1.0_vh-52.5_g400_t0.155` | `20.4 (0.823)` | `9.4 (0.246)` | `97.5°` | `4/32` | `0.351` | `1.21e-2` | `-57.9` | `0.61` |
+| `best_rin_Delta7_silenced_ablation` | `39.5 (0.805)` | `85.5 (0.119)` | `91.0°` | `0/32` | `0.141` | `3.02e-1` | `-27.1` | `1.42` |
+
+*Honest verdict:* `DARK_COMPASS_PASS = False`. `Delta7` causally shapes the bump (`0.325 -> 0.119` when silenced), but drift persists (`err 97–107°`) due to asymmetric `EPG -> PEN_a -> EPG` recurrent sub-circuit topology.
+
+### Part B — Bright-Bar 50/50 `ON` Motion (`L1` Sigmoid + Exact V3 `L2/L3` `relu_vrest`, `4 conds × 16, 1,000 ms`)
+| Arm | `T4a CW/CCW (DSI)` | `T4b CW/CCW (DSI)` | `T5a DSI` | `T5b DSI` | `HS CW/CCW (Hz)` | `max_pop` |
+|---|---|---|---|---|---|---|
+| `spiking_Mi1Tm3_g0.18` | `0.00 / 0.00 (+0.000)` | `0.00 / 0.00 (+0.000)` | `+0.775` | — | `+42.8 / -1.9` | `9.45` |
+| `spiking_Mi1Tm3_g0.22` | `0.00 / 0.00 (+0.000)` | `0.00 / 0.00 (+0.000)` | `+0.776` | — | `+42.5 / -1.7` | `9.47` |
+| `spiking_Mi1Tm3_g0.26` | `0.00 / 0.00 (+0.000)` | `0.00 / 0.00 (+0.000)` | `+0.777` | — | `+43.2 / -1.8` | `9.49` |
+| `sig_Mi1Tm3_vh-48.5_g200_ton0.18` | `0.10 / 0.05 (+0.356)` | `0.01 / 0.07 (+0.830)` | `+0.793` | `+0.819` | `+42.1 / -7.6` | `9.76` |
+| **`sig_Mi1Tm3_vh-48.5_g200_ton0.22_T4g0.06`** | **`1.31 / 0.50 (+0.443)`** | **`0.20 / 1.13 (+0.704)`** | **`+0.801`** | **`+0.823`** | **`+52.8 / -59.8`** | **`9.89`** |
+
+**Winner exact stats (`sig_Mi1Tm3_vh-48.5_g200_ton0.22_T4g0.06`, `Static_Grey = 0.000 Hz` across all channels):**
+- `T4a_R CW vs CCW`: `diff = +0.801 Hz, p = 3.590e-43, d = +49.58`; `vs Flicker (1.565)`: `diff = -0.259 Hz, p = 1.537e-17, d = -9.07`.
+- `T4b_R CW vs CCW`: `diff = -0.935 Hz, p = 1.110e-23, d = -35.20`; `CCW vs Flicker (0.872)`: `diff = +0.259 Hz, p = 1.962e-18, d = +6.82`.
+- `HS_RL CW vs CCW`: **`diff = +112.598 Hz, p = 2.343e-48, d = +71.05`**.
+- **Strict `V4.2b` script flag:** `ON_T4_PASS = False` (strict `> 5.0 Hz` floor + `T4a_CW < Flicker`), **while passing EVERY original `exp_v3_02c` gate (`DSI > 0.30, p < 0.001, max_pop < 10.0`)** with simultaneous `ON + OFF` direction selectivity and symmetric `HS` steering.

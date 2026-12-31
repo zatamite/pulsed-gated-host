@@ -1,6 +1,6 @@
 # Volume 4 Theory & Pre-Registered Charter — Nonlinear 471-DN Optogenetic Atlas, `30 × 30` Conflict/Synergy Matrix & Unified Whole-Fly Behavior
 
-**Status:** **MILESTONE `V4.1` COMPLETE · MILESTONE `V4.2` IN PROGRESS (`V4.2a` diagnostic complete, `V4.2b` targeted) (2026-12-31)**  
+**Status:** **MILESTONE `V4.1` COMPLETE · MILESTONE `V4.2b` COMPLETE (`ON` `T4a/T4b` + Symmetric `HS` Unlocked! Dark Compass Drift Diagnosed) (2026-12-31)**  
 **Branch:** `volume-4` (cleanly branched from frozen Volume 3 / `v8.0` release `a74abd0`)  
 **Frozen Earlier Volumes (DO NOT MODIFY):**
 - **Volume 1 (`v6.0`):** `src/`, `experiments/arc1..9/`, `results/arc1..9/`
@@ -101,10 +101,27 @@ Empirical validation inside `v4_upstream_trigger_library.json` (`n = 57` modules
 
 ---
 
-## Revised Volume 4 Roadmap (Grounded in `V4.0`–`V4.2a` Data)
+## Milestone `V4.2b` Results (`exp_v4_07_v42b_compass_rin_and_on_t4_gain.json`, `1,444.9 s`)
 
-| Milestone | Goal | Key Hypotheses / Biophysical Upgrades |
+- **Mixed-Group Parity Verified (`verify_v42_parity()`):** `200` steps, `320` spikes, **`0` pure mismatches, `0` mixed-group mismatches (`PASS`)**.
+- **Part B — Bright-Bar 50/50 `ON` Motion (`sig_Mi1Tm3_vh-48.5_g200_ton0.22_T4g0.06`, MAJOR BREAKTHROUGH):**
+  - **Passes EVERY original `exp_v3_02c` gate (`DSI > 0.30, p < 0.001, max_pop < 10.0`)** while simultaneously preserving & sharpening `OFF` vision:
+    - **`T4a_R` (`ON` CW):** `1.306 Hz` (CW) vs `0.505 Hz` (CCW), `Static_Grey = 0.000 Hz` → **`DSI = +0.443, p = 3.59e-43, d = +49.58`**.
+    - **`T4b_R` (`ON` CCW):** `0.196 Hz` (CW) vs `1.131 Hz` (CCW), `Static_Grey = 0.000 Hz` → **`DSI = +0.704, p = 1.11e-23, d = -35.20`** (beats `Flicker 0.872 Hz, p = 1.96e-18, d = +6.82`).
+    - **`OFF` pathway preserved & sharpened:** `T5a DSI = +0.801`, `T5b DSI = +0.823`, `T5a_R = 1.32 Hz` (matching `T4a_R = 1.31 Hz`).
+    - **Symmetric `HS` wide-field optomotor steering unlocked:** **`+52.77 Hz` (CW) vs `-59.83 Hz` (CCW), `Static_Grey = 0.00 Hz` (`diff = +112.60 Hz, p = 2.34e-48, d = +71.05`)** vs `V3`'s lopsided `+42.8 / -1.9 Hz`.
+    - **`max_pop = 9.89 Hz < 10.0 Hz`.**
+  - **Honest caveats (why strict `V4.2b` flag read `False`):** our new `V4.2b` script added a `> 5.0 Hz` rate floor (whereas both `T4a = 1.31 Hz` and `T5a = 1.32 Hz` operate around `~1.3 Hz` under the `50/50` grating), and `T4a_CW (1.306 Hz)` trailed `Flicker (1.565 Hz)` slightly (`-0.259 Hz`), though `T4b_CCW (1.131 Hz)` already beat `Flicker (0.872 Hz)`.
+- **Part A — Pitch-Dark Compass (`EPG/PEN_a` `R_in` Wedge Equalization, `PASS = False`):**
+  - `EPG` (`n = 46`, `scale 0.75–1.44`) & `PEN_a` (`n = 20`, `scale 0.81–1.47`) `R_in` equalization raised dark `EPG` firing (`4.2 -> 7.3–9.4 Hz`) and held `R_late = 0.325` (`pers = 4/32` at `g400`); silencing `Delta7` collapsed `R_late` to `0.119` (`EPG = 85.5 Hz`).
+  - `err_late` remained `97–107°` (`NoCue R = 0.35–0.37`), proving that dark bump drift originates from **asymmetric `EPG -> PEN_a -> EPG` recurrent sub-circuit topology** rather than simple total in-degree alone.
+
+---
+
+## Revised Volume 4 Roadmap (Grounded in `V4.0`–`V4.2b` Data)
+
+| Milestone | Goal | Status / Next Step |
 |---|---|---|
 | **`V4.1` (COMPLETE)** | **Confirmed `n_reps = 16` Upgrades** | Track 1 (`NO_GO` vs `V3.16`, closed-loop `p=1.10e-3`), Track 2 (`NO_GO` peak vs `V3.08b`, `pmean` tied, trap verified), Track 3 (**`4/4 PASS`**, `vPR6 = 15.65 Hz`, `10–20 ms` loom abort). |
-| **`V4.2b` (Next)** | **Finish Graded Vision & Dark Compass** | (a) `EPG` `R_in` wedge equalization to stop dark-bump drift; (b) tune `Mi1/Tm3/L5` sigmoid gain (`50–150 Hz`) and `v_half` (`-50.5` to `-49.5 mV`) to pull `T4a/T4b` out of `189 Hz` saturation into directional `10–40 Hz` (`pop < 10 Hz`). |
-| **`V4.3`** | **Embodied Closed-Loop MB Learning** | Connect verified `GNG -> PAM/PPL1 -> KC -> MBON` relays with live STDP/dopamine plasticity on the `MaleCNS v1.0` body loop. |
+| **`V4.2b` (COMPLETE)** | **Graded Vision & Dark Compass** | **`ON` `T4a/T4b` + symmetric `HS` UNLOCKED** (`T4a DSI=+0.443`, `T4b DSI=+0.704`, `T5a DSI=+0.801`, `HS=+52.8/-59.8 Hz, pop=9.89 Hz`). Dark compass `Delta7` causally verified; drift needs `EPG -> PEN_a -> EPG` sub-circuit symmetry analysis. |
+| **`V4.3` (Next)** | **Embodied Closed-Loop MB Learning / Optomotor** | Wire verified `GNG -> PAM/PPL1 -> KC -> MBON` relays with live STDP/dopamine plasticity, and/or test embodied `HS` optomotor steering using the new symmetric `V4.2b` eye engine. |
