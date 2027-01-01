@@ -4,12 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230c1824' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fde047'/%3E%3C/svg%3E" />
-  <title>Fly World Alpha — Playable Connectome Sandbox</title>
-  <script type="module" crossorigin src="./assets/world-Dnn-wT2I.js"></script>
+  <title>Fly World Beta v1.0 — Playable Connectome Sandbox</title>
+  <script type="module" crossorigin src="./assets/world-Bm8tEAFR.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
-  <link rel="modulepreload" crossorigin href="./assets/OrbitControls-CC4TZEEt.js">
-  <link rel="modulepreload" crossorigin href="./assets/GLTFLoader-C7e_RJ24.js">
-  <link rel="stylesheet" crossorigin href="./assets/world-s4Qm8yjc.css">
+  <link rel="modulepreload" crossorigin href="./assets/OrbitControls-Bt-mHJqq.js">
+  <link rel="modulepreload" crossorigin href="./assets/GLTFLoader-DEI4nldn.js">
+  <link rel="modulepreload" crossorigin href="./assets/synapseMicroscope-C_iF-wj8.js">
+  <link rel="stylesheet" crossorigin href="./assets/world-C7oynlM0.css">
 </head>
 <body>
   <div id="world-wrap"></div>
@@ -18,12 +19,12 @@
     <div class="w-brand">
       <span class="w-dot"></span>
       <div>
-        <h1>Fly World <span class="w-pill">Alpha</span></h1>
-        <p class="w-sub">Click-on-World Connectome Sandbox • Science-First + Gameplay Layer</p>
+        <h1>Fly World <span class="w-pill">Beta v1.0</span></h1>
+        <p class="w-sub">Spatial MB Memory • Rival Males • Rain • Real EM Brains</p>
       </div>
     </div>
     <div class="w-top-mid">
-      <span id="w-tool-hint" class="w-hint">Tool: Mind-Link — Click any fly to follow &amp; inspect its live brain</span>
+      <span id="w-tool-hint" class="w-hint">Tool: Mind-Link — Click any fly, rival, or larva to inspect its live brain</span>
     </div>
     <div class="w-top-right">
       <span id="w-rt-pill" class="w-rt">Brains: Loading…</span>
@@ -32,14 +33,15 @@
     </div>
   </header>
 
-  <!-- Expandable 5 Ecology Milestones Tracker -->
+  <!-- Expandable 6 Ecology Milestones Tracker -->
   <div class="w-ms-wrap">
-    <button id="w-ms-btn" class="w-ms-btn" type="button">🏆 Milestones: <b id="w-ms-cnt">0/5</b> ▾</button>
+    <button id="w-ms-btn" class="w-ms-btn" type="button">🏆 Milestones: <b id="w-ms-cnt">0/6</b> ▾</button>
     <div id="w-ms-card" class="w-ms-card hidden">
-      <div class="w-ms-row" data-ms="sweet"><span class="ms-chk">○</span><div><strong>Sweet Tooth</strong><small>Watch a fly feed on a peach slice</small></div></div>
+      <div class="w-ms-row" data-ms="sweet"><span class="ms-chk">○</span><div><strong>Sweet Tooth</strong><small>Watch a fly feed &amp; stamp peach MB memory</small></div></div>
       <div class="w-ms-row" data-ms="song"><span class="ms-chk">○</span><div><strong>Wing Song</strong><small>Witness 90° courtship song (dPR1/vPR6)</small></div></div>
+      <div class="w-ms-row" data-ms="rival"><span class="ms-chk">○</span><div><strong>Rival Clash</strong><small>Male–male territorial lunging (Tk/aIPg)</small></div></div>
       <div class="w-ms-row" data-ms="escape"><span class="ms-chk">○</span><div><strong>Close Call</strong><small>Trigger predator shadow escape (LPLC2→GF)</small></div></div>
-      <div class="w-ms-row" data-ms="brood"><span class="ms-chk">○</span><div><strong>New Generation</strong><small>Lay an egg &amp; hatch a larva</small></div></div>
+      <div class="w-ms-row" data-ms="brood"><span class="ms-chk">○</span><div><strong>New Generation</strong><small>Lay an egg &amp; hatch a Winding 2023 larva</small></div></div>
       <div class="w-ms-row" data-ms="night"><span class="ms-chk">○</span><div><strong>Night Owl</strong><small>Test EPG 4-basin compass in pitch darkness</small></div></div>
     </div>
   </div>
@@ -66,7 +68,7 @@
           <div class="mg-row"><span>Courtship</span><div class="mg-bar"><i id="mg-court" class="bg-b"></i></div><b id="mv-court">0</b></div>
           <div class="mg-row"><span>Escape (GF)</span><div class="mg-bar"><i id="mg-esc" class="bg-r"></i></div><b id="mv-esc">0</b></div>
           <div class="mg-row"><span>Memory (MB)</span><div class="mg-bar"><i id="mg-mem" class="bg-a"></i></div><b id="mv-mem">0</b></div>
-          <div id="md-cmp-lbl" class="md-cmp-lbl">EPG Compass: 0° • Sun Lock</div>
+          <div id="md-cmp-lbl" class="md-cmp-lbl">EPG: 0° • Sun Lock</div>
         </div>
       </div>
 
@@ -78,12 +80,53 @@
       </div>
 
       <div class="md-honest">
-        Real EM: <code>GF</code>, <code>aDN</code>, <code>LC10a→P1/dPR1</code>, <code>SAG→vpoDN</code> • Enhanced: 60 FPS gait, hops &amp; thought captions
+        Real EM: <code>GF</code>, <code>aDN</code>, <code>LC10a→P1/dPR1</code>, <code>SAG→vpoDN</code> • Enhanced: Rival lunging, spatial MB aura, rain &amp; audio
       </div>
     </div>
   </aside>
 
-  <div id="w-toast" class="w-toast">Click the ground with any tool — or click a fly to Mind-Link!</div>
+  <!-- Zoomable Synapse Microscope Modal (reuses SynapseMicroscope.js) -->
+  <section id="syn-win" class="syn-win hidden" aria-label="Synapse Microscope">
+    <div class="syn-head">
+      <div>
+        <strong>🔬 Synapse Microscope — Mushroom Body</strong>
+        <span id="syn-zoom-lbl" class="syn-sub">FOV ~100 µm • γ Short-Term &amp; α/β Long-Term</span>
+      </div>
+      <div class="syn-head-btns">
+        <div class="mini-seg">
+          <button id="syn-sex-m" class="mseg active">♂ Male</button>
+          <button id="syn-sex-f" class="mseg">♀ Female</button>
+        </div>
+        <button id="syn-close" class="w-icon-btn" title="Close microscope">✕</button>
+      </div>
+    </div>
+    <div class="syn-canvas-wrap">
+      <canvas id="syn-canvas"></canvas>
+      <div class="syn-labels">
+        <span class="sl-g">γ Lobe (Short-Term)</span>
+        <span id="syn-wave-txt" class="sl-w">Quiet baseline — watching actin micro-hairs</span>
+        <span class="sl-ab">α/β Lobe (Long-Term)</span>
+      </div>
+    </div>
+    <div class="syn-foot">
+      <div class="mini-seg" id="syn-zoom-seg">
+        <button class="mseg active" data-zoom="lobe">Lobe 100µm</button>
+        <button class="mseg" data-zoom="zone">Zone 25µm</button>
+        <button class="mseg" data-zoom="spine">Spine 2µm</button>
+      </div>
+      <div class="syn-stats">
+        <span>γ Δw: <b id="syn-st">+0.000</b></span>
+        <span>α/β Δw: <b id="syn-lt">+0.000</b></span>
+        <span id="syn-cnt">0 grown / 0 pruned</span>
+      </div>
+      <div class="syn-pulses">
+        <button id="syn-pam" class="sp-btn sp-gold">+PAM</button>
+        <button id="syn-ppl1" class="sp-btn sp-rose">+PPL1</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="w-toast" class="w-toast">Click the ground with any tool — or click a fly / rival / larva to Mind-Link!</div>
 
   <!-- Bottom Click-on-World Tool Dock -->
   <footer class="w-dock" id="w-tool-dock">
@@ -93,9 +136,12 @@
     <button class="wt-btn" data-tool="dust" title="Click ground to puff sunlit dust">💨 Dust</button>
     <button class="wt-btn" data-tool="predator" title="Click ground to swoop a predator shadow">🦅 Predator</button>
     <span class="wt-sep"></span>
+    <button id="wt-rain" class="wt-btn wt-rain" type="button" title="Toggle rain shower (triggers hydrophobic aDN grooming!)">🌧️ Rain</button>
     <button id="wt-dark" class="wt-btn wt-dark" type="button" title="Toggle Day / Pitch-Dark NMDA mode">🌑 Dark</button>
-    <button id="wt-egg" class="wt-btn" type="button" title="Spawn a fresh mated egg on nearest peach">🥚 Spawn Egg</button>
-    <button id="wt-reset-cam" class="wt-btn" type="button" title="Reset camera to wide terrarium view">🎥 Wide</button>
+    <button id="wt-syn" class="wt-btn wt-syn" type="button" title="Open Zoomable MB Synapse Microscope">🔬 Synapses</button>
+    <button id="wt-egg" class="wt-btn" type="button" title="Spawn a fresh egg on nearest peach">🥚 Egg</button>
+    <button id="wt-audio" class="wt-btn" type="button" title="Toggle synthesized rain & wing-song audio">🔇</button>
+    <button id="wt-reset-cam" class="wt-btn" type="button" title="Reset camera to wide view">🎥</button>
   </footer>
 
 </body>
