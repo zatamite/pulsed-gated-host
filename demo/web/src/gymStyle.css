@@ -129,6 +129,12 @@ html, body {
   transition: background 0.15s ease;
 }
 .btn-lab:hover { background: rgba(248,245,236,0.26); }
+.btn-world {
+  background: rgba(56, 189, 248, 0.20);
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #e0f2fe;
+}
+.btn-world:hover { background: rgba(56, 189, 248, 0.34); }
 
 /* Copulation Phase A / Phase B Crickmore Banner */
 .cop-banner {
@@ -232,6 +238,24 @@ html, body {
 }
 .honesty-foot code { color: #fde68a; }
 
+/* Compact Live EPG Neural Compass Ring (V4.11b) */
+.compass-hud {
+  position: fixed; left: 14px; bottom: 136px; z-index: 18;
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 11px 7px 8px; border-radius: 14px;
+  background: rgba(14, 21, 20, 0.76); backdrop-filter: blur(12px);
+  border: 1px solid rgba(94, 234, 212, 0.30);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+#compass-canvas { width: 58px; height: 58px; display: block; flex-shrink: 0; }
+.ch-meta { display: flex; flex-direction: column; gap: 1px; line-height: 1.18; }
+.ch-meta strong { font-size: 0.71rem; color: #ccfbf1; letter-spacing: 0.02em; }
+.ch-deg { font-size: 0.66rem; font-weight: 700; color: #fde68a; font-variant-numeric: tabular-nums; }
+.ch-mode { font-size: 0.59rem; color: #a7f3d0; white-space: nowrap; }
+.compass-hud.is-dark { border-color: rgba(167, 139, 250, 0.52); background: rgba(10, 12, 24, 0.84); }
+.compass-hud.is-dark .ch-mode { color: #c4b5fd; }
+
 /* Subtle Event Toast */
 .event-toast {
   position: fixed; left: 14px; bottom: 76px; z-index: 18;
@@ -267,6 +291,7 @@ html, body {
 .wbtn-pair { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.42); }
 .wbtn-syn { background: rgba(167,139,250,0.22); border-color: rgba(167,139,250,0.52); color: #ede9fe; }
 .wbtn-syn:hover { background: rgba(167,139,250,0.36); }
+.wbtn-dark.is-dark { background: rgba(99,102,241,0.36); border-color: rgba(167,139,250,0.75); color: #e0e7ff; }
 
 /* Floating Zoomable Synapse Microscope Window */
 .syn-win {

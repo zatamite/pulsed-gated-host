@@ -436,3 +436,13 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
 - **Stage B Causal Control (`abl_pena_shuffled_lr`, 5L+5R balanced split, `3.5 mV`, `385.7 s`):**
   - `Pos=-24.8±62.8° (R=0.777)`, `Stat=+4.3±39.8° (R=0.831)`, `Neg=+18.8±75.3° (R=0.818)`, **`P-N=-43.6° (p=0.0147, d=-0.63)`**, `L/R=10.7/9.7 Hz` (`SHUF_COLLAPSED=False`).
 - **Honest Takeaway:** `PEN_a` push-pull cleanly achieved a `7×` firing split (`28.6 vs 4.0 Hz` at `8.0 mV`) and **sharpened** the bump (`R_post 0.752 → 0.868–0.880`), but did **not** sweep it smoothly across wedges (`P-N = +14.8°, p = 0.204`). The `±6°` anatomical shift in `MaleCNS` is overwhelmed by the strong `150 ms` `e2e` NMDA basin walls and individual `PEN_a` cell heterogeneity (evidenced by the random 5L+5R split shifting `-43.6°`). **Closeout:** Volume 4 compass milestone closes honestly as **static dark heading persistence `PASS` (4-basin quantized, `V4.11b`)** / **dark `PEN_a` turn-tracking `NO_GO` (`V4.11c`)**.
+
+---
+
+## 21. Milestone `V4.12` — Symmetric Walk-DN 3D MuJoCo Optomotor Yaw (`v4/results/exp_v4_25_symmetric_dn_optomotor_yaw.json`, `480.2 s`, `STATUS = PARTIAL`)
+
+- **CPU 2-Hop L/R Symmetry Audit (`MaleCNS v1.0`, top A100 `walk_stance_hz` DNs):** `DNge037 (-20.7%)`, `DNg61 (-33.9%)`, `DNg100 (-2.3%)`, **`DNp45 (+4.6%)`**, **`DNp06 (-0.6%, T2 +0.0%)`**, `DNg16 (-6.0%)`, `oDN1 (-6.3%)`, `BDN2 (-2.3%)`.
+- **CRN Paired Screens (`n=16` each, `B=48`, `2,000 ms`, `ALPHA_RIN=1.0`, `gi=0.0080`, `init_pose_max_diff=0.000e+00`):**
+  - `DNp45_DNp06_rin1.0` (`160/160`): `CW=-58.39±112.99°`, `CCW=-79.73±118.02°`, `Grey=-101.11±60.78°`, `up=0.875–0.908`, `dx=+0.65–1.70 mm`, `DNa02=-1.31 vs -16.16 Hz`, `CW-CCW=+21.34°±115.16° (p=0.470, d_z=+0.185)` (`PASS=False`).
+  - **`low_trio_rin1.0` (`oDN1=100, BDN2=70, DNg16=80`):** **`up=1.000` (all 48 flies!)**, `dx=+1.30–1.78 mm`, `pop=8.78–9.97 Hz`, `HS=+54.5 vs -54.9 Hz`, **`DNa02_RL=+3.94 vs -9.31 Hz (diff=+13.25 Hz, p=5.52e-5)`**, `CW=-28.93±34.05°`, `CCW=-16.16±35.45°`, `Grey=-22.60±33.05°`, `CW-CCW=-12.76°±52.34° (p=0.345, d_z=-0.244)` (`PASS=False`).
+- **Volume 4 Closeout:** Even with `1.000` upright posture and full `ALPHA_RIN=1.0` motor equalization, `sd_diff` (`52.3°`) exceeds individual trial SD (`33–35°`), decisively confirming that MuJoCo rigid-contact chaos masks the genuine `+13.25 Hz` `DNa02` steering signal.

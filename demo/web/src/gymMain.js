@@ -49,6 +49,12 @@ let cvaMistMesh;
 let peachAromaRing;
 let dustMotes;
 let synapseScope = null;
+let hemiLight = null, sunLight = null, fillLight = null, rimLight = null;
+let daySkyBg = null, nightSkyCol = new THREE.Color(0x090d1a);
+let dayFogCol = new THREE.Color(0xe4d7b2), nightFogCol = new THREE.Color(0x090d1a);
+const DARK_BASINS_DEG = [0, 90, 180, 315]; // V4.11b measured discrete EPG basins
+const compassState = { bumpDeg: 0, R: 0.85, darkElapsed: 0 };
+let compassCv = null, compassCtx = null;
 
 // Three.js — Dual 3D Brains overlay canvas
 let bRenderer, bScene, bCamera, bControls;
@@ -88,18 +94,21 @@ const male = {
   wanderAng: 0.4,
   wanderCd: 2.0,
   walkPhase: 0,
+  hopTimer: 0, hopDur: 0.55, hopHeight: 0.65, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
   pose: makePose(),
   root: null, model: null, joints: {}, restQuats: {},
 };
 
 const female = {
   x: 1.8, z: 1.1, yaw: -2.0, speed: 0,
-  mode: 'wander',       // wander | feed | accept | reject | mounted | groom | recoil | flee | lay_egg
+  mode: 'wander',       // wander | feed | accept | reject | fend | mounted | groom | recoil | flee | lay_egg
   mated: false,
   matedTimer: 0,
   cvaCoat: 0.0,         // 0..1 volatile male cVA transferred during copulation
   receptivity: 0.0,     // integrates real JO-B song spikes (resets when mated)
   rejectCd: 0,
+  fendTimer: 0,
+  fendCd: 0,
   groomTimer: 0,
   fleeTimer: 0,
   recoilTimer: 0,
@@ -112,6 +121,7 @@ const female = {
   wanderAng: -1.8,
   wanderCd: 2.5,
   walkPhase: 0,
+  hopTimer: 0, hopDur: 0.55, hopHeight: 0.60, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
   pose: makePose(),
   root: null, model: null, joints: {}, restQuats: {},
 };
@@ -132,6 +142,9 @@ const world = {
   copTransferDone: false,
   encounterCd: 0,
   dustSensTimer: 0,
+  darkMode: false,
+  darkBlend: 0.0,
+  darkAutoTimer: 0.0,
   toastText: '',
 };
 
@@ -366,7 +379,8 @@ function initTerrarium() {
   wrap.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
-  scene.background = makeSkyTexture();
+  daySkyBg = makeSkyTexture();
+  scene.background = daySkyBg;
   scene.fog = new THREE.FogExp2(0xe4d7b2, 0.019);
 
   camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 90);
@@ -380,24 +394,25 @@ function initTerrarium() {
   controls.maxDistance = 19.0;
   controls.maxPolarAngle = Math.PI * 0.47;
 
-  // Golden-hour natural 3-point lighting
-  scene.add(new THREE.HemisphereLight(0xfef7d6, 0x2f3b26, 1.15));
-  const sun = new THREE.DirectionalLight(0xfff0c4, 2.55);
-  sun.position.set(9, 13, 6);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 36;
+  // Golden-hour natural 3-point lighting (smoothly interpolates to moonlit darkness!)
+  hemiLight = new THREE.HemisphereLight(0xfef7d6, 0x2f3b26, 1.15);
+  scene.add(hemiLight);
+  sunLight = new THREE.DirectionalLight(0xfff0c4, 2.55);
+  sunLight.position.set(9, 13, 6);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 36;
   const sc = 11;
-  sun.shadow.camera.left = -sc; sun.shadow.camera.right = sc;
-  sun.shadow.camera.top = sc; sun.shadow.camera.bottom = -sc;
-  sun.shadow.bias = -0.0005;
-  scene.add(sun);
+  sunLight.shadow.camera.left = -sc; sunLight.shadow.camera.right = sc;
+  sunLight.shadow.camera.top = sc; sunLight.shadow.camera.bottom = -sc;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
 
-  const fill = new THREE.DirectionalLight(0xbde0ff, 0.62);
-  fill.position.set(-7, 5, -6);
-  scene.add(fill);
-  const rimLight = new THREE.DirectionalLight(0xffd79a, 0.65);
+  fillLight = new THREE.DirectionalLight(0xbde0ff, 0.62);
+  fillLight.position.set(-7, 5, -6);
+  scene.add(fillLight);
+  rimLight = new THREE.DirectionalLight(0xffd79a, 0.65);
   rimLight.position.set(-4, 4, -9);
   scene.add(rimLight);
 
@@ -467,7 +482,7 @@ function initTerrarium() {
   peachGroup.add(pit);
   // Glistening nectar droplets
   const dropMat = new THREE.MeshStandardMaterial({ color: 0xfff3a8, roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.78 });
-  [[-0.58, 0.34, 0.075], [0.55, 0.45, 0.062], [-0.25, -0.62, 0.068], [0.68, -0.35, 0.055], [-0.72, -0.15, 0.05]].forEach(([dx, dz, r]) => {
+  [[-0.58, 0.34, 0.075], [0.55, 0.45, 0.062], [-0.25, -0.62, 0.068], [0.68, -0.35, 0.055], [-0.72, -0.15, 0.05], [0.28, 0.72, 0.048], [-0.46, 0.76, 0.042], [0.82, 0.18, 0.044], [-0.12, 0.88, 0.040]].forEach(([dx, dz, r]) => {
     const dr = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), dropMat);
     dr.scale.set(1.2, 0.55, 1.0);
     dr.position.set(dx, 0.21, dz);
@@ -1754,16 +1769,38 @@ function keepInsideArena(fly) {
 
 function stepWorld(dt, nowMs) {
   // Auto-Life random ambient moments
+  if (world.darkAutoTimer > 0) {
+    world.darkAutoTimer -= dt;
+    if (world.darkAutoTimer <= 0 && world.darkMode) {
+      setDarkMode(false, '☀️ Morning light returns — EPG compass snaps back to Sun Lock!');
+    }
+  }
   if (world.autoLife) {
     world.autoCd -= dt;
     if (world.autoCd <= 0) {
       world.autoCd = 14 + Math.random() * 12;
       const roll = Math.random();
-      if (roll < 0.34) triggerPredator();
-      else if (roll < 0.62) triggerDust();
-      else if (roll < 0.84) { world.sugarBoost = 6.0; toast('🍑 Warm peach aroma wafting through terrarium…'); }
-      else if (male.mode !== 'mount' && female.mated) spawnEgg();
+      if (roll < 0.28) triggerPredator();
+      else if (roll < 0.52) triggerDust();
+      else if (roll < 0.72) { world.sugarBoost = 6.0; toast('🍑 Warm peach aroma wafting through terrarium…'); }
+      else if (roll < 0.86 && !world.darkMode) {
+        world.darkAutoTimer = 14.0;
+        setDarkMode(true, '🌑 Brief nightfall — watch EPG compass hold & drift to 4 NMDA basins!');
+      } else if (male.mode !== 'mount' && female.mated) spawnEgg();
     }
+  }
+  // Smoothly interpolate terrarium lighting between golden daylight & moonlit darkness
+  const targetDark = world.darkMode ? 1.0 : 0.0;
+  world.darkBlend += (targetDark - world.darkBlend) * Math.min(1, dt * 2.4);
+  if (hemiLight && sunLight && fillLight && rimLight) {
+    const db = world.darkBlend;
+    hemiLight.intensity = THREE.MathUtils.lerp(1.15, 0.28, db);
+    sunLight.intensity = THREE.MathUtils.lerp(2.55, 0.14, db);
+    fillLight.intensity = THREE.MathUtils.lerp(0.62, 0.34, db);
+    rimLight.intensity = THREE.MathUtils.lerp(0.65, 1.10, db);
+    rimLight.color.setHex(db > 0.5 ? 0x67e8f9 : 0xffd79a);
+    if (scene.fog) scene.fog.color.copy(dayFogCol).lerp(nightFogCol, db);
+    scene.background = db > 0.55 ? nightSkyCol : daySkyBg;
   }
   world.sugarBoost = Math.max(0, world.sugarBoost - dt);
   world.bitterPulse = Math.max(0, world.bitterPulse - dt);
@@ -2008,6 +2045,18 @@ function stepWorld(dt, nowMs) {
     male.recoilTimer = Math.max(0, male.recoilTimer - dt);
     female.recoilTimer = Math.max(0, female.recoilTimer - dt);
     female.rejectCd = Math.max(0, female.rejectCd - dt);
+    female.fendTimer = Math.max(0, female.fendTimer - dt);
+    female.fendCd = Math.max(0, female.fendCd - dt);
+
+    // Non-mating female territorial fencing (pC1d/e -> aIPg) when crowded on peach or mated!
+    if ((female.mated || fPeach) && distU < 2.15 && female.fendCd <= 0 && female.fleeTimer <= 0 && female.groomTimer <= 0 && male.mode !== 'mount' && male.mode !== 'vault' && male.mode !== 'sing') {
+      female.fendTimer = 1.15;
+      female.fendCd = 11.0;
+      female.yaw = Math.atan2(male.x - female.x, male.z - female.z);
+      male.recoilTimer = 1.25;
+      male.wanderAng = Math.atan2(male.x - female.x, male.z - female.z) + 0.55;
+      toast('♀ Territorial wing-flick & lunge (pC1d/e → aIPg)! Male backs off.');
+    }
 
     // Bitter recoil (SEZ multi-hop gap noted honestly — 2-hop browser prune loses MN9/MDN bitter)
     if (mBitter && male.recoilTimer <= 0) { male.recoilTimer = 1.6; male.wanderAng = male.yaw + Math.PI; toast('🧪 Male tasted bitter mold — backing up (body reflex)!'); }
@@ -2066,6 +2115,13 @@ function stepWorld(dt, nowMs) {
     } else if (mPeach) {
       male.mode = 'feed';
       male.speed = 0.0; // planted firmly while sipping nectar (zero forward floating!)
+    } else if (male.hopTimer > 0) {
+      male.mode = 'hop';
+      male.hopTimer = Math.max(0, male.hopTimer - dt);
+      const u = 1.0 - male.hopTimer / male.hopDur;
+      male.x = THREE.MathUtils.lerp(male.hopStart.x, male.hopEnd.x, smoothstep(u));
+      male.z = THREE.MathUtils.lerp(male.hopStart.z, male.hopEnd.z, smoothstep(u));
+      male.speed = 0.0;
     } else {
       male.mode = 'wander';
       male.wanderCd -= dt;
@@ -2079,6 +2135,7 @@ function stepWorld(dt, nowMs) {
       }
       male.yaw = lerpAngle(male.yaw, male.wanderAng, dt * 2.2);
       male.speed = 0.85;
+      if (!world.darkMode && Math.random() < dt * 0.06) maybeStartHop(male);
     }
 
     // Female state decision (escape/groom/accept gated by real EM!)
@@ -2086,6 +2143,9 @@ function stepWorld(dt, nowMs) {
       female.mode = 'flee';
       female.speed = 3.2;
       female.yaw = lerpAngle(female.yaw, female.wanderAng, dt * 8);
+    } else if (female.fendTimer > 0) {
+      female.mode = 'fend';
+      female.speed = female.fendTimer > 0.75 ? 1.15 : 0.0;
     } else if (female.recoilTimer > 0) {
       female.mode = female.rejectCd > 7.5 ? 'reject' : 'recoil';
       female.speed = female.rejectCd > 7.5 ? 1.8 : -0.8;
@@ -2132,6 +2192,13 @@ function stepWorld(dt, nowMs) {
           toast('♀ Mated female probing peach flesh to lay an egg (oviDN)…');
         }
       }
+    } else if (female.hopTimer > 0) {
+      female.mode = 'hop';
+      female.hopTimer = Math.max(0, female.hopTimer - dt);
+      const u = 1.0 - female.hopTimer / female.hopDur;
+      female.x = THREE.MathUtils.lerp(female.hopStart.x, female.hopEnd.x, smoothstep(u));
+      female.z = THREE.MathUtils.lerp(female.hopStart.z, female.hopEnd.z, smoothstep(u));
+      female.speed = 0.0;
     } else {
       female.mode = 'wander';
       female.receptivity = Math.max(0, female.receptivity - dt * 0.05);
@@ -2146,6 +2213,7 @@ function stepWorld(dt, nowMs) {
       }
       female.yaw = lerpAngle(female.yaw, female.wanderAng, dt * 2.0);
       female.speed = male.mode === 'sing' ? 0.35 : 0.78;
+      if (!world.darkMode && Math.random() < dt * 0.045) maybeStartHop(female);
     }
 
     // Integrate planar movement + enforce non-clipping body separation
@@ -2180,7 +2248,7 @@ function stepWorld(dt, nowMs) {
       female: {
         sag: female.mated ? 0 : 90,
         pc1a: 0, // zero override — real SAG -> pC1a -> vpoDN EM synapse!
-        pc1de: female.mode === 'reject' ? 120 : 0,
+        pc1de: (female.mode === 'reject' || female.mode === 'fend') ? 165 : 0,
         job: jobHz,
         cva: cvaHzF,
         lc10a: distMm < 18 ? 90 : 0,
@@ -2210,13 +2278,13 @@ function stepWorld(dt, nowMs) {
     approach_mount: 'Aligning Behind ♀', vault: 'Mounting Dorsally',
     mount: world.copTransferDone ? 'Mating — Phase B' : 'Mating — Phase A Lock',
     dismount: 'Dismounting',
-    groom: 'Grooming (aDN)', feed: 'Feeding Peach (MN9)', recoil: 'Backing Up (MDN)', flee: 'Escaping! (GF)',
+    groom: 'Grooming (aDN)', feed: 'Feeding Peach (MN9)', recoil: 'Backing Up (MDN)', flee: 'Escaping! (GF)', hop: 'Short Hop',
   };
   const labelsF = {
     wander: female.mated ? 'Mated — Exploring' : 'Virgin — Exploring',
     feed: 'Feeding Peach (MN9)', lay_egg: 'Laying Egg (oviDN)',
-    accept: 'Accepting! (vpoDN)', reject: 'Rejecting (DNp13)', mounted: 'Mounted (Stationary)',
-    groom: 'Grooming (aDN)', recoil: 'Backing Up (MDN)', flee: 'Escaping! (GF)',
+    accept: 'Accepting! (vpoDN)', reject: 'Rejecting (DNp13)', fend: 'Fencing! (aIPg)', mounted: 'Mounted (Stationary)',
+    groom: 'Grooming (aDN)', recoil: 'Backing Up (MDN)', flee: 'Escaping! (GF)', hop: 'Short Hop',
   };
   $('chip-m').textContent = `♂ ${labelsM[male.mode] || male.mode}`;
   $('chip-f').textContent = `♀ ${labelsF[female.mode] || female.mode}`;
@@ -2225,10 +2293,12 @@ function stepWorld(dt, nowMs) {
   else if (male.mode === 'approach_mount' || male.mode === 'vault') $('scene-banner').textContent = 'MOUNTING • Smooth Alignment & Dorsal Vault';
   else if (male.mode === 'dismount') $('scene-banner').textContent = 'DISMOUNTING • Sliding Back to Ground';
   else if (loomHz > 100) $('scene-banner').textContent = 'PREDATOR SHADOW • LPLC2 → GF!';
+  else if (female.mode === 'fend') $('scene-banner').textContent = 'TERRITORIAL • Female Wing-Flick (aIPg)';
   else if (male.mode === 'sing') $('scene-banner').textContent = 'COURTSHIP • Unilateral 90° Wing Song';
   else if (female.mode === 'reject') $('scene-banner').textContent = 'NON-MATING • Mated Female Rejection';
   else if (female.mode === 'lay_egg') $('scene-banner').textContent = 'POST-MATING • Egg Laying on Peach';
   else if (male.mode === 'groom' || female.mode === 'groom') $('scene-banner').textContent = 'GROOMING • Wings, Legs & Antennae';
+  else if (world.darkMode) $('scene-banner').textContent = 'PITCH DARK • EPG 4-Basin Hold';
   else if (mPeach || fPeach) $('scene-banner').textContent = 'FORAGING • Ripe Peach Nectar';
   else $('scene-banner').textContent = female.mated ? 'NON-MATING TERRARIUM LIFE' : 'LIVING TERRARIUM • Exploring';
 }
@@ -2243,19 +2313,30 @@ function poseFly(fly, t, dt, isMale) {
     ? Math.sin(Math.PI * fly.vaultT) * 0.25
     : ((isMale && fly.mode === 'dismount') ? Math.sin(Math.PI * fly.dismountT) * 0.16 : 0);
   const groundY = (isMale && mb > 0.001) ? peachSurfaceY(female.x, female.z) : peachSurfaceY(fly.x, fly.z);
+  let hopLift = 0;
+  if (fly.mode === 'hop' && fly.hopTimer > 0) {
+    const u = 1.0 - fly.hopTimer / fly.hopDur;
+    hopLift = 4.0 * fly.hopHeight * u * (1.0 - u);
+  }
   const targetY = (isMale && mb > 0.001)
     ? (groundY + 0.90 * mb + arcLift)
-    : (fly.mode === 'flee' ? groundY + 0.25 + Math.abs(Math.sin(t * 14)) * 0.35 : groundY);
+    : (fly.mode === 'flee' ? groundY + 0.25 + Math.abs(Math.sin(t * 14)) * 0.35 : groundY + hopLift);
   // +X is forward (head), +Y is up -> positive rotation.z pitches HEAD UP cleanly above female!
   const targetPitch = (isMale && mb > 0.001)
     ? (0.34 * mb)
-    : (!isMale && fly.layPhase === 'deposit' ? -0.14 : 0);
+    : (fly.mode === 'hop' ? 0.18 : (!isMale && fly.layPhase === 'deposit' ? -0.14 : 0));
 
   let tLwY = 0.04, tLwZ = 0, tRwY = -0.04, tRwZ = 0;
   if (isMale && fly.mode === 'sing') {
     const ext = 1.15 + 0.14 * Math.sin(t * 58); // unilateral ~90 deg buzzing wing!
     if (fly.singSide >= 0) { tLwY = ext; tLwZ = 0.18; }
     else { tRwY = -ext; tRwZ = -0.18; }
+  } else if (!isMale && fly.mode === 'fend') {
+    const fl = Math.abs(Math.sin(t * 36)) * 0.55;
+    tLwY = 0.62 + fl; tLwZ = 0.28; tRwY = -0.62 - fl; tRwZ = -0.28;
+  } else if (fly.mode === 'hop') {
+    const flap = Math.sin(t * 62) * 0.65;
+    tLwY = 0.36; tLwZ = 0.42 + flap * 0.5; tRwY = -0.36; tRwZ = -0.42 - flap * 0.5;
   } else if (!isMale && (fly.mode === 'accept' || fly.mode === 'mounted')) {
     tLwY = 0.44; tLwZ = 0.10; tRwY = -0.44; tRwZ = -0.10;
   } else if (!isMale && fly.layPhase === 'deposit') {
@@ -2334,6 +2415,104 @@ function poseFly(fly, t, dt, isMale) {
       setJointRot(fly, `${lg}_femur`, 0, 0, -lift);
     }
   });
+}
+
+function maybeStartHop(fly) {
+  const ang = fly.yaw + (Math.random() - 0.5) * 0.5;
+  const dist = 1.3 + Math.random() * 1.4;
+  let tx = fly.x + Math.sin(ang) * dist;
+  let tz = fly.z + Math.cos(ang) * dist;
+  const r = Math.hypot(tx, tz);
+  if (r > ARENA_R - 0.9) { tx *= (ARENA_R - 0.9) / r; tz *= (ARENA_R - 0.9) / r; }
+  fly.hopStart = { x: fly.x, z: fly.z };
+  fly.hopEnd = { x: tx, z: tz };
+  fly.hopDur = 0.50 + Math.random() * 0.18;
+  fly.hopTimer = fly.hopDur;
+  fly.hopHeight = 0.55 + Math.random() * 0.30;
+  fly.yaw = Math.atan2(tx - fly.x, tz - fly.z);
+}
+
+function setDarkMode(on, msg = null) {
+  world.darkMode = !!on;
+  const btn = $('act-dark');
+  if (btn) {
+    btn.textContent = world.darkMode ? '☀️ Day' : '🌑 Dark';
+    btn.classList.toggle('is-dark', world.darkMode);
+  }
+  const hud = $('compass-hud');
+  if (hud) hud.classList.toggle('is-dark', world.darkMode);
+  if (world.darkMode) compassState.darkElapsed = 0;
+  if (msg) toast(msg);
+}
+
+function drawCompassHud(dt) {
+  if (!compassCv) {
+    compassCv = $('compass-canvas');
+    if (compassCv) compassCtx = compassCv.getContext('2d');
+  }
+  if (!compassCtx) return;
+  const headingDeg = ((THREE.MathUtils.radToDeg(male.yaw) % 360) + 360) % 360;
+  if (!world.darkMode) {
+    // Daylight visual landmark lock tracks real male heading cleanly
+    const diff = ((headingDeg - compassState.bumpDeg + 540) % 360) - 180;
+    compassState.bumpDeg = (compassState.bumpDeg + diff * Math.min(1, dt * 6.0) + 360) % 360;
+    compassState.R += (0.85 - compassState.R) * Math.min(1, dt * 4.0);
+  } else {
+    // Pitch darkness: V4.11b slow NMDA persistence + drift toward 4 discrete connectome basins (0/90/180/315°)
+    compassState.darkElapsed += dt;
+    let bestB = DARK_BASINS_DEG[0], bestDist = 999;
+    for (const b of DARK_BASINS_DEG) {
+      const d = Math.abs(((b - compassState.bumpDeg + 540) % 360) - 180);
+      if (d < bestDist) { bestDist = d; bestB = b; }
+    }
+    const bDiff = ((bestB - compassState.bumpDeg + 540) % 360) - 180;
+    compassState.bumpDeg = (compassState.bumpDeg + bDiff * Math.min(1, dt * 0.55) + 360) % 360;
+    const targetR = compassState.darkElapsed < 2.0 ? 0.80 : 0.78;
+    compassState.R += (targetR - compassState.R) * Math.min(1, dt * 1.5);
+  }
+
+  const ctx = compassCtx;
+  const W = compassCv.width, H = compassCv.height;
+  const cx = W * 0.5, cy = H * 0.5, rO = 35, rI = 22;
+  ctx.clearRect(0, 0, W, H);
+  for (let i = 0; i < 8; i++) {
+    const wd = i * 45;
+    const a0 = (wd - 90 - 20) * Math.PI / 180;
+    const a1 = (wd - 90 + 20) * Math.PI / 180;
+    const diff = Math.abs(((wd - compassState.bumpDeg + 540) % 360) - 180);
+    const act = Math.exp(-(diff * diff) / (2 * 34 * 34));
+    const isBasin = DARK_BASINS_DEG.includes(wd);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rO, a0, a1);
+    ctx.arc(cx, cy, rI, a1, a0, true);
+    ctx.closePath();
+    if (world.darkMode) {
+      ctx.fillStyle = `rgba(${Math.round(70 + act * 115)}, ${Math.round(58 + act * 95)}, ${Math.round(130 + act * 120)}, ${0.28 + act * 0.68})`;
+    } else {
+      ctx.fillStyle = `rgba(${Math.round(35 + act * 25)}, ${Math.round(115 + act * 125)}, ${Math.round(125 + act * 95)}, ${0.24 + act * 0.72})`;
+    }
+    ctx.fill();
+    if (isBasin) {
+      ctx.strokeStyle = world.darkMode ? 'rgba(216,180,254,0.65)' : 'rgba(253,230,138,0.40)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+  // Heading needle
+  const na = (compassState.bumpDeg - 90) * Math.PI / 180;
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(na) * (rO - 2), cy + Math.sin(na) * (rO - 2));
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+
+  const degEl = $('ch-deg');
+  const modeEl = $('ch-mode');
+  if (degEl) degEl.textContent = `${Math.round(compassState.bumpDeg)}° • R=${compassState.R.toFixed(2)}`;
+  if (modeEl) modeEl.textContent = world.darkMode ? 'Dark NMDA • 4-Basin (V4.11b)' : 'Sun Lock (Visual ER)';
 }
 
 function updateCamera(dt) {
@@ -2427,7 +2606,8 @@ function animate(nowMs) {
     bRenderer.render(bScene, bCamera);
   }
 
-  // Update standalone clickable Child Maturing Brain window if open
+  // Update standalone clickable Child Maturing Brain window + live EPG Neural Compass Ring
+  drawCompassHud(dt);
   updateChildBrain(dt);
 }
 
@@ -2448,6 +2628,18 @@ function wireUI() {
   });
   $('act-dust').addEventListener('click', triggerDust);
   $('act-loom').addEventListener('click', triggerPredator);
+  const darkBtn = $('act-dark');
+  if (darkBtn) {
+    darkBtn.addEventListener('click', () => {
+      world.darkAutoTimer = 0;
+      setDarkMode(
+        !world.darkMode,
+        !world.darkMode
+          ? '🌑 Pitch darkness ON — EPG compass runs V4.11b slow-NMDA 4-basin hold (0/90/180/315°)!'
+          : '☀️ Daylight restored — EPG compass snaps back to visual Sun Lock!'
+      );
+    });
+  }
   $('act-mated').addEventListener('click', () => {
     female.mated = !female.mated;
     female.matedTimer = female.mated ? MATED_WINDOW_S : 0;
