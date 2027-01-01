@@ -1,13 +1,47 @@
 {
   "schema_version": "tuning_history_v1",
-  "default_era": "v4_10b_latest",
+  "default_era": "v4_11b_latest",
   "generated_note": "Best/newest era first; users can walk backward to inspect exact biophysical upgrades & scientific controls.",
   "eras": [
     {
-      "id": "v4_10b_latest",
-      "short_label": "V4.10b Latest \u2605",
-      "title": "Volume 4 Triple Crown + Larval Compartment STDP (Best Tuned)",
+      "id": "v4_11b_latest",
+      "short_label": "V4.11b Latest \u2605",
+      "title": "Intact-Brain Pitch-Dark NMDA Compass + E+I Receptor Homeostasis (Best Tuned)",
       "badge": "PASS / DEFAULT",
+      "date_milestone": "V4.8\u2013V4.11b",
+      "params": {
+        "engine": "COBA + Graded Vision + Slow NMDA + 3-Factor STDP",
+        "w_syn_mv": "0.275 (Adult) / 0.48 (Larva)",
+        "g_e_g_i": "0.0053 / 0.0080",
+        "alpha_rin": "0.85 (body) / 1.0 (CX e2e/pp2e/inh2e)",
+        "graded_vision": "L1/Mi1/Tm3 + Mi4/Mi9/C3",
+        "connectomes": "Adult \u2640 (138K) + Adult \u2642 (145K) + Larva L1 (2,956n)"
+      },
+      "headline_wins": [
+        "Intact-Brain Pitch-Dark Compass PASS (zero Delta7 silencing, tau_slow=150 ms, preserve_g_slow_on_spike=True): 1,200 ms R=0.807 vs NC 0.177 (p=3.35e-18), err=22.14\u00b0, pers=22/32, pop=1.04 Hz; 2,000 ms confirm R=0.784 vs NC 0.184 (p=7.38e-15), err=31.70\u00b0, pers=17/32.",
+        "Causal NMDA ablations: spike-reset collapses to 0/32 (R=0.117); fast 5 ms collapses to 5/32 (EPG=115.9 Hz); inh2e homeostasis cuts error 8.5\u00b0 (30.6\u00b0\u219222.1\u00b0) & rescues 90\u00b0 (0/4\u21923/4).",
+        "Real Winding 2023 Larval MB STDP: 5/5 PASS (w_syn=0.48 mV, 2,583 real edges; Acq +22.86 Hz, Ret +20.23 Hz zero wash drift, Rev -45.01 Hz).",
+        "Cross-Sex Rosetta Stone (\u2640 vs \u2642): shared survival scaffold cos=0.814 vs dimorphic cos=0.446 (Procrustes residual=0.754).",
+        "Sugar \u2192 DAN_PAM Ingestion Gate: Fdg feeding command (29.58 Hz) & GNG bridges (119.26 Hz) unlock PAM_sub."
+      ],
+      "honest_limits": [
+        "At 2,000 ms in pitch darkness, intermediate headings (45\u00b0/135\u00b0/225\u00b0/270\u00b0) remain sharp (R=0.90\u20130.93) but drift 40\u201344\u00b0 into 4 dominant discrete connectome basins (0\u00b0/90\u00b0/180\u00b0/315\u00b0) \u2014 quantized compass, not yet uniform 360\u00b0 gyro.",
+        "3D MuJoCo yaw (+9.40\u00b0 \u00b1 51.14\u00b0, p=0.307) still masked by VNC walk-DN asymmetry (ratio=0.4504) & chaotic foot contact.",
+        "Winding 2023 lacks per-neuron NT predictions (class-signed larval signs documented vs all-exc runaway control)."
+      ],
+      "key_metrics": {
+        "upright_walk": "0.973\u20131.000",
+        "dark_compass_1200_2000": "22/32 (22.1\u00b0) / 17/32 (31.7\u00b0)",
+        "larva_mb_stdp": "5/5 PASS",
+        "on_t4a_dsi": 0.976,
+        "survival_cross_sex_cos": 0.814
+      }
+    },
+    {
+      "id": "v4_10b_latest",
+      "short_label": "V4.10b Larva STDP",
+      "title": "Volume 4 Triple Crown + Larval Compartment STDP",
+      "badge": "PASS / PRIOR",
       "date_milestone": "V4.8\u2013V4.10b",
       "params": {
         "engine": "COBA + Graded Sigmoid + 3-Factor STDP",
@@ -27,7 +61,7 @@
       "honest_limits": [
         "3D MuJoCo yaw (+9.40\u00b0 \u00b1 51.14\u00b0, p=0.307) still masked by VNC walk-DN asymmetry (DNa02 11 Hz / Walk 127 Hz bias ratio = 0.4504) & chaotic foot contact.",
         "Winding 2023 lacks per-neuron NT predictions (class-signed larval signs documented vs all-exc runaway control).",
-        "Pitch-dark compass slow NMDA (exp_v4_23) currently running final test on RTX 5070 Ti."
+        "Pitch-dark compass (exp_v4_23) was PARTIAL (12/32, err=65.1\u00b0) before E+I homeostasis & Delta7 gain fix in V4.11b."
       ],
       "key_metrics": {
         "upright_walk": "0.973\u20131.000",
