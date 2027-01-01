@@ -1,8 +1,8 @@
 {
   "schema_version": "audit_v4_00_full_v4_redteam_v1",
   "ast_and_anticheat": {
-    "n_py_files": 46,
-    "ast_parsed_ok": 46,
+    "n_py_files": 47,
+    "ast_parsed_ok": 47,
     "ast_errors": [],
     "anti_cheat_hits": [],
     "engine_step_no_grad": {
@@ -13,7 +13,7 @@
     "pass": true
   },
   "json_finiteness": {
-    "n_json_files": 38,
+    "n_json_files": 39,
     "n_ckpt_leftovers": 0,
     "ckpt_leftovers": [],
     "errors": [],
@@ -223,6 +223,12 @@
         "finite_ok": true
       },
       {
+        "file": "exp_v4_25_symmetric_dn_optomotor_yaw.json",
+        "bytes": 15801,
+        "numeric_leaves": 496,
+        "finite_ok": true
+      },
+      {
         "file": "sanity_v4_00.json",
         "bytes": 12708,
         "numeric_leaves": 413,
@@ -290,5 +296,5 @@
     "pass": true
   },
   "overall_pass": true,
-  "total_runtime_sec": 18.56
+  "total_runtime_sec": 24.33
 }

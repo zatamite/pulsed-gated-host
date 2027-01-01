@@ -16,6 +16,7 @@ export default defineConfig({
         probe: resolve(__dirname, 'probe.html'),
         gym: resolve(__dirname, 'gym.html'),
         scholarship: resolve(__dirname, 'scholarship.html'),
+        world: resolve(__dirname, 'world.html'),
       },
     },
   },
