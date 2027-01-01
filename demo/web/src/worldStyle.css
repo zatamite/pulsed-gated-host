@@ -51,7 +51,7 @@ html, body {
 .w-nav:hover { background: rgba(255,255,255,0.24); }
 
 /* Milestones */
-.w-ms-wrap { position: fixed; top: 68px; left: 12px; z-index: 21; }
+.w-ms-wrap { position: fixed; top: 68px; left: 12px; z-index: 32; }
 .w-ms-btn {
   padding: 5px 11px; border-radius: 999px; cursor: pointer;
   background: var(--glass); backdrop-filter: blur(12px);
@@ -157,7 +157,37 @@ html, body {
 .wt-btn:hover { background: rgba(255,255,255,0.20); transform: translateY(-1px); }
 .wt-btn.active { background: rgba(56,189,248,0.30); border-color: rgba(56,189,248,0.75); color: #e0f2fe; }
 .wt-dark.is-dark { background: rgba(99,102,241,0.38); border-color: rgba(167,139,250,0.8); color: #e0e7ff; }
+.wt-rain.is-rain { background: rgba(14,165,233,0.34); border-color: rgba(56,189,248,0.78); color: #e0f2fe; }
+.wt-syn { background: rgba(167,139,250,0.22); border-color: rgba(167,139,250,0.52); color: #ede9fe; }
+.wt-syn.active { background: rgba(167,139,250,0.40); border-color: rgba(196,181,253,0.85); }
 .wt-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.18); }
+
+/* Synapse Microscope modal (shared with Gym v10.2) */
+.syn-win {
+  position: fixed; left: 14px; top: 104px; z-index: 30;
+  width: min(540px, calc(100vw - 332px)); min-width: 340px;
+  border-radius: 15px; background: rgba(5, 11, 20, 0.92); backdrop-filter: blur(16px);
+  border: 1px solid rgba(103, 232, 249, 0.34); box-shadow: 0 20px 50px rgba(0,0,0,0.55); overflow: hidden;
+}
+.syn-win.hidden { display: none; }
+.syn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border-bottom: 1px solid rgba(255,255,255,0.10); }
+.syn-head strong { font-size: 0.80rem; display: block; color: #e0f2fe; }
+.syn-sub { font-size: 0.62rem; color: #94a3b8; }
+.syn-head-btns { display: flex; align-items: center; gap: 6px; }
+.mini-seg { display: flex; gap: 2px; background: rgba(255,255,255,0.08); padding: 2px; border-radius: 8px; }
+.mseg { border: none; background: transparent; color: #cbd5e1; font-size: 0.64rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; cursor: pointer; }
+.mseg.active { background: rgba(255,255,255,0.22); color: #fff; }
+.syn-canvas-wrap { position: relative; width: 100%; height: 260px; background: #040912; }
+#syn-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+.syn-labels { position: absolute; bottom: 5px; left: 9px; right: 9px; display: flex; justify-content: space-between; font-size: 0.62rem; font-weight: 700; pointer-events: none; }
+.sl-g { color: #5eead4; } .sl-ab { color: #c4b5fd; } .sl-w { color: #94a3b8; }
+.syn-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 11px; border-top: 1px solid rgba(255,255,255,0.08); }
+.syn-stats { display: flex; gap: 8px; font-size: 0.63rem; color: #cbd5e1; }
+.syn-stats b { color: #fff; }
+.syn-pulses { display: flex; gap: 4px; }
+.sp-btn { border: 1px solid rgba(255,255,255,0.2); border-radius: 7px; padding: 3px 7px; font-size: 0.63rem; font-weight: 700; cursor: pointer; }
+.sp-gold { background: rgba(250,204,21,0.22); color: #fef08a; border-color: rgba(250,204,21,0.45); }
+.sp-rose { background: rgba(244,63,94,0.24); color: #fecdd3; border-color: rgba(244,63,94,0.45); }
 
 @media (max-width: 900px) {
   .w-top-mid, .w-rt { display: none; }

@@ -5,13 +5,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { SynapseMicroscope } from './synapseMicroscope.js';
 
 const $ = (id) => document.getElementById(id);
 
 const ARENA_R = 6.8;
 const DARK_BASINS_DEG = [0, 90, 180, 315]; // V4.11b measured discrete EPG basins
 const TOOL_HINTS = {
-  inspect: 'Tool: Mind-Link — Click any fly or larva to lock camera & inspect its live brain',
+  inspect: 'Tool: Mind-Link — Click any fly, rival, or larva to inspect its live brain',
   peach: 'Tool: Drop Peach — Click anywhere on the soil to place a juicy nectar slice',
   mold: 'Tool: Drop Mold — Click anywhere on the soil to drop a bitter mold patch',
   dust: 'Tool: Puff Dust — Click anywhere to spawn dust and trigger real aDN grooming',
@@ -21,7 +22,12 @@ const TOOL_HINTS = {
 let activeTool = 'inspect';
 let darkMode = false;
 let darkBlend = 0.0;
-let linked = 'male'; // 'male' | 'female' | 'larva'
+let rainMode = false;
+let rainPoints = null, rainVel = null;
+let audioOn = false, audioCtx = null, rainGain = null, lastSongBeep = 0;
+let synapseScope = null;
+let patchSeq = 1;
+let linked = 'male'; // 'male' | 'male2' | 'female' | 'larva'
 let worker = null;
 let brainsReady = false;
 let mRates = {}, fRates = {};
@@ -52,23 +58,31 @@ let compassCv, compassCtx;
 const compassState = { bumpDeg: 0, R: 0.85, darkElapsed: 0 };
 
 // Milestones & thoughts
-const milestones = { sweet: false, song: false, escape: false, brood: false, night: false };
+const milestones = { sweet: false, song: false, rival: false, escape: false, brood: false, night: false };
 const thoughts = [];
 let lastThoughtText = '';
 let memoryScore = 0.0;
+let clashCd = 0;
 
-// Flies
+// Flies (male + rival male2 + female)
+const makeFlyMem = () => new Map();
 const male = {
   id: 'male', label: '♂ Adult Male (MaleCNS)', x: -1.8, z: -1.0, yaw: 0.8, speed: 0,
   mode: 'wander', wanderAng: 0.8, wanderCd: 2.0, fleeTimer: 0, groomTimer: 0, recoilTimer: 0,
-  songTimer: 0, hopTimer: 0, hopDur: 0.52, hopH: 0.65, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
-  walkPhase: 0, singSide: 1, root: null, joints: {}, restQuats: {},
+  lungeTimer: 0, songTimer: 0, hopTimer: 0, hopDur: 0.52, hopH: 0.65, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
+  walkPhase: 0, singSide: 1, mem: makeFlyMem(), root: null, joints: {}, restQuats: {},
+};
+const male2 = {
+  id: 'male2', label: '♂ Rival Male (MaleCNS)', x: 2.4, z: -2.0, yaw: -2.4, speed: 0,
+  mode: 'wander', wanderAng: -2.4, wanderCd: 2.1, fleeTimer: 0, groomTimer: 0, recoilTimer: 0,
+  lungeTimer: 0, songTimer: 0, hopTimer: 0, hopDur: 0.52, hopH: 0.65, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
+  walkPhase: 0, singSide: -1, mem: makeFlyMem(), root: null, joints: {}, restQuats: {},
 };
 const female = {
   id: 'female', label: '♀ Adult Female (FlyWire v783)', x: 1.9, z: 1.0, yaw: -2.1, speed: 0,
   mode: 'wander', wanderAng: -2.1, wanderCd: 2.4, fleeTimer: 0, groomTimer: 0, recoilTimer: 0,
-  mated: false, eggCd: 9.0, hopTimer: 0, hopDur: 0.52, hopH: 0.60, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
-  walkPhase: 0, root: null, joints: {}, restQuats: {},
+  lungeTimer: 0, mated: false, eggCd: 9.0, hopTimer: 0, hopDur: 0.52, hopH: 0.60, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
+  walkPhase: 0, mem: makeFlyMem(), root: null, joints: {}, restQuats: {},
 };
 
 const wrapAngle = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
@@ -96,8 +110,8 @@ function unlockMilestone(key, msg) {
   }
   const cnt = Object.values(milestones).filter(Boolean).length;
   const cntEl = $('w-ms-cnt');
-  if (cntEl) cntEl.textContent = `${cnt}/5`;
-  toast(`🏆 Milestone ${cnt}/5: ${msg}`);
+  if (cntEl) cntEl.textContent = `${cnt}/6`;
+  toast(`🏆 Milestone ${cnt}/6: ${msg}`);
 }
 
 function makeSoilTex() {
@@ -201,15 +215,59 @@ function initScene() {
   predState.shadow.position.y = 0.04;
   scene.add(predState.shadow);
 
+  // Branching climbable bark twig perch + botanical rim leaves
+  const twigMat = new THREE.MeshStandardMaterial({ color: 0x5c4128, roughness: 0.88 });
+  const mainTwig = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.8, 0.08, -3.2),
+      new THREE.Vector3(-2.6, 0.34, -3.6),
+      new THREE.Vector3(-0.6, 0.16, -3.1),
+    ]), 16, 0.11, 8, false),
+    twigMat
+  );
+  mainTwig.castShadow = true; mainTwig.receiveShadow = true; scene.add(mainTwig);
+  const subTwig = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-2.6, 0.34, -3.6),
+      new THREE.Vector3(-2.1, 0.62, -4.3),
+    ]), 10, 0.065, 8, false),
+    twigMat
+  );
+  subTwig.castShadow = true; scene.add(subTwig);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x568234, roughness: 0.64, side: THREE.DoubleSide });
+  [-2.6, -2.15, -1.7, -1.25, -0.78].forEach((ang, i) => {
+    const lf = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.5, 4, 8), leafMat);
+    const r = ARENA_R + 0.68;
+    lf.position.set(Math.cos(ang) * r, 0.85, Math.sin(ang) * r);
+    lf.lookAt(0, 0.4, 0);
+    lf.rotateX(-0.32 - (i % 2) * 0.14);
+    lf.castShadow = true; scene.add(lf);
+  });
+
+  // Falling rain particle system (hidden until Rain toggled!)
+  const rN = 260, rPos = new Float32Array(rN * 3);
+  rainVel = new Float32Array(rN);
+  for (let i = 0; i < rN; i++) {
+    const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * ARENA_R;
+    rPos[i * 3] = Math.cos(a) * rr; rPos[i * 3 + 1] = Math.random() * 7.5; rPos[i * 3 + 2] = Math.sin(a) * rr;
+    rainVel[i] = 6.5 + Math.random() * 3.5;
+  }
+  const rGeo = new THREE.BufferGeometry();
+  rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
+  rainPoints = new THREE.Points(rGeo, new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.085, transparent: true, opacity: 0.72 }));
+  rainPoints.visible = false;
+  scene.add(rainPoints);
+
   // Seed one peach and one mold patch
   dropPeach(-2.3, 1.2);
   dropMold(3.0, -1.8);
 
-  // Load real dimorphic PBR fly model
+  // Load real dimorphic PBR fly model (Male + Rival Male + Female)
   new GLTFLoader().load('./assets/neuromechfly_rigged.glb', (gltf) => {
-    setupFly(male, gltf.scene.clone(true), true);
-    setupFly(female, gltf.scene.clone(true), false);
-    toast('Terrarium alive — click any tool on the bottom bar or click a fly to Mind-Link!');
+    setupFly(male, gltf.scene.clone(true), 'male');
+    setupFly(male2, gltf.scene.clone(true), 'male2');
+    setupFly(female, gltf.scene.clone(true), 'female');
+    toast('Fly World Beta v1.0 live — 2 competing males, 1 female, spatial MB memory & rain!');
   });
 
   window.addEventListener('resize', () => {
@@ -217,17 +275,21 @@ function initScene() {
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
     resizeBrainCv();
+    if (synapseScope) synapseScope.resize();
   });
 }
 
-function setupFly(fly, model, isMale) {
+function setupFly(fly, model, role) {
+  const isFemale = role === 'female';
+  const isRival = role === 'male2';
   const root = new THREE.Group();
   root.userData.flyId = fly.id;
-  model.scale.setScalar(isMale ? 0.54 : 0.65);
+  model.scale.setScalar(isFemale ? 0.65 : 0.54);
   model.position.set(0, 0.06, 0);
+  const haloCol = isFemale ? 0xfb7185 : (isRival ? 0xf59e0b : 0x38bdf8);
   const halo = new THREE.Mesh(
-    new THREE.RingGeometry(isMale ? 0.72 : 0.86, isMale ? 0.80 : 0.95, 32),
-    new THREE.MeshBasicMaterial({ color: isMale ? 0x38bdf8 : 0xfb7185, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.RingGeometry(isFemale ? 0.86 : 0.72, isFemale ? 0.95 : 0.80, 32),
+    new THREE.MeshBasicMaterial({ color: haloCol, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false })
   );
   halo.rotation.x = -Math.PI / 2; halo.position.y = 0.025;
   root.add(halo);
@@ -239,12 +301,12 @@ function setupFly(fly, model, isMale) {
       o.castShadow = true; o.receiveShadow = true;
       o.material = o.material.clone();
       const nm = o.name || '';
-      if (nm.includes('_eye')) { o.material.color.setHex(0xb91c1c); o.material.roughness = 0.16; }
+      if (nm.includes('_eye')) { o.material.color.setHex(isRival ? 0xd97706 : 0xb91c1c); o.material.roughness = 0.16; }
       else if (nm.includes('_wing')) { o.castShadow = false; o.material.color.setHex(0xeef8ff); o.material.transparent = true; o.material.opacity = 0.42; o.material.depthWrite = false; o.material.side = THREE.DoubleSide; }
-      else if (isMale && /abdomen[456]/.test(nm)) { o.material.color.setHex(0x14100d); }
-      else if (!isMale && /abdomen[246]/.test(nm)) { o.material.color.setHex(0x3a2415); }
-      else if (!isMale && /abdomen[135]/.test(nm)) { o.material.color.setHex(0xd49c54); }
-      else { o.material.color.setHex(isMale ? 0xa86b2c : 0xbd803b); }
+      else if (!isFemale && /abdomen[456]/.test(nm)) { o.material.color.setHex(isRival ? 0x1e140c : 0x14100d); }
+      else if (isFemale && /abdomen[246]/.test(nm)) { o.material.color.setHex(0x3a2415); }
+      else if (isFemale && /abdomen[135]/.test(nm)) { o.material.color.setHex(0xd49c54); }
+      else { o.material.color.setHex(isFemale ? 0xbd803b : (isRival ? 0x7c4b1e : 0xa86b2c)); }
     }
   });
   root.add(model);
@@ -272,9 +334,15 @@ function dropPeach(x, z) {
   const pit = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), new THREE.MeshStandardMaterial({ color: 0x6c3520, roughness: 0.7 }));
   pit.scale.set(1.15, 0.45, 0.9); pit.position.set(0.06, 0.22, 0);
   g.add(pit);
+  const aura = new THREE.Mesh(
+    new THREE.RingGeometry(1.14, 1.32, 32),
+    new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  aura.rotation.x = -Math.PI / 2; aura.position.y = 0.025;
+  g.add(aura);
   g.position.set(x, 0, z);
   scene.add(g);
-  peaches.push({ x, z, r: 1.25, mesh: g });
+  peaches.push({ id: `p${patchSeq++}`, x, z, r: 1.25, mesh: g, aura, mem: 0 });
 }
 
 function dropMold(x, z) {
@@ -289,9 +357,15 @@ function dropMold(x, z) {
   );
   m.scale.set(1.25, 0.22, 1.1); m.position.y = 0.05; m.castShadow = true; m.receiveShadow = true;
   g.add(m);
+  const aura = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.12, 32),
+    new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  aura.rotation.x = -Math.PI / 2; aura.position.y = 0.025;
+  g.add(aura);
   g.position.set(x, 0, z);
   scene.add(g);
-  molds.push({ x, z, r: 1.05, mesh: g });
+  molds.push({ id: `m${patchSeq++}`, x, z, r: 1.05, mesh: g, aura, mem: 0 });
 }
 
 function spawnDust(x, z) {
@@ -459,10 +533,37 @@ function setGauge(barId, valId, v, maxV) {
   if (t) t.textContent = Math.round(v);
 }
 
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!rainGain) {
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.12;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const filt = audioCtx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 1400; filt.Q.value = 0.7;
+    rainGain = audioCtx.createGain(); rainGain.gain.value = 0;
+    src.connect(filt).connect(rainGain).connect(audioCtx.destination);
+    src.start();
+  }
+}
+
+function playSongBeep(now) {
+  if (!audioOn || now - lastSongBeep < 145) return;
+  lastSongBeep = now;
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(165 + Math.random() * 24, t);
+  g.gain.setValueAtTime(0.022, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+  o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.05);
+}
+
 function updateMindGauges() {
-  if (linked === 'male') {
-    $('md-name').textContent = '♂ Adult Male (MaleCNS)';
-    $('md-sub').textContent = `State: ${male.mode} • Click any fly to switch`;
+  if (linked === 'male' || linked === 'male2') {
+    const fm = linked === 'male2' ? male2 : male;
+    $('md-name').textContent = linked === 'male2' ? '♂ Rival Male (MaleCNS)' : '♂ Adult Male (MaleCNS)';
+    $('md-sub').textContent = `State: ${fm.mode} • ${fm.mem.size} memories • Click fly`;
     $('md-brain-tag').textContent = mMeta ? `${mMeta.nNeurons.toLocaleString()}n EM` : 'MaleCNS';
     setGauge('mg-feed', 'mv-feed', mRates.MN9 || 0, 120);
     setGauge('mg-court', 'mv-court', Math.max(mRates.P1_strict || 0, mRates.dPR1 || 0), 120);
@@ -605,19 +706,69 @@ function stepFlies(dt, t) {
     });
   }
 
-  const mP = nearestPatch(peaches, male.x, male.z), fP = nearestPatch(peaches, female.x, female.z);
-  const mM = nearestPatch(molds, male.x, male.z), fM = nearestPatch(molds, female.x, female.z);
-  const mOnPeach = mP && mP.d < mP.p.r, fOnPeach = fP && fP.d < fP.p.r;
-  const mOnMold = mM && mM.d < mM.p.r, fOnMold = fM && fM.d < fM.p.r;
-  const distMF = Math.hypot(female.x - male.x, female.z - male.z);
-
-  if (mOnPeach || fOnPeach) {
-    memoryScore = Math.min(1, memoryScore + dt * 0.08);
-    unlockMilestone('sweet', 'Sweet Tooth — Discovered & fed on peach nectar (MN9/PAM)!');
+  if (rainPoints) {
+    rainPoints.visible = rainMode;
+    if (rainMode) {
+      const rp = rainPoints.geometry.attributes.position.array;
+      for (let i = 0; i < rainVel.length; i++) {
+        rp[i * 3 + 1] -= rainVel[i] * dt;
+        if (rp[i * 3 + 1] < 0) rp[i * 3 + 1] = 7.0 + Math.random() * 1.2;
+      }
+      rainPoints.geometry.attributes.position.needsUpdate = true;
+    }
   }
-  if (mOnMold || fOnMold) {
+  if (rainGain && audioCtx) rainGain.gain.setTargetAtTime(audioOn && rainMode ? 0.16 : 0.0, audioCtx.currentTime, 0.18);
+
+  // Per-patch learned spatial MB aura decay/display
+  peaches.forEach((p) => { p.aura.material.opacity = Math.min(0.68, p.mem * 0.65); });
+  molds.forEach((m) => { m.aura.material.opacity = Math.min(0.68, m.mem * 0.65); });
+
+  const mP = nearestPatch(peaches, male.x, male.z), fP = nearestPatch(peaches, female.x, female.z);
+  const m2P = nearestPatch(peaches, male2.x, male2.z);
+  const mM = nearestPatch(molds, male.x, male.z), fM = nearestPatch(molds, female.x, female.z);
+  const m2M = nearestPatch(molds, male2.x, male2.z);
+  const mOnPeach = mP && mP.d < mP.p.r, fOnPeach = fP && fP.d < fP.p.r, m2OnPeach = m2P && m2P.d < m2P.p.r;
+  const mOnMold = mM && mM.d < mM.p.r, fOnMold = fM && fM.d < fM.p.r, m2OnMold = m2M && m2M.d < m2M.p.r;
+  const distMF = Math.hypot(female.x - male.x, female.z - male.z);
+  const distMM = Math.hypot(male2.x - male.x, male2.z - male.z);
+
+  // Stamp real per-fly spatial MB memories (+PAM emerald on peach, -PPL1 crimson on mold!)
+  if (mOnPeach) { male.mem.set(mP.p.id, 1.0); mP.p.mem = Math.min(1, mP.p.mem + dt * 0.45); }
+  if (m2OnPeach) { male2.mem.set(m2P.p.id, 1.0); m2P.p.mem = Math.min(1, m2P.p.mem + dt * 0.45); }
+  if (fOnPeach) { female.mem.set(fP.p.id, 1.0); fP.p.mem = Math.min(1, fP.p.mem + dt * 0.45); }
+  if (mOnMold) { male.mem.set(mM.p.id, -1.0); mM.p.mem = Math.min(1, mM.p.mem + dt * 0.55); }
+  if (m2OnMold) { male2.mem.set(m2M.p.id, -1.0); m2M.p.mem = Math.min(1, m2M.p.mem + dt * 0.55); }
+  if (fOnMold) { female.mem.set(fM.p.id, -1.0); fM.p.mem = Math.min(1, fM.p.mem + dt * 0.55); }
+
+  if (mOnPeach || fOnPeach || m2OnPeach) {
+    memoryScore = Math.min(1, memoryScore + dt * 0.08);
+    unlockMilestone('sweet', 'Sweet Tooth — Spatial +PAM memory stamped on peach!');
+  }
+  if (mOnMold || fOnMold || m2OnMold) {
     memoryScore = Math.min(1, memoryScore + dt * 0.05);
-    pushThought('🧪 Bitter mold recoil — PPL1 aversive memory stamping!');
+    pushThought('🧪 Bitter mold memory stamped (-PPL1) — flies steer around it!');
+  }
+
+  // Male-Male Territorial Lunging Clash (Tk / aIPg) near peach or female!
+  clashCd = Math.max(0, clashCd - dt);
+  if (distMM < 2.15 && clashCd <= 0 && !predState.active && male.fleeTimer <= 0 && male2.fleeTimer <= 0) {
+    clashCd = 9.0;
+    male.lungeTimer = 1.05; male2.lungeTimer = 1.05;
+    male.yaw = Math.atan2(male2.x - male.x, male2.z - male.z);
+    male2.yaw = Math.atan2(male.x - male2.x, male.z - male2.z);
+    male2.recoilTimer = 1.2;
+    unlockMilestone('rival', 'Rival Clash — Male–male territorial lunging (Tk/aIPg)!');
+    pushThought('⚔️ Rival male encroached! Wing-threat & lunge!');
+    toast('⚔️ Rival clash! ♂ Male lunged to defend territory (Tk/aIPg).');
+  }
+
+  // Feed live Synapse Microscope
+  if (synapseScope) {
+    synapseScope.step(
+      dt,
+      { pam: (mOnPeach || m2OnPeach) ? 0.95 : 0, ppl1: (mOnMold || m2OnMold || male.mode === 'flee') ? 0.95 : 0, kcPeach: (mOnPeach || m2OnPeach) ? 0.9 : 0.08, kcThreat: (mOnMold || male.mode === 'flee') ? 0.9 : 0.05 },
+      { pam: fOnPeach ? 0.95 : 0, ppl1: (fOnMold || female.mode === 'flee') ? 0.95 : 0, kcPeach: fOnPeach ? 0.9 : 0.08, kcThreat: (fOnMold || female.mode === 'flee') ? 0.9 : 0.05 }
+    );
   }
 
   // Push live sensory Hz to dual EM connectomes
@@ -631,8 +782,8 @@ function stepFlies(dt, t) {
         loom: loomHz,
         sugar: mOnPeach ? 160 : (mP && mP.d < 4 ? 50 : 0),
         bitter: mOnMold ? 160 : 0,
-        dustEye: dustNearM ? 145 : 0,
-        dustAnt: dustNearM ? 120 : 0,
+        dustEye: (dustNearM || rainMode) ? 145 : 0,
+        dustAnt: (dustNearM || rainMode) ? 120 : 0,
       },
       female: {
         sag: female.mated ? 0 : 90, pc1a: 0, pc1de: 0,
@@ -641,48 +792,61 @@ function stepFlies(dt, t) {
         loom: loomHz,
         sugar: fOnPeach ? 160 : (fP && fP.d < 4 ? 50 : 0),
         bitter: fOnMold ? 160 : 0,
-        dustEye: dustNearF ? 145 : 0,
+        dustEye: (dustNearF || rainMode) ? 145 : 0,
       },
     });
   }
 
-  // Simple closed-loop behavior from live EM rates
-  if ((mRates.GF || 0) > 80) { male.fleeTimer = 1.6; unlockMilestone('escape', 'Close Call — Predator shadow triggered real LPLC2 → GF escape!'); pushThought('🦅 LPLC2 → GF escape jump!'); }
+  // Closed-loop behavior from live EM rates
+  if ((mRates.GF || 0) > 80) { male.fleeTimer = 1.6; male2.fleeTimer = 1.6; unlockMilestone('escape', 'Close Call — Predator shadow triggered real LPLC2 → GF escape!'); pushThought('🦅 LPLC2 → GF escape jump!'); }
   if ((fRates.GF || 0) > 75) { female.fleeTimer = 1.6; unlockMilestone('escape', 'Close Call — Predator shadow triggered real LPLC2 → GF escape!'); }
-  if ((mRates.aDN || 0) > 25 && male.groomTimer <= 0) { male.groomTimer = 2.0; pushThought('💨 Dust on bristles → BM_InOm → aDN grooming!'); }
+  if ((mRates.aDN || 0) > 25 && male.groomTimer <= 0) { male.groomTimer = 2.0; pushThought(rainMode ? '🌧️ Wet wings → aDN hydrophobic grooming!' : '💨 Dust on bristles → BM_InOm → aDN grooming!'); }
   if ((fRates.aDN || 0) > 10 && female.groomTimer <= 0) female.groomTimer = 2.0;
   if (mOnMold && male.recoilTimer <= 0) male.recoilTimer = 1.4;
+  if (m2OnMold && male2.recoilTimer <= 0) male2.recoilTimer = 1.4;
   if (fOnMold && female.recoilTimer <= 0) female.recoilTimer = 1.4;
 
-  [male, female].forEach((fly, isFem) => {
-    const nearPeach = isFem ? fP : mP;
-    const onPeach = isFem ? fOnPeach : mOnPeach;
+  [male, male2, female].forEach((fly) => {
+    const isFem = fly.id === 'female';
+    const nearPeach = fly.id === 'male2' ? m2P : (isFem ? fP : mP);
+    const nearMold = fly.id === 'male2' ? m2M : (isFem ? fM : mM);
+    const onPeach = fly.id === 'male2' ? m2OnPeach : (isFem ? fOnPeach : mOnPeach);
     fly.fleeTimer = Math.max(0, fly.fleeTimer - dt);
     fly.groomTimer = Math.max(0, fly.groomTimer - dt);
     fly.recoilTimer = Math.max(0, fly.recoilTimer - dt);
+    fly.lungeTimer = Math.max(0, fly.lungeTimer - dt);
 
     if (fly.fleeTimer > 0) {
       fly.mode = 'flee'; fly.speed = 3.2;
       fly.yaw = lerpAngle(fly.yaw, Math.atan2(fly.x - predState.shadow.position.x, fly.z - predState.shadow.position.z), dt * 7);
+    } else if (fly.lungeTimer > 0) {
+      fly.mode = 'lunge'; fly.speed = fly.lungeTimer > 0.65 ? 1.35 : 0.0;
     } else if (fly.recoilTimer > 0) {
       fly.mode = 'recoil'; fly.speed = -0.95;
     } else if (fly.groomTimer > 0) {
       fly.mode = 'groom'; fly.speed = 0;
-    } else if (!isFem && distMF < 3.4 && ((mRates.dPR1 || 0) > 60 || (mRates.vPR6 || 0) > 5)) {
+    } else if (fly.id === 'male' && distMF < 3.4 && ((mRates.dPR1 || 0) > 60 || (mRates.vPR6 || 0) > 5)) {
       fly.mode = 'sing'; fly.speed = 0;
       fly.yaw = lerpAngle(fly.yaw, Math.atan2(female.x - male.x, female.z - male.z), dt * 6);
+      playSongBeep(t * 1000);
       unlockMilestone('song', 'Wing Song — Male singing 90° unilateral courtship song (dPR1/vPR6)!');
       pushThought('🎵 LC10a → P1 → dPR1 unilateral wing song!');
     } else if (onPeach) {
       fly.mode = 'feed'; fly.speed = 0;
-      if (!isFem && linked === 'male') pushThought('🍑 Sipping peach nectar — MN9 active & PAM reward!');
+      if (fly.id === linked) pushThought('🍑 Sipping peach nectar — MN9 active & +PAM memory!');
     } else {
       fly.mode = 'wander'; fly.speed = 0.92;
       fly.wanderCd -= dt;
       if (fly.wanderCd <= 0) {
         fly.wanderCd = 1.8 + Math.random() * 2.2;
-        if (nearPeach && Math.random() < 0.70) fly.wanderAng = Math.atan2(nearPeach.p.x - fly.x, nearPeach.p.z - fly.z) + (Math.random() - 0.5) * 0.5;
-        else fly.wanderAng += (Math.random() - 0.5) * 1.5;
+        // Spatial MB Memory steering: actively avoid remembered bitter mold & return to remembered peach!
+        if (nearMold && fly.mem.get(nearMold.p.id) < 0 && nearMold.d < 2.9) {
+          fly.wanderAng = Math.atan2(fly.x - nearMold.p.x, fly.z - nearMold.p.z);
+        } else if (nearPeach && (fly.mem.get(nearPeach.p.id) > 0 || Math.random() < 0.68)) {
+          fly.wanderAng = Math.atan2(nearPeach.p.x - fly.x, nearPeach.p.z - fly.z) + (Math.random() - 0.5) * 0.45;
+        } else {
+          fly.wanderAng += (Math.random() - 0.5) * 1.5;
+        }
       }
       fly.yaw = lerpAngle(fly.yaw, fly.wanderAng, dt * 2.4);
       if (!darkMode && fly.hopTimer <= 0 && Math.random() < dt * 0.05) {
@@ -721,6 +885,7 @@ function stepFlies(dt, t) {
       if (fly.halo) fly.halo.material.opacity = (linked === fly.id ? 0.72 : 0.22);
 
       if (fly.mode === 'sing') { setJoint(fly, 'l_wing', 0, 1.15 + 0.14 * Math.sin(t * 58), 0.18); setJoint(fly, 'r_wing', 0, -0.04, 0); }
+      else if (fly.mode === 'lunge') { const th = Math.abs(Math.sin(t * 32)) * 0.5; setJoint(fly, 'l_wing', 0, 0.72 + th, 0.34); setJoint(fly, 'r_wing', 0, -0.72 - th, -0.34); }
       else if (fly.mode === 'flee' || fly.mode === 'hop') { const f = Math.sin(t * 56) * 0.5; setJoint(fly, 'l_wing', 0, 0.35, 0.4 + f); setJoint(fly, 'r_wing', 0, -0.35, -0.4 - f); }
       else { setJoint(fly, 'l_wing', 0, 0.04, 0); setJoint(fly, 'r_wing', 0, -0.04, 0); }
 
@@ -742,7 +907,7 @@ function handleWorldClick(e) {
   raycaster.setFromCamera(ptrNdc, camera);
 
   if (activeTool === 'inspect') {
-    const targets = [male.root, female.root, ...larvae.map((l) => l.mesh)].filter(Boolean);
+    const targets = [male.root, male2.root, female.root, ...larvae.map((l) => l.mesh)].filter(Boolean);
     const hits = raycaster.intersectObjects(targets, true);
     if (hits.length > 0) {
       let obj = hits[0].object;
@@ -750,7 +915,8 @@ function handleWorldClick(e) {
         if (obj.userData && obj.userData.flyId) {
           linked = obj.userData.flyId;
           updateMindGauges();
-          toast(`🧠 Mind-Linked to ${linked === 'male' ? 'Adult ♂ (MaleCNS)' : linked === 'female' ? 'Adult ♀ (FlyWire v783)' : 'L1 Larva (Winding 2023)'}!`);
+          const nm = linked === 'male' ? 'Adult ♂ (MaleCNS)' : linked === 'male2' ? 'Rival ♂ (MaleCNS)' : linked === 'female' ? 'Adult ♀ (FlyWire v783)' : 'L1 Larva (Winding 2023)';
+          toast(`🧠 Mind-Linked to ${nm}!`);
           return;
         }
         obj = obj.parent;
@@ -798,6 +964,27 @@ function wireUI() {
     }
   });
 
+  $('wt-rain').addEventListener('click', (e) => {
+    rainMode = !rainMode;
+    e.currentTarget.classList.toggle('is-rain', rainMode);
+    if (rainMode) {
+      toast('🌧️ Rain shower! Falling droplets trigger real hydrophobic aDN grooming.');
+      pushThought('🌧️ Rain on wings → aDN grooming active!');
+    } else {
+      toast('🌤️ Rain cleared.');
+    }
+  });
+  $('wt-syn').addEventListener('click', () => {
+    if (!synapseScope) return;
+    synapseScope.toggle();
+    $('wt-syn').classList.toggle('active', synapseScope.open);
+  });
+  $('syn-close').addEventListener('click', () => $('wt-syn').classList.remove('active'));
+  $('wt-audio').addEventListener('click', (e) => {
+    audioOn = !audioOn;
+    if (audioOn) ensureAudio();
+    e.currentTarget.textContent = audioOn ? '🔊' : '🔇';
+  });
   $('wt-egg').addEventListener('click', () => {
     const p = peaches[0] || { x: 0, z: 0 };
     spawnEggAndLarva(p.x + (Math.random() - 0.5) * 0.6, p.z + (Math.random() - 0.5) * 0.6);
@@ -825,7 +1012,7 @@ function animate(now) {
   renderer.render(scene, camera);
 
   if (bRenderer && bScene && bCamera) {
-    if (mCloud) { mCloud.pts.visible = linked === 'male'; mCloud.pts.rotation.set(0.22, animT * 0.45, 0); }
+    if (mCloud) { mCloud.pts.visible = (linked === 'male' || linked === 'male2'); mCloud.pts.rotation.set(0.22, animT * 0.45, 0); }
     if (fCloud) { fCloud.pts.visible = linked === 'female'; fCloud.pts.rotation.set(0.22, -animT * 0.45, 0); }
     if (lCloud) { lCloud.pts.visible = linked === 'larva'; lCloud.pts.rotation.set(0.25, animT * 0.5, 0); }
     bRenderer.render(bScene, bCamera);
@@ -834,6 +1021,21 @@ function animate(now) {
 
 initScene();
 initBrainCanvas();
+synapseScope = new SynapseMicroscope({
+  win: $('syn-win'),
+  canvas: $('syn-canvas'),
+  btnClose: $('syn-close'),
+  btnMale: $('syn-sex-m'),
+  btnFemale: $('syn-sex-f'),
+  btnPam: $('syn-pam'),
+  btnPpl1: $('syn-ppl1'),
+  camBtns: Array.from($('syn-zoom-seg').querySelectorAll('button')),
+  stDelta: $('syn-st'),
+  ltDelta: $('syn-lt'),
+  countTxt: $('syn-cnt'),
+  waveTxt: $('syn-wave-txt'),
+  zoomLbl: $('syn-zoom-lbl'),
+});
 wireUI();
 initWorkerAndLarva();
 requestAnimationFrame(animate);
