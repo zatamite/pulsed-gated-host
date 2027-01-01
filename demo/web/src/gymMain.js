@@ -44,10 +44,18 @@ let fBaseCol = null, mBaseCol = null;
 let fCurCol = null, mCurCol = null;
 let fMeta = null, mMeta = null;
 
+const makePose = () => ({
+  baseY: 0, pitchZ: 0, lwY: 0.04, lwZ: 0, rwY: -0.04, rwZ: 0, abd3: 0, abd5: 0, headZ: 0, clasp: 0,
+});
+function smoothstep(t) {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
 // Flies
 const male = {
   x: -2.1, z: -1.6, yaw: 0.6, speed: 0,
-  mode: 'wander',       // wander | chase | tap | sing | mount | groom | feed | recoil | flee | rest
+  mode: 'wander',       // wander | chase | tap | sing | approach_mount | vault | mount | dismount | groom | feed | recoil | flee
   arousal: 0.55,        // 0..1 visual+tap persistence (decays during refractory)
   refractTimer: 0,
   groomTimer: 0,
@@ -56,9 +64,15 @@ const male = {
   feedTimer: 0,
   songTimer: 0,
   tapTimer: 0,
+  approachTimer: 0,
+  vaultT: 0,
+  vaultStart: { x: 0, z: 0, yaw: 0 },
+  dismountT: 0,
+  mountBlend: 0,        // 0..1 smooth physical climb blend
   singSide: 1,          // +1 left wing, -1 right wing
   wanderAng: 0.4,
   wanderCd: 2.0,
+  pose: makePose(),
   root: null, model: null, joints: {}, restQuats: {},
 };
 
@@ -77,6 +91,7 @@ const female = {
   eggCd: 8.0,
   wanderAng: -1.8,
   wanderCd: 2.5,
+  pose: makePose(),
   root: null, model: null, joints: {}, restQuats: {},
 };
 
@@ -142,58 +157,181 @@ function setJointRot(fly, name, rx, ry, rz) {
 }
 
 // -----------------------------------------------------------------------------
-// Procedural Organic Ground Texture (mossy soil, warm pebbles, sunlit grain)
+// Procedural PBR Textures (Soil, Peach Flesh, Bark, Veined Leaf, Golden Sky)
 // -----------------------------------------------------------------------------
-function makeSoilTexture() {
+function makeSoilTextures() {
+  const c = document.createElement('canvas');
+  const b = document.createElement('canvas');
+  c.width = b.width = 512; c.height = b.height = 512;
+  const ctx = c.getContext('2d');
+  const btx = b.getContext('2d');
+  ctx.fillStyle = '#5e4c36';
+  ctx.fillRect(0, 0, 512, 512);
+  btx.fillStyle = '#787878';
+  btx.fillRect(0, 0, 512, 512);
+  // Rich humus, clay, and subtle moss blotches
+  for (let i = 0; i < 650; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const r = 6 + Math.random() * 34;
+    const roll = Math.random();
+    if (roll < 0.28) {
+      ctx.fillStyle = `rgba(${68 + (Math.random() * 26) | 0}, ${98 + (Math.random() * 32) | 0}, ${48 + (Math.random() * 20) | 0}, ${0.12 + Math.random() * 0.16})`;
+      btx.fillStyle = `rgba(170,170,170,0.16)`;
+    } else if (roll < 0.62) {
+      ctx.fillStyle = `rgba(${62 + (Math.random() * 30) | 0}, ${48 + (Math.random() * 24) | 0}, ${32 + (Math.random() * 18) | 0}, ${0.14 + Math.random() * 0.18})`;
+      btx.fillStyle = `rgba(55,55,55,0.16)`;
+    } else {
+      ctx.fillStyle = `rgba(${122 + (Math.random() * 36) | 0}, ${98 + (Math.random() * 30) | 0}, ${72 + (Math.random() * 24) | 0}, ${0.10 + Math.random() * 0.14})`;
+      btx.fillStyle = `rgba(195,195,195,0.14)`;
+    }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    btx.beginPath(); btx.arc(x, y, r, 0, Math.PI * 2); btx.fill();
+  }
+  // Fine grit, humus flecks, tiny quartz pebbles
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const s = Math.random() < 0.15 ? 3 : 2;
+    const v = 38 + (Math.random() * 145) | 0;
+    ctx.fillStyle = `rgba(${v + 20}, ${v + 8}, ${Math.max(0, v - 14)}, ${0.18 + Math.random() * 0.28})`;
+    ctx.fillRect(x, y, s, s);
+    btx.fillStyle = `rgba(${v},${v},${v},0.45)`;
+    btx.fillRect(x, y, s, s);
+  }
+  const map = new THREE.CanvasTexture(c);
+  const bumpMap = new THREE.CanvasTexture(b);
+  map.wrapS = map.wrapT = bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(3, 3);
+  bumpMap.repeat.set(3, 3);
+  return { map, bumpMap };
+}
+
+function makePeachTexture() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  // Warm sandy-loam base
-  ctx.fillStyle = '#6f6249';
+  const cx = 256, cy = 256;
+  // Juicy radial gradient from crimson pit cavity -> warm amber-peach -> coral blush skin
+  const g = ctx.createRadialGradient(cx, cy, 24, cx, cy, 250);
+  g.addColorStop(0.00, '#8f291c');
+  g.addColorStop(0.18, '#c94c2c');
+  g.addColorStop(0.36, '#f4973c');
+  g.addColorStop(0.76, '#f8be63');
+  g.addColorStop(0.92, '#eb6b3f');
+  g.addColorStop(1.00, '#b53f28');
+  ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 512);
-  // Subtle organic blotches (earth + soft moss patches)
-  for (let i = 0; i < 480; i++) {
-    const x = Math.random() * 512;
-    const y = Math.random() * 512;
-    const r = 8 + Math.random() * 34;
-    const isMoss = Math.random() < 0.32;
-    ctx.fillStyle = isMoss
-      ? `rgba(${78 + (Math.random() * 26) | 0}, ${106 + (Math.random() * 30) | 0}, ${56 + (Math.random() * 22) | 0}, ${0.08 + Math.random() * 0.14})`
-      : `rgba(${86 + (Math.random() * 44) | 0}, ${74 + (Math.random() * 36) | 0}, ${52 + (Math.random() * 24) | 0}, ${0.08 + Math.random() * 0.14})`;
+  // Radial juicy flesh fibers
+  for (let i = 0; i < 160; i++) {
+    const a = (i / 160) * Math.PI * 2 + (Math.random() - 0.5) * 0.02;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 240, 196, 0.24)' : 'rgba(196, 72, 34, 0.16)';
+    ctx.lineWidth = 1.5 + Math.random() * 2.5;
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(cx + Math.cos(a) * 42, cy + Math.sin(a) * 42);
+    ctx.lineTo(cx + Math.cos(a) * 238, cy + Math.sin(a) * 238);
+    ctx.stroke();
   }
-  // Fine grit speckles
-  for (let i = 0; i < 2400; i++) {
-    const x = Math.random() * 512;
-    const y = Math.random() * 512;
-    const v = 60 + (Math.random() * 110) | 0;
-    ctx.fillStyle = `rgba(${v + 20}, ${v + 10}, ${v - 10}, 0.18)`;
-    ctx.fillRect(x, y, 2, 2);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeLeafTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 256, 512);
+  g.addColorStop(0, '#4f7d2e');
+  g.addColorStop(0.5, '#649439');
+  g.addColorStop(1, '#3e6223');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 512);
+  // Midrib vein
+  ctx.strokeStyle = 'rgba(166, 206, 108, 0.55)';
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(128, 12); ctx.lineTo(128, 500); ctx.stroke();
+  // Lateral feather veins
+  ctx.lineWidth = 2.5;
+  for (let y = 55; y < 465; y += 36) {
+    ctx.strokeStyle = 'rgba(176, 214, 118, 0.36)';
+    ctx.beginPath(); ctx.moveTo(128, y); ctx.quadraticCurveTo(75, y - 16, 14, y - 48); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(128, y); ctx.quadraticCurveTo(181, y - 16, 242, y - 48); ctx.stroke();
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
-  return tex;
+  return new THREE.CanvasTexture(c);
+}
+
+function makeBarkTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#4e3927';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 90; i++) {
+    const x = Math.random() * 256;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(34,24,16,0.45)' : 'rgba(112,88,62,0.30)';
+    ctx.fillRect(x, 0, 2 + Math.random() * 5, 256);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 1);
+  return t;
+}
+
+function makeBumpyRock(radius, seed, flattenY = 0.38) {
+  const geo = new THREE.IcosahedronGeometry(radius, 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const n = 1.0 + 0.14 * Math.sin(x * 4.2 + seed) * Math.cos(z * 3.7 + seed * 1.3) + 0.08 * Math.sin(y * 5.1 - seed);
+    pos.setXYZ(i, x * n * 1.18, y * n * flattenY, z * n * 0.94);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function makeCurvedLeaf(width, length, leafMat) {
+  const geo = new THREE.PlaneGeometry(width, length, 6, 12);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getX(i) / (width * 0.5);       // -1..1
+    const v = Math.max(0, Math.min(1, (pos.getY(i) + length * 0.5) / length)); // 0 base -> 1 tip (clamped so Math.pow never returns NaN!)
+    // Natural pointed ovate botanical silhouette
+    const env = Math.sin(Math.pow(v, 0.78) * Math.PI);
+    const x = u * (width * 0.5) * env;
+    const y = v * length;
+    // Gentle backward arch + subtle central trough fold
+    const z = -v * v * length * 0.28 + Math.abs(u) * 0.08 * env;
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, leafMat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
 }
 
 function makeSkyTexture() {
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
+  c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0.0, '#89b9d6');
-  g.addColorStop(0.45, '#d5e5d8');
-  g.addColorStop(0.75, '#f4e3bd');
-  g.addColorStop(1.0, '#9c9268');
+  g.addColorStop(0.0, '#7ab0d1');
+  g.addColorStop(0.36, '#cfe2d8');
+  g.addColorStop(0.68, '#f6e4bc');
+  g.addColorStop(1.0, '#8d815a');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillRect(0, 0, 512, 256);
+  // Soft sunlit glow upper-right
+  const sg = ctx.createRadialGradient(380, 74, 8, 380, 74, 150);
+  sg.addColorStop(0, 'rgba(255, 250, 224, 0.85)');
+  sg.addColorStop(0.45, 'rgba(255, 236, 180, 0.30)');
+  sg.addColorStop(1, 'rgba(255, 236, 180, 0.0)');
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, 0, 512, 256);
   return new THREE.CanvasTexture(c);
 }
 
 // -----------------------------------------------------------------------------
-// Build Sunlit Naturalistic Terrarium
+// Build Sunlit Naturalistic Terrarium (Rich Procedural PBR, Zero External CDNs)
 // -----------------------------------------------------------------------------
 function initTerrarium() {
   const wrap = $('terrarium-wrap');
@@ -203,12 +341,12 @@ function initTerrarium() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.05;
   wrap.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
   scene.background = makeSkyTexture();
-  scene.fog = new THREE.FogExp2(0xe2d9b8, 0.022);
+  scene.fog = new THREE.FogExp2(0xe4d7b2, 0.019);
 
   camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 90);
   camera.position.set(0.8, 6.2, 10.6);
@@ -221,10 +359,10 @@ function initTerrarium() {
   controls.maxDistance = 19.0;
   controls.maxPolarAngle = Math.PI * 0.47;
 
-  // Golden-hour natural lighting
-  scene.add(new THREE.HemisphereLight(0xfef9c3, 0x3b4931, 1.35));
-  const sun = new THREE.DirectionalLight(0xfff1cc, 2.35);
-  sun.position.set(8, 12, 6);
+  // Golden-hour natural 3-point lighting
+  scene.add(new THREE.HemisphereLight(0xfef7d6, 0x2f3b26, 1.15));
+  const sun = new THREE.DirectionalLight(0xfff0c4, 2.55);
+  sun.position.set(9, 13, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 2;
@@ -235,122 +373,202 @@ function initTerrarium() {
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 
-  const fill = new THREE.DirectionalLight(0xbfdbfe, 0.65);
+  const fill = new THREE.DirectionalLight(0xbde0ff, 0.62);
   fill.position.set(-7, 5, -6);
   scene.add(fill);
+  const rimLight = new THREE.DirectionalLight(0xffd79a, 0.65);
+  rimLight.position.set(-4, 4, -9);
+  scene.add(rimLight);
 
-  // Soil ground dish
-  const soilTex = makeSoilTexture();
+  // Rich bumped soil ground dish (flat where flies walk so feet stay planted!)
+  const soil = makeSoilTextures();
   const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(ARENA_R + 2.2, 64),
-    new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.94, metalness: 0.02 })
+    new THREE.CircleGeometry(ARENA_R + 0.8, 72),
+    new THREE.MeshStandardMaterial({ map: soil.map, bumpMap: soil.bumpMap, bumpScale: 0.16, roughness: 0.94, metalness: 0.02 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Subtle curved mossy rim framing the terrarium
-  const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(ARENA_R + 0.55, 0.55, 16, 72),
-    new THREE.MeshStandardMaterial({ color: 0x4d5f36, roughness: 0.95 })
+  // Walnut wooden base rim + moss ring + subtle glass dish wall
+  const barkTex = makeBarkTexture();
+  const woodRim = new THREE.Mesh(
+    new THREE.TorusGeometry(ARENA_R + 0.65, 0.52, 20, 84),
+    new THREE.MeshStandardMaterial({ map: barkTex, color: 0x6b4e34, roughness: 0.82, metalness: 0.05 })
   );
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.08;
-  rim.receiveShadow = true;
-  scene.add(rim);
+  woodRim.rotation.x = Math.PI / 2;
+  woodRim.position.y = 0.06;
+  woodRim.receiveShadow = true;
+  woodRim.castShadow = true;
+  scene.add(woodRim);
 
-  // Ripe sliced peach (Sugar / Food & Egg-Laying Patch)
+  const glassWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(ARENA_R + 0.62, ARENA_R + 0.62, 1.35, 72, 1, true),
+    new THREE.MeshStandardMaterial({
+      color: 0xeef8f4, roughness: 0.08, metalness: 0.15,
+      transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false,
+    })
+  );
+  glassWall.position.y = 0.72;
+  scene.add(glassWall);
+
+  const glassLip = new THREE.Mesh(
+    new THREE.TorusGeometry(ARENA_R + 0.62, 0.045, 10, 72),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.06, metalness: 0.3, transparent: true, opacity: 0.35 })
+  );
+  glassLip.rotation.x = Math.PI / 2;
+  glassLip.position.y = 1.40;
+  scene.add(glassLip);
+
+  // Photorealistic sliced ripe peach (radial flesh + furrowed pit + glistening nectar drops!)
   const peachGroup = new THREE.Group();
   peachGroup.position.set(PEACH_POS.x, 0, PEACH_POS.y);
-  const peachSlice = new THREE.Mesh(
-    new THREE.CylinderGeometry(PEACH_R * 0.72, PEACH_R * 0.85, 0.24, 32),
-    new THREE.MeshStandardMaterial({ color: 0xf4a261, roughness: 0.28, metalness: 0.05 })
+  const peachTex = makePeachTexture();
+  const peachBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(PEACH_R * 0.74, PEACH_R * 0.88, 0.24, 40),
+    [
+      new THREE.MeshStandardMaterial({ color: 0xd96136, roughness: 0.52 }),
+      new THREE.MeshStandardMaterial({ map: peachTex, roughness: 0.34, metalness: 0.04 }),
+      new THREE.MeshStandardMaterial({ color: 0xb54026, roughness: 0.7 }),
+    ]
   );
-  peachSlice.position.y = 0.06;
-  peachSlice.receiveShadow = true;
-  peachSlice.castShadow = true;
-  peachGroup.add(peachSlice);
-  // Nectar pool sheen
-  const nectar = new THREE.Mesh(
-    new THREE.CircleGeometry(PEACH_R * 0.66, 32),
-    new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.10, metalness: 0.15, transparent: true, opacity: 0.45 })
-  );
-  nectar.rotation.x = -Math.PI / 2;
-  nectar.position.y = 0.185;
-  peachGroup.add(nectar);
-  // Peach pit
+  peachBody.position.y = 0.08;
+  peachBody.receiveShadow = true;
+  peachBody.castShadow = true;
+  peachGroup.add(peachBody);
+  // Sculpted furrowed mahogany peach pit
   const pit = new THREE.Mesh(
-    new THREE.SphereGeometry(0.32, 16, 12),
-    new THREE.MeshStandardMaterial({ color: 0x7c4527, roughness: 0.72 })
+    makeBumpyRock(0.32, 3.7, 0.44),
+    new THREE.MeshStandardMaterial({ color: 0x6c3520, bumpMap: soil.bumpMap, bumpScale: 0.06, roughness: 0.65 })
   );
-  pit.scale.set(1.2, 0.45, 0.85);
-  pit.position.set(0.15, 0.20, -0.08);
+  pit.position.set(0.10, 0.20, -0.04);
   pit.castShadow = true;
   peachGroup.add(pit);
-  // Soft aroma ring
+  // Glistening nectar droplets
+  const dropMat = new THREE.MeshStandardMaterial({ color: 0xfff3a8, roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.78 });
+  [[-0.58, 0.34, 0.075], [0.55, 0.45, 0.062], [-0.25, -0.62, 0.068], [0.68, -0.35, 0.055], [-0.72, -0.15, 0.05]].forEach(([dx, dz, r]) => {
+    const dr = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), dropMat);
+    dr.scale.set(1.2, 0.55, 1.0);
+    dr.position.set(dx, 0.21, dz);
+    peachGroup.add(dr);
+  });
   peachAromaRing = new THREE.Mesh(
-    new THREE.RingGeometry(PEACH_R * 0.9, PEACH_R * 1.15, 48),
-    new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+    new THREE.RingGeometry(PEACH_R * 0.88, PEACH_R * 1.12, 48),
+    new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.10, side: THREE.DoubleSide })
   );
   peachAromaRing.rotation.x = -Math.PI / 2;
-  peachAromaRing.position.y = 0.02;
+  peachAromaRing.position.y = 0.018;
   peachGroup.add(peachAromaRing);
   scene.add(peachGroup);
 
-  // Bitter / Moldy dark patch
+  // Organic bitter mold patch (bumpy dark cushion + teal-grey spore tufts)
   const bitterGroup = new THREE.Group();
   bitterGroup.position.set(BITTER_POS.x, 0, BITTER_POS.y);
   const moldBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(BITTER_R * 0.68, BITTER_R * 0.86, 0.12, 24),
-    new THREE.MeshStandardMaterial({ color: 0x3b483d, roughness: 0.96 })
+    makeBumpyRock(BITTER_R * 0.72, 9.1, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x343f34, bumpMap: soil.bumpMap, bumpScale: 0.10, roughness: 0.96 })
   );
-  moldBase.position.y = 0.02;
+  moldBase.position.y = 0.03;
   moldBase.receiveShadow = true;
+  moldBase.castShadow = true;
   bitterGroup.add(moldBase);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + 0.2;
+    const rr = i < 6 ? 0.44 : 0.18;
     const puff = new THREE.Mesh(
-      new THREE.SphereGeometry(0.22 + (i % 2) * 0.08, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0x526356, roughness: 0.98 })
+      makeBumpyRock(0.18 + (i % 3) * 0.05, i * 2.3, 0.50),
+      new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x526b5c : 0x3e4f43, roughness: 0.98 })
     );
-    puff.scale.y = 0.45;
-    puff.position.set(Math.cos(a) * 0.48, 0.08, Math.sin(a) * 0.48);
+    puff.position.set(Math.cos(a) * rr, 0.08, Math.sin(a) * rr);
+    puff.castShadow = true;
     bitterGroup.add(puff);
   }
   scene.add(bitterGroup);
 
-  // Natural pebbles & moss cushions around the perimeter
-  const pebbleMat = new THREE.MeshStandardMaterial({ color: 0x8b867d, roughness: 0.78 });
-  const mossMat = new THREE.MeshStandardMaterial({ color: 0x547037, roughness: 0.96 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x628c3a, roughness: 0.72, side: THREE.DoubleSide });
-  const propSpots = [
-    [-4.8, -2.5, 0.75, 'pebble'], [4.9, 1.9, 0.85, 'pebble'], [-1.1, -4.9, 0.65, 'pebble'],
-    [1.8, 4.9, 0.9, 'moss'], [-4.7, 3.3, 1.0, 'moss'], [4.3, -4.2, 1.1, 'moss'],
-    [-3.6, -4.2, 0.9, 'moss'], [5.4, -0.4, 0.6, 'pebble'], [-5.5, 0.4, 0.65, 'pebble'],
+  // Natural bumped river pebbles & multi-tuft mossy cushions
+  const stoneMats = [
+    new THREE.MeshStandardMaterial({ color: 0x8b867a, bumpMap: soil.bumpMap, bumpScale: 0.05, roughness: 0.78 }),
+    new THREE.MeshStandardMaterial({ color: 0x736e66, bumpMap: soil.bumpMap, bumpScale: 0.05, roughness: 0.84 }),
+    new THREE.MeshStandardMaterial({ color: 0x9b9282, bumpMap: soil.bumpMap, bumpScale: 0.04, roughness: 0.72 }),
   ];
-  for (const [x, z, s, kind] of propSpots) {
+  const mossMats = [
+    new THREE.MeshStandardMaterial({ color: 0x4b6b31, bumpMap: soil.bumpMap, bumpScale: 0.14, roughness: 0.96 }),
+    new THREE.MeshStandardMaterial({ color: 0x5c7e38, bumpMap: soil.bumpMap, bumpScale: 0.14, roughness: 0.95 }),
+  ];
+  const propSpots = [
+    [-4.8, -2.5, 0.72, 'pebble'], [4.9, 1.9, 0.82, 'pebble'], [-1.1, -4.9, 0.60, 'pebble'],
+    [1.8, 4.9, 0.85, 'moss'], [-4.7, 3.3, 0.95, 'moss'], [4.3, -4.2, 1.05, 'moss'],
+    [-3.6, -4.2, 0.90, 'moss'], [5.4, -0.4, 0.56, 'pebble'], [-5.5, 0.4, 0.62, 'pebble'],
+    [0.8, -5.1, 0.80, 'moss'], [3.9, -2.8, 0.42, 'pebble'], [-3.9, -2.8, 0.48, 'pebble'],
+  ];
+  propSpots.forEach(([x, z, s, kind], idx) => {
     const m = new THREE.Mesh(
-      new THREE.SphereGeometry(s * 0.65, 16, 12),
-      kind === 'pebble' ? pebbleMat : mossMat
+      makeBumpyRock(s * 0.65, idx * 4.1 + 1.0, kind === 'pebble' ? 0.36 : 0.44),
+      kind === 'pebble' ? stoneMats[idx % stoneMats.length] : mossMats[idx % mossMats.length]
     );
-    m.scale.set(1.25, kind === 'pebble' ? 0.36 : 0.42, 0.95);
-    m.position.set(x, s * 0.09, z);
+    m.position.set(x, s * 0.07, z);
     m.rotation.y = x * 0.7 + z;
     m.castShadow = true;
     m.receiveShadow = true;
     scene.add(m);
-  }
-  // Curved botanical leaves framing back rim
-  for (let i = 0; i < 6; i++) {
-    const ang = -Math.PI * 0.85 + i * 0.34;
-    const leaf = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 3.0, 2, 4), leafMat);
-    const r = ARENA_R + 0.9;
-    leaf.position.set(Math.cos(ang) * r, 0.9, Math.sin(ang) * r);
-    leaf.lookAt(0, 1.8, 0);
-    leaf.rotation.x -= 0.45;
-    leaf.castShadow = true;
+  });
+
+  // Fallen gnarled bark twigs near edge
+  const twigMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.88 });
+  [
+    [new THREE.Vector3(-4.2, 0.11, -3.5), new THREE.Vector3(-2.8, 0.15, -4.1), new THREE.Vector3(-1.8, 0.09, -3.9)],
+    [new THREE.Vector3(3.6, 0.10, 3.7), new THREE.Vector3(4.5, 0.17, 2.8), new THREE.Vector3(5.0, 0.09, 1.8)],
+  ].forEach((pts) => {
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const twig = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.09, 8, false), twigMat);
+    twig.castShadow = true;
+    twig.receiveShadow = true;
+    scene.add(twig);
+  });
+
+  // Tiny cream-capped forest micro-mushrooms nestled on back moss
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xe8d5b7, roughness: 0.55 });
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0xf4ece0, roughness: 0.75 });
+  [[4.1, -4.0, 0.24, 0.42], [4.45, -3.85, 0.17, 0.28], [-3.7, -4.0, 0.20, 0.35]].forEach(([mx, mz, cr, sh]) => {
+    const mg = new THREE.Group();
+    mg.position.set(mx, 0.16, mz);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(cr * 0.25, cr * 0.35, sh, 8), stemMat);
+    stem.position.y = sh * 0.5;
+    stem.castShadow = true;
+    mg.add(stem);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(cr, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), capMat);
+    cap.position.y = sh * 0.92;
+    cap.castShadow = true;
+    mg.add(cap);
+    scene.add(mg);
+  });
+
+  // Organic curved, veined botanical leaves clustered behind the terrarium (replaces flat rectangles!)
+  const leafTex = makeLeafTexture();
+  const leafMat = new THREE.MeshStandardMaterial({
+    map: leafTex, roughness: 0.62, metalness: 0.02, side: THREE.DoubleSide,
+  });
+  const leafAngles = [-2.75, -2.42, -2.18, -1.85, -1.58, -1.32, -1.02, -0.78, -0.45];
+  leafAngles.forEach((ang, i) => {
+    const w = 1.15 + (i % 3) * 0.32;
+    const h = 2.5 + (i % 4) * 0.55;
+    const leaf = makeCurvedLeaf(w, h, leafMat);
+    const r = ARENA_R + 0.72 + (i % 2) * 0.18;
+    leaf.position.set(Math.cos(ang) * r, 0.05, Math.sin(ang) * r);
+    leaf.lookAt(0, 0.4, 0);
+    leaf.rotateX(-0.32 - (i % 3) * 0.10);
+    leaf.rotateZ(((i % 2 === 0 ? 1 : -1) * 0.12));
     scene.add(leaf);
-  }
+  });
+
+  // Dewdrops sparkling lightly on moss
+  const dewMat = new THREE.MeshStandardMaterial({ color: 0xe6f9ff, roughness: 0.03, metalness: 0.25, transparent: true, opacity: 0.72 });
+  [[-4.5, 0.28, 3.1], [-4.8, 0.26, 3.45], [1.7, 0.25, 4.7], [0.9, 0.25, -5.0], [-3.4, 0.27, -4.1]].forEach(([dx, dy, dz]) => {
+    const dw = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), dewMat);
+    dw.scale.set(1.15, 0.7, 1.15);
+    dw.position.set(dx, dy, dz);
+    scene.add(dw);
+  });
 
   // Eggs container (pearly translucent Drosophila eggs laid on peach by mated female!)
   eggsGroup = new THREE.Group();
@@ -457,6 +675,8 @@ function setupFlyModel(fly, model, sex) {
         obj.material.emissiveIntensity = 0.22;
         obj.material.roughness = 0.16;
       } else if (nm.includes('_wing')) {
+        obj.castShadow = false;
+        obj.receiveShadow = false;
         obj.material.color.setHex(0xeef8ff);
         obj.material.transparent = true;
         obj.material.opacity = 0.42;
@@ -554,17 +774,17 @@ function buildBrainCloud(info, offsetX) {
   for (let i = 0; i < n; i++) {
     const rt = info.roleTag[i] || 0;
     const c = ROLE_COLORS[rt] || ROLE_COLORS[0];
-    base[i * 3] = c[0] * 0.45;
-    base[i * 3 + 1] = c[1] * 0.45;
-    base[i * 3 + 2] = c[2] * 0.45;
+    base[i * 3] = c[0] * 0.30;
+    base[i * 3 + 1] = c[1] * 0.30;
+    base[i * 3 + 2] = c[2] * 0.30;
     cur[i * 3] = base[i * 3];
     cur[i * 3 + 1] = base[i * 3 + 1];
     cur[i * 3 + 2] = base[i * 3 + 2];
   }
   geo.setAttribute('color', new THREE.BufferAttribute(cur, 3));
   const mat = new THREE.PointsMaterial({
-    size: 0.055, vertexColors: true, transparent: true, opacity: 0.92,
-    blending: THREE.AdditiveBlending, depthWrite: false,
+    size: 0.044, vertexColors: true, transparent: true, opacity: 0.80,
+    blending: THREE.NormalBlending, depthWrite: false,
   });
   const pts = new THREE.Points(geo, mat);
   pts.position.x = offsetX;
@@ -575,11 +795,12 @@ function buildBrainCloud(info, offsetX) {
 function flashSpikes(cloud, base, cur, spikes, isMale) {
   if (!cloud) return;
   for (let i = 0; i < cur.length; i++) {
-    cur[i] = cur[i] * 0.82 + base[i] * 0.18;
+    cur[i] = cur[i] * 0.78 + base[i] * 0.22;
   }
-  const hiR = isMale ? 0.65 : 1.0;
-  const hiG = isMale ? 0.96 : 0.72;
-  const hiB = isMale ? 1.0 : 0.85;
+  // Calm, tinted spike pulses (no blinding white additive blow-out in the small window!)
+  const hiR = isMale ? 0.44 : 0.96;
+  const hiG = isMale ? 0.82 : 0.56;
+  const hiB = isMale ? 0.98 : 0.70;
   for (let k = 0; k < spikes.length; k++) {
     const i = spikes[k];
     const p = i * 3;
@@ -861,29 +1082,110 @@ function stepWorld(dt, nowMs) {
 
     // Threat override test: ONLY breaks off in Phase B when REAL GF spikes cross threshold!
     const breakForThreat = world.copTransferDone && (mCmd.fleeOn || fCmd.fleeOn);
-    if (breakForThreat || world.copTimer >= COP_TOTAL_S) {
-      male.mode = breakForThreat ? 'flee' : 'wander';
-      female.mode = breakForThreat ? 'flee' : 'wander';
-      male.fleeTimer = breakForThreat ? 2.2 : 0;
-      female.fleeTimer = breakForThreat ? 2.2 : 0;
-      // Post-mating tactile residue triggers eye/antennal dust sensory input -> real aDN grooming!
-      if (!breakForThreat) world.dustSensTimer = 4.0;
+    if (breakForThreat) {
+      male.mode = 'flee';
+      female.mode = 'flee';
+      male.fleeTimer = 2.2;
+      female.fleeTimer = 2.2;
+      male.mountBlend = 0;
       male.refractTimer = MALE_REFRACT_S;
       male.arousal = 0.12;
-      male.x = female.x - Math.sin(female.yaw) * 1.25;
-      male.z = female.z - Math.cos(female.yaw) * 1.25;
+      male.x = female.x - Math.sin(female.yaw) * 1.15;
+      male.z = female.z - Math.cos(female.yaw) * 1.15;
       banner.classList.add('hidden');
-      toast(breakForThreat
-        ? '🦅 Phase B abort! Real GF spikes broke coupling & triggered escape.'
-        : '✨ Copulation complete — residual wax triggers real aDN grooming!');
+      toast('🦅 Phase B abort! Real GF spikes broke coupling & triggered escape.');
+    } else if (world.copTimer >= COP_TOTAL_S) {
+      // Smoothly slide off female's back instead of snapping!
+      male.mode = 'dismount';
+      male.dismountT = 0;
+      male.refractTimer = MALE_REFRACT_S;
+      male.arousal = 0.12;
+      banner.classList.add('hidden');
+      toast('✨ Copulation complete — male dismounting smoothly before aDN grooming!');
+    } else {
+      // Keep male locked strictly on female's dorsal rear half, SAME heading!
+      female.mode = 'mounted';
+      male.mountBlend = 1.0;
+      male.x = female.x - Math.sin(female.yaw) * 0.28;
+      male.z = female.z - Math.cos(female.yaw) * 0.28;
+      male.yaw = female.yaw;
     }
-    // Keep male locked strictly on female's dorsal rear half, SAME heading!
+  } else if (male.mode === 'approach_mount') {
+    $('cop-banner').classList.add('hidden');
+    if (mCmd.fleeOn || fCmd.fleeOn) {
+      male.mode = 'flee'; male.fleeTimer = 1.8;
+      female.mode = 'flee'; female.fleeTimer = 1.8;
+    } else if ((fRates.vpoDN || 0) < 10.0) {
+      male.mode = 'wander'; female.mode = 'wander';
+    } else {
+      male.approachTimer += dt;
+      female.mode = 'accept';
+      female.speed = Math.max(0, female.speed - dt * 1.5);
+      const sx = female.x - Math.sin(female.yaw) * 0.92;
+      const sz = female.z - Math.cos(female.yaw) * 0.92;
+      const dStage = Math.hypot(sx - male.x, sz - male.z);
+      const angToStage = Math.atan2(sx - male.x, sz - male.z);
+      if (dStage > 0.22) {
+        male.yaw = lerpAngle(male.yaw, angToStage, dt * 6.5);
+        male.speed = Math.min(1.35, Math.max(0.45, dStage * 1.6));
+        male.x += Math.sin(male.yaw) * male.speed * dt;
+        male.z += Math.cos(male.yaw) * male.speed * dt;
+      } else {
+        male.speed = 0.20;
+        male.yaw = lerpAngle(male.yaw, female.yaw, dt * 7.5);
+      }
+      const angErr = Math.abs(wrapAngle(female.yaw - male.yaw));
+      if ((dStage <= 0.28 && angErr <= 0.34) || male.approachTimer >= 2.6) {
+        male.mode = 'vault';
+        male.vaultT = 0;
+        male.vaultStart = { x: male.x, z: male.z, yaw: male.yaw };
+        male.mountBlend = 0;
+        toast('♂ Aligned behind ♀ — smooth dorsal vault onto abdomen!');
+      }
+    }
+  } else if (male.mode === 'vault') {
+    $('cop-banner').classList.add('hidden');
+    male.vaultT = Math.min(1.0, male.vaultT + dt / 0.85);
+    const s = smoothstep(male.vaultT);
+    const tx = female.x - Math.sin(female.yaw) * 0.28;
+    const tz = female.z - Math.cos(female.yaw) * 0.28;
+    male.x = THREE.MathUtils.lerp(male.vaultStart.x, tx, s);
+    male.z = THREE.MathUtils.lerp(male.vaultStart.z, tz, s);
+    male.yaw = lerpAngle(male.vaultStart.yaw, female.yaw, s);
+    male.speed = 0.0;
+    male.mountBlend = s;
     female.mode = 'mounted';
-    male.x = female.x - Math.sin(female.yaw) * 0.28;
-    male.z = female.z - Math.cos(female.yaw) * 0.28;
+    female.speed = 0.0;
+    if (male.vaultT >= 1.0) {
+      male.mode = 'mount';
+      world.copTimer = 0;
+      world.copTransferDone = false;
+      toast('❤️ Mounted — Phase A locked persistence (0–6 min bio)!');
+    }
+  } else if (male.mode === 'dismount') {
+    $('cop-banner').classList.add('hidden');
+    male.dismountT = Math.min(1.0, male.dismountT + dt / 0.75);
+    const s = smoothstep(male.dismountT);
+    const sx = female.x - Math.sin(female.yaw) * 0.28;
+    const sz = female.z - Math.cos(female.yaw) * 0.28;
+    const ex = female.x - Math.sin(female.yaw) * 1.18;
+    const ez = female.z - Math.cos(female.yaw) * 1.18;
+    male.x = THREE.MathUtils.lerp(sx, ex, s);
+    male.z = THREE.MathUtils.lerp(sz, ez, s);
     male.yaw = female.yaw;
+    male.mountBlend = 1.0 - s;
+    male.speed = -0.35;
+    female.mode = 'wander';
+    female.speed = 0.05;
+    if (male.dismountT >= 1.0) {
+      male.mountBlend = 0;
+      male.mode = 'wander';
+      world.dustSensTimer = 4.0;
+      toast('✨ Dismounted cleanly — residual wax triggers real aDN grooming!');
+    }
   } else {
     $('cop-banner').classList.add('hidden');
+    male.mountBlend = Math.max(0, male.mountBlend - dt * 4.0);
 
     // --- NON-MOUNT BEHAVIOR UPDATES (CLOSED-LOOP EM DECISIONS!) ---
     // Escape triggered STRICTLY by real returning GF spikes (minimum 1.8s smooth hold!)
@@ -948,13 +1250,13 @@ function stepWorld(dt, nowMs) {
         if ((fRates.vpoDN || 0) > 22.0 && (fRates.JO_B || 0) > 45.0) {
           const songRate = 1.0 / Math.pow(Math.max(0.8, distMm) / 2.0, 1.3);
           female.receptivity = Math.min(1.2, female.receptivity + dt * 0.28 * songRate);
-          if (female.receptivity > 0.65) female.mode = 'accept';
-          if (female.receptivity >= 1.0 && distMm < 3.2) {
-            male.mode = 'mount';
-            female.mode = 'mounted';
-            world.copTimer = 0;
-            world.copTransferDone = false;
-            toast('❤️ Real v783 vpoDN crossed threshold — true male-above dorsal mount!');
+          if (female.receptivity > 0.55) female.mode = 'accept';
+          if (female.receptivity >= 0.85 && distMm < 4.0) {
+            male.mode = 'approach_mount';
+            male.approachTimer = 0;
+            female.mode = 'accept';
+            female.speed = 0.0;
+            toast('❤️ Real v783 vpoDN accepted — male aligning smoothly behind ♀!');
           }
         }
       } else if (distMm < 18.0 && (mCmd.chaseOn || relAngM < 1.2)) {
@@ -1037,7 +1339,7 @@ function stepWorld(dt, nowMs) {
   // --- PUSH REAL PHYSICAL SENSORY Hz TO DUAL CONNECTOME WORKER ---
   // Zero direct P1 / pC1a / GF / aDN overrides — purely physical world sensors!
   if (brainsReady && worker) {
-    const isSinging = male.mode === 'sing' || male.mode === 'mount';
+    const isSinging = male.mode === 'sing' || male.mode === 'approach_mount' || male.mode === 'vault' || male.mode === 'mount';
     const jobHz = isSinging && distMm < 5.6
       ? Math.min(250, 250 / Math.pow(Math.max(0.8, distMm) / 0.8, 1.8)) // steep near-field decay
       : 0;
@@ -1079,7 +1381,9 @@ function stepWorld(dt, nowMs) {
   // Update HUD chips & scene banner
   const labelsM = {
     wander: 'Foraging / Roaming', chase: 'Tracking ♀ (LC10a)', sing: 'Wing Song (dPR1/vPR6)',
+    approach_mount: 'Aligning Behind ♀', vault: 'Mounting Dorsally',
     mount: world.copTransferDone ? 'Mating — Phase B' : 'Mating — Phase A Lock',
+    dismount: 'Dismounting',
     groom: 'Grooming (aDN)', feed: 'Feeding Peach (MN9)', recoil: 'Backing Up (MDN)', flee: 'Escaping! (GF)',
   };
   const labelsF = {
@@ -1092,6 +1396,8 @@ function stepWorld(dt, nowMs) {
   $('chip-f').textContent = `♀ ${labelsF[female.mode] || female.mode}`;
 
   if (male.mode === 'mount') $('scene-banner').textContent = world.copTransferDone ? 'Mating • Sperm + SP + cVA Transferred' : 'Mating • Phase A Locked Persistence';
+  else if (male.mode === 'approach_mount' || male.mode === 'vault') $('scene-banner').textContent = 'MOUNTING • Smooth Alignment & Dorsal Vault';
+  else if (male.mode === 'dismount') $('scene-banner').textContent = 'DISMOUNTING • Sliding Back to Ground';
   else if (loomHz > 100) $('scene-banner').textContent = 'PREDATOR SHADOW • LPLC2 → GF!';
   else if (male.mode === 'sing') $('scene-banner').textContent = 'COURTSHIP • Unilateral 90° Wing Song';
   else if (female.mode === 'reject') $('scene-banner').textContent = 'NON-MATING • Mated Female Rejection';
@@ -1104,60 +1410,68 @@ function stepWorld(dt, nowMs) {
 // -----------------------------------------------------------------------------
 // Pose Articulated PBR Flies (Accurate Dorsal Mount, Wing Song, Grooming!)
 // -----------------------------------------------------------------------------
-function poseFly(fly, t, isMale) {
+function poseFly(fly, t, dt, isMale) {
   if (!fly.root) return;
-  const isMounted = isMale && fly.mode === 'mount';
-  const baseY = isMounted ? 0.52 : (fly.mode === 'flee' ? 0.25 + Math.abs(Math.sin(t * 14)) * 0.35 : 0);
-  fly.root.position.set(fly.x, baseY, fly.z);
-  // GLB faces +X or +Z; check orientation — NeuroMechFly faces +X, so offset by -PI/2
-  fly.root.rotation.order = 'YXZ';
-  fly.root.rotation.y = fly.yaw - Math.PI * 0.5;
-  fly.root.rotation.z = isMounted ? -0.34 : 0; // true male-above dorsal pitch (head up, black abdomen tip down onto rear!)
-  fly.root.rotation.x = 0;
+  const mb = isMale ? (fly.mountBlend || 0) : 0;
+  const arcLift = (isMale && fly.mode === 'vault') ? Math.sin(Math.PI * fly.vaultT) * 0.16 : 0;
+  const targetY = (isMale && mb > 0.001)
+    ? (0.52 * mb + arcLift)
+    : (fly.mode === 'flee' ? 0.25 + Math.abs(Math.sin(t * 14)) * 0.35 : 0);
+  const targetPitch = (isMale && mb > 0.001) ? (-0.34 * mb) : 0;
 
-  // Wings
+  let tLwY = 0.04, tLwZ = 0, tRwY = -0.04, tRwZ = 0;
   if (isMale && fly.mode === 'sing') {
     const ext = 1.15 + 0.14 * Math.sin(t * 58); // unilateral ~90 deg buzzing wing!
-    if (fly.singSide >= 0) {
-      setJointRot(fly, 'l_wing', 0, ext, 0.18);
-      setJointRot(fly, 'r_wing', 0, 0, 0);
-    } else {
-      setJointRot(fly, 'l_wing', 0, 0, 0);
-      setJointRot(fly, 'r_wing', 0, -ext, -0.18);
-    }
+    if (fly.singSide >= 0) { tLwY = ext; tLwZ = 0.18; }
+    else { tRwY = -ext; tRwZ = -0.18; }
   } else if (!isMale && (fly.mode === 'accept' || fly.mode === 'mounted')) {
-    // Female parts wings ~25 deg to clear back for dorsal mount!
-    setJointRot(fly, 'l_wing', 0, 0.44, 0.10);
-    setJointRot(fly, 'r_wing', 0, -0.44, -0.10);
+    tLwY = 0.44; tLwZ = 0.10; tRwY = -0.44; tRwZ = -0.10;
   } else if (fly.mode === 'flee') {
     const flap = Math.sin(t * 48) * 0.6;
-    setJointRot(fly, 'l_wing', flap, 0.3, 0.4);
-    setJointRot(fly, 'r_wing', flap, -0.3, -0.4);
+    tLwY = 0.3; tLwZ = 0.4 + flap * 0.5; tRwY = -0.3; tRwZ = -0.4 - flap * 0.5;
   } else if (fly.mode === 'groom') {
     const buzz = Math.sin(t * 18) * 0.12;
-    setJointRot(fly, 'l_wing', 0, 0.22 + buzz, 0);
-    setJointRot(fly, 'r_wing', 0, -0.22 - buzz, 0);
-  } else {
-    setJointRot(fly, 'l_wing', 0, 0.04, 0);
-    setJointRot(fly, 'r_wing', 0, -0.04, 0);
+    tLwY = 0.22 + buzz; tRwY = -0.22 - buzz;
   }
 
-  // Abdomen curl during mounting OR ovipositor rejection!
-  if (isMale && fly.mode === 'mount') {
-    setJointRot(fly, 'c_abdomen3', 0, 0, 0.38);
-    setJointRot(fly, 'c_abdomen5', 0, 0, 0.44);
+  let tAbd3 = 0, tAbd5 = 0;
+  if (isMale && (mb > 0.05 || fly.mode === 'approach_mount')) {
+    const c = fly.mode === 'approach_mount' ? 0.25 : mb;
+    tAbd3 = 0.38 * c; tAbd5 = 0.44 * c;
   } else if (!isMale && fly.mode === 'reject') {
-    setJointRot(fly, 'c_abdomen3', 0, 0, -0.26 + Math.sin(t * 16) * 0.08);
-  } else {
-    setJointRot(fly, 'c_abdomen3', 0, 0, 0);
-    setJointRot(fly, 'c_abdomen5', 0, 0, 0);
+    tAbd3 = -0.26 + Math.sin(t * 16) * 0.08;
   }
 
-  // Head dip for feeding / egg-laying
-  const dip = (fly.mode === 'feed' || fly.mode === 'lay_egg') ? -0.34 - Math.sin(t * 8) * 0.06 : 0;
-  setJointRot(fly, 'c_head', 0, 0, dip);
+  const tHeadZ = (fly.mode === 'feed' || fly.mode === 'lay_egg') ? -0.34 - Math.sin(t * 8) * 0.06 : 0;
+  const tClasp = isMale ? mb : 0;
 
-  // Legs: tripod walk vs grooming vs foreleg tapping vs dorsal clasping
+  // Exponential pose smoothing (eliminates 1-frame snaps on every joint!)
+  const k = 1.0 - Math.exp(-Math.max(0.001, dt) * 12.0);
+  const p = fly.pose;
+  p.baseY += (targetY - p.baseY) * (isMale && (fly.mode === 'vault' || fly.mode === 'dismount') ? 1.0 : k);
+  p.pitchZ += (targetPitch - p.pitchZ) * (isMale && (fly.mode === 'vault' || fly.mode === 'dismount') ? 1.0 : k);
+  p.lwY += (tLwY - p.lwY) * k;
+  p.lwZ += (tLwZ - p.lwZ) * k;
+  p.rwY += (tRwY - p.rwY) * k;
+  p.rwZ += (tRwZ - p.rwZ) * k;
+  p.abd3 += (tAbd3 - p.abd3) * k;
+  p.abd5 += (tAbd5 - p.abd5) * k;
+  p.headZ += (tHeadZ - p.headZ) * k;
+  p.clasp += (tClasp - p.clasp) * k;
+
+  fly.root.position.set(fly.x, p.baseY, fly.z);
+  fly.root.rotation.order = 'YXZ';
+  fly.root.rotation.y = fly.yaw - Math.PI * 0.5;
+  fly.root.rotation.z = p.pitchZ;
+  fly.root.rotation.x = 0;
+
+  setJointRot(fly, 'l_wing', 0, p.lwY, p.lwZ);
+  setJointRot(fly, 'r_wing', 0, p.rwY, p.rwZ);
+  setJointRot(fly, 'c_abdomen3', 0, 0, p.abd3);
+  setJointRot(fly, 'c_abdomen5', 0, 0, p.abd5);
+  setJointRot(fly, 'c_head', 0, 0, p.headZ);
+
+  // Legs: tripod walk vs grooming vs foreleg tapping vs smooth dorsal clasping
   const walkAmp = Math.abs(fly.speed) > 0.15 ? Math.min(1, Math.abs(fly.speed) / 1.1) : 0;
   const spd = fly.speed < 0 ? -12 : 12;
   const legNames = ['lf', 'lm', 'lh', 'rf', 'rm', 'rh'];
@@ -1165,14 +1479,12 @@ function poseFly(fly, t, isMale) {
   legNames.forEach((lg, i) => {
     if (fly.mode === 'groom' && (lg === 'lf' || lg === 'rf')) {
       setJointRot(fly, `${lg}_coxa`, -0.35, lg === 'lf' ? 0.35 : -0.35, -0.75 + 0.24 * Math.sin(t * 16 + i));
-    } else if (isMale && fly.mode === 'sing' && lg === 'lf') {
-      // Foreleg tapping!
+    } else if (isMale && (fly.mode === 'sing' || fly.mode === 'approach_mount') && lg === 'lf') {
       setJointRot(fly, `${lg}_coxa`, 0, 0.35, -0.45 + 0.3 * Math.sin(t * 14));
-    } else if (isMale && fly.mode === 'mount' && (lg === 'lf' || lg === 'rf')) {
-      // Clasping female abdomen with sex combs!
-      setJointRot(fly, `${lg}_coxa`, 0.2, lg === 'lf' ? 0.4 : -0.4, -0.65);
+    } else if (isMale && p.clasp > 0.15 && (lg === 'lf' || lg === 'rf')) {
+      const c = p.clasp;
+      setJointRot(fly, `${lg}_coxa`, 0.2 * c, (lg === 'lf' ? 0.4 : -0.4) * c, -0.65 * c);
     } else if (!isMale && fly.mode === 'reject' && (lg === 'lh' || lg === 'rh')) {
-      // Hind-leg kick!
       setJointRot(fly, `${lg}_coxa`, 0, 0, 0.5 * Math.abs(Math.sin(t * 18)));
     } else {
       const s = Math.sin(t * spd + ph[i]) * walkAmp * 0.26;
@@ -1218,8 +1530,8 @@ function animate(nowMs) {
   animT += dt;
 
   stepWorld(dt, nowMs);
-  poseFly(male, animT, true);
-  poseFly(female, animT, false);
+  poseFly(male, animT, dt, true);
+  poseFly(female, animT, dt, false);
 
   // Feed live gym reward/punishment events into the Zoomable Synapse Microscope (runs even when closed!)
   if (synapseScope) {
