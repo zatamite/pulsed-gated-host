@@ -10,6 +10,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        v783: resolve(__dirname, 'v783.html'),
         malecns: resolve(__dirname, 'malecns.html'),
         coba: resolve(__dirname, 'coba.html'),
         embodied: resolve(__dirname, 'embodied.html'),
