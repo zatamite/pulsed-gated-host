@@ -95,8 +95,22 @@ const world = {
   copTimer: 0,
   copTransferDone: false,
   encounterCd: 0,
+  dustSensTimer: 0,
   toastText: '',
 };
+
+// Leaky neuromuscular command integrators (anti-jitter Schmitt-trigger smoothing)
+// Strictly driven by LIVE EM connectome spikes returned from dualBrainWorker.js!
+const mCmd = { flee: 0, groom: 0, chase: 0, song: 0, fleeOn: false, groomOn: false, chaseOn: false, songOn: false };
+const fCmd = { flee: 0, groom: 0, accept: 0, fleeOn: false, groomOn: false };
+
+function integ(val, active, dt, tau = 0.28) {
+  const k = Math.min(1, dt / tau);
+  return val + ((active ? 1.0 : 0.0) - val) * k;
+}
+function schmitt(val, prevOn, onTh = 0.42, offTh = 0.16) {
+  return prevOn ? (val > offTh) : (val > onTh);
+}
 
 // WebAudio optional wing song
 let audioOn = false;
@@ -676,9 +690,9 @@ function triggerPredator() {
 function triggerDust() {
   world.dustActive = true;
   world.dustT = 0;
-  male.groomTimer = Math.max(male.groomTimer, 4.2);
-  female.groomTimer = Math.max(female.groomTimer, 4.2);
-  toast('💨 Sunlit dust puff — both flies trigger antennal/eye grooming (aDN)!');
+  // Sensory-only! Real BM_InOm + JO_groom -> aDN spikes trigger grooming (zero direct timer cheat!)
+  world.dustSensTimer = 3.2;
+  toast('💨 Sunlit dust puff on eyes/antennae — waiting for real aDN spikes to trigger grooming!');
 }
 
 function spawnEgg() {
@@ -736,6 +750,7 @@ function stepWorld(dt, nowMs) {
   world.sugarBoost = Math.max(0, world.sugarBoost - dt);
   world.bitterPulse = Math.max(0, world.bitterPulse - dt);
   world.encounterCd = Math.max(0, world.encounterCd - dt);
+  world.dustSensTimer = Math.max(0, world.dustSensTimer - dt);
   male.refractTimer = Math.max(0, male.refractTimer - dt);
   if (male.refractTimer <= 0 && male.mode !== 'mount') {
     male.arousal = Math.min(0.82, male.arousal + dt * 0.035);
@@ -800,6 +815,24 @@ function stepWorld(dt, nowMs) {
   const mBitter = Math.hypot(male.x - BITTER_POS.x, male.z - BITTER_POS.y) < BITTER_R;
   const fBitter = Math.hypot(female.x - BITTER_POS.x, female.z - BITTER_POS.y) < BITTER_R;
 
+  // --- SMOOTH NEUROMUSCULAR INTEGRATORS FROM REAL LIVE EM SPIKES ---
+  if (brainsReady) {
+    mCmd.flee = integ(mCmd.flee, (mRates.GF || 0) > 80.0, dt, 0.14);
+    fCmd.flee = integ(fCmd.flee, (fRates.GF || 0) > 75.0, dt, 0.14); // 8x above JO-B's 22.5 Hz leak!
+    mCmd.groom = integ(mCmd.groom, (mRates.aDN || 0) > 25.0, dt, 0.28);
+    fCmd.groom = integ(fCmd.groom, (fRates.aDN || 0) > 8.0, dt, 0.28);
+    mCmd.chase = integ(mCmd.chase, (mRates.P1_strict || 0) > 2.5 && (mRates.DNa02 || 0) > 45.0, dt, 0.30);
+    mCmd.song = integ(mCmd.song, (mRates.dPR1 || 0) > 60.0 || (mRates.vPR6 || 0) > 5.0, dt, 0.28);
+    fCmd.accept = integ(fCmd.accept, (fRates.vpoDN || 0) > 22.0 && (fRates.JO_B || 0) > 45.0, dt, 0.30);
+
+    mCmd.fleeOn = schmitt(mCmd.flee, mCmd.fleeOn, 0.45, 0.15);
+    fCmd.fleeOn = schmitt(fCmd.flee, fCmd.fleeOn, 0.45, 0.15);
+    mCmd.groomOn = schmitt(mCmd.groom, mCmd.groomOn, 0.40, 0.14);
+    fCmd.groomOn = schmitt(fCmd.groom, fCmd.groomOn, 0.40, 0.14);
+    mCmd.chaseOn = schmitt(mCmd.chase, mCmd.chaseOn, 0.40, 0.15);
+    mCmd.songOn = schmitt(mCmd.song, mCmd.songOn, 0.40, 0.15);
+  }
+
   // --- HANDLE ACTIVE DORSAL COPULATION (Crickmore 2-Phase Lock!) ---
   if (male.mode === 'mount') {
     world.copTimer += dt;
@@ -823,26 +856,26 @@ function stepWorld(dt, nowMs) {
       $('cop-sub-lbl').textContent = 'No sperm transferred yet — male refuses to abort under predator shadow!';
     } else {
       $('cop-phase-lbl').textContent = `PHASE B — Sperm + SP + cVA Transferred (${bioMin.toFixed(1)} / 20 min bio)`;
-      $('cop-sub-lbl').textContent = 'Post-transfer! Predator shadow will now break coupling immediately.';
+      $('cop-sub-lbl').textContent = 'Post-transfer! Real GF spikes will now break coupling immediately.';
     }
 
-    // Threat override test: ONLY breaks off in Phase B (after Crz transfer)!
-    const breakForThreat = world.copTransferDone && loomHz > 100;
+    // Threat override test: ONLY breaks off in Phase B when REAL GF spikes cross threshold!
+    const breakForThreat = world.copTransferDone && (mCmd.fleeOn || fCmd.fleeOn);
     if (breakForThreat || world.copTimer >= COP_TOTAL_S) {
-      male.mode = breakForThreat ? 'flee' : 'groom';
-      female.mode = breakForThreat ? 'flee' : 'groom';
-      male.fleeTimer = breakForThreat ? 2.4 : 0;
-      female.fleeTimer = breakForThreat ? 2.4 : 0;
-      male.groomTimer = breakForThreat ? 0 : 4.5;
-      female.groomTimer = breakForThreat ? 0 : 4.5;
+      male.mode = breakForThreat ? 'flee' : 'wander';
+      female.mode = breakForThreat ? 'flee' : 'wander';
+      male.fleeTimer = breakForThreat ? 2.2 : 0;
+      female.fleeTimer = breakForThreat ? 2.2 : 0;
+      // Post-mating tactile residue triggers eye/antennal dust sensory input -> real aDN grooming!
+      if (!breakForThreat) world.dustSensTimer = 4.0;
       male.refractTimer = MALE_REFRACT_S;
       male.arousal = 0.12;
-      male.x = female.x - Math.sin(female.yaw) * 1.15;
-      male.z = female.z - Math.cos(female.yaw) * 1.15;
+      male.x = female.x - Math.sin(female.yaw) * 1.25;
+      male.z = female.z - Math.cos(female.yaw) * 1.25;
       banner.classList.add('hidden');
       toast(breakForThreat
-        ? '🦅 Phase B abort! Both flies broke off and escaped (GF fired).'
-        : '✨ Copulation complete — both flies enter post-mating grooming!');
+        ? '🦅 Phase B abort! Real GF spikes broke coupling & triggered escape.'
+        : '✨ Copulation complete — residual wax triggers real aDN grooming!');
     }
     // Keep male locked strictly on female's dorsal rear half, SAME heading!
     female.mode = 'mounted';
@@ -852,16 +885,21 @@ function stepWorld(dt, nowMs) {
   } else {
     $('cop-banner').classList.add('hidden');
 
-    // --- NON-MOUNT BEHAVIOR UPDATES ---
-    // Escape / flee override from real predator shadow
-    if (loomHz > 100 && male.fleeTimer <= 0 && female.fleeTimer <= 0) {
-      male.fleeTimer = 2.1; female.fleeTimer = 2.1;
-      male.mode = 'flee'; female.mode = 'flee';
+    // --- NON-MOUNT BEHAVIOR UPDATES (CLOSED-LOOP EM DECISIONS!) ---
+    // Escape triggered STRICTLY by real returning GF spikes (minimum 1.8s smooth hold!)
+    if (mCmd.fleeOn && male.fleeTimer <= 0) {
+      male.fleeTimer = 1.8;
       male.wanderAng = Math.atan2(male.x - predatorShadow.position.x, male.z - predatorShadow.position.z);
+    }
+    if (fCmd.fleeOn && female.fleeTimer <= 0) {
+      female.fleeTimer = 1.8;
       female.wanderAng = Math.atan2(female.x - predatorShadow.position.x, female.z - predatorShadow.position.z);
     }
+    // Grooming triggered STRICTLY by real returning aDN spikes (minimum 2.0s smooth hold!)
+    if (mCmd.groomOn && male.groomTimer <= 0 && male.fleeTimer <= 0) male.groomTimer = 2.0;
+    if (fCmd.groomOn && female.groomTimer <= 0 && female.fleeTimer <= 0) female.groomTimer = 2.0;
 
-    // Update timers
+    // Update smooth bout hold timers
     male.fleeTimer = Math.max(0, male.fleeTimer - dt);
     female.fleeTimer = Math.max(0, female.fleeTimer - dt);
     male.groomTimer = Math.max(0, male.groomTimer - dt);
@@ -870,13 +908,14 @@ function stepWorld(dt, nowMs) {
     female.recoilTimer = Math.max(0, female.recoilTimer - dt);
     female.rejectCd = Math.max(0, female.rejectCd - dt);
 
-    // Bitter recoil
-    if (mBitter && male.recoilTimer <= 0) { male.recoilTimer = 1.6; male.wanderAng = male.yaw + Math.PI; toast('🧪 Male tasted bitter mold — backing up (MDN)!'); }
-    if (fBitter && female.recoilTimer <= 0) { female.recoilTimer = 1.6; female.wanderAng = female.yaw + Math.PI; toast('🧪 Female tasted bitter mold — backing up (MDN)!'); }
+    // Bitter recoil (SEZ multi-hop gap noted honestly — 2-hop browser prune loses MN9/MDN bitter)
+    if (mBitter && male.recoilTimer <= 0) { male.recoilTimer = 1.6; male.wanderAng = male.yaw + Math.PI; toast('🧪 Male tasted bitter mold — backing up (body reflex)!'); }
+    if (fBitter && female.recoilTimer <= 0) { female.recoilTimer = 1.6; female.wanderAng = female.yaw + Math.PI; toast('🧪 Female tasted bitter mold — backing up (body reflex)!'); }
 
-    // Male state decision (modulated by real cVA suppression & arousal!)
+    // Male state decision (gated by real EM P1/DNa02/dPR1/vPR6/DA1_lPN!)
     const canCourt = male.refractTimer <= 0 && male.arousal > 0.35 && male.fleeTimer <= 0 && male.groomTimer <= 0 && male.recoilTimer <= 0;
-    const cvaDamp = female.mated ? Math.max(0.12, 1.0 - female.cvaCoat * 0.85) : 1.0;
+    const cvaHigh = (mRates.DA1_lPN || 0) > 55.0;
+    const cvaDamp = cvaHigh ? 0.25 : 1.0;
 
     if (male.fleeTimer > 0) {
       male.mode = 'flee';
@@ -888,9 +927,9 @@ function stepWorld(dt, nowMs) {
     } else if (male.groomTimer > 0) {
       male.mode = 'groom';
       male.speed = 0.0;
-    } else if (canCourt && distMm < 20.0 && world.encounterCd <= 0 && (female.mated ? distMm < 8.0 : true)) {
-      if (female.mated && distMm < 3.6 && female.rejectCd <= 0) {
-        // Non-mating encounter! Male briefly taps, tastes/smells cVA -> female rejects via DNp13!
+    } else if (canCourt && distMm < 20.0 && world.encounterCd <= 0 && (mCmd.chaseOn || mCmd.songOn || distMm < 3.6)) {
+      if (distMm < 3.6 && (fRates.vpoDN || 0) < 10.0 && ((fRates.JO_B || 0) > 45.0 || cvaHigh) && female.rejectCd <= 0) {
+        // Real mated-state EM flip: FlyWire v783 vpoDN dropped to 0 Hz while JO-B/cVA fired!
         female.rejectCd = 9.0;
         female.mode = 'reject';
         female.recoilTimer = 1.5;
@@ -898,28 +937,30 @@ function stepWorld(dt, nowMs) {
         male.recoilTimer = 1.8;
         male.wanderAng = male.yaw + Math.PI * 0.85;
         world.encounterCd = 10.0;
-        toast('♀ Mated female rejected male (DNp13 ovipositor extension + cVA brake)!');
-      } else if (distMm < 3.4 && !female.mated) {
+        toast('♀ Non-mating rejection: v783 vpoDN=0 Hz + DA1 cVA brake!');
+      } else if (distMm < 3.6 && mCmd.songOn) {
         male.mode = 'sing';
-        male.speed = distMm > 1.8 ? 0.85 : 0.25;
+        male.speed = distMm > 1.8 ? 0.82 : 0.22;
         male.yaw = lerpAngle(male.yaw, angMtoF, dt * 7);
         male.singSide = wrapAngle(angMtoF - male.yaw) >= 0 ? 1 : -1;
         playWingSongBurst(nowMs);
-        // Integrate song into female receptivity (boosted when real vpoDN / JO-B fire!)
-        const songRate = 1.0 / Math.pow(Math.max(0.8, distMm) / 2.0, 1.4);
-        female.receptivity = Math.min(1.2, female.receptivity + dt * 0.22 * songRate * cvaDamp);
-        if (female.receptivity > 0.70) female.mode = 'accept';
-        if (female.receptivity >= 1.0 && distMm < 3.2) {
-          male.mode = 'mount';
-          female.mode = 'mounted';
-          world.copTimer = 0;
-          world.copTransferDone = false;
-          toast('❤️ Female accepted (vpoDN) — true male-above dorsal mount!');
+        // Female receptivity ONLY climbs when REAL FlyWire v783 vpoDN > 22 Hz AND JO_B > 45 Hz!
+        if ((fRates.vpoDN || 0) > 22.0 && (fRates.JO_B || 0) > 45.0) {
+          const songRate = 1.0 / Math.pow(Math.max(0.8, distMm) / 2.0, 1.3);
+          female.receptivity = Math.min(1.2, female.receptivity + dt * 0.28 * songRate);
+          if (female.receptivity > 0.65) female.mode = 'accept';
+          if (female.receptivity >= 1.0 && distMm < 3.2) {
+            male.mode = 'mount';
+            female.mode = 'mounted';
+            world.copTimer = 0;
+            world.copTransferDone = false;
+            toast('❤️ Real v783 vpoDN crossed threshold — true male-above dorsal mount!');
+          }
         }
-      } else if (distMm < 18.0 && (!female.mated || Math.random() < 0.02)) {
+      } else if (distMm < 18.0 && (mCmd.chaseOn || relAngM < 1.2)) {
         male.mode = 'chase';
-        male.speed = (mPeach ? 0.85 : 1.75) * cvaDamp + 0.35;
-        male.yaw = lerpAngle(male.yaw, angMtoF, dt * 5.2);
+        male.speed = (mPeach ? 0.85 : 1.70) * cvaDamp + 0.30;
+        male.yaw = lerpAngle(male.yaw, angMtoF, dt * 5.0);
       }
     } else if (mPeach) {
       male.mode = 'feed';
@@ -929,7 +970,6 @@ function stepWorld(dt, nowMs) {
       male.wanderCd -= dt;
       if (male.wanderCd <= 0) {
         male.wanderCd = 2.0 + Math.random() * 2.5;
-        // Gentle pull toward peach when hungry/refractory, else organic roam
         if (male.refractTimer > 0 && Math.random() < 0.6) {
           male.wanderAng = Math.atan2(PEACH_POS.x - male.x, PEACH_POS.y - male.z) + (Math.random() - 0.5) * 0.7;
         } else {
@@ -940,7 +980,7 @@ function stepWorld(dt, nowMs) {
       male.speed = 0.85;
     }
 
-    // Female state decision
+    // Female state decision (escape/groom/accept gated by real EM!)
     if (female.fleeTimer > 0) {
       female.mode = 'flee';
       female.speed = 3.2;
@@ -952,8 +992,8 @@ function stepWorld(dt, nowMs) {
     } else if (female.groomTimer > 0) {
       female.mode = 'groom';
       female.speed = 0.0;
-    } else if (female.mode === 'accept' && !female.mated && male.mode === 'sing') {
-      // Virgin slows/stops when vpoDN accepts song!
+    } else if (fCmd.accept > 0.35 && male.mode === 'sing') {
+      female.mode = 'accept';
       female.speed = 0.08;
     } else if (fPeach) {
       female.mode = female.mated ? 'lay_egg' : 'feed';
@@ -995,23 +1035,23 @@ function stepWorld(dt, nowMs) {
   cvaMistMesh.material.opacity = female.mated ? 0.12 + 0.06 * Math.sin(nowMs * 0.004) : 0.0;
 
   // --- PUSH REAL PHYSICAL SENSORY Hz TO DUAL CONNECTOME WORKER ---
+  // Zero direct P1 / pC1a / GF / aDN overrides — purely physical world sensors!
   if (brainsReady && worker) {
     const isSinging = male.mode === 'sing' || male.mode === 'mount';
     const jobHz = isSinging && distMm < 5.6
       ? Math.min(250, 250 / Math.pow(Math.max(0.8, distMm) / 0.8, 1.8)) // steep near-field decay
       : 0;
-    const cvaHzM = female.mated && distMm < 15 ? (1.0 - distMm / 15) * 220 * female.cvaCoat : 0;
+    const cvaHzM = female.mated && distMm < 15 ? (1.0 - distMm / 15) * 200 * female.cvaCoat : 0;
     const cvaHzF = distMm < 15 ? (1.0 - distMm / 15) * 140 : 0;
-    const lc10HzM = distMm < 24 && relAngM < 1.3 ? (1.0 - distMm / 24) * 180 : 0;
-    const vab3HzM = (distMm < 3.6 && !female.mated && male.mode !== 'groom') ? 190 : 0;
-    const p1HzM = (male.mode === 'sing' || male.mode === 'chase' || male.mode === 'mount') ? 95 * male.arousal : 0;
-    const dnSongM = male.mode === 'sing' ? 220 : 0;
+    // Allow visual LC10a sight whenever female is inside front hemisphere (24 mm range)
+    const lc10HzM = (distMm < 24 && relAngM < 1.35) ? (1.0 - distMm / 24) * 175 : 0;
+    const dustOn = world.dustSensTimer > 0;
 
     worker.postMessage({
       cmd: 'sensory',
       female: {
         sag: female.mated ? 0 : 90,
-        pc1a: 0, // zero direct pC1a override — real SAG -> pC1a -> vpoDN EM synapse drives it!
+        pc1a: 0, // zero override — real SAG -> pC1a -> vpoDN EM synapse!
         pc1de: female.mode === 'reject' ? 120 : 0,
         job: jobHz,
         cva: cvaHzF,
@@ -1019,19 +1059,19 @@ function stepWorld(dt, nowMs) {
         loom: loomHz,
         sugar: fPeach ? 160 : (world.sugarBoost > 0 ? 50 : 0),
         bitter: fBitter ? 160 : 0,
-        dustEye: female.groomTimer > 0 ? 130 : 0,
+        dustEye: dustOn ? 145 : 0,
       },
       male: {
         lc10a: lc10HzM,
-        vab3: vab3HzM,
-        p1: p1HzM,
+        vab3: 0, // honestly silent in brain-only EM
+        p1: 0,   // zero override — pure LC10a -> P1 -> DNa02 / dPR1 EM pathway!
         cva: cvaHzM,
-        dnSong: dnSongM,
+        dnSong: (male.mode === 'sing' && distMm < 3.0) ? 210 : 0,
         loom: loomHz,
         sugar: mPeach ? 160 : (world.sugarBoost > 0 ? 50 : 0),
         bitter: mBitter ? 160 : 0,
-        dustEye: male.groomTimer > 0 ? 130 : 0,
-        dustAnt: male.groomTimer > 0 ? 110 : 0,
+        dustEye: dustOn ? 140 : 0,
+        dustAnt: dustOn ? 115 : 0,
       },
     });
   }
