@@ -1,0 +1,328 @@
+# Volume 4 Master Lab Log
+
+**Branch:** `volume-4` (branched from frozen `v8.0` / Volume 3 release `a74abd0`)  
+**Connectome:** `MaleCNS v1.0` (`164,587` traced Brain+VNC neurons, `NT_HYGIENE min_w=1`)  
+**Global Biophysical Baseline (`V4.0`):** `ge = 0.0053`, `gi = 0.0072`, `delta_g_sfa = 0.1`, `alpha_rin = 0.85` (`deg_med = 2573.0`, `scale_min = 0.3`, `scale_max = 10.0`), `stim_hz = 250.0`, `dur_ms = 800.0`, `n_reps = 2` (radar screen; `n_reps = 16` reserved for `V4.1+` confirmation).  
+**Frozen Earlier Volumes Verified Clean:** `git diff --name-only a74abd0 -- src experiments results v2 v3 paper demo` = `[]`.
+
+---
+
+## 1. Completed Milestone `V4.0` Artifacts (All Strict RFC-8259 Finite JSON)
+
+| Artifact | Bytes | Runtime / Device | Peak VRAM | Key Counts & Checks |
+|---|---|---|---|---|
+| `v4/results/sanity_v4_00.json` | `12,708 B` | `6.8 s` RTX 5070 Ti | `0.73 GB` | `6` conditions, `all_passed = true` |
+| `v4/results/exp_v4_00_local_fast_atlas.json` | `1,093,223 B` | `1,621.98 s` RTX 5070 Ti | `2.41 GB` | `533` conditions (`471` bilat DNs + `61` core modules + `baseline`), `B = 128`, `n_reps = 2` |
+| `v4/results/v4_upstream_trigger_library.json` | `1,014,198 B` | `6.82 s` CPU | — | `23` sources -> `532` targets (1-hop & 2-hop) + linear-vs-nonlinear correlations |
+| `v4/results/exp_v4_02_brakes_and_release_atlas.json` | `253,241 B` | `336.09 s` RTX 5070 Ti | — | `50` GABA/Glu brake hubs × 2 contexts (`walk`, `courtship`); `parity_check`: `200` steps, `2,703` spikes, **`0` mismatches** |
+| `v4/results/exp_v4_01_30x30_seeded_pairs.json` | `802,161 B` | `1,417.75 s` (`1,426.54 s` total) RTX 5070 Ti | `2.39 GB` | `30` modules (`24` core + `6` `V4.00` winners), `435` unique pairs + `30` singles + `baseline`, `B = 128`, `n_reps = 2` |
+| `v4/results/v4_winner_deep_dive.json` | `30,246 B` | `17.35 s` CPU | — | Structural 1/2-hop autopsies for `DNpe050`, `DNge035`, `DNge178`, `DNge024`, `DNg12_e`, `DNge037`, `IN19A016` |
+| `v4/results/v4_mb_bridge_audit.json` | `12,345 B` | `9.02 s` CPU | — | Live `COBA` sugar/bitter & `MBON_approach/avoid` polarity + `GNG -> PAM/PPL1` 2-hop relays |
+
+*Temporary checkpoint scratch files (`exp_v4_00_local_fast_atlas.ckpt.json`, `exp_v4_01_30x30_seeded_pairs.ckpt.json`) were deleted after strict RFC-8259 verification.*
+
+---
+
+## 2. Linear 2-Hop vs. Nonlinear `COBA` Validation (`v4_upstream_trigger_library.json`, `n = 57`)
+
+| Comparison | Pearson `r` | `p` | Spearman `rho` | `p` | Verdict |
+|---|---|---|---|---|---|
+| `GF` vs `GF` | `+0.6725` | `1.01e-8` | `+0.2936` | `0.0266` | Linear tracks reflex |
+| `wing_steering_MNs` vs `wing_steering_MNs` | `+0.4767` | `1.78e-4` | `+0.5891` | `1.43e-6` | Linear tracks fast wing |
+| `ThC_ret` vs `walk_stance_hz` | `-0.2366` | `0.0764` | `+0.0988` | `0.4645` | **Fails linear** |
+| `ThC_pro` vs `walk_swing_hz` | `-0.1703` | `0.2055` | `+0.0738` | `0.5854` | **Fails linear** |
+| `MN9` vs `MN9` | `+0.0815` | `0.5469` | `-0.0444` | `0.7431` | **Fails linear** |
+| `MDN` vs `MDN` | `+0.0876` | `0.5171` | `+0.0585` | `0.6656` | **Fails linear** |
+
+---
+
+## 3. Top Single-Node Drivers (`exp_v4_00_local_fast_atlas.json`, `n_reps = 2`)
+
+- **New #1 `vPR6` Song DNs (only 2/471 active under strict `NT_HYGIENE`):**
+  - `DN::DNge035`: `vPR6 = 4.52 Hz`, `V_m = -49.71 mV`, `pop = 1.54 Hz` (`161` 1-hop / `11,584` 2-hop onto `vPR6`).
+  - `DN::DNpe050`: `vPR6 = 2.79 Hz`, `V_m = -49.90 mV`, `pop = 0.45 Hz`, `dPR1 = 16.92 Hz`, `wing_steering_MNs = 13.42 Hz` (`12` 1-hop / `26,572` 2-hop onto `vPR6`). Top trigger: `P1_courtship_state (+28,962.5 2-hop/neuron)`; top suppressor: `LPLC2_loom (-133,878.5)`.
+- **New #1 Walking DN:**
+  - `DN::DNge037`: `walk_stance_hz = 10.15 Hz` (`10.50 Hz` in `V4.01`), `pop = 1.51 Hz` (`E/I = 1.2506`, `V_inf_hi = -38.28 mV`) — vs `MOD::BDN2_DNg100` (`10.07` / `9.74 Hz`) and `MOD::DNg16` (`8.50` / `8.81 Hz`).
+- **New #1 Eye-Grooming DNs (`T1_groom_ratio`):**
+  - `DN::DNge178`: **`16.00×`** (`16.07×` in `V4.01`), `pop = 0.58 Hz` (`BM_InOm_L -> L = +65 / +131,870` vs `L -> R = 0 / -6,130`).
+  - `DN::DNge024`: **`13.96×`**, `pop = 0.011 Hz` (`E/I = 2.2688`, `V_inf_hi = -27.97 mV`).
+  - `MOD::DNg12_all`: `7.67×` (`8.62×` in `V4.01`), `pop = 1.87 Hz`.
+- **Feeding (`MN9`) & Jump/Escape (`TTMn` / `GF`):**
+  - `DN::DNge080`: `MN9 = 139.23 Hz` (`109.62 Hz` in `V4.01`), `pop = 1.57 Hz`; #1 trigger `LB3bc_sugar (+20,345.5 2-hop/neuron)`.
+  - `DN::DNp06`: `TTMn = 23.46 Hz`, `pop = 1.69 Hz`.
+  - `MOD::LPLC2`: `GF = 402.69 Hz, TTMn = 68.08 Hz`; `MOD::LC4`: `GF = 399.62 Hz, TTMn = 66.54 Hz`; `DN::DNp01` (GF): `GF = 251.15 Hz`.
+
+---
+
+## 4. Top Inhibitory Brakes (`exp_v4_02_brakes_and_release_atlas.json`)
+
+- **Parity Verification (`V4PerLaneSilenceSimulator` vs `V3BiophysicalSimulator`):** `200` steps, `2,703` reference spikes, **`0` mismatches**.
+- **Walking Context (`walk_context`, silencing each hub):**
+  - `AN_all`: `walk_stance_hz = 14.52 Hz (+3.26)`, `dPR1 = 128.46 Hz (+56.54)`, `GF = 35.39 Hz (+35.39)`, `vPR6_vm = -53.53 mV (+0.56 mV)`.
+  - **`IN19A016` (`12` GABA VNC neurons, #1 single-type brake):** `walk_stance_hz = 14.37 Hz (+3.11)`, `pop = 1.82 Hz`. Directly inhibits leg rotator/retractor MNs (`-3,662 / -3,332 / -1,174`), itself inhibited by `IN19A002 (-3,690)` & `IN19A003 (-1,675)`.
+  - `IN16B016`: `walk_stance_hz = 12.94 Hz (+1.68)`, `pop = 1.79 Hz`.
+- **Courtship Context (`courtship_context`):**
+  - **`IN19A016` (#1 again):** `walk_stance_hz = 6.89 Hz (+2.37)`, `pop = 1.68 Hz`.
+  - `IN13A006`: `dPR1 = 254.62 Hz (+5.77)`, `vPR6_vm = -53.69 mV (+0.05 mV)`.
+  - No single brake silence woke `vPR6` from `0.00 Hz`.
+
+---
+
+## 5. Seeded `30 × 30` Pairwise Synergy / Conflict Matrix (`exp_v4_01_30x30_seeded_pairs.json`)
+
+Seeded 6 `V4.00` winners (`DNge035`, `DNpe050`, `DNge037`, `DNge178`, `DNge080`, `DNp06`) + 24 core hubs (`435` unique pairs).
+
+### Key Synergies (`synergy = pair - (a + b - base)`)
+| Pair | Readout | Single A | Single B | Pair | Synergy | Note |
+|---|---|---|---|---|---|---|
+| **`DNge035 + DNpe050`** | `vPR6` | `3.94` | `4.42` | **`17.02 Hz`** | **`+8.65 Hz`** | Super-linear `vPR6` awakening (`pop = 1.52 Hz`) |
+| **`DNge035 + DNpe050`** | `dPR1` | `0.00` | `3.46` | **`21.54 Hz`** | **`+18.08 Hz`** | Joint pulse+sine courtship pre-motor burst |
+| `DNg52 + DNge037` | `walk_stance_hz` | `0.00` | `10.50` | `11.00 Hz` | `+0.49 Hz` | Clean additive walk boost (`pop = 1.56 Hz`) |
+| `BDN2_DNg100 + DNge037` | `walk_stance_hz` | `9.74` | `10.50` | `13.88 Hz` | `-6.37 Hz` | Highest non-sensory DN pair walk rate (`pop = 1.74 Hz`) |
+| `PFL3 + aDN` | `T1_groom_ratio` | `1.02` | `6.26` | `8.90×` | `+1.63×` | Top positive grooming synergy |
+| `aDN + DNpe050` | `T1_groom_ratio` | `6.26` | `0.24` | `7.36×` | `+0.86×` | Secondary grooming synergy |
+| `CO_stance + CO_swing` | `GF` | `0.00` | `0.00` | `51.92 Hz` | `+51.92 Hz` | Proprioceptive conflict triggers escape `GF` |
+| `DNge035 + DNge080` | `MN9` | `4.62` | `109.62` | `146.15 Hz` | `+31.92 Hz` | Feeding boost |
+| `BM_InOm + MBON_avoid` | `MDN` | `100.00` | `26.73` | `150.58 Hz` | `+23.85 Hz` | Backward retreat boost |
+
+### Key Conflicts & Safety Aborts
+| Pair | Readout | Single A | Single B | Pair | Synergy | Note |
+|---|---|---|---|---|---|---|
+| `P1_strict + DNpe050` | `vPR6` | `0.00` | `4.42` | **`0.00 Hz`** | `-4.42 Hz` | High-rate `P1_strict` (`pop=10.3`) shunts `vPR6` |
+| `P1_strict + DNge035` | `vPR6` | `0.00` | `3.94` | **`0.00 Hz`** | `-3.94 Hz` | Same `P1_strict` global-inhibition shunt |
+| `LPLC2 / LC4 + DNpe050` | `vPR6` | `0.00` | `4.42` | **`0.00 Hz`** | `-4.42 Hz` | Universal predator-loom abort of song |
+| `LPLC2 + P1_strict` | `dPR1` | `0.00` | `289.23` | **`2.31 Hz`** | `-286.92 Hz` | Predator loom aborts courtship wing |
+| `LPLC2 / LC4 + LB3bc_sugar` | `MN9` | `0.00` | `118.08` | **`0.00 Hz`** | `-118.08 Hz` | Predator loom aborts sugar feeding |
+| `LPLC2 + DNge080` | `MN9` | `0.00` | `109.62` | `4.62 Hz` | `-105.00 Hz` | Loom aborts DN-driven feeding |
+| **`DNg16 + DNge178`** | `T1_groom_ratio` | `0.69` | `16.07` | **`0.98×`** | **`-15.78×`** | **Trap avoided** — collapses `T1` specificity |
+| `DNg12_all + DNge178` | `T1_groom_ratio` | `8.62` | `16.07` | `7.79×` | `-16.90×` | Antagonistic combination |
+| `BM_InOm + aDN` | `MDN` | `100.00` | `144.81` | `46.15 Hz` | `-198.65 Hz` | Strong mutual suppression of retreat |
+
+---
+
+## 6. Vision & Compass Sub-Threshold Diagnostics (`exp_v4_00_local_fast_atlas.json`)
+
+- **Bright-bar `ON` vision (`Mi1_vm_mv`, rest `-52.0 mV`):** Spiking `MOD::L1` **hyperpolarized** `Mi1` to **`-59.30 mV`** (confirming real *Drosophila* sign-inverting graded `L1 -> Mi1` release is missing in spiking-only mode), while `MOD::L3` depolarized `Mi1` to **`-48.37 mV`** (`+3.63 mV`).
+- **Dark compass (`EPG / Delta7`):** Wiring is live (`MOD::PEN_a -> EPG 224.45 Hz, Delta7 145.39 Hz`; `MOD::PEN_b -> EPG 192.81 Hz, Delta7 131.43 Hz`; `MOD::AN_all -> EPG 64.68 Hz, Delta7 57.09 Hz`). Best `Delta7_vm_mv` single-node nudge was `MOD::CO_stance = -49.72 mV` (`+2.28 mV`). Both mechanisms move to **`V4.2`**.
+
+---
+
+## 7. `v4/tools/atlas_query.py` Quick Reference
+
+```powershell
+.\.venv\Scripts\python.exe v4\tools\atlas_query.py status
+.\.venv\Scripts\python.exe v4\tools\atlas_query.py synergies vPR6
+.\.venv\Scripts\python.exe v4\tools\atlas_query.py synergies walk_stance_hz
+.\.venv\Scripts\python.exe v4\tools\atlas_query.py conflicts MN9
+.\.venv\Scripts\python.exe v4\tools\atlas_query.py conflicts T1_groom_ratio
+.\.venv\Scripts\python.exe v4\tools\atlas_query.py pair DNge035 DNpe050
+.\.venv\Scripts\python.exe v4\tools\atlas_query.py pair DNg52 DNge037
+```
+
+---
+
+## 8. Milestone `V4.1` Confirmed Tracks 1–3 (`n_reps = 16`, Zero Weight/Sign Edits)
+
+### Track 1 — Walking (`v4/results/exp_v4_03_walking_dnge037_in19a016.json`, `633.1 s`, `310,419 B`)
+Verdict: `BEATS_V316_DX = False`, `BEATS_SESSION_REF_P05 = False`, **`BEATS_OPEN_LOOP = True`**, `ALL_BOUNDED = True`.
+
+| Arm | `dx (mm)` | `spd (mm/s)` | `upright` | `roll_max` | `cycles` | `pop (Hz)` | Notes |
+|---|---|---|---|---|---|---|---|
+| Screen `DNge037 + DNg16` (`n=6`) | `+4.20 ± 0.59` | `+1.15` | `0.192` | `179.2°` | `4.7` | `1.65` | Flipped without `oDN1+BDN2` |
+| Screen `DNg16` solo / `IN19A016_sil` (`n=6`) | `+0.64` / `+1.59` | `+0.37` / `+0.48` | `0.849` / `0.805` | `48.7°` / `72.6°` | `4.2` / `2.8` | `2.99` / `5.38` | `2.5×` `DNg16` boost |
+| **Confirm `winner` `DNge037+DNg52` (`n=16`)** | **`+0.88 ± 2.79`** | `-0.13` | `0.682` | `102.7°` | `6.9` | `4.20` | Still below `V3.16` (`+2.37, up=0.973`) |
+| Confirm `ref_v316_DNg16_intact` (`n=16`) | `+1.50 ± 1.99` | `+0.33` | `0.747` | `72.2°` | `6.8` | `4.10` | `vs winner: -0.62 mm, p=0.475` |
+| Confirm `winner_open_loop` (`n=16`) | `-1.98 ± 1.04` | `-1.19` | `0.980` | `36.7°` | `6.5` | `1.50` | `winner vs OL: +2.86 mm, p=1.10e-3, d=+1.36` |
+| Confirm `winner_an_sa_silenced` (`n=16`) | `-3.30 ± 3.36` | `-2.40` | `0.749` | `102.9°` | `8.5` | `1.92` | `winner vs AN+SA: +4.18 mm, p=6.37e-4, d=+1.35` |
+| Confirm `winner_brake_counterfactual` (`n=16`) | `+0.32 ± 3.37` | `-0.68` | `0.575` | `109.8°` | `5.2` | `5.52` | `vs winner: +0.56 mm, p=0.613` |
+
+### Track 2 — Eye-Touch Grooming (`v4/results/exp_v4_04_grooming_dnge178_adn.json`, `432.9 s`, `219,339 B`)
+Verdict: `BEATS_V308B_PMAX = False`, `BEATS_SESSION_REF_P05 = False`, **`UNILATERAL_LEFT_SPECIFIC = True`**, `ALL_BOUNDED = True`.
+
+| Arm | `upright` | `roll_max` | `pmax` | `pmean` | `T1L/R/T23 (Hz)` | `aDN (Hz)` | `pop (Hz)` |
+|---|---|---|---|---|---|---|---|
+| Screen `DNge178_L_solo_200` (`n=6`) | `1.000` | `30.9°` | `0.126 ± 0.054` | `0.010` | `33.2 / 32.5 / 34.5` | `0.0` | `1.44` |
+| Screen `trap DNg16_L + DNge178_L` (`n=6`) | `1.000` | `28.5°` | `0.185 ± 0.070` | `0.023` | `44.7 / 37.5 / 46.5` | `0.0` | `7.27` |
+| **Confirm `aDN_L + PFL3_L` (`n=16`)** | **`1.000`** | `22.8°` | `0.453 ± 0.012` | **`0.367`** | `106.5 / 99.6 / 23.3` | `289.8` | `1.74` |
+| Confirm `ref_v308b_intact` (`n=16`) | `1.000` | `15.7°` | **`0.507 ± 0.037`** | `0.378` | `103.3 / 75.9 / 26.3` | `141.0` | `1.91` |
+| Confirm `v4_winner_nodust_ctrl` (`n=16`) | `1.000` | `26.9°` | `0.079 ± 0.024` | `0.003` | `36.3 / 33.9 / 35.5` | `0.0` | `1.89` |
+| Confirm `right_chirality_ctrl` (`n=16`) | `1.000` | `36.8°` | `0.421 ± 0.008` | `0.348` | `112.3 / 90.6 / 30.2` | `283.2` | `1.98` |
+| Confirm `v4_winner_open_loop` (`n=16`) | `1.000` | `24.5°` | `0.450 ± 0.013` | `0.367` | `106.1 / 99.2 / 23.6` | `288.6` | `1.76` |
+| Confirm `v4_winner_an_sa_silenced` (`n=16`) | `0.962` | `48.2°` | `0.340 ± 0.016` | `0.240` | `72.7 / 67.0 / 27.5` | `298.4` | `1.64` |
+
+Stats (`aDN_L + PFL3_L`): `vs ref pmax: -0.0543, p = 2.264e-5, d = -2.00`; `vs ref pmean: -0.0112, p = 0.449, d = -0.27`; `vs nodust pmax: +0.3737, p = 4.611e-25, d = +19.62`; `vs right_chirality pmax: +0.0315, p = 2.934e-9, d = +3.08`; `vs an_sa pmax: +0.1128, p = 9.125e-20, d = +8.13`.
+
+### Track 3 — Courtship `vPR6` + Dynamic Loom Abort (`v4/results/exp_v4_05_courtship_vpr6_loom_abort.json`, `388.6 s`, `162,519 B`)
+Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`, `LPLC2_DYNAMIC_ABORT_P001=True`, `LC4_DYNAMIC_ABORT_P001=True`).
+
+- **Part A (Static, `B=128, n=16, 800 ms`):**
+  - `baseline`: `vPR6 = 0.00 Hz (vm = -52.00 mV)`, `pop = 0.00 Hz`.
+  - `DNge035_solo`: `vPR6 = 4.52 ± 1.40 Hz`, `pop = 1.53 Hz`.
+  - `DNpe050_solo`: `vPR6 = 4.51 ± 2.07 Hz`, `dPR1 = 39.7 Hz`, `pop = 1.34 Hz`.
+  - **`DNge035 + DNpe050`**: **`vPR6 = 15.65 ± 4.53 Hz`** (`vm = -49.41 mV`, `dPR1 = 21.7 Hz`, `vMS11 = 14.6 Hz`, `pop = 2.10 Hz`) — **`vs baseline: p = 6.123e-10, d = +4.89`; super-linear vs sum: `+6.63 Hz, p = 3.080e-5, d = +1.83`**.
+  - `P1_strict_250 + DNpe050`: `vPR6 = 0.00 Hz` (`vs DNpe050: -4.51 Hz, p = 2.981e-7, d = -3.08`), `dPR1 = 279.5 Hz`, `pop = 9.92 Hz`.
+  - `DNge035 + DNpe050 + P1_strict_50Hz`: `vPR6 = 14.95 ± 3.29 Hz` (`p = 0.619`, no shunt), `dPR1 = 28.0 Hz`, `pop = 2.13 Hz`.
+  - `+ LPLC2` / `+ LC4`: `vPR6 = 0.36 Hz (GF=403.1)` / `0.16 Hz (GF=399.1)`.
+- **Part B (Dynamic Loom Abort @ `t = 800 ms`, `B=64, n=16, 1,600 ms`):**
+  - `song_sustained_ctrl`: `vPR6 15.19 -> 14.35 Hz (-5.5%)`, `dPR1_post = 35.8 Hz`.
+  - **`song_then_LPLC2_loom`**: `vPR6 15.70 -> 0.22 Hz` (**`-98.6%`, latency `10.0 ms`, `p = 9.703e-9, d = -3.97`**), `dPR1_post = 0.0 Hz`, `GF_post = 402.4 Hz`.
+  - **`song_then_LC4_loom`**: `vPR6 16.91 -> 0.12 Hz` (**`-99.3%`, latency `20.0 ms`, `p = 9.113e-9, d = -4.01`**), `dPR1_post = 0.0 Hz`, `GF_post = 398.2 Hz`.
+  - `song_off_decay_ctrl`: `vPR6 15.58 -> 0.00 Hz (-100.0%, latency 0.0 ms)`.
+
+---
+
+## 9. Milestone `V4.2a` Kickoff — Continuous Sub-Resting Sigmoid Graded Release (`v4/results/exp_v4_06_v42_dark_compass_and_on_t4.json`, `2,014.7 s`, `159,962 B`)
+
+- **Parity (`V4GradedBiophysicalSimulator` `relu_vrest` vs `V3BiophysicalSimulator`):** `200` steps, `320` spikes, **`0` mismatches (`PASS`)**.
+- **Part A — Pitch-Dark Compass (`EPG/PEN_a/Delta7`, `32 Cue + 32 NoCue, 1,200 ms, bg = 1.0 Hz`):**
+  - `v3_relu_ref`: `EPG 20.5(R=0.817) -> 16.0(R=0.228, err=84.5°, pers=2/32)`, `NoCue R=0.349`, `D7v=-53.8 mV`, `pop=1.18 Hz`.
+  - Best sigmoid `sig_vh-53.0_g1000_t0.155`: `EPG 20.3(R=0.811) -> 4.2(R=0.348, err=79.7°, pers=2/32)`, `NoCue R=0.368`, `D7v=-59.8 mV`, `pop=0.27 Hz` (**`+53%` bump sharpness vs V3 ReLU**).
+  - `best_arm_Delta7_silenced_ablation`: `EPG 35.5(R=0.824) -> 64.5(R=0.082, err=83.7°, pers=0/32)`, `pop=1.29 Hz` (**causal proof that sigmoid `Delta7` shapes the bump**).
+- **Part B — Bright-Bar 50/50 `ON` Motion (`Bright_CW/CCW/Flicker/Static_Grey × 16, 1,000 ms`):**
+  - `v3_relu_ref`: `T4a = 0.00 / 0.00`, `T4b = 0.00 / 0.00`, `Mi1v = -56.8 mV`, `T5a DSI = +0.775`, `HS = +42.8/-1.8`, `pop = 9.44 Hz`.
+  - `sig_darktonic_L1_Mi1Tm3_g0.00`: **`T4a = 188.86 / 188.86`, `T4b = 179.52 / 179.57`**, `Mi1v = -50.8 mV (+6.0 mV)`, `pop = 71.61 Hz` (refractory saturation; `DSI = 0.000`). All 4 sigmoid arms saturated (`T4a 188.9–201.5 Hz`, `pop 71.6–72.9 Hz`).
+  - **Next (`V4.2b`):** `EPG` `R_in` wedge equalization (stop dark drift) + lower `Mi1/Tm3/L5` graded gain (`50–150 Hz`) and higher `v_half` (`-50.5` to `-49.5 mV`) to place `T4a/T4b` in unsaturated directional `10–40 Hz`.
+
+---
+
+## 10. Milestone `V4.2b` — `EPG/PEN_a` `R_in` Equalization & Targeted `L1` Disinhibition (`v4/results/exp_v4_07_v42b_compass_rin_and_on_t4_gain.json`, `1,444.9 s`, `133,730 B`)
+
+- **Mixed-Group Parity (`V4GradedBiophysicalSimulator` vs `V3BiophysicalSimulator`):** `200` steps, `320` spikes, **`0` pure mismatches, `0` mixed-group mismatches (`PASS`)**.
+- **`CX R_in` Equalization Meta (`alpha = 1.0, clamp [0.5, 2.0]`):** `EPG` (`n = 46`, `deg 2,909–5,577`, `scale 0.7525–1.4426`), `PEN_a` (`n = 20`, `deg 1,120–2,041`, `scale 0.8092–1.4746`).
+
+### Part A — Pitch-Dark Compass (`EPG/PEN_a/Delta7`, `32 Cue + 32 NoCue, 1,200 ms, bg = 1.0 Hz`)
+| Arm | `EPG cue (R)` | `EPG late (R)` | `err (°)` | `pers` | `NoCue R` | `p` | `D7v (mV)` | `pop (Hz)` |
+|---|---|---|---|---|---|---|---|---|
+| `rin1.0_vh-53.5_g200_t0.14` | `20.2 (0.818)` | `7.3 (0.325)` | `107.1°` | `1/32` | `0.368` | `3.01e-1` | `-57.4` | `0.61` |
+| `rin1.0_vh-53.0_g300_t0.15` | `20.1 (0.818)` | `8.1 (0.315)` | `100.7°` | `3/32` | `0.366` | `2.58e-1` | `-57.8` | `0.52` |
+| `rin1.0_vh-52.5_g400_t0.155` | `20.4 (0.823)` | `9.4 (0.246)` | `97.5°` | `4/32` | `0.351` | `1.21e-2` | `-57.9` | `0.61` |
+| `best_rin_Delta7_silenced_ablation` | `39.5 (0.805)` | `85.5 (0.119)` | `91.0°` | `0/32` | `0.141` | `3.02e-1` | `-27.1` | `1.42` |
+
+*Honest verdict:* `DARK_COMPASS_PASS = False`. `Delta7` causally shapes the bump (`0.325 -> 0.119` when silenced), but drift persists (`err 97–107°`) due to asymmetric `EPG -> PEN_a -> EPG` recurrent sub-circuit topology.
+
+### Part B — Bright-Bar 50/50 `ON` Motion (`L1` Sigmoid + Exact V3 `L2/L3` `relu_vrest`, `4 conds × 16, 1,000 ms`)
+| Arm | `T4a CW/CCW (DSI)` | `T4b CW/CCW (DSI)` | `T5a DSI` | `T5b DSI` | `HS CW/CCW (Hz)` | `max_pop` |
+|---|---|---|---|---|---|---|
+| `spiking_Mi1Tm3_g0.18` | `0.00 / 0.00 (+0.000)` | `0.00 / 0.00 (+0.000)` | `+0.775` | — | `+42.8 / -1.9` | `9.45` |
+| `spiking_Mi1Tm3_g0.22` | `0.00 / 0.00 (+0.000)` | `0.00 / 0.00 (+0.000)` | `+0.776` | — | `+42.5 / -1.7` | `9.47` |
+| `spiking_Mi1Tm3_g0.26` | `0.00 / 0.00 (+0.000)` | `0.00 / 0.00 (+0.000)` | `+0.777` | — | `+43.2 / -1.8` | `9.49` |
+| `sig_Mi1Tm3_vh-48.5_g200_ton0.18` | `0.10 / 0.05 (+0.356)` | `0.01 / 0.07 (+0.830)` | `+0.793` | `+0.819` | `+42.1 / -7.6` | `9.76` |
+| **`sig_Mi1Tm3_vh-48.5_g200_ton0.22_T4g0.06`** | **`1.31 / 0.50 (+0.443)`** | **`0.20 / 1.13 (+0.704)`** | **`+0.801`** | **`+0.823`** | **`+52.8 / -59.8`** | **`9.89`** |
+
+**Winner exact stats (`sig_Mi1Tm3_vh-48.5_g200_ton0.22_T4g0.06`, `Static_Grey = 0.000 Hz` across all channels):**
+- `T4a_R CW vs CCW`: `diff = +0.801 Hz, p = 3.590e-43, d = +49.58`; `vs Flicker (1.565)`: `diff = -0.259 Hz, p = 1.537e-17, d = -9.07`.
+- `T4b_R CW vs CCW`: `diff = -0.935 Hz, p = 1.110e-23, d = -35.20`; `CCW vs Flicker (0.872)`: `diff = +0.259 Hz, p = 1.962e-18, d = +6.82`.
+- `HS_RL CW vs CCW`: **`diff = +112.598 Hz, p = 2.343e-48, d = +71.05`**.
+- **Strict `V4.2b` script flag:** `ON_T4_PASS = False` (strict `> 5.0 Hz` floor + `T4a_CW < Flicker`), **while passing EVERY original `exp_v3_02c` gate (`DSI > 0.30, p < 0.001, max_pop < 10.0`)** with simultaneous `ON + OFF` direction selectivity and symmetric `HS` steering.
+
+---
+
+## 11. Publishable Colab A100 Atlas Upgrade (`NVIDIA A100-SXM4-80GB`, `n_reps = 8` / `n_reps = 4`)
+
+- **`v4/results/exp_v4_00_h100_471dn_atlas.json`** (`1,741,756 B`): `533` conditions × `n_reps = 8` (`B = 512`, `2,109.59 s`), with `welch_vs_baseline` (`diff, p, d`) on every condition.
+- **`v4/results/exp_v4_00_h100_30x30_pairs.json`** (`658,299 B`): canonical `30 × 30` matrix (`435` pairs × `n_reps = 4`, `B = 512`, `931.72 s`; `3,071.33 s` total).
+- **Cross-GPU Reproducibility (`RTX 5070 Ti n=2` vs `A100 n=8`, `n = 533` conditions):**
+  `vPR6 r=+1.0000`, `GF r=+0.9995`, `walk_stance_hz r=+0.9961 (rho=+0.9808)`, `TTMn r=+0.9958 (rho=+0.9631)`, `vPR6_vm_mv r=+0.9919 (rho=+0.9771)`, `wing_steering_MNs r=+0.9780 (rho=+0.9740)`, `T1_groom_ratio r=+0.9715 (rho=+0.9633)`, `MDN r=+0.9694 (rho=+0.9558)`, `MN9 r=+0.9598`, `pop_hz r=+0.9451 (rho=+0.9456)`.
+
+### Headline Publishable `n_reps = 8` DN Drivers (Welch `p` & Cohen's `d` vs Baseline)
+| DN | Target | Mean (`n=8`) | `pop (Hz)` | Welch `p` | Cohen's `d` | Note |
+|---|---|---|---|---|---|---|
+| `DN::DNpe050` | `vPR6` | `4.135 Hz` | `0.95` | **`6.39e-5`** | `+4.23` | Confirmed sole-pair #1 |
+| `DN::DNge035` | `vPR6` | `3.822 Hz` | `1.53` | **`9.44e-6`** | `+5.66` | Confirmed sole-pair #2 |
+| `DN::DNpe056` | `vPR6` | `0.072 Hz` | `5.12` | `0.351` | `+0.50` | Rejected as noise by `n=8` |
+| `DN::DNge037` | `walk_stance_hz` | `10.720 Hz` | `1.54` | **`1.16e-11`** | `+40.47` | #1 walking DN (ahead of `DNg61 9.83`, `DNg100 9.79`) |
+| `DN::DNge024` | `T1_groom_ratio` | `15.305×` | `0.01` | **`8.11e-9`** | `+15.83` | #1 ratio at `n=8` (`DNge178 9.618×, p=3.71e-3, d=+2.13`) |
+| `DN::DNge080` | `MN9` | `125.096 Hz` | `1.56` | **`1.95e-8`** | `+13.95` | #1 feeding DN |
+| `DN::DNp06` | `TTMn` | `22.981 Hz` | `1.68` | **`4.35e-8`** | `+12.43` | Jump MN driver |
+
+### Canonical A100 `30 × 30` Highlights (`n_reps = 4`)
+- `LPLC2 + GF` → `GF = 1,125.96 Hz (+476.92)` · `LC4 + GF` → `GF = 1,117.31 Hz (+470.96)` (massive loom+GF synergy).
+- `CO_swing + PFL3` → `GF = 63.85 Hz (+63.46)` · `CO_stance + CO_swing` → `GF = 31.54 Hz (+31.15)`.
+- `LPLC2 + LB3bc_sugar` & `LC4 + LB3bc_sugar` → `MN9 = 0.00 Hz (-116.54)` (predator-loom feeding abort fully replicated).
+- All 3 CPU companion libraries (`v4_upstream_trigger_library.json`, `v4_winner_deep_dive.json`, `v4_mb_bridge_audit.json`) rebuilt cleanly against `exp_v4_00_h100_471dn_atlas.json`, and `v4/tools/atlas_query.py` upgraded to serve `n=8` Welch stats + BOTH `seeded` (`n=2`) and `publishable` (`n=4`) pairwise matrices.
+
+---
+
+## 12. Milestone `V4.3` — Live `MaleCNS` MB Learning (`V4.3a`) & Symmetric Eye-to-Body Optomotor (`V4.3b`)
+
+### `V4.3a` — `v4/results/exp_v4_08_malecns_mb_learning_to_motor.json` (`819.7 s`)
+- **Split Parity (`E_pl = 58,025` `KC -> MBON` edges: `34,734` app, `23,291` av):** `200` steps, `13,350` spikes, **`0` mismatches (`PASS`)**.
+- **Stage 0 Separability (`apl_gain = 0.0002`, `ODOR_HZ = 220`):** `active_KCs = {'A': 66, 'B': 81, 'C': 60}`, `Jaccard = {'AB': 0.1575, 'AC': 0.1455, 'BC': 0.093}` (**`PASS`**).
+- **Natural Taste -> DA Recruitment (`Block 1`):** `sugar_PAM = 4.30 Hz`, **`sugar_PPL1 = 101.49 Hz`**, `bitter_PAM = 4.00 Hz`, **`bitter_PPL1 = 105.71 Hz`** (`PPL1` odor baseline `~24×` louder than `PAM`!).
+- **Valence Deltas (`CS+ - CS-`):** `frozen_ctrl`: `P0=-0.07, P1=+0.12, P2=+0.58, P3=+0.28`; `keyed_direct_dan`: `P0=+0.00, P1=-0.28, P2=+0.46, P3=-0.47`; `keyed_natural_taste`: `P0=-0.35, P1=-0.42, P2=+0.03, P3=-0.50`; `shuffled_locks_ctrl`: `P0=-0.99, P1=-0.34, P2=-0.48, P3=-0.10`. Honest `NO_GO` -> needs baseline-subtracted phasic DA gating (`SplitPEGate`) in `V4.4`.
+
+### `V4.3b` — `v4/results/exp_v4_09_v42b_eye_to_body_optomotor.json` (`241.0 s`, `ALL_BOUNDED = True`)
+- **Verdict:** `HS_SYMMETRIC_CW_CCW_P001=True`, `DNP15_CW_CCW_P05=True`, `DNA02_CW_CCW_P05=True`, `EMBODIED_YAW_CW_CCW_P05=False`, `ALL_BOUNDED=True`.
+- **Part A (Whole-CNS Cascade, `B = 64, n_reps = 16, 1,000 ms`, `pop = 9.86–9.88 Hz`):**
+
+| Readout (`R - L`, Hz) | `Bright_CW` | `Bright_CCW` | `Flicker` | `Static_Grey` | `CW vs CCW diff` | Welch `p` | Cohen's `d` |
+|---|---|---|---|---|---|---|---|
+| `HS_RL` | **`+54.46`** | **`-60.22`** | `-10.66` | `+0.00` | **`+114.68`** | **`1.146e-44`** | **`+70.53`** |
+| `DNp15_RL` | **`+25.22`** | **`-32.57`** | `+4.26` | `-0.15` | **`+57.79`** | **`1.993e-28`** | **`+15.55`** |
+| `DNa02_RL` | `-15.29` | `-27.28` | `-15.52` | `-31.54` | **`+11.99`** | **`6.389e-03`** | **`+1.04`** |
+| `DNa01_RL` | `-60.00` | `-46.10` | `-38.97` | `-44.63` | **`-13.90`** | **`6.407e-06`** | **`-1.96`** |
+| `LegPro_RL` | `-13.96` | `-17.56` | `-9.61` | `-14.70` | **`+3.60`** | **`1.139e-03`** | **`+1.28`** |
+
+- **Part B (Closed-Loop 3D MuJoCo, `3 × 8 = 24` flies, `1,200 ms`):** `Bright_CW`: `yaw = +22.27 ± 63.43°, dx = +2.46 mm, up = 0.654, HS = +61.63, DNp15 = +41.67, DNa02 = +2.29, pop = 11.65 Hz`; `Bright_CCW`: `yaw = +21.34 ± 66.01°, dx = +1.99 mm, up = 0.660, HS = -90.90, DNp15 = -19.58, DNa02 = -25.62, pop = 12.18 Hz`; `Static_Grey`: `yaw = -26.31 ± 49.47°, dx = +1.97 mm, up = 0.890, HS = 0.00, pop = 9.28 Hz`. `HS CW vs CCW`: `diff = +152.54 Hz, p = 7.023e-16, d = +34.20`. `yaw CW vs CCW`: `diff = +0.93°, p = 0.978`.
+
+---
+
+## 13. Milestone `V4.4` — Phasic DA Burst-Gated Retention (`V4.4a`) & Stabilized Embodied Optomotor (`V4.4b`)
+
+### `V4.4a` — `v4/results/exp_v4_10_malecns_mb_phasic_learning.json` (`1,073.0 s`, `B = 32`, `n = 8`/arm)
+- **Parity & Stage 0:** `200` steps, `13,350` spikes, `0` mismatches; `active_KCs = {'A': 66, 'B': 66, 'C': 65}`, `Jaccard = 0.139–0.180`; measured tonic odor baselines `d_pam_base_hz = 3.19 Hz`, `d_ppl1_base_hz = 98.54 Hz` (`thresh = 20.0 Hz`).
+- **Zero-leak wash:** `keyed_phasic_dan` `dw_rel`: `P1 = 0.00718 -> P2 (post-wash) = 0.00718 -> P3 = 0.00855`; `frozen_ctrl`: `0.0000`; `natural_taste`: `0.0000` (`sugar_PAM_ex = +0.97 > bitter +0.71`; `bitter_PPL1_ex = +7.12 > sugar +2.86`).
+- **Baseline-corrected `ΔΔV` & Welch stats (`n = 8`/arm):**
+  - `keyed_phasic_dan`: `P1 = +0.18`, **`P2 = +0.71` (`vs frozen -0.49: diff = +1.204 Hz, p = 0.0201, d = +1.35`, `PHASIC_RET_BEATS_FROZEN_P05 = True`)**, `P3_rev = -0.27` (`vs frozen +0.73: diff = -0.993, p = 0.0475, d = -1.09`).
+  - `frozen_ctrl`: `P1 = -0.16, P2 = -0.49, P3_rev = +0.73`.
+  - `shuffled_locks_ctrl`: `P1 = -0.26, P2 = -0.15, P3_rev = +0.03`.
+
+### `V4.4b` — `v4/results/exp_v4_11_embodied_optomotor_stabilized.json` (`296.7 s`, `n = 16`/cond, `ALL_BOUNDED = True`)
+- **`gi = 0.0076` (`up = 0.884–0.947`, `dx = +1.49–2.02 mm`):** `HS_RL CW vs CCW`: **`+142.50 Hz (p = 5.219e-37, d = +64.72)`**; `DNp15_RL`: **`+90.00 Hz (p = 4.692e-32, d = +20.13)`**; `DNa02_RL`: **`+17.50 Hz (p = 1.203e-5, d = +1.89)`**; `delta_yaw`: `-9.69°` vs `-8.62°` (`diff = -1.08°, p = 0.943`).
+- **`gi = 0.0080` (`up = 0.977–1.000`, `dx = +1.21–2.00 mm`):** `HS_RL CW vs CCW`: **`+110.76 Hz (p = 1.746e-48, d = +77.24)`**; `DNp15_RL`: **`+76.46 Hz (p = 1.171e-33, d = +24.49)`**; `DNa02_RL`: **`+9.90 Hz (p = 3.026e-4, d = +1.45)`**; `delta_yaw`: `-25.66°` vs `-21.25°` (`Static_Grey = -22.16°`, `diff = -4.41°, p = 0.520`).
+
+---
+
+## 14. Milestone `V4.5` Autonomous Closeout Runs (`V4.5a` / `V4.5b` / `V4.5c`)
+
+### `V4.5a` — Full `MaleCNS` MB Reversal + Taste Subsets (`v4/engine/v4_mb_coba_sim.py` upgraded with `use_wmax_recovery=True`, per-lane DAN readout masks & baselines)
+- **`exp_v4_12_malecns_mb_full_reversal_and_taste.json` (`1,546.5 s`, `eta=0.85, beta_rec=1.5, bound=2.5, 4 cycles = 8 trials/block`, `n=8`/arm):**
+  - Parity `0 / 13,350` mismatches; Stage 0 `active_KCs = {'A': 72, 'B': 64, 'C': 59}, max_Jaccard = 0.1624`; zero wash drift (`dw_rel = 0.01769 -> 0.01768`).
+  - Taste subsets: `PAM_sug = 9` (`h2_sugar_prod > 50`: 6 `PAM01`, `PAM06`, `PAM02`, `PAM11`), `PPL1_bit = 7` (`h2_bitter_raw > 0`: `PPL101/102/103/106/108`). Stage 0b probe: **`A+Bitter PPL1_sub = +12.38 Hz` vs `A+Sugar PPL1_sub = -3.33 Hz`** (clean bitter selectivity!), while `PAM_sub = 0.0 Hz` (sub-threshold at 250 Hz taste drive).
+  - **`keyed_phasic_dan` (`P3` Cue Reversal PASS vs BOTH controls, `8/8` positive trials):** `P1 = +0.73 Hz` (`7/8` positive, vs frozen `p=0.232`, vs shuffled `p=0.0688, d=+0.99`), `P2 = +0.35 Hz` (vs frozen `p=0.382`), **`P3_rev = +1.54 Hz` (vs frozen `+1.480, p=4.059e-3, d=+1.74`; vs shuffled `+0.932, p=0.0219, d=+1.29`)**. `C_drift = -1.48 Hz`.
+  - `keyed_natural_taste`: `P1 = +0.21, P2 = -0.42, P3 = -0.10, C_drift = -9.24 Hz` (honest unopposed `PPL1` LTD only).
+- **`exp_v4_12b_malecns_mb_full_confirm.json` (`1,552.3 s`, `eta=1.65, beta_rec=1.6, bound=2.5`):**
+  - Hit the real `[0, 2.5× w0]` ceiling on active `KC -> MBON` synapses (`dw_rel = 0.02008 -> 0.02008` post-wash, zero leak).
+  - `keyed_phasic_dan`: `P1 = +0.81 Hz` (vs frozen `p=0.222, d=+0.64`; vs shuffled `p=0.0939, d=+0.90`), `P2 = +0.70 Hz` (`86%` retention; vs frozen `p=0.126`, vs shuffled `p=0.109`), **`P3_rev = +1.00 Hz` (vs frozen `+0.941, p=0.0337, d=+1.22`; vs shuffled `+0.586, p=0.0942, d=+0.91`)**, **`dMDN = +17.480 Hz (p=0.0455, d=+1.10)`**. `C_drift = -1.30 Hz`. Honest verdict: **`PARTIAL` (`P2` retention proven in `V4.4a`, `P3` reversal proven vs both controls in `V4.5a`, `P1` hits single-compartment ceiling under `n=8` variance).**
+
+### `V4.5b` — Embodied 3D MuJoCo Optomotor Yaw & Root-Cause Motor Bias Audit
+- **`exp_v4_13_embodied_optomotor_yaw.json` (`856.7 s`, `ALL_BOUNDED=True, up=0.940–1.000`):**
+  - Tested `CO`/`HP` L/R sensory-density parity (`T1L/T1R CO: 45/18 cells, 19,778/4,579 out-syn`). **Result refuted sensory hypothesis:** `Static_Grey` drifted `-35.31°` (parity ON) vs `-38.90°` (parity OFF), both showing **`T1R_minus_T1L = -90.34 / -96.48 Hz`** (`CTr_lev: 79.84 vs 18.86 Hz`, `FTi_flex: 97.73 vs 51.33 Hz`).
+  - Follow-up CPU audit proved the real cause: **`3.1–3.7×` L>R 2-hop asymmetry from `(oDN1+BDN2+DNg16)` onto `T1L` vs `T1R`**, while `DNa02 -> MN36` is symmetric (`472 L / 488 R`).
+- **`exp_v4_13b_embodied_optomotor_lowbias.json` (`488.5 s`, `parity=OFF, n=16/cond, 2,000 ms, gi=0.0080, ALL_BOUNDED=True`):**
+  - `low_drive_gi0080_2000ms` (`oDN1=160, BDN2=100, DNg16=120`): **`up=0.950–1.000`**, `T1R-T1L = -51.77 Hz`, `Static_Grey yaw = -14.11°`, `HS_RL CW-CCW = +110.96 Hz (p=3.40e-46, d=+101.34)`, `DNp15_RL = +67.44 Hz (p=2.11e-35, d=+26.88)`, **`DNa02_RL = +16.25 Hz (p=3.07e-7, d=+2.32)`**, `yaw CW=-9.39° vs CCW=-29.97° (diff=+20.58°, p=0.235, d=+0.43)`.
+  - `stance_drive_gi0080_2000ms` (`oDN1=80, BDN2=50, DNg16=60`): `up=0.990–1.000`, `T1R-T1L = -44.44 Hz`, `T2/T3` balanced (`+8.89 / +3.86 Hz`), `Static_Grey yaw = +9.28°`, `DNa02_RL = +8.69 Hz (p=1.84e-5, d=+1.80)`, `yaw CW=-23.96° vs CCW=-28.27° (diff=+4.31°, p=0.686)`. Honest verdict: **`PARTIAL` (cascade + `DNa02` steering PASS, `Static_Grey` bias neutralized, 3D yaw `p=0.235` still below `p<0.05` due to `29–61°` trial variance).**
+
+### `V4.5c` — Pitch-Dark Compass Drift & `Mi1/Tm3` Delay for `ON` `T4a` Flicker Gate (`v4/engine/v4_graded_sim.py` extended with `tau_m_groups`)
+- **`exp_v4_14_v45c_compass_and_t4_flicker.json` (`2,317.4 s`, parity `0 / 320` pure & mixed mismatches):**
+  - **Part A (Dark Compass — honest `NO_GO`):** Receptor-class homeostasis (`EPG` `deg_e 808–1507`, `PEN_a->EPG 216–439`) with `g_tonic=0.04–0.12` and `Delta7` sigmoid `v_half=-53.5, g=250–400` over-inhibited the ring (`EPG = 1.3–5.4 Hz, R = 0.178–0.203, pers = 0/32`, `ER = 0.09–0.71 Hz`). Causal ablation **`abl_D7sil` jumped to `EPG = 32.8 Hz, R = 0.371 (NoCue 0.207, p=5.74e-7, pers=3/32)`**, while `abl_ERsil` dropped to `R = 0.132` — proving `Delta7` gain/threshold is the exact bottleneck.
+  - **Part B (`ON` `T4a/T4b` Flicker Gate — `PARTIAL`):** Adding slow `Mi1` (`tau_m = 15–40 ms`) vs fast `Tm3` (`3 ms`) + `L1` `sustain=0.60, trans=0.90` (`Mi1_tau30_Tm3_3_L1tr09`) **doubled** `T4a_CW` (`1.30 -> 2.85 Hz, DSI=+0.321`) and `T4b_CCW` (`1.15 -> 2.39 Hz, DSI=+0.571`) with `T5a DSI=+0.819`, `HS=+27.7/-71.4 Hz`, and `pop=9.93 Hz < 10.0 Hz`, narrowing the `T4a` Flicker gap from `21%` to `9.8%` (`2.85 vs F3.13 Hz`).
+- **`exp_v4_15_v45c_compass_delta7_focus.json` (`1,737.3 s`, parity `0 / 320` pure & mixed mismatches — honest `NO_GO`):**
+  - Focused above-rest `Delta7` sweep (`v_half = -51.5` to `-49.5 mV`, `k = 1.5 mV`, `g = 60–150 Hz`, `g_tonic_e ∈ {0.07, 0.085, 0.095}`, `tau_slow ∈ {100, 150} ms`): restored `EPG` firing (`6.4–13.7 Hz`, `ER = 0.85–1.94 Hz`, `pop = 0.35–1.27 Hz`), **yet all 8 arms collapsed below `NoCue`** (`R_late = 0.134–0.170` vs `NoCue R = 0.177–0.208`, `err = 70.5–98.3°`, `pers = 0/32`).
+  - Best intact arm: `d7_vh-49.5_g150_t0.085_s150` (`late = 12.3 Hz, R = 0.159, err = 88.3°, NoCue = 0.178, p = 0.456`).
+  - Replicated causal ablation `abl_D7sil_d7_vh-49.5_g150_t0.085_s150`: **`late = 38.5 Hz, R = 0.327 (NoCue = 0.184, p = 1.82e-7, pers = 1/32)`**. Decisively closes the `Delta7` sigmoid tuning hypothesis under receptor-class homeostasis at `g_tonic ≤ 0.095`.
+- **`exp_v4_16_v45d_on_t4_mi4_mi9_flicker.json` (`791.9 s`, parity `0 / 437` pure & mixed mismatches — `PARTIAL`, Flicker Cracked):**
+  - Added real `MaleCNS` medulla inhibitors: `Mi4` (`1,772n`, GABA), `Mi9` (`1,775n`, GluCl driven by `L3`), and `C3` (`1,779n`, GABA driven by `L1`).
+  - **`plus_Mi4_Mi9_slow30_g150`:** **`T4a_R = 0.24 / 0.00 / F0.01 Hz (DSI = +0.975, vs CCW p = 8.36e-25, vs Flicker p = 1.20e-24, d = +47.00)`**; **`T4b_R = 0.00 / 0.10 / F0.00 Hz (DSI = +1.000, vs Flicker p = 1.40e-32, d = +55.59)`**; `HS = +85.3/-9.5 Hz`, `max_pop = 8.10 Hz`. Honest tradeoff: `Mi9` `g=200` reduced `T5a` to `+0.252` (`T5b = +0.187`).
+  - **`plus_Mi4_C3_strong_t4g10`:** Preserved full `T5a = +0.816`, `T5b = +0.827`, `HS = +38.6/-73.2 Hz`, `max_pop = 9.70 Hz`, while boosting **`T4a = 2.85 / 1.09 / F2.92 Hz (DSI = +0.447)`** and **`T4b = 0.42 / 2.40 / F1.62 Hz (DSI = +0.700)`**, narrowing the `T4a` Flicker gap from `9.8%` to **`2.4%` (`-0.074 Hz`)**.
+
+---
+
+## 15. Milestone `V4.6` — Full Volume 4 Local Red-Team Audit (`v4/results/audit_v4_00_full_v4_redteam.json`, `19.1 s`)
+
+**`OVERALL_PASS = True` (`5/5` Gates):**
+1. **AST & Anti-Cheat (`v4/**/*.py`):** `pass=True` (`28/28` files parsed, **`0` hits** on `.backward(`, `autograd`, `xfrc_applied`, `torch.optim`, `nn.Parameter`; `@torch.no_grad()` confirmed on all engine `_step*` methods).
+2. **Strict RFC-8259 Finite JSONs (`v4/results/*.json`):** `pass=True` (**`25/25` JSONs**, **`0` `*.ckpt.json` leftovers**, zero `NaN`/`Infinity`).
+3. **Independent Statistical Recomputation:** `pass=True` (**`126/126` Welch/exact checks**, **`max_abs_p_err = 0.000e+00`**, **`max_abs_d_err = 0.000e+00`**).
+4. **Live Engine Parities (`200` steps each):** `pass=True` — `v4_brake_sim`: `1,003` spikes / **`0` mismatches**; `v4_graded_sim`: `320` spikes / **`0` pure & `0` mixed mismatches**; `v4_mb_coba_sim`: `13,350` spikes / **`0` mismatches**.
+5. **Frozen Volumes 1–3 Diff Guard (`a74abd0`):** `pass=True`, **`changed_files = []`**.

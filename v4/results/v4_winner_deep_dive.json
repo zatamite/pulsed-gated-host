@@ -1,0 +1,1362 @@
+{
+  "schema_version": "v4_winner_deep_dive_v1",
+  "dataset": "malecns_v1.0_traced_only",
+  "part_a_vpr6_drivers": {
+    "DNpe050": {
+      "stats": {
+        "type": "DNpe050",
+        "n": 2,
+        "n_L": 1,
+        "n_R": 1,
+        "nt": [
+          "acetylcholine"
+        ],
+        "bodyIds_L": [
+          11859
+        ],
+        "bodyIds_R": [
+          12177
+        ],
+        "E_over_I": 2.0959,
+        "V_inf_hi_gi0080_mv": -29.31
+      },
+      "downstream_12h": {
+        "vPR6": {
+          "hop1": 12.0,
+          "hop2": 26572.0
+        },
+        "IN17A094": {
+          "hop1": 107.0,
+          "hop2": 463.0
+        },
+        "TN1c_a": {
+          "hop1": 723.0,
+          "hop2": -26154.0
+        },
+        "vMS11": {
+          "hop1": 399.0,
+          "hop2": -2518.0
+        },
+        "DNp36": {
+          "hop1": 5.0,
+          "hop2": 45262.0
+        },
+        "IN05B037": {
+          "hop1": 0.0,
+          "hop2": 20037.0
+        },
+        "IN06B059": {
+          "hop1": 218.0,
+          "hop2": -26288.0
+        },
+        "IN05B057": {
+          "hop1": 122.0,
+          "hop2": -16289.0
+        },
+        "IN00A032": {
+          "hop1": 0.0,
+          "hop2": 3970.0
+        },
+        "dPR1": {
+          "hop1": 3.0,
+          "hop2": -73432.0
+        },
+        "pIP10": {
+          "hop1": 7.0,
+          "hop2": -29030.0
+        },
+        "wing_steering_MNs": {
+          "hop1": 0.0,
+          "hop2": 186057.0
+        }
+      },
+      "top_1hop_post_types": [
+        {
+          "type": "DNg74_b",
+          "nt": "gaba",
+          "signed_syn": 746.0
+        },
+        {
+          "type": "TN1c_a",
+          "nt": "acetylcholine",
+          "signed_syn": 723.0
+        },
+        {
+          "type": "IN18B035",
+          "nt": "acetylcholine",
+          "signed_syn": 449.0
+        },
+        {
+          "type": "vMS11",
+          "nt": "glutamate",
+          "signed_syn": 399.0
+        },
+        {
+          "type": "GNG004",
+          "nt": "gaba",
+          "signed_syn": 349.0
+        },
+        {
+          "type": "IN05B051",
+          "nt": "gaba",
+          "signed_syn": 272.0
+        },
+        {
+          "type": "IN19B047",
+          "nt": "acetylcholine",
+          "signed_syn": 269.0
+        },
+        {
+          "type": "IN05B016",
+          "nt": "gaba",
+          "signed_syn": 239.0
+        },
+        {
+          "type": "IN06B059",
+          "nt": "gaba",
+          "signed_syn": 218.0
+        },
+        {
+          "type": "ANXXX152",
+          "nt": "acetylcholine",
+          "signed_syn": 203.0
+        },
+        {
+          "type": "IN19B007",
+          "nt": "acetylcholine",
+          "signed_syn": 198.0
+        },
+        {
+          "type": "INXXX129",
+          "nt": "acetylcholine",
+          "signed_syn": 194.0
+        }
+      ],
+      "top_1hop_pre_types": [
+        {
+          "type": "aSP10A_b",
+          "nt": "acetylcholine",
+          "signed_syn": 405.0
+        },
+        {
+          "type": "AVLP716m",
+          "nt": "acetylcholine",
+          "signed_syn": 351.0
+        },
+        {
+          "type": "GNG103",
+          "nt": "gaba",
+          "signed_syn": -298.0
+        },
+        {
+          "type": "AVLP700m",
+          "nt": "acetylcholine",
+          "signed_syn": 298.0
+        },
+        {
+          "type": "AVLP551",
+          "nt": "glutamate",
+          "signed_syn": -246.0
+        },
+        {
+          "type": "GNG305",
+          "nt": "gaba",
+          "signed_syn": -240.0
+        },
+        {
+          "type": "aSP10A_a",
+          "nt": "acetylcholine",
+          "signed_syn": 216.0
+        },
+        {
+          "type": "CL062_a2",
+          "nt": "acetylcholine",
+          "signed_syn": 214.0
+        },
+        {
+          "type": "CL062_b3",
+          "nt": "acetylcholine",
+          "signed_syn": 207.0
+        },
+        {
+          "type": "CL062_b2",
+          "nt": "acetylcholine",
+          "signed_syn": 197.0
+        }
+      ],
+      "atlas_outputs": {
+        "T1L_ThC_pro": 5.0,
+        "T1L_ThC_ret": 2.8846,
+        "T1L_CTr_lev": 4.0035,
+        "T1L_CTr_dep_full": 3.149,
+        "T1L_FTi_flex": 0.7436,
+        "T1L_FTi_ext": 7.3077,
+        "T1R_ThC_pro": 3.9286,
+        "T1R_ThC_ret": 5.4327,
+        "T1R_CTr_lev": 0.8269,
+        "T1R_CTr_dep_full": 5.9856,
+        "T1R_FTi_flex": 0.4396,
+        "T1R_FTi_ext": 4.6154,
+        "T2L_ThC_pro": 8.141,
+        "T2L_ThC_ret": 2.2527,
+        "T2L_CTr_lev": 7.9915,
+        "T2L_CTr_dep_full": 5.7308,
+        "T2L_FTi_flex": 0.7692,
+        "T2L_FTi_ext": 8.4615,
+        "T2R_ThC_pro": 7.3077,
+        "T2R_ThC_ret": 4.7253,
+        "T2R_CTr_lev": 6.8162,
+        "T2R_CTr_dep_full": 4.6154,
+        "T2R_FTi_flex": 0.0699,
+        "T2R_FTi_ext": 8.8462,
+        "T3L_ThC_pro": 11.9872,
+        "T3L_ThC_ret": 4.8718,
+        "T3L_CTr_lev": 6.4103,
+        "T3L_CTr_dep_full": 5.1154,
+        "T3L_FTi_flex": 1.9231,
+        "T3L_FTi_ext": 1.6346,
+        "T3R_ThC_pro": 5.4487,
+        "T3R_ThC_ret": 9.0064,
+        "T3R_CTr_lev": 3.2265,
+        "T3R_CTr_dep_full": 7.5321,
+        "T3R_FTi_flex": 1.7308,
+        "T3R_FTi_ext": 2.1154,
+        "GF": 0.0962,
+        "TTMn": 3.8462,
+        "PSI": 0.0,
+        "DLMn_ab": 17.2115,
+        "P1_strict": 0.757,
+        "pIP10": 20.0,
+        "dPR1": 33.2692,
+        "vPR6": 4.1346,
+        "vMS11": 14.478,
+        "wing_steering_MNs": 22.5747,
+        "wing_power_MNs": 18.4215,
+        "DNa02_L": 33.8462,
+        "DNa02_R": 17.6923,
+        "DNa01": 16.25,
+        "DNa03": 21.6346,
+        "EPG": 20.3428,
+        "Delta7": 14.4872,
+        "aDN": 0.0,
+        "MN9": 8.3654,
+        "MDN": 36.7788,
+        "MBON_approach": 7.2998,
+        "MBON_avoid": 1.3462,
+        "pop_hz": 0.9538,
+        "vPR6_vm_mv": -50.4416,
+        "Delta7_vm_mv": -51.0215,
+        "Mi1_vm_mv": -51.3731,
+        "walk_stance_hz": 3.721,
+        "walk_swing_hz": 5.7816,
+        "T1_groom_ratio": 0.4297,
+        "LR_leg_turn_hz": -2.8144,
+        "DNa02_RL": -16.1538
+      }
+    },
+    "DNge035": {
+      "stats": {
+        "type": "DNge035",
+        "n": 2,
+        "n_L": 1,
+        "n_R": 1,
+        "nt": [
+          "acetylcholine"
+        ],
+        "bodyIds_L": [
+          10444
+        ],
+        "bodyIds_R": [
+          17198
+        ],
+        "E_over_I": 1.0446,
+        "V_inf_hi_gi0080_mv": -41.37
+      },
+      "downstream_12h": {
+        "vPR6": {
+          "hop1": 161.0,
+          "hop2": 11584.0
+        },
+        "IN17A094": {
+          "hop1": 0.0,
+          "hop2": 255.0
+        },
+        "TN1c_a": {
+          "hop1": 1.0,
+          "hop2": -1207.0
+        },
+        "vMS11": {
+          "hop1": 2.0,
+          "hop2": -3714.0
+        },
+        "DNp36": {
+          "hop1": 1.0,
+          "hop2": 1126.0
+        },
+        "IN05B037": {
+          "hop1": 0.0,
+          "hop2": 42.0
+        },
+        "IN06B059": {
+          "hop1": 0.0,
+          "hop2": 307.0
+        },
+        "IN05B057": {
+          "hop1": 4.0,
+          "hop2": -677.0
+        },
+        "IN00A032": {
+          "hop1": 0.0,
+          "hop2": 2064.0
+        },
+        "dPR1": {
+          "hop1": 5.0,
+          "hop2": -5465.0
+        },
+        "pIP10": {
+          "hop1": 0.0,
+          "hop2": -4427.0
+        },
+        "wing_steering_MNs": {
+          "hop1": 0.0,
+          "hop2": 89209.0
+        }
+      },
+      "top_1hop_post_types": [
+        {
+          "type": "IN08A002",
+          "nt": "glutamate",
+          "signed_syn": 1557.0
+        },
+        {
+          "type": "IN16B016",
+          "nt": "glutamate",
+          "signed_syn": 1310.0
+        },
+        {
+          "type": "IN09A002",
+          "nt": "gaba",
+          "signed_syn": 832.0
+        },
+        {
+          "type": "INXXX464",
+          "nt": "acetylcholine",
+          "signed_syn": 828.0
+        },
+        {
+          "type": "Sternotrochanter MN",
+          "nt": "unclear",
+          "signed_syn": 607.0
+        },
+        {
+          "type": "Ti extensor MN",
+          "nt": "unclear",
+          "signed_syn": 497.0
+        },
+        {
+          "type": "IN19B012",
+          "nt": "acetylcholine",
+          "signed_syn": 485.0
+        },
+        {
+          "type": "IN20A.22A001",
+          "nt": "acetylcholine",
+          "signed_syn": 439.0
+        },
+        {
+          "type": "IN17A001",
+          "nt": "acetylcholine",
+          "signed_syn": 432.0
+        },
+        {
+          "type": "INXXX206",
+          "nt": "acetylcholine",
+          "signed_syn": 429.0
+        },
+        {
+          "type": "IN20A.22A009",
+          "nt": "acetylcholine",
+          "signed_syn": 394.0
+        },
+        {
+          "type": "INXXX466",
+          "nt": "acetylcholine",
+          "signed_syn": 354.0
+        }
+      ],
+      "top_1hop_pre_types": [
+        {
+          "type": "GNG561",
+          "nt": "glutamate",
+          "signed_syn": -967.0
+        },
+        {
+          "type": "CL260",
+          "nt": "acetylcholine",
+          "signed_syn": 841.0
+        },
+        {
+          "type": "GNG114",
+          "nt": "gaba",
+          "signed_syn": -569.0
+        },
+        {
+          "type": "VES088",
+          "nt": "acetylcholine",
+          "signed_syn": 509.0
+        },
+        {
+          "type": "AN05B097",
+          "nt": "acetylcholine",
+          "signed_syn": 495.0
+        },
+        {
+          "type": "GNG581",
+          "nt": "gaba",
+          "signed_syn": -467.0
+        },
+        {
+          "type": "CL310",
+          "nt": "acetylcholine",
+          "signed_syn": 381.0
+        },
+        {
+          "type": "GNG543",
+          "nt": "acetylcholine",
+          "signed_syn": 298.0
+        },
+        {
+          "type": "GNG563",
+          "nt": "acetylcholine",
+          "signed_syn": 283.0
+        },
+        {
+          "type": "GNG554",
+          "nt": "glutamate",
+          "signed_syn": -280.0
+        }
+      ],
+      "atlas_outputs": {
+        "T1L_ThC_pro": 16.2362,
+        "T1L_ThC_ret": 5.8974,
+        "T1L_CTr_lev": 17.8846,
+        "T1L_CTr_dep_full": 5.601,
+        "T1L_FTi_flex": 2.8462,
+        "T1L_FTi_ext": 24.0385,
+        "T1R_ThC_pro": 15.9341,
+        "T1R_ThC_ret": 8.9423,
+        "T1R_CTr_lev": 9.4231,
+        "T1R_CTr_dep_full": 9.976,
+        "T1R_FTi_flex": 2.1841,
+        "T1R_FTi_ext": 20.1923,
+        "T2L_ThC_pro": 13.3974,
+        "T2L_ThC_ret": 5.3297,
+        "T2L_CTr_lev": 17.2222,
+        "T2L_CTr_dep_full": 11.3077,
+        "T2L_FTi_flex": 2.8671,
+        "T2L_FTi_ext": 21.25,
+        "T2R_ThC_pro": 10.8974,
+        "T2R_ThC_ret": 10.6593,
+        "T2R_CTr_lev": 16.6453,
+        "T2R_CTr_dep_full": 7.1923,
+        "T2R_FTi_flex": 1.8881,
+        "T2R_FTi_ext": 21.3462,
+        "T3L_ThC_pro": 21.282,
+        "T3L_ThC_ret": 8.5897,
+        "T3L_CTr_lev": 17.6496,
+        "T3L_CTr_dep_full": 13.5,
+        "T3L_FTi_flex": 7.0475,
+        "T3L_FTi_ext": 6.9231,
+        "T3R_ThC_pro": 8.3333,
+        "T3R_ThC_ret": 18.2692,
+        "T3R_CTr_lev": 13.9957,
+        "T3R_CTr_dep_full": 14.7436,
+        "T3R_FTi_flex": 6.7308,
+        "T3R_FTi_ext": 10.9615,
+        "GF": 0.1923,
+        "TTMn": 5.9615,
+        "PSI": 0.0,
+        "DLMn_ab": 24.3269,
+        "P1_strict": 0.0655,
+        "pIP10": 1.0577,
+        "dPR1": 2.5962,
+        "vPR6": 3.8221,
+        "vMS11": 0.1374,
+        "wing_steering_MNs": 21.6239,
+        "wing_power_MNs": 28.5657,
+        "DNa02_L": 51.9231,
+        "DNa02_R": 15.5769,
+        "DNa01": 24.0385,
+        "DNa03": 23.9423,
+        "EPG": 34.0929,
+        "Delta7": 24.0338,
+        "aDN": 21.0577,
+        "MN9": 1.9231,
+        "MDN": 72.5962,
+        "MBON_approach": 14.0228,
+        "MBON_avoid": 2.3244,
+        "pop_hz": 1.5262,
+        "vPR6_vm_mv": -49.5725,
+        "Delta7_vm_mv": -50.3582,
+        "Mi1_vm_mv": -50.8174,
+        "walk_stance_hz": 7.9762,
+        "walk_swing_hz": 15.7563,
+        "T1_groom_ratio": 1.088,
+        "LR_leg_turn_hz": -5.2503,
+        "DNa02_RL": -36.3462
+      }
+    }
+  },
+  "part_b_grooming_drivers": {
+    "DNge178": {
+      "stats": {
+        "type": "DNge178",
+        "n": 2,
+        "n_L": 1,
+        "n_R": 1,
+        "nt": [
+          "acetylcholine"
+        ],
+        "bodyIds_L": [
+          20102
+        ],
+        "bodyIds_R": [
+          21581
+        ],
+        "E_over_I": 1.7946,
+        "V_inf_hi_gi0080_mv": -31.98
+      },
+      "BM_InOm_L_to_L": {
+        "hop1": 65.0,
+        "hop2": 131870.0
+      },
+      "BM_InOm_L_to_R": {
+        "hop1": 0.0,
+        "hop2": -6130.0
+      },
+      "L_only_to_legs_12h": {
+        "T1L_ThC_pro": {
+          "hop1": 15.0,
+          "hop2": 119471.0
+        },
+        "T1L_CTr_lev": {
+          "hop1": 9.0,
+          "hop2": 7609.0
+        },
+        "T1L_Ti_flx_5": {
+          "hop1": 0.0,
+          "hop2": -1734.0
+        },
+        "T1L_Acc_ti_flx_10": {
+          "hop1": 10.0,
+          "hop2": -4503.0
+        },
+        "T1L_FTi_ext": {
+          "hop1": 23.0,
+          "hop2": 14387.0
+        },
+        "T1R_ThC_pro": {
+          "hop1": 0.0,
+          "hop2": 61459.0
+        },
+        "T1R_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": 427.0
+        },
+        "T2_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 54.0
+        },
+        "T3_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 98.0
+        }
+      },
+      "bilat_to_legs_12h": {
+        "T1L_ThC_pro": {
+          "hop1": 15.0,
+          "hop2": 169621.0
+        },
+        "T1L_CTr_lev": {
+          "hop1": 9.0,
+          "hop2": 8434.0
+        },
+        "T1L_Ti_flx_5": {
+          "hop1": 0.0,
+          "hop2": -949.0
+        },
+        "T1L_Acc_ti_flx_10": {
+          "hop1": 10.0,
+          "hop2": -4351.0
+        },
+        "T1L_FTi_ext": {
+          "hop1": 23.0,
+          "hop2": 14993.0
+        },
+        "T1R_ThC_pro": {
+          "hop1": 12.0,
+          "hop2": 152450.0
+        },
+        "T1R_CTr_lev": {
+          "hop1": 11.0,
+          "hop2": 4350.0
+        },
+        "T2_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 8.0
+        },
+        "T3_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 409.0
+        }
+      },
+      "atlas_T1_groom_ratio": 9.6177
+    },
+    "DNge024": {
+      "stats": {
+        "type": "DNge024",
+        "n": 4,
+        "n_L": 2,
+        "n_R": 2,
+        "nt": [
+          "acetylcholine"
+        ],
+        "bodyIds_L": [
+          40361,
+          46380
+        ],
+        "bodyIds_R": [
+          31825,
+          35345
+        ],
+        "E_over_I": 2.2688,
+        "V_inf_hi_gi0080_mv": -27.97
+      },
+      "BM_InOm_L_to_L": {
+        "hop1": 3.0,
+        "hop2": 30025.0
+      },
+      "BM_InOm_L_to_R": {
+        "hop1": 0.0,
+        "hop2": 8926.0
+      },
+      "L_only_to_legs_12h": {
+        "T1L_ThC_pro": {
+          "hop1": 4.0,
+          "hop2": 61365.0
+        },
+        "T1L_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": -9675.0
+        },
+        "T1L_Ti_flx_5": {
+          "hop1": 0.0,
+          "hop2": -4730.0
+        },
+        "T1L_Acc_ti_flx_10": {
+          "hop1": 3.0,
+          "hop2": -16290.0
+        },
+        "T1L_FTi_ext": {
+          "hop1": 45.0,
+          "hop2": 9849.0
+        },
+        "T1R_ThC_pro": {
+          "hop1": 0.0,
+          "hop2": 40581.0
+        },
+        "T1R_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": 267.0
+        },
+        "T2_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 8.0
+        },
+        "T3_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 60.0
+        }
+      },
+      "bilat_to_legs_12h": {
+        "T1L_ThC_pro": {
+          "hop1": 4.0,
+          "hop2": 105814.0
+        },
+        "T1L_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": -9095.0
+        },
+        "T1L_Ti_flx_5": {
+          "hop1": 0.0,
+          "hop2": -4207.0
+        },
+        "T1L_Acc_ti_flx_10": {
+          "hop1": 3.0,
+          "hop2": -15856.0
+        },
+        "T1L_FTi_ext": {
+          "hop1": 45.0,
+          "hop2": 10522.0
+        },
+        "T1R_ThC_pro": {
+          "hop1": 0.0,
+          "hop2": 132731.0
+        },
+        "T1R_CTr_lev": {
+          "hop1": 1.0,
+          "hop2": -3821.0
+        },
+        "T2_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 8.0
+        },
+        "T3_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 59.0
+        }
+      },
+      "atlas_T1_groom_ratio": 15.3049
+    },
+    "DNg12_e": {
+      "stats": {
+        "type": "DNg12_e",
+        "n": 6,
+        "n_L": 3,
+        "n_R": 3,
+        "nt": [
+          "acetylcholine"
+        ],
+        "bodyIds_L": [
+          22190,
+          22596,
+          55021
+        ],
+        "bodyIds_R": [
+          20129,
+          22474,
+          22564
+        ],
+        "E_over_I": 1.777,
+        "V_inf_hi_gi0080_mv": -32.15
+      },
+      "BM_InOm_L_to_L": {
+        "hop1": 104.0,
+        "hop2": 352308.0
+      },
+      "BM_InOm_L_to_R": {
+        "hop1": 0.0,
+        "hop2": -132.0
+      },
+      "L_only_to_legs_12h": {
+        "T1L_ThC_pro": {
+          "hop1": 260.0,
+          "hop2": 203506.0
+        },
+        "T1L_CTr_lev": {
+          "hop1": 52.0,
+          "hop2": 30433.0
+        },
+        "T1L_Ti_flx_5": {
+          "hop1": 0.0,
+          "hop2": 12980.0
+        },
+        "T1L_Acc_ti_flx_10": {
+          "hop1": 0.0,
+          "hop2": -6114.0
+        },
+        "T1L_FTi_ext": {
+          "hop1": 131.0,
+          "hop2": 14032.0
+        },
+        "T1R_ThC_pro": {
+          "hop1": 0.0,
+          "hop2": 153350.0
+        },
+        "T1R_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": 2576.0
+        },
+        "T2_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 1841.0
+        },
+        "T3_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 2594.0
+        }
+      },
+      "bilat_to_legs_12h": {
+        "T1L_ThC_pro": {
+          "hop1": 260.0,
+          "hop2": 293865.0
+        },
+        "T1L_CTr_lev": {
+          "hop1": 52.0,
+          "hop2": 34626.0
+        },
+        "T1L_Ti_flx_5": {
+          "hop1": 0.0,
+          "hop2": 16555.0
+        },
+        "T1L_Acc_ti_flx_10": {
+          "hop1": 0.0,
+          "hop2": -5544.0
+        },
+        "T1L_FTi_ext": {
+          "hop1": 131.0,
+          "hop2": 16190.0
+        },
+        "T1R_ThC_pro": {
+          "hop1": 162.0,
+          "hop2": 322200.0
+        },
+        "T1R_CTr_lev": {
+          "hop1": 24.0,
+          "hop2": 15214.0
+        },
+        "T2_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 2456.0
+        },
+        "T3_CTr_dep_full": {
+          "hop1": 0.0,
+          "hop2": 5476.0
+        }
+      },
+      "atlas_T1_groom_ratio": 7.4748
+    }
+  },
+  "part_c_walk_and_brake": {
+    "DNge037": {
+      "stats": {
+        "type": "DNge037",
+        "n": 2,
+        "n_L": 1,
+        "n_R": 1,
+        "nt": [
+          "acetylcholine"
+        ],
+        "bodyIds_L": [
+          10221
+        ],
+        "bodyIds_R": [
+          10216
+        ],
+        "E_over_I": 1.2506,
+        "V_inf_hi_gi0080_mv": -38.28
+      },
+      "mn36_12h": {
+        "T1L_ThC_pro": {
+          "hop1": 1.0,
+          "hop2": -54457.0
+        },
+        "T1L_ThC_ret": {
+          "hop1": 75.0,
+          "hop2": 34840.0
+        },
+        "T1L_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": -72507.0
+        },
+        "T1L_CTr_dep_full": {
+          "hop1": 209.0,
+          "hop2": 137193.0
+        },
+        "T1L_FTi_flex": {
+          "hop1": 0.0,
+          "hop2": -21075.0
+        },
+        "T1L_FTi_ext": {
+          "hop1": 5.0,
+          "hop2": 4856.0
+        },
+        "T1R_ThC_pro": {
+          "hop1": 2.0,
+          "hop2": -35759.0
+        },
+        "T1R_ThC_ret": {
+          "hop1": 35.0,
+          "hop2": 15642.0
+        },
+        "T1R_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": -30316.0
+        },
+        "T1R_CTr_dep_full": {
+          "hop1": 188.0,
+          "hop2": 90283.0
+        },
+        "T1R_FTi_flex": {
+          "hop1": 2.0,
+          "hop2": -17480.0
+        },
+        "T1R_FTi_ext": {
+          "hop1": 5.0,
+          "hop2": 1319.0
+        },
+        "T2L_ThC_pro": {
+          "hop1": 2.0,
+          "hop2": -41399.0
+        },
+        "T2L_ThC_ret": {
+          "hop1": 20.0,
+          "hop2": -3411.0
+        },
+        "T2L_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": -219187.0
+        },
+        "T2L_CTr_dep_full": {
+          "hop1": 187.0,
+          "hop2": 92293.0
+        },
+        "T2L_FTi_flex": {
+          "hop1": 1.0,
+          "hop2": -75462.0
+        },
+        "T2L_FTi_ext": {
+          "hop1": 49.0,
+          "hop2": 20731.0
+        },
+        "T2R_ThC_pro": {
+          "hop1": 1.0,
+          "hop2": -31671.0
+        },
+        "T2R_ThC_ret": {
+          "hop1": 44.0,
+          "hop2": -17114.0
+        },
+        "T2R_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": -283882.0
+        },
+        "T2R_CTr_dep_full": {
+          "hop1": 182.0,
+          "hop2": 66311.0
+        },
+        "T2R_FTi_flex": {
+          "hop1": 0.0,
+          "hop2": -50999.0
+        },
+        "T2R_FTi_ext": {
+          "hop1": 44.0,
+          "hop2": 13114.0
+        },
+        "T3L_ThC_pro": {
+          "hop1": 0.0,
+          "hop2": -23737.0
+        },
+        "T3L_ThC_ret": {
+          "hop1": 8.0,
+          "hop2": 44325.0
+        },
+        "T3L_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": -5547.0
+        },
+        "T3L_CTr_dep_full": {
+          "hop1": 138.0,
+          "hop2": 46800.0
+        },
+        "T3L_FTi_flex": {
+          "hop1": 0.0,
+          "hop2": -10956.0
+        },
+        "T3L_FTi_ext": {
+          "hop1": 8.0,
+          "hop2": -2309.0
+        },
+        "T3R_ThC_pro": {
+          "hop1": 1.0,
+          "hop2": -6723.0
+        },
+        "T3R_ThC_ret": {
+          "hop1": 12.0,
+          "hop2": 37499.0
+        },
+        "T3R_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": -63550.0
+        },
+        "T3R_CTr_dep_full": {
+          "hop1": 116.0,
+          "hop2": 21202.0
+        },
+        "T3R_FTi_flex": {
+          "hop1": 0.0,
+          "hop2": -43241.0
+        },
+        "T3R_FTi_ext": {
+          "hop1": 20.0,
+          "hop2": -955.0
+        }
+      },
+      "top_1hop_post_types": [
+        {
+          "type": "IN19A015",
+          "nt": "gaba",
+          "signed_syn": 851.0
+        },
+        {
+          "type": "DNge037",
+          "nt": "acetylcholine",
+          "signed_syn": 703.0
+        },
+        {
+          "type": "Sternotrochanter MN",
+          "nt": "unclear",
+          "signed_syn": 610.0
+        },
+        {
+          "type": "IN19A008",
+          "nt": "gaba",
+          "signed_syn": 517.0
+        },
+        {
+          "type": "GNG092",
+          "nt": "gaba",
+          "signed_syn": 248.0
+        },
+        {
+          "type": "IN20A.22A003",
+          "nt": "acetylcholine",
+          "signed_syn": 247.0
+        },
+        {
+          "type": "Tr extensor MN",
+          "nt": "unclear",
+          "signed_syn": 230.0
+        },
+        {
+          "type": "GNG149",
+          "nt": "gaba",
+          "signed_syn": 213.0
+        },
+        {
+          "type": "IN02A029",
+          "nt": "glutamate",
+          "signed_syn": 210.0
+        },
+        {
+          "type": "DNge008",
+          "nt": "acetylcholine",
+          "signed_syn": 191.0
+        },
+        {
+          "type": "IN21A011",
+          "nt": "glutamate",
+          "signed_syn": 183.0
+        },
+        {
+          "type": "DNge081",
+          "nt": "acetylcholine",
+          "signed_syn": 175.0
+        }
+      ],
+      "atlas_walk_stance_hz": 10.7204,
+      "atlas_walk_swing_hz": 8.9393,
+      "atlas_pop_hz": 1.5449
+    },
+    "IN19A016": {
+      "stats": {
+        "type": "IN19A016",
+        "n": 12,
+        "n_L": 6,
+        "n_R": 6,
+        "nt": [
+          "gaba"
+        ],
+        "bodyIds_L": [
+          801787,
+          801873,
+          801930,
+          802638,
+          934092,
+          940467
+        ],
+        "bodyIds_R": [
+          800452,
+          801552,
+          801626,
+          802562,
+          802625,
+          803828
+        ],
+        "E_over_I": 1.0984,
+        "V_inf_hi_gi0080_mv": -40.52
+      },
+      "top_12_upstream_pre_types": [
+        {
+          "type": "IN19A002",
+          "nt": "gaba",
+          "signed_syn": -3690.0
+        },
+        {
+          "type": "IN19A003",
+          "nt": "gaba",
+          "signed_syn": -1675.0
+        },
+        {
+          "type": "IN17A052",
+          "nt": "acetylcholine",
+          "signed_syn": 1606.0
+        },
+        {
+          "type": "IN19B003",
+          "nt": "acetylcholine",
+          "signed_syn": 1495.0
+        },
+        {
+          "type": "INXXX466",
+          "nt": "acetylcholine",
+          "signed_syn": 1466.0
+        },
+        {
+          "type": "IN12A001",
+          "nt": "acetylcholine",
+          "signed_syn": 1403.0
+        },
+        {
+          "type": "IN07B006",
+          "nt": "acetylcholine",
+          "signed_syn": 1212.0
+        },
+        {
+          "type": "IN11A003",
+          "nt": "acetylcholine",
+          "signed_syn": 1201.0
+        },
+        {
+          "type": "IN08A006",
+          "nt": "gaba",
+          "signed_syn": -1185.0
+        },
+        {
+          "type": "AN04A001",
+          "nt": "acetylcholine",
+          "signed_syn": 1153.0
+        },
+        {
+          "type": "IN16B022",
+          "nt": "glutamate",
+          "signed_syn": -1116.0
+        },
+        {
+          "type": "SNppxx",
+          "nt": "acetylcholine",
+          "signed_syn": 1107.0
+        }
+      ],
+      "top_12_downstream_post_types": [
+        {
+          "type": "Sternal posterior rotator MN",
+          "nt": "unclear",
+          "signed_syn": -3662.0
+        },
+        {
+          "type": "Pleural remotor/abductor MN",
+          "nt": "unclear",
+          "signed_syn": -3332.0
+        },
+        {
+          "type": "Sternal posterior rotator MN",
+          "nt": "histamine",
+          "signed_syn": -1287.0
+        },
+        {
+          "type": "Fe reductor MN",
+          "nt": "glutamate",
+          "signed_syn": -1174.0
+        },
+        {
+          "type": "MNml29",
+          "nt": "glutamate",
+          "signed_syn": -612.0
+        },
+        {
+          "type": "Pleural remotor/abductor MN",
+          "nt": "gaba",
+          "signed_syn": -525.0
+        },
+        {
+          "type": "IN19A003",
+          "nt": "gaba",
+          "signed_syn": -514.0
+        },
+        {
+          "type": "MNhl29",
+          "nt": "glutamate",
+          "signed_syn": -472.0
+        },
+        {
+          "type": "IN21A012",
+          "nt": "acetylcholine",
+          "signed_syn": -369.0
+        },
+        {
+          "type": "Sternal posterior rotator MN",
+          "nt": "gaba",
+          "signed_syn": -367.0
+        },
+        {
+          "type": "IN21A001",
+          "nt": "glutamate",
+          "signed_syn": -367.0
+        },
+        {
+          "type": "IN19A015",
+          "nt": "gaba",
+          "signed_syn": -361.0
+        }
+      ],
+      "mn36_12h": {
+        "T1L_ThC_pro": {
+          "hop1": -38.0,
+          "hop2": 145385.0
+        },
+        "T1L_ThC_ret": {
+          "hop1": -1467.0,
+          "hop2": 92517.0
+        },
+        "T1L_CTr_lev": {
+          "hop1": -16.0,
+          "hop2": 22282.0
+        },
+        "T1L_CTr_dep_full": {
+          "hop1": -64.0,
+          "hop2": -3031.0
+        },
+        "T1L_FTi_flex": {
+          "hop1": -2.0,
+          "hop2": 4689.0
+        },
+        "T1L_FTi_ext": {
+          "hop1": -9.0,
+          "hop2": 1219.0
+        },
+        "T1R_ThC_pro": {
+          "hop1": -19.0,
+          "hop2": 102208.0
+        },
+        "T1R_ThC_ret": {
+          "hop1": -1072.0,
+          "hop2": 30735.0
+        },
+        "T1R_CTr_lev": {
+          "hop1": -7.0,
+          "hop2": 13255.0
+        },
+        "T1R_CTr_dep_full": {
+          "hop1": -49.0,
+          "hop2": -3318.0
+        },
+        "T1R_FTi_flex": {
+          "hop1": -4.0,
+          "hop2": 7818.0
+        },
+        "T1R_FTi_ext": {
+          "hop1": -1.0,
+          "hop2": -2048.0
+        },
+        "T2L_ThC_pro": {
+          "hop1": -7.0,
+          "hop2": 84080.0
+        },
+        "T2L_ThC_ret": {
+          "hop1": -2162.0,
+          "hop2": 274103.0
+        },
+        "T2L_CTr_lev": {
+          "hop1": -80.0,
+          "hop2": 249711.0
+        },
+        "T2L_CTr_dep_full": {
+          "hop1": -88.0,
+          "hop2": 505.0
+        },
+        "T2L_FTi_flex": {
+          "hop1": -2.0,
+          "hop2": 47830.0
+        },
+        "T2L_FTi_ext": {
+          "hop1": 0.0,
+          "hop2": -2503.0
+        },
+        "T2R_ThC_pro": {
+          "hop1": -2.0,
+          "hop2": 114815.0
+        },
+        "T2R_ThC_ret": {
+          "hop1": -2158.0,
+          "hop2": 282737.0
+        },
+        "T2R_CTr_lev": {
+          "hop1": -52.0,
+          "hop2": 227868.0
+        },
+        "T2R_CTr_dep_full": {
+          "hop1": -36.0,
+          "hop2": -9595.0
+        },
+        "T2R_FTi_flex": {
+          "hop1": -8.0,
+          "hop2": 26787.0
+        },
+        "T2R_FTi_ext": {
+          "hop1": 0.0,
+          "hop2": 2288.0
+        },
+        "T3L_ThC_pro": {
+          "hop1": -16.0,
+          "hop2": 46662.0
+        },
+        "T3L_ThC_ret": {
+          "hop1": -1653.0,
+          "hop2": 33424.0
+        },
+        "T3L_CTr_lev": {
+          "hop1": 0.0,
+          "hop2": 3420.0
+        },
+        "T3L_CTr_dep_full": {
+          "hop1": -129.0,
+          "hop2": -7167.0
+        },
+        "T3L_FTi_flex": {
+          "hop1": 0.0,
+          "hop2": -1015.0
+        },
+        "T3L_FTi_ext": {
+          "hop1": 0.0,
+          "hop2": 2179.0
+        },
+        "T3R_ThC_pro": {
+          "hop1": -23.0,
+          "hop2": 44694.0
+        },
+        "T3R_ThC_ret": {
+          "hop1": -1700.0,
+          "hop2": 76487.0
+        },
+        "T3R_CTr_lev": {
+          "hop1": -4.0,
+          "hop2": 35392.0
+        },
+        "T3R_CTr_dep_full": {
+          "hop1": -233.0,
+          "hop2": -1416.0
+        },
+        "T3R_FTi_flex": {
+          "hop1": 0.0,
+          "hop2": 14290.0
+        },
+        "T3R_FTi_ext": {
+          "hop1": -9.0,
+          "hop2": -11471.0
+        }
+      }
+    }
+  },
+  "elapsed_sec": 15.375
+}

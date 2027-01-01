@@ -1,0 +1,557 @@
+{
+  "schema_version": "v4_mb_bridge_audit_v1",
+  "dataset": "malecns_v1.0_traced_only",
+  "nonlinear_outputs_comparison": {
+    "MOD::MBON_approach": {
+      "walk_stance_hz": 3.962,
+      "walk_swing_hz": 17.721,
+      "T1_groom_ratio": 0.534,
+      "DNa02_RL": 27.308,
+      "MN9": 66.346,
+      "MDN": 0.0,
+      "wing_steering_MNs": 66.144,
+      "dPR1": 321.154,
+      "vPR6_vm_mv": -53.692,
+      "GF": 0.0,
+      "pop_hz": 10.073
+    },
+    "MOD::MBON_avoid": {
+      "walk_stance_hz": 4.853,
+      "walk_swing_hz": 13.334,
+      "T1_groom_ratio": 0.456,
+      "DNa02_RL": 2.308,
+      "MN9": 51.058,
+      "MDN": 25.144,
+      "wing_steering_MNs": 40.481,
+      "dPR1": 112.5,
+      "vPR6_vm_mv": -53.641,
+      "GF": 0.0,
+      "pop_hz": 9.537
+    },
+    "MOD::LB3bc_sugar": {
+      "walk_stance_hz": 2.582,
+      "walk_swing_hz": 7.618,
+      "T1_groom_ratio": 0.428,
+      "DNa02_RL": -18.462,
+      "MN9": 122.981,
+      "MDN": 34.279,
+      "wing_steering_MNs": 12.949,
+      "dPR1": 0.0,
+      "vPR6_vm_mv": -53.101,
+      "GF": 0.0,
+      "pop_hz": 1.441
+    },
+    "MOD::LB1ad_bitter": {
+      "walk_stance_hz": 6.501,
+      "walk_swing_hz": 9.852,
+      "T1_groom_ratio": 0.5,
+      "DNa02_RL": -38.846,
+      "MN9": 0.0,
+      "MDN": 69.087,
+      "wing_steering_MNs": 23.6,
+      "dPR1": 0.0,
+      "vPR6_vm_mv": -53.437,
+      "GF": 0.0,
+      "pop_hz": 1.664
+    }
+  },
+  "taste_to_dan_2hop_relays": {
+    "LB3bc_sugar_to_PAM": {
+      "total_signed_2hop": 1910.0,
+      "n_relay_neurons": 30,
+      "top_pos_relays": [
+        {
+          "type": "GNG322",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 804.0
+        },
+        {
+          "type": "GNG289",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 458.0
+        },
+        {
+          "type": "GNG664",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 300.0
+        },
+        {
+          "type": "GNG321",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 139.0
+        },
+        {
+          "type": "ANXXX434",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 84.0
+        },
+        {
+          "type": "GNG597",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 67.0
+        },
+        {
+          "type": "M_lvPNm24",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 45.0
+        },
+        {
+          "type": "AN09B059",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 42.0
+        },
+        {
+          "type": "GNG488",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 37.0
+        },
+        {
+          "type": "SLP406",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 24.0
+        }
+      ],
+      "top_neg_relays": [
+        {
+          "type": "GNG534",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -36.0
+        },
+        {
+          "type": "LHPV10c1",
+          "nt": "gaba",
+          "n_relays": 2,
+          "signed_2hop": -20.0
+        },
+        {
+          "type": "mAL4H",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -20.0
+        },
+        {
+          "type": "mALB3",
+          "nt": "gaba",
+          "n_relays": 2,
+          "signed_2hop": -17.0
+        },
+        {
+          "type": "SLP243",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -15.0
+        },
+        {
+          "type": "SMP604",
+          "nt": "glutamate",
+          "n_relays": 1,
+          "signed_2hop": -8.0
+        },
+        {
+          "type": "mAL6",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -5.0
+        },
+        {
+          "type": "GNG485",
+          "nt": "glutamate",
+          "n_relays": 1,
+          "signed_2hop": -1.0
+        },
+        {
+          "type": "mAL5B",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -1.0
+        }
+      ]
+    },
+    "LB3bc_sugar_to_PPL1": {
+      "total_signed_2hop": 879.0,
+      "n_relay_neurons": 14,
+      "top_pos_relays": [
+        {
+          "type": "GNG321",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 723.0
+        },
+        {
+          "type": "GNG322",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 112.0
+        },
+        {
+          "type": "M_lvPNm24",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 63.0
+        },
+        {
+          "type": "VP1d_il2PN",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 14.0
+        },
+        {
+          "type": "GNG289",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 7.0
+        },
+        {
+          "type": "AN09B059",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 4.0
+        },
+        {
+          "type": "GNG488",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 1.0
+        },
+        {
+          "type": "GNG597",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 1.0
+        }
+      ],
+      "top_neg_relays": [
+        {
+          "type": "ALBN1",
+          "nt": "glutamate",
+          "n_relays": 1,
+          "signed_2hop": -25.0
+        },
+        {
+          "type": "LHPV10c1",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -9.0
+        },
+        {
+          "type": "SMP604",
+          "nt": "glutamate",
+          "n_relays": 1,
+          "signed_2hop": -6.0
+        },
+        {
+          "type": "mAL_m10",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -6.0
+        }
+      ]
+    },
+    "LB1ad_bitter_to_PAM": {
+      "total_signed_2hop": 1034.0,
+      "n_relay_neurons": 34,
+      "top_pos_relays": [
+        {
+          "type": "ANXXX434",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 1458.0
+        },
+        {
+          "type": "GNG321",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 139.0
+        },
+        {
+          "type": "SLP234",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 60.0
+        },
+        {
+          "type": "SLP238",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 51.0
+        },
+        {
+          "type": "GNG489",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 38.0
+        },
+        {
+          "type": "SLP471",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 27.0
+        },
+        {
+          "type": "GNG487",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 10.0
+        },
+        {
+          "type": "SLP235",
+          "nt": "acetylcholine",
+          "n_relays": 2,
+          "signed_2hop": 9.0
+        },
+        {
+          "type": "LHPV6j1",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 6.0
+        },
+        {
+          "type": "CB0227",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 1.0
+        }
+      ],
+      "top_neg_relays": [
+        {
+          "type": "mAL_m9",
+          "nt": "gaba",
+          "n_relays": 3,
+          "signed_2hop": -276.0
+        },
+        {
+          "type": "GNG121",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -124.0
+        },
+        {
+          "type": "mALB3",
+          "nt": "gaba",
+          "n_relays": 2,
+          "signed_2hop": -115.0
+        },
+        {
+          "type": "mAL6",
+          "nt": "gaba",
+          "n_relays": 3,
+          "signed_2hop": -104.0
+        },
+        {
+          "type": "AN09B017f",
+          "nt": "glutamate",
+          "n_relays": 1,
+          "signed_2hop": -60.0
+        },
+        {
+          "type": "GNG639",
+          "nt": "gaba",
+          "n_relays": 2,
+          "signed_2hop": -26.0
+        },
+        {
+          "type": "AN05B101",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -17.0
+        },
+        {
+          "type": "mAL4H",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -15.0
+        },
+        {
+          "type": "SLP243",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -10.0
+        },
+        {
+          "type": "LHPV10c1",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -6.0
+        }
+      ]
+    },
+    "LB1ad_bitter_to_PPL1": {
+      "total_signed_2hop": 706.0,
+      "n_relay_neurons": 7,
+      "top_pos_relays": [
+        {
+          "type": "GNG321",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 723.0
+        },
+        {
+          "type": "SLP234",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 4.0
+        },
+        {
+          "type": "SLP455",
+          "nt": "acetylcholine",
+          "n_relays": 1,
+          "signed_2hop": 4.0
+        }
+      ],
+      "top_neg_relays": [
+        {
+          "type": "mAL_m10",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -9.0
+        },
+        {
+          "type": "LHPV10c1",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -9.0
+        },
+        {
+          "type": "mALB3",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -5.0
+        },
+        {
+          "type": "GNG121",
+          "nt": "gaba",
+          "n_relays": 1,
+          "signed_2hop": -2.0
+        }
+      ]
+    }
+  },
+  "raw_unsigned_dan_to_kc": {
+    "PAM_to_KC_gamma": 80211.0,
+    "PAM_to_KC_ab": 47093.0,
+    "PPL1_to_KC_gamma": 23500.0,
+    "PPL1_to_KC_ab": 15152.0
+  },
+  "top_12_mbon_compartments_by_kc_syn": [
+    {
+      "type": "MBON09",
+      "n": 4,
+      "valence": "approach",
+      "nt": "gaba",
+      "from_KC_gamma": 44257.0,
+      "from_KC_ab": 5.0,
+      "total_KC": 63579.0
+    },
+    {
+      "type": "MBON11",
+      "n": 2,
+      "valence": "approach",
+      "nt": "gaba",
+      "from_KC_gamma": 27820.0,
+      "from_KC_ab": 13150.0,
+      "total_KC": 41460.0
+    },
+    {
+      "type": "MBON01",
+      "n": 2,
+      "valence": "avoid",
+      "nt": "glutamate",
+      "from_KC_gamma": 34697.0,
+      "from_KC_ab": 0.0,
+      "total_KC": 40888.0
+    },
+    {
+      "type": "MBON05",
+      "n": 2,
+      "valence": "approach",
+      "nt": "glutamate",
+      "from_KC_gamma": 35977.0,
+      "from_KC_ab": 1.0,
+      "total_KC": 36320.0
+    },
+    {
+      "type": "MBON06",
+      "n": 2,
+      "valence": "approach",
+      "nt": "glutamate",
+      "from_KC_gamma": 44.0,
+      "from_KC_ab": 25290.0,
+      "total_KC": 25465.0
+    },
+    {
+      "type": "MBON03",
+      "n": 2,
+      "valence": "avoid",
+      "nt": "glutamate",
+      "from_KC_gamma": 13.0,
+      "from_KC_ab": 4.0,
+      "total_KC": 24004.0
+    },
+    {
+      "type": "MBON07",
+      "n": 4,
+      "valence": "approach",
+      "nt": "glutamate",
+      "from_KC_gamma": 21.0,
+      "from_KC_ab": 22713.0,
+      "total_KC": 22840.0
+    },
+    {
+      "type": "MBON12",
+      "n": 4,
+      "valence": "approach",
+      "nt": "acetylcholine",
+      "from_KC_gamma": 11920.0,
+      "from_KC_ab": 0.0,
+      "total_KC": 22603.0
+    },
+    {
+      "type": "MBON14",
+      "n": 4,
+      "valence": "avoid",
+      "nt": "acetylcholine",
+      "from_KC_gamma": 0.0,
+      "from_KC_ab": 22178.0,
+      "total_KC": 22217.0
+    },
+    {
+      "type": "MBON02",
+      "n": 2,
+      "valence": "approach",
+      "nt": "glutamate",
+      "from_KC_gamma": 32.0,
+      "from_KC_ab": 16831.0,
+      "total_KC": 18671.0
+    },
+    {
+      "type": "MBON22",
+      "n": 2,
+      "valence": "mixed",
+      "nt": "acetylcholine",
+      "from_KC_gamma": 8876.0,
+      "from_KC_ab": 7076.0,
+      "total_KC": 16081.0
+    },
+    {
+      "type": "MBON18",
+      "n": 2,
+      "valence": "avoid",
+      "nt": "acetylcholine",
+      "from_KC_gamma": 0.0,
+      "from_KC_ab": 13884.0,
+      "total_KC": 13925.0
+    }
+  ],
+  "elapsed_sec": 8.13
+}
