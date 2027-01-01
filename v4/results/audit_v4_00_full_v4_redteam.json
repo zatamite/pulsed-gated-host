@@ -1,8 +1,8 @@
 {
   "schema_version": "audit_v4_00_full_v4_redteam_v1",
   "ast_and_anticheat": {
-    "n_py_files": 47,
-    "ast_parsed_ok": 47,
+    "n_py_files": 49,
+    "ast_parsed_ok": 49,
     "ast_errors": [],
     "anti_cheat_hits": [],
     "engine_step_no_grad": {
@@ -296,5 +296,5 @@
     "pass": true
   },
   "overall_pass": true,
-  "total_runtime_sec": 24.33
+  "total_runtime_sec": 18.47
 }

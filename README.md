@@ -5,6 +5,7 @@ Computational neuroscience falsification lab testing zero-backpropagation learni
 - **GitHub Repository (Public):** `https://github.com/zatamite/pulsed-gated-host`
 - **Live Living Dual-Fly Gym (`v10.2`, Default Landing Page):** `https://zatamite.github.io/pulsed-gated-host/` (also `/gym.html`) · [Fly World Alpha](https://zatamite.github.io/pulsed-gated-host/world.html) · [Scholarship Lab & Tuning Timeline](https://zatamite.github.io/pulsed-gated-host/scholarship.html)
 - **Legacy 4-Tab Observatory (`v8.0`):** `v783.html` (`v783 Brain` `v5.0`) · `malecns.html` (`MaleCNS +VNC` `v6.0`) · `coba.html` (`COBA v7.0`) · `embodied.html` (`Embodied v8.0`)
+- **Volume 3 & 4 Preprint PDF (`V3.0–V4.12`, 6 Figures, Release `v10.2`):** [v4/paper/Volume3_Volume4_Preprint.pdf](v4/paper/Volume3_Volume4_Preprint.pdf) · [Markdown](v4/paper/Volume3_Volume4_Preprint.md)
 - **Volume 4 Charter & Lab Log (`V4.0–V4.12`, 5/5 Red-Team PASS):** [THEORY_VOL4.md](THEORY_VOL4.md) · [VOL4_Master_Lab_Log.md](VOL4_Master_Lab_Log.md)
 - **Volume 5 Game Blueprint (Fly World Alpha):** [VOLUME5_FLY_WORLD_DESIGN.md](VOLUME5_FLY_WORLD_DESIGN.md)
 - **Volume 2 Preprint v3.0 (`COBA`, `ShakB`, Graded Vision & `AN+SA` Brake PDF):** [paper/Volume2_COBA_Biophysics_Preprint.pdf](paper/Volume2_COBA_Biophysics_Preprint.pdf) · [Markdown](paper/Volume2_COBA_Biophysics_Preprint.md) · [Release `v7.0`](https://github.com/zatamite/pulsed-gated-host/releases/tag/v7.0)
