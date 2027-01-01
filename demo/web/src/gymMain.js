@@ -17,8 +17,8 @@ const BITTER_POS = new THREE.Vector2(2.7, -1.6);
 const BITTER_R = 1.25;
 const COP_PHASE_A_S = 5.0;    // ~6 min bio at 60x clock (Crickmore pre-transfer lock)
 const COP_TOTAL_S = 16.0;     // ~20 min bio at 60x clock
-const MATED_WINDOW_S = 95.0;  // compressed 7-day Sex Peptide window (user can toggle anytime!)
-const MALE_REFRACT_S = 38.0;  // male satiety cooldown after copulation
+const MATED_WINDOW_S = 360.0; // calm realistic refractory period (6 min before naturally receptive again)
+const MALE_REFRACT_S = 120.0; // 2 min male satiety cooldown after mating
 
 let worker = null;
 let brainsReady = false;
@@ -37,11 +37,12 @@ let dustMotes;
 let synapseScope = null;
 
 // Three.js — Dual 3D Brains overlay canvas
-let bRenderer, bScene, bCamera;
+let bRenderer, bScene, bCamera, bControls;
 let bViewMode = 'both';
 let fCloud = null, mCloud = null;
 let fBaseCol = null, mBaseCol = null;
 let fCurCol = null, mCurCol = null;
+let fBeams = null, mBeams = null;
 let fMeta = null, mMeta = null;
 
 const makePose = () => ({
@@ -56,8 +57,8 @@ function smoothstep(t) {
 const male = {
   x: -2.1, z: -1.6, yaw: 0.6, speed: 0,
   mode: 'wander',       // wander | chase | tap | sing | approach_mount | vault | mount | dismount | groom | feed | recoil | flee
-  arousal: 0.55,        // 0..1 visual+tap persistence (decays during refractory)
-  refractTimer: 0,
+  arousal: 0.28,        // calm warm-up on load so they forage & explore first
+  refractTimer: 22.0,   // ~22s peaceful life before first natural courtship (use Encounter anytime!)
   groomTimer: 0,
   fleeTimer: 0,
   recoilTimer: 0,
@@ -88,7 +89,11 @@ const female = {
   fleeTimer: 0,
   recoilTimer: 0,
   feedTimer: 0,
-  eggCd: 8.0,
+  eggCd: 5.5,
+  layActive: false,
+  layT: 0,
+  layPhase: 'none',     // none | probe | deposit | lift
+  eggDeposited: false,
   wanderAng: -1.8,
   wanderCd: 2.5,
   pose: makePose(),
@@ -741,6 +746,12 @@ function initBrainCanvas() {
   bScene = new THREE.Scene();
   bCamera = new THREE.PerspectiveCamera(40, 2.0, 0.1, 30);
   bCamera.position.set(0, 0.4, 4.4);
+  bControls = new OrbitControls(bCamera, cv);
+  bControls.enableDamping = true;
+  bControls.dampingFactor = 0.08;
+  bControls.minDistance = 1.6;
+  bControls.maxDistance = 8.5;
+  bControls.target.set(0, 0, 0);
   resizeBrainCanvas();
 }
 
@@ -814,6 +825,66 @@ function flashSpikes(cloud, base, cur, spikes, isMale) {
 // -----------------------------------------------------------------------------
 // Web Worker Bridge (Real Dual EM Connectomes!)
 // -----------------------------------------------------------------------------
+const MAX_BEAMS = 110;
+function createBeamPool(parentPts, pos3d) {
+  const pos = new Float32Array(MAX_BEAMS * 2 * 3);
+  const col = new Float32Array(MAX_BEAMS * 2 * 3);
+  const baseCol = new Float32Array(MAX_BEAMS * 3);
+  const life = new Float32Array(MAX_BEAMS);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.62,
+    blending: THREE.NormalBlending, depthWrite: false,
+  });
+  const lines = new THREE.LineSegments(geo, mat);
+  lines.frustumCulled = false;
+  parentPts.add(lines);
+  return { lines, pos, col, baseCol, life, ptr: 0, pos3d };
+}
+
+function spawnBrainBeams(pool, edges, isMale) {
+  if (!pool || !edges || edges.length < 3) return;
+  const p3 = pool.pos3d;
+  for (let idx = 0; idx + 2 < edges.length; idx += 3) {
+    const pre = edges[idx], post = edges[idx + 1], sign = edges[idx + 2];
+    const p0 = pre * 3, p1 = post * 3;
+    if (p0 + 2 >= p3.length || p1 + 2 >= p3.length) continue;
+    const k = pool.ptr;
+    pool.ptr = (pool.ptr + 1) % MAX_BEAMS;
+    pool.pos[k * 6] = p3[p0]; pool.pos[k * 6 + 1] = p3[p0 + 1]; pool.pos[k * 6 + 2] = p3[p0 + 2];
+    pool.pos[k * 6 + 3] = p3[p1]; pool.pos[k * 6 + 4] = p3[p1 + 1]; pool.pos[k * 6 + 5] = p3[p1 + 2];
+    // Calm pathway-tinted firing beams: cyan/rose-gold excitatory, soft violet inhibitory
+    const r = sign < 0 ? 0.68 : (isMale ? 0.28 : 0.96);
+    const g = sign < 0 ? 0.42 : (isMale ? 0.78 : 0.58);
+    const b = sign < 0 ? 0.95 : (isMale ? 0.98 : 0.46);
+    pool.baseCol[k * 3] = r; pool.baseCol[k * 3 + 1] = g; pool.baseCol[k * 3 + 2] = b;
+    pool.life[k] = 1.0;
+  }
+  pool.lines.geometry.attributes.position.needsUpdate = true;
+}
+
+function decayBrainBeams(pool, dt) {
+  if (!pool) return;
+  const col = pool.col, base = pool.baseCol, life = pool.life;
+  for (let k = 0; k < MAX_BEAMS; k++) {
+    if (life[k] <= 0.0) continue;
+    life[k] = Math.max(0.0, life[k] - dt * 2.2);
+    const l = life[k];
+    const r = base[k * 3] * l, g = base[k * 3 + 1] * l, b = base[k * 3 + 2] * l;
+    col[k * 6] = r; col[k * 6 + 1] = g; col[k * 6 + 2] = b;
+    col[k * 6 + 3] = r * 0.45; col[k * 6 + 4] = g * 0.45; col[k * 6 + 5] = b * 0.45;
+    if (l === 0) {
+      pool.pos[k * 6] = pool.pos[k * 6 + 3] = 0;
+      pool.pos[k * 6 + 1] = pool.pos[k * 6 + 4] = 0;
+      pool.pos[k * 6 + 2] = pool.pos[k * 6 + 5] = 0;
+    }
+  }
+  pool.lines.geometry.attributes.position.needsUpdate = true;
+  pool.lines.geometry.attributes.color.needsUpdate = true;
+}
+
 function initBrainWorker() {
   worker = new Worker(new URL('./dualBrainWorker.js', import.meta.url), { type: 'module' });
   worker.onmessage = (ev) => {
@@ -824,6 +895,8 @@ function initBrainWorker() {
       const fb = buildBrainCloud(m.female, 1.35);
       mCloud = mb.pts; mBaseCol = mb.base; mCurCol = mb.cur;
       fCloud = fb.pts; fBaseCol = fb.base; fCurCol = fb.cur;
+      mBeams = createBeamPool(mCloud, m.male.pos3d);
+      fBeams = createBeamPool(fCloud, m.female.pos3d);
       brainsReady = true;
       $('brain-counts').textContent = `♂ ${m.male.nNeurons.toLocaleString()}n • ♀ ${m.female.nNeurons.toLocaleString()}n EM`;
       $('rt-pill').textContent = 'Brains: LIVE';
@@ -835,6 +908,8 @@ function initBrainWorker() {
       $('rt-pill').textContent = `Brains: ${m.rt.toFixed(2)}× RT`;
       flashSpikes(mCloud, mBaseCol, mCurCol, m.male.spikes, true);
       flashSpikes(fCloud, fBaseCol, fCurCol, m.female.spikes, false);
+      spawnBrainBeams(mBeams, m.male.edges, true);
+      spawnBrainBeams(fBeams, m.female.edges, false);
       updateBrainMeters();
     } else if (m.type === 'error') {
       $('rt-pill').textContent = 'Brain Error';
@@ -916,18 +991,49 @@ function triggerDust() {
   toast('💨 Sunlit dust puff on eyes/antennae — waiting for real aDN spikes to trigger grooming!');
 }
 
-function spawnEgg() {
-  if (eggMeshes.length >= 12) return;
-  const egg = new THREE.Mesh(
-    new THREE.SphereGeometry(0.07, 8, 8),
-    new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.25, metalness: 0.05 })
-  );
-  egg.scale.set(0.7, 0.7, 1.5);
-  egg.position.set(female.x + (Math.random() - 0.5) * 0.2, 0.20, female.z + (Math.random() - 0.5) * 0.2);
-  egg.rotation.y = Math.random() * Math.PI;
-  eggsGroup.add(egg);
-  eggMeshes.push(egg);
-  toast('🥚 Mated female laid an egg on the ripe peach (oviDN / Sex Peptide state)!');
+function spawnEgg(customX = null, customZ = null) {
+  if (eggMeshes.length >= 16) return;
+  const eggGroup = new THREE.Group();
+  const eggMat = new THREE.MeshStandardMaterial({
+    color: 0xfffef2, emissive: 0x6b603c, emissiveIntensity: 0.16,
+    roughness: 0.20, metalness: 0.04, transparent: true, opacity: 0.94,
+  });
+  // Real Drosophila egg: pearly ivory oval nestled ~halfway into soft peach flesh
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), eggMat);
+  shell.scale.set(0.72, 0.72, 1.58);
+  shell.rotation.x = -0.52; // tilted slightly upward out of the fruit
+  shell.castShadow = true;
+  eggGroup.add(shell);
+
+  // Two signature white dorsal respiratory filaments ("breathing snorkels") rising above wet nectar!
+  const filMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, emissive: 0x444444, emissiveIntensity: 0.15, roughness: 0.35,
+  });
+  [-0.022, 0.022].forEach((ox) => {
+    const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.011, 0.15, 6), filMat);
+    fil.position.set(ox, 0.09, -0.055);
+    fil.rotation.z = ox < 0 ? 0.32 : -0.32;
+    fil.rotation.x = -0.42;
+    eggGroup.add(fil);
+  });
+
+  // Keep every deposited egg firmly inside the soft peach flesh (never beside the rim!)
+  let ex = customX !== null ? customX : (female.x - Math.sin(female.yaw) * 0.52);
+  let ez = customZ !== null ? customZ : (female.z - Math.cos(female.yaw) * 0.52);
+  const dxP = ex - PEACH_POS.x, dzP = ez - PEACH_POS.y;
+  const dPeach = Math.hypot(dxP, dzP);
+  if (dPeach > PEACH_R * 0.62) {
+    ex = PEACH_POS.x + (dxP / dPeach) * (PEACH_R * 0.60);
+    ez = PEACH_POS.y + (dzP / dPeach) * (PEACH_R * 0.60);
+  }
+  const ey = 0.205;
+  eggGroup.position.set(ex, ey, ez);
+  eggGroup.rotation.y = female.yaw + (Math.random() - 0.5) * 0.5;
+  eggGroup.userData.bornT = 0;
+  eggGroup.scale.setScalar(0.25); // smooth emerge pop!
+  eggsGroup.add(eggGroup);
+  eggMeshes.push(eggGroup);
+  toast('🥚 Egg deposited in peach with twin dorsal breathing filaments (oviDN)!');
 }
 
 function nudgeEncounter() {
@@ -1249,7 +1355,7 @@ function stepWorld(dt, nowMs) {
         // Female receptivity ONLY climbs when REAL FlyWire v783 vpoDN > 22 Hz AND JO_B > 45 Hz!
         if ((fRates.vpoDN || 0) > 22.0 && (fRates.JO_B || 0) > 45.0) {
           const songRate = 1.0 / Math.pow(Math.max(0.8, distMm) / 2.0, 1.3);
-          female.receptivity = Math.min(1.2, female.receptivity + dt * 0.28 * songRate);
+          female.receptivity = Math.min(1.2, female.receptivity + dt * 0.16 * songRate);
           if (female.receptivity > 0.55) female.mode = 'accept';
           if (female.receptivity >= 0.85 && distMm < 4.0) {
             male.mode = 'approach_mount';
@@ -1295,16 +1401,42 @@ function stepWorld(dt, nowMs) {
       female.mode = 'groom';
       female.speed = 0.0;
     } else if (fCmd.accept > 0.35 && male.mode === 'sing') {
+      female.layActive = false; female.layPhase = 'none';
       female.mode = 'accept';
       female.speed = 0.08;
+    } else if (female.layActive) {
+      // Realistic 3-phase Drosophila oviposition on the ripe peach!
+      female.layT += dt;
+      female.mode = 'lay_egg';
+      if (female.layT < 1.15) {
+        female.layPhase = 'probe';
+        female.speed = 0.04;
+      } else if (female.layT < 3.25) {
+        female.layPhase = 'deposit';
+        female.speed = 0.0;
+        if (female.layT >= 2.85 && !female.eggDeposited) {
+          female.eggDeposited = true;
+          spawnEgg();
+        }
+      } else if (female.layT < 4.35) {
+        female.layPhase = 'lift';
+        female.speed = 0.48; // step slowly forward to reveal the freshly laid egg!
+      } else {
+        female.layActive = false;
+        female.layPhase = 'none';
+        female.eggCd = 14 + Math.random() * 8;
+      }
     } else if (fPeach) {
       female.mode = female.mated ? 'lay_egg' : 'feed';
-      female.speed = 0.06;
+      female.speed = 0.08;
       if (female.mated) {
         female.eggCd -= dt;
         if (female.eggCd <= 0) {
-          female.eggCd = 14 + Math.random() * 10;
-          spawnEgg();
+          female.layActive = true;
+          female.layT = 0;
+          female.layPhase = 'probe';
+          female.eggDeposited = false;
+          toast('♀ Mated female probing peach flesh to lay an egg (oviDN)…');
         }
       }
     } else {
@@ -1417,7 +1549,9 @@ function poseFly(fly, t, dt, isMale) {
   const targetY = (isMale && mb > 0.001)
     ? (0.52 * mb + arcLift)
     : (fly.mode === 'flee' ? 0.25 + Math.abs(Math.sin(t * 14)) * 0.35 : 0);
-  const targetPitch = (isMale && mb > 0.001) ? (-0.34 * mb) : 0;
+  const targetPitch = (isMale && mb > 0.001)
+    ? (-0.34 * mb)
+    : (!isMale && fly.layPhase === 'deposit' ? -0.14 : 0);
 
   let tLwY = 0.04, tLwZ = 0, tRwY = -0.04, tRwZ = 0;
   if (isMale && fly.mode === 'sing') {
@@ -1426,6 +1560,8 @@ function poseFly(fly, t, dt, isMale) {
     else { tRwY = -ext; tRwZ = -0.18; }
   } else if (!isMale && (fly.mode === 'accept' || fly.mode === 'mounted')) {
     tLwY = 0.44; tLwZ = 0.10; tRwY = -0.44; tRwZ = -0.10;
+  } else if (!isMale && fly.layPhase === 'deposit') {
+    tLwY = 0.18; tRwY = -0.18; // slightly parted wings while curving abdomen into fruit
   } else if (fly.mode === 'flee') {
     const flap = Math.sin(t * 48) * 0.6;
     tLwY = 0.3; tLwZ = 0.4 + flap * 0.5; tRwY = -0.3; tRwZ = -0.4 - flap * 0.5;
@@ -1438,11 +1574,18 @@ function poseFly(fly, t, dt, isMale) {
   if (isMale && (mb > 0.05 || fly.mode === 'approach_mount')) {
     const c = fly.mode === 'approach_mount' ? 0.25 : mb;
     tAbd3 = 0.38 * c; tAbd5 = 0.44 * c;
+  } else if (!isMale && fly.layPhase === 'deposit') {
+    // Sharp real ovipositor bend downward into the soft peach flesh with rhythmic pulses!
+    const pulse = 0.07 * Math.sin(t * 11);
+    tAbd3 = 0.58 + pulse;
+    tAbd5 = 0.72 + pulse;
+  } else if (!isMale && fly.layPhase === 'probe') {
+    tAbd3 = 0.16; tAbd5 = 0.18;
   } else if (!isMale && fly.mode === 'reject') {
     tAbd3 = -0.26 + Math.sin(t * 16) * 0.08;
   }
 
-  const tHeadZ = (fly.mode === 'feed' || fly.mode === 'lay_egg') ? -0.34 - Math.sin(t * 8) * 0.06 : 0;
+  const tHeadZ = (fly.mode === 'feed' || fly.layPhase === 'probe') ? -0.34 - Math.sin(t * 8) * 0.06 : 0;
   const tClasp = isMale ? mb : 0;
 
   // Exponential pose smoothing (eliminates 1-frame snaps on every joint!)
@@ -1556,29 +1699,39 @@ function animate(nowMs) {
     );
   }
 
-  // Subtle floating dust motes & nectar shimmer
+  // Subtle floating dust motes, nectar shimmer, and smooth egg emerge animation
   if (dustMotes) dustMotes.rotation.y = animT * 0.025;
   if (peachAromaRing) peachAromaRing.material.opacity = 0.10 + (world.sugarBoost > 0 ? 0.22 : 0) + 0.05 * Math.sin(animT * 2.4);
+  for (let i = 0; i < eggMeshes.length; i++) {
+    const eg = eggMeshes[i];
+    if (eg.userData.bornT < 1.0) {
+      eg.userData.bornT = Math.min(1.0, eg.userData.bornT + dt * 1.4);
+      const s = 0.25 + 0.75 * smoothstep(eg.userData.bornT);
+      eg.scale.setScalar(s);
+    }
+  }
 
   updateCamera(dt);
   controls.update();
   renderer.render(scene, camera);
 
-  // Render live 3D dual brains cloud
+  // Render live 3D dual brains cloud + real synaptic firing lines!
   if (bRenderer && bScene && bCamera) {
+    decayBrainBeams(mBeams, dt);
+    decayBrainBeams(fBeams, dt);
     if (mCloud) {
       mCloud.rotation.x = 0.22;
-      mCloud.rotation.y = animT * 0.42;
+      mCloud.rotation.y = animT * 0.36;
       mCloud.visible = (bViewMode === 'both' || bViewMode === 'male');
       mCloud.position.x = bViewMode === 'both' ? -1.35 : 0;
     }
     if (fCloud) {
       fCloud.rotation.x = 0.22;
-      fCloud.rotation.y = -animT * 0.42;
+      fCloud.rotation.y = -animT * 0.36;
       fCloud.visible = (bViewMode === 'both' || bViewMode === 'female');
       fCloud.position.x = bViewMode === 'both' ? 1.35 : 0;
     }
-    bCamera.position.z = bViewMode === 'both' ? 4.4 : 2.9;
+    if (bControls) bControls.update();
     bRenderer.render(bScene, bCamera);
   }
 }
@@ -1643,10 +1796,22 @@ function wireUI() {
       b.classList.add('active');
       bViewMode = b.dataset.bview;
       $('bc-labels').style.opacity = bViewMode === 'both' ? '1' : '0.45';
+      bCamera.position.set(0, 0.35, bViewMode === 'both' ? 4.4 : 2.8);
+      if (bControls) bControls.target.set(0, 0, 0);
     });
+  });
+  $('btn-expand-brain').addEventListener('click', () => {
+    const dock = $('brain-dock');
+    dock.classList.remove('collapsed');
+    $('btn-collapse-brain').textContent = '–';
+    const ex = dock.classList.toggle('expanded');
+    $('btn-expand-brain').textContent = ex ? '⤡' : '⤢';
+    setTimeout(() => resizeBrainCanvas(), 40);
   });
   $('btn-collapse-brain').addEventListener('click', () => {
     const dock = $('brain-dock');
+    dock.classList.remove('expanded');
+    $('btn-expand-brain').textContent = '⤢';
     const c = dock.classList.toggle('collapsed');
     $('btn-collapse-brain').textContent = c ? '+' : '–';
   });

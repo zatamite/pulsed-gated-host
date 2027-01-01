@@ -95,6 +95,7 @@ export class DualBrainInstance {
     this.delayPtr = 0;
     this.rng = new Rng32(seed);
     this.spikeAccum = [];
+    this.edgeAccum = [];
     this.totalSpikes = 0;
 
     this.groupMasks = {};
@@ -130,6 +131,7 @@ export class DualBrainInstance {
 
   resetWindow() {
     this.spikeAccum.length = 0;
+    this.edgeAccum.length = 0;
     this.totalSpikes = 0;
     for (const k of this.c.tracked) this.counts[k] = 0;
   }
@@ -178,6 +180,9 @@ export class DualBrainInstance {
             else if (cnt < 0) gi[post] += (-cnt) * gUI * rMul;
           } else {
             g[post] += cnt * effW * rMul;
+          }
+          if (collectSpikes && this.edgeAccum.length < 240 && Math.abs(cnt) >= 3) {
+            this.edgeAccum.push(pre, post, cnt > 0 ? 1 : -1);
           }
           if (!inActive[post]) {
             inActive[post] = 1;

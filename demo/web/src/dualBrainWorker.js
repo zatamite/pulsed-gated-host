@@ -119,8 +119,8 @@ function stepLoop() {
     type: 'tick',
     simMs,
     rt: winS / dtWall,
-    female: { rates: { ...fEma }, spikes: fBrain.spikeAccum.slice(0, 500) },
-    male: { rates: { ...mEma }, spikes: mBrain.spikeAccum.slice(0, 500) },
+    female: { rates: { ...fEma }, spikes: fBrain.spikeAccum.slice(0, 500), edges: fBrain.edgeAccum.slice(0, 180) },
+    male: { rates: { ...mEma }, spikes: mBrain.spikeAccum.slice(0, 500), edges: mBrain.edgeAccum.slice(0, 180) },
   });
 
   timer = setTimeout(stepLoop, 18); // ~35-45 Hz brain telemetry updates, zero UI lag
