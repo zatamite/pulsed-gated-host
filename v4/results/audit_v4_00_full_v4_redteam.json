@@ -1,8 +1,8 @@
 {
   "schema_version": "audit_v4_00_full_v4_redteam_v1",
   "ast_and_anticheat": {
-    "n_py_files": 44,
-    "ast_parsed_ok": 44,
+    "n_py_files": 45,
+    "ast_parsed_ok": 45,
     "ast_errors": [],
     "anti_cheat_hits": [],
     "engine_step_no_grad": {
@@ -13,7 +13,7 @@
     "pass": true
   },
   "json_finiteness": {
-    "n_json_files": 36,
+    "n_json_files": 37,
     "n_ckpt_leftovers": 0,
     "ckpt_leftovers": [],
     "errors": [],
@@ -211,6 +211,12 @@
         "finite_ok": true
       },
       {
+        "file": "exp_v4_23b_dark_compass_ei_homeostasis.json",
+        "bytes": 42779,
+        "numeric_leaves": 1497,
+        "finite_ok": true
+      },
+      {
         "file": "sanity_v4_00.json",
         "bytes": 12708,
         "numeric_leaves": 413,
@@ -278,5 +284,5 @@
     "pass": true
   },
   "overall_pass": true,
-  "total_runtime_sec": 23.14
+  "total_runtime_sec": 18.64
 }

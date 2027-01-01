@@ -397,3 +397,29 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
   - Exported `demo/web/public/assets/tuning_history.json` (`7.7 KB`, 5 eras starting on **`V4.10b Latest ★`**) and wired interactive `← Walk Back` / `Step Forward →` / `Compare All` panel into `demo/web/scholarship.html`.
   - Exported real Winding 2023 larval core binary `demo/web/public/assets/larva_winding2023_v10.bin` (`129,482 B, n=934, e=27,396`) and wired it into `demo/web/src/gymMain.js` Child Brain window.
 - **Re-Run 5-Gate Volume 4 Red-Team Audit (`audit_v4_00_full_v4_redteam.json`, `23.1 s`):** **`OVERALL_PASS=True`** — `44/44` `.py` AST-clean (`0` anti-cheat hits), `36/36` strict RFC-8259 JSONs (`0` ckpts), `126/126` stat checks (`0.0` err), `0` mismatches across all 3 engines, frozen Volumes 1–3 `changed=[]`.
+
+---
+
+## 19. Milestone `V4.11b` — Intact-Brain Pitch-Dark Compass Persistence (`v4/results/exp_v4_23b_dark_compass_ei_homeostasis.json`, `2,459.3 s`, `STATUS = PASS`)
+
+- **Parity & Homeostasis (`alpha=1.0, clamp [0.5, 2.0]`, ZERO per-edge edits, `zero_refractory_on_active=False`, `silence_idx=None`):**
+  - Default `V4GradedBiophysicalSimulator` parity: `200` steps, `320` spikes, **`0` pure & `0` mixed mismatches (`PASS`)**.
+  - Split `EPG` postsynaptic receptor pools: `e2e` (`EPG→EPG`, `842` edges, `med=250.5`, scale `0.6958–1.6266`), `pp2e` (`(PEG+PEN_a)→EPG`, `716` edges, `med=329.0`, scale `0.6926–1.4558`), `inh2e` (`sc<0→EPG`, `12,916` edges, `med=3,060.5`, scale `0.7454–1.4567`). Flattened `ER/cell` from `-3,416.0..-2,442.0` down to `-2,675.2..-2,616.0` (`±1.1%` across all 8 wedges).
+- **Stage A Sweep (`B=64` [`32 Cue` × `8` headings + `32 NoCue`], `1,200 ms`, `tau_slow=150 ms`, `g_tonic=0.02`, `preserve_g_slow_on_spike=True`):**
+  - **`ei_m0.033_d7g0_s25` (`d7_gain=0.0` spiking-only `Delta7`, `sfa=0.25`):** `cue=19.8, late=16.8 Hz`, **`R=0.807` vs `NC=0.177 (p=3.35e-18)`**, **`err=22.14°`**, **`pers=22/32`**, `D7v=-40.7 mV`, `pop=1.04 Hz`, **`PASS=True`**.
+  - `ei_m0.033_d7g15_s25`: `late=2.8 Hz, R=0.350, err=80.0°, pers=7/32, NC=0.188, p=2.71e-3, D7v=-52.0, pop=0.20` (`PASS=False`).
+  - `ei_m0.033_d7g30_s25`: `late=3.0 Hz, R=0.324, err=74.3°, pers=7/32, NC=0.190, p=1.21e-2, D7v=-52.7, pop=0.46` (`PASS=False`).
+  - `ei_m0.033_d7g30_s00`: `late=3.0 Hz, R=0.322, err=79.2°, pers=8/32, NC=0.191, p=2.17e-2, D7v=-52.7, pop=0.33` (`PASS=False`).
+  - `ei_m0.033_d7g60_s00`: `late=3.7 Hz, R=0.372, err=52.3°, pers=10/32, NC=0.196, p=5.43e-3, D7v=-53.5, pop=0.38` (`PASS=False`).
+  - `ei_m0.042_d7g50_s15`: `late=4.2 Hz, R=0.404, err=53.7°, pers=9/32, NC=0.180, p=4.54e-4, D7v=-53.2, pop=0.54` (`PASS=False`).
+- **Stage C — `2,000 ms` Long-Hold Confirmation (`1,500–2,000 ms` late window, `1.3–1.8 s` pitch darkness):**
+  - `confirm_2000ms_ei_m0.033_d7g0_s25`: `cue=19.9, late=17.9 Hz`, **`R=0.784` vs `NC=0.184 (p=7.38e-15)`**, **`err=31.70°`**, **`pers=17/32`**, `D7v=-40.8 mV`, `pop=0.98 Hz`, **`PASS=True`**.
+- **Per-Wedge Breakdown (`pers/4`, `R`, `err°`):**
+  - `1,200 ms` (E+I, **`6/8 ≥ 2/4`**): `0°: 4/4 (0.86, 1.1°)` | `45°: 1/4 (0.72, 34.9°)` | `90°: 3/4 (0.84, 28.4°)` | `135°: 1/4 (0.68, 39.7°)` | `180°: 4/4 (0.90, 2.2°)` | `225°: 3/4 (0.86, 30.3°)` | `270°: 2/4 (0.70, 39.1°)` | `315°: 4/4 (0.91, 1.5°)`.
+  - `2,000 ms` (E+I): `0°: 4/4 (0.87, 0.4°)` | `45°: 1/4 (0.53, 72.7°)` | `90°: 3/4 (0.66, 30.1°)` | `135°: 0/4 (0.92, 40.7°)` | `180°: 4/4 (0.93, 3.8°)` | `225°: 0/4 (0.92, 43.6°)` | `270°: 1/4 (0.54, 59.9°)` | `315°: 4/4 (0.90, 2.4°)`.
+  - `1,200 ms` `abl_no_inh_homeostasis`: `0°: 3/4 (0.73, 24.2°)` | `45°: 2/4 (0.54, 70.4°)` | `90°: 0/4 (0.83, 70.0°)` | `135°: 2/4 (0.90, 31.8°)` | `180°: 4/4 (0.91, 3.3°)` | `225°: 3/4 (0.63, 34.3°)` | `270°: 4/4 (0.82, 6.6°)` | `315°: 4/4 (0.89, 4.4°)`.
+- **Stage B — Causal Ablations on `ei_m0.033_d7g0_s25`:**
+  - `abl_spike_resets_gslow`: `late=9.4 Hz, R=0.117 vs NC=0.152 (p=9.55e-3), err=90.22°, pers=0/32, pop=0.87 Hz` (**`PASS=False`** — NMDA persistence across spikes is causally necessary).
+  - `abl_fast_synapses_only (5 ms)`: `cue=36.7, late=115.9 Hz, R=0.470 vs NC=0.175 (p=4.69e-5), err=63.35°, pers=5/32, pop=1.44 Hz` (**`PASS=False`** — slow `150 ms` decay is causally necessary).
+  - `abl_no_inh_homeostasis`: `late=16.8 Hz, R=0.782 vs NC=0.196 (p=3.50e-18), err=30.63°, pers=22/32, pop=0.94 Hz` (**`PASS=True`** — honest nuance: `inh2e` did NOT raise total count above `22/32`, it lowered mean error by `8.5°` and rescued `90°` [`0/4→3/4, 70.0°→28.4°`] at the cost of `270°` [`4/4→2/4`]; the primary leap from `12/32` to `22/32` came from separating `e2e`/`pp2e` pools and dropping extra graded `Delta7` over-inhibition).
+- **Honest Readiness Assessment:** Real intact-brain `1.2–2.0 s` pitch-dark heading memory is now **scientifically proven** (`p=7.38e-15`, `pop<1.05 Hz`, zero silencing), **but** at `2,000 ms` intermediate headings (`45°/135°/225°/270°`) drift into **4 dominant discrete connectome basins** (`0°/90°/180°/315°`), so it behaves as a **4-basin quantized dark compass** (ideal for a read-only neural compass widget / gym indicator with full disclosure, NOT yet a uniform-360° drift-free gyro).
