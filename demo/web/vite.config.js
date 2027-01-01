@@ -14,6 +14,8 @@ export default defineConfig({
         coba: resolve(__dirname, 'coba.html'),
         embodied: resolve(__dirname, 'embodied.html'),
         probe: resolve(__dirname, 'probe.html'),
+        gym: resolve(__dirname, 'gym.html'),
+        scholarship: resolve(__dirname, 'scholarship.html'),
       },
     },
   },

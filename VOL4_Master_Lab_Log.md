@@ -326,3 +326,25 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
 3. **Independent Statistical Recomputation:** `pass=True` (**`126/126` Welch/exact checks**, **`max_abs_p_err = 0.000e+00`**, **`max_abs_d_err = 0.000e+00`**).
 4. **Live Engine Parities (`200` steps each):** `pass=True` — `v4_brake_sim`: `1,003` spikes / **`0` mismatches**; `v4_graded_sim`: `320` spikes / **`0` pure & `0` mixed mismatches**; `v4_mb_coba_sim`: `13,350` spikes / **`0` mismatches**.
 5. **Frozen Volumes 1–3 Diff Guard (`a74abd0`):** `pass=True`, **`changed_files = []`**.
+
+---
+
+## 16. Milestone `V4.7` — Dual-Connectome Social Calibration & Living Dual-Fly Gym (`v10.0`)
+
+- **`v4/experiments/exp_v4_17_dual_brain_social_calibration.py` -> `v4/results/exp_v4_17_dual_brain_social_calibration.json` (`525.68 s`, strict RFC-8259 finite, AST-clean, zero weight edits, frozen Volumes 1–3 diff `[]`):**
+  - **Female `FlyWire v783` (138,639 neurons, Shiu LIF, `n = 6`/arm):**
+    - `SAG_to_pC1a`: **`PASS`** (`SAG=150 Hz → pC1a=92.6 Hz`, `SAG=40 Hz → pC1a=31.6 Hz` vs `0.0 Hz` base).
+    - `Virgin_song_to_vpoDN`: **`PASS`** (`vpoDN = 85.7–100.0 Hz` Virgin vs **`0.0 Hz`** Mated; note `SAG→pC1a→vpoDN` alone suffices in static LIF without `JO-B`).
+    - `Mated_song_to_DNp13`: **`NO_GO`** (`DNp13 = 0.0 Hz` for `JO-B` & `LC10a+JO-B`; `LPLC2` loom drove `34.3 Hz`).
+    - `Defensive_pC1de_to_aIPg`: **`PASS`** (`14.4 Hz`). `Escape_LPLC2_to_GF`: **`PASS`** (`229.5 Hz`). `Groom_eye_to_aDN`: **`PASS`** (`63.6 Hz`). `Feeding_sugar_to_MN9`: **`PARTIAL`** (`3.2 Hz`).
+  - **Male `MaleCNS v1.0` (`min_w=1` NT_HYGIENE, COBA, `n = 6`/arm):**
+    - `LC10a_visual_to_P1_or_DNa02`: **`PASS`** (`LC10a 60→240 Hz`: `P1 = 11.8→24.1 Hz`, `pIP10 = 204.4→305.9 Hz`, `dPR1 = 308.8→350.5 Hz`, `DNa02 = 121.8→318.8 Hz`).
+    - `vAB3_contact_tap_to_P1`: **`NO_GO`** (`0.0 Hz` — foreleg `ppk23` upstream axons missing from brain-only tap input).
+    - `P1_to_song_pIP10_dPR1`: **`PASS`** (`P1=100 Hz → pIP10=34.1, dPR1=71.8 Hz`; `+LC10a → 280.5/336.0 Hz`).
+    - `Song_DNge035_DNpe050_to_vPR6_LoomAbort`: **`PASS`** (`vPR6 = 16.1 → 0.3 Hz`, `pIP10/dPR1 → 0.0 Hz`, `GF = 393.3 Hz`).
+    - `cVA_mated_female_suppression`: **`PASS` (with caveat)** (`vPR6 = 16.1 → 1.4 Hz`, `mAL = 21.3→35.4 Hz`, high `200 Hz` `cVA` also raised nonspecific `pop_hz ~10 Hz` & `dPR1`).
+    - `Escape_LPLC2_to_GF`: **`PASS`** (`412.7 Hz`). `Groom_BM_InOm_to_aDN`: **`PASS`** (`195.1 Hz`). `Feeding_LB3bc_to_MN9`: **`PARTIAL`** (`4.6 Hz`).
+- **Live Dual-Brain Web Release (`v10.0`):**
+  - Exported via `v4/tools/export_v10_dual_gym_connectomes.py`: `female_v783_gym_v10.bin` (`1,647n / 55,989e, 0.26 MB`, isotropic FAFB `4×4×40 nm`, `Z/X=0.52`), `male_mcns_gym_v10.bin` (`1,767n / 116,341e, 0.51 MB`), `dual_gym_calibration_v10.json`.
+  - Built `demo/web/gym.html` (sunlit naturalistic terrarium, 4 anatomical dimorphisms, real-time dual EM Web Worker at `0.81–0.83× RT`, true male-above dorsal mount + Crickmore 2-phase copulation lock/abort on `60×` clock, post-mating grooming & egg-laying, and Zoomable Two-Photon Mushroom Body **Synapse Microscope** driven by real 3-factor `KC→MBON` STDP) + separate `demo/web/scholarship.html` portal.
+  - Note: Compact 2-hop browser sub-connectomes verified live in Node.js & Chromium (`0` console/page/HTTP errors; Phase A `pC1a=53–67, vpoDN=55–66 Hz` → Phase B `cVA=176–196, pC1a=0, vpoDN=0 Hz`; multi-hop `sugar→MN9` is lost in 2-hop pruning and noted honestly).

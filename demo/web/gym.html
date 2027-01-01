@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231e2b1d' stroke='%23eab308' stroke-width='2'/%3E%3Ccircle cx='12' cy='16' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='20' cy='16' r='4.5' fill='%23fb7185'/%3E%3C/svg%3E" />
+  <title>Living Dual-Fly Gym v10.0 — MaleCNS + FlyWire v783 Terrarium</title>
+  <link rel="stylesheet" href="./src/gymStyle.css" />
+</head>
+<body>
+  <!-- Full-screen sunlit 3D terrarium -->
+  <div id="terrarium-wrap"></div>
+
+  <!-- Minimal floating top bar -->
+  <header class="gym-topbar">
+    <div class="gym-brand">
+      <div class="brand-pair">
+        <span class="dot-m"></span>
+        <span class="dot-f"></span>
+      </div>
+      <div>
+        <h1>Living Dual-Fly Gym <span class="vpill">v10.0</span></h1>
+        <p class="sub">Real-time MaleCNS v1.0 ♂ + FlyWire v783 ♀</p>
+      </div>
+    </div>
+
+    <div class="story-strip">
+      <div id="scene-banner" class="scene-banner">Warming up connectomes…</div>
+      <div class="state-chips">
+        <span id="chip-m" class="schip schip-m">♂ Male: Loading…</span>
+        <span id="chip-f" class="schip schip-f">♀ Female: Loading…</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span id="clock-badge" class="clock-badge" title="Copulation (20–23 min) & Sex Peptide (7 days) compressed so you can observe the full cycle live">⏱ 60× Bio Clock</span>
+      <span id="rt-pill" class="rt-pill">Brains: —</span>
+      <a class="btn-lab" href="./scholarship.html">Scholarship Lab ↗</a>
+    </div>
+  </header>
+
+  <!-- Live Copulation Phase Banner (shown only during active dorsal mount / Crickmore 2-phase timer) -->
+  <div id="cop-banner" class="cop-banner hidden">
+    <div class="cop-title" id="cop-phase-lbl">PHASE A — Locked Persistence (0–6 min bio)</div>
+    <div class="cop-bar-track"><div id="cop-bar-fill" class="cop-bar-fill"></div><div class="cop-mark" title="6 min bio: Crz Sperm + Sex Peptide + cVA Transfer"></div></div>
+    <div class="cop-sub" id="cop-sub-lbl">No sperm transferred yet — male refuses to abort under predator shadow!</div>
+  </div>
+
+  <!-- Sleek collapsible floating Live 3D Dual-Brain Glass Window -->
+  <aside id="brain-dock" class="brain-dock">
+    <div class="bd-head">
+      <div class="bd-title">
+        <strong>Live 3D Brains</strong>
+        <span id="brain-counts" class="bd-sub">EM Connectomes</span>
+      </div>
+      <div class="bd-controls">
+        <div class="mini-seg" id="brain-view-seg">
+          <button class="mseg active" data-bview="both">Both</button>
+          <button class="mseg" data-bview="male">♂</button>
+          <button class="mseg" data-bview="female">♀</button>
+        </div>
+        <button id="btn-collapse-brain" class="icon-btn" title="Collapse/Expand brain window">–</button>
+      </div>
+    </div>
+
+    <div class="bd-body">
+      <div class="brain-canvas-box">
+        <canvas id="brain-3d-canvas"></canvas>
+        <div class="bc-labels" id="bc-labels">
+          <span class="bcl-m">♂ MaleCNS</span>
+          <span class="bcl-f">♀ FlyWire v783</span>
+        </div>
+      </div>
+
+      <div class="meters-dual">
+        <div class="mcol">
+          <div class="mcol-h mcol-m">♂ Male Circuits</div>
+          <div class="mrow"><span>LC10a Sight</span><div class="mt"><i id="bm-lc10" class="mf-m"></i></div><b id="vm-lc10">0</b></div>
+          <div class="mrow"><span>P1 Arousal</span><div class="mt"><i id="bm-p1" class="mf-m"></i></div><b id="vm-p1">0</b></div>
+          <div class="mrow"><span>dPR1/vPR6</span><div class="mt"><i id="bm-song" class="mf-t"></i></div><b id="vm-song">0</b></div>
+          <div class="mrow"><span>DA1 cVA</span><div class="mt"><i id="bm-cva" class="mf-a"></i></div><b id="vm-cva">0</b></div>
+          <div class="mrow"><span>GF Escape</span><div class="mt"><i id="bm-gf" class="mf-r"></i></div><b id="vm-gf">0</b></div>
+          <div class="mrow"><span>MN9 Feed</span><div class="mt"><i id="bm-mn9" class="mf-g"></i></div><b id="vm-mn9">0</b></div>
+        </div>
+        <div class="mcol">
+          <div class="mcol-h mcol-f">♀ Female Circuits</div>
+          <div class="mrow"><span>JO-B Song</span><div class="mt"><i id="bf-job" class="mf-t"></i></div><b id="vf-job">0</b></div>
+          <div class="mrow"><span>SAG→pC1a</span><div class="mt"><i id="bf-pc1a" class="mf-f"></i></div><b id="vf-pc1a">0</b></div>
+          <div class="mrow"><span>vpoDN Accept</span><div class="mt"><i id="bf-vpo" class="mf-g"></i></div><b id="vf-vpo">0</b></div>
+          <div class="mrow"><span>DNp13 Reject</span><div class="mt"><i id="bf-dnp13" class="mf-r"></i></div><b id="vf-dnp13">0</b></div>
+          <div class="mrow"><span>aIPg Defend</span><div class="mt"><i id="bf-aipg" class="mf-a"></i></div><b id="vf-aipg">0</b></div>
+          <div class="mrow"><span>oviDN / MN9</span><div class="mt"><i id="bf-mn9" class="mf-g"></i></div><b id="vf-mn9">0</b></div>
+        </div>
+      </div>
+
+      <div class="honesty-foot">
+        <strong>Brain:</strong> Live untouched EM synapses &nbsp;•&nbsp; <strong>AbG / Body:</strong> Biophysical model (60× clock: <code>Crz</code>, <code>SPSN</code>, <code>cVA</code>)
+      </div>
+    </div>
+  </aside>
+
+  <!-- Zoomable Synapse Microscope Modal ("Tiny Hairs of Learning" — Real 3-Factor KC->MBON STDP) -->
+  <section id="syn-win" class="syn-win hidden" aria-label="Synapse Microscope">
+    <div class="syn-head">
+      <div>
+        <strong>🔬 Synapse Microscope — Mushroom Body</strong>
+        <span id="syn-zoom-lbl" class="syn-sub">FOV ~100 µm • γ Short-Term (Left) &amp; α/β Long-Term (Right)</span>
+      </div>
+      <div class="syn-head-btns">
+        <div class="mini-seg">
+          <button id="syn-sex-m" class="mseg active">♂ Male</button>
+          <button id="syn-sex-f" class="mseg">♀ Female</button>
+        </div>
+        <button id="syn-close" class="icon-btn" title="Close microscope">✕</button>
+      </div>
+    </div>
+    <div class="syn-canvas-wrap">
+      <canvas id="syn-canvas"></canvas>
+      <div class="syn-labels">
+        <span class="sl-g">γ Lobe (Short-Term)</span>
+        <span id="syn-wave-txt" class="sl-w">Quiet baseline — watching actin micro-hairs</span>
+        <span class="sl-ab">α/β Lobe (Long-Term)</span>
+      </div>
+    </div>
+    <div class="syn-foot">
+      <div class="mini-seg" id="syn-zoom-seg">
+        <button class="mseg active" data-zoom="lobe">Lobe 100µm</button>
+        <button class="mseg" data-zoom="zone">Zone 25µm</button>
+        <button class="mseg" data-zoom="spine">Spine 2µm</button>
+      </div>
+      <div class="syn-stats">
+        <span>γ Δw: <b id="syn-st">+0.000</b></span>
+        <span>α/β Δw: <b id="syn-lt">+0.000</b></span>
+        <span id="syn-cnt">0 grown / 0 pruned</span>
+      </div>
+      <div class="syn-pulses">
+        <button id="syn-pam" class="sp-btn sp-gold">+PAM Peach</button>
+        <button id="syn-ppl1" class="sp-btn sp-rose">+PPL1 Bitter</button>
+      </div>
+    </div>
+    <div class="syn-honesty">
+      <strong>Honest Science:</strong> Real 3-factor <code>KC→MBON</code> STDP <code>Δw</code> driven by live gym meals &amp; shocks; dendritic hair geometry is procedurally grown &amp; time-accelerated. Drag or scroll to zoom freely!
+    </div>
+  </section>
+
+  <!-- Subtle bottom-left Event Toast Log -->
+  <div id="event-toast" class="event-toast">Initializing sunlit terrarium…</div>
+
+  <!-- Clean floating bottom World Action Dock -->
+  <footer class="world-dock">
+    <div class="dock-group">
+      <button id="act-sugar" class="wbtn wbtn-peach" title="Freshen ripe peach nectar aroma">🍑 Peach</button>
+      <button id="act-bitter" class="wbtn wbtn-bitter" title="Trigger bitter mold recoil near pair">🧪 Bitter</button>
+      <button id="act-dust" class="wbtn wbtn-dust" title="Puff sunlit dust onto flies (grooming)">💨 Dust</button>
+      <button id="act-loom" class="wbtn wbtn-pred" title="Sweep predator shadow overhead (test Phase A lock vs Phase B abort!)">🦅 Shadow</button>
+    </div>
+    <div class="dock-sep"></div>
+    <div class="dock-group">
+      <button id="act-mated" class="wbtn wbtn-state" title="Toggle female internal state: Virgin (SAG/pC1a ON) vs Mated (Sex Peptide OFF + faint cVA)">♀ Virgin</button>
+      <button id="act-nudge" class="wbtn wbtn-pair" title="Guide male within visual range to spark a fresh encounter">✨ Encounter</button>
+      <button id="act-syn" class="wbtn wbtn-syn" title="Open Zoomable Synapse Microscope (watch Mushroom Body micro-hairs grow & prune from live learning)">🔬 Synapses</button>
+      <button id="act-auto" class="wbtn active" title="Autonomous random world events">Auto-Life</button>
+      <button id="act-audio" class="wbtn" title="Synthesized courtship pulse+sine wing song">🔇</button>
+    </div>
+    <div class="dock-sep"></div>
+    <div class="dock-group cam-group" id="cam-seg">
+      <button class="wbtn active" data-cam="wide">Wide</button>
+      <button class="wbtn" data-cam="pair">Pair</button>
+      <button class="wbtn" data-cam="male">♂</button>
+      <button class="wbtn" data-cam="female">♀</button>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/gymMain.js"></script>
+</body>
+</html>
