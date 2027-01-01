@@ -1,0 +1,103 @@
+{
+  "generated_at": "2027-01-01T11:36:21",
+  "source_experiment": "exp_v4_17_dual_brain_social_calibration.json",
+  "biophysics_reference": {
+    "wing_song_range_mm": [
+      0.0,
+      5.4
+    ],
+    "wing_song_decay": "near-field particle velocity ~ 1/r^3",
+    "chc_7_11_hd_range_mm": [
+      0.0,
+      1.0
+    ],
+    "cva_volatile_range_mm": [
+      1.0,
+      15.0
+    ],
+    "copulation_duration_min_bio": [
+      20.0,
+      23.0
+    ],
+    "sperm_transfer_crz_min_bio": 6.0,
+    "sex_peptide_refractory_days_bio": [
+      7.0,
+      10.0
+    ],
+    "job_hz_to_mm_map": [
+      {
+        "job_b_hz": 0.0,
+        "approx_distance_mm": null
+      },
+      {
+        "job_b_hz": 50.0,
+        "approx_distance_mm": 1.37
+      },
+      {
+        "job_b_hz": 100.0,
+        "approx_distance_mm": 1.09
+      },
+      {
+        "job_b_hz": 150.0,
+        "approx_distance_mm": 0.95
+      },
+      {
+        "job_b_hz": 200.0,
+        "approx_distance_mm": 0.86
+      },
+      {
+        "job_b_hz": 250.0,
+        "approx_distance_mm": 0.8
+      }
+    ]
+  },
+  "female": {
+    "n_neurons": 1647,
+    "n_edges": 55989,
+    "size_bytes": 262195,
+    "verdicts": {
+      "SAG_to_pC1a": "PASS",
+      "Virgin_song_to_vpoDN": "PASS",
+      "Mated_song_to_DNp13": "NO_GO",
+      "Defensive_pC1de_to_aIPg": "PASS",
+      "Escape_LPLC2_to_GF": "PASS",
+      "Feeding_sugar_to_MN9": "PARTIAL",
+      "Groom_eye_to_aDN": "PASS"
+    },
+    "notes": {
+      "SAG_to_pC1a": "pC1a=92.6 Hz vs base 0.0 Hz",
+      "Virgin_song_to_vpoDN": "vpoDN=100.0 Hz (V) vs 0.0 Hz (M); pC1a+JOB: 87.5 Hz",
+      "Mated_song_to_DNp13": "DNp13=0.0 Hz vs base 0.0 Hz",
+      "Defensive_pC1de_to_aIPg": "aIPg=14.4 Hz vs base 0.0 Hz",
+      "Escape_LPLC2_to_GF": "GF=229.5 Hz",
+      "Feeding_sugar_to_MN9": "MN9=3.2 Hz",
+      "Groom_eye_to_aDN": "aDN=63.6 Hz"
+    }
+  },
+  "male": {
+    "n_neurons": 1767,
+    "n_edges": 116341,
+    "size_bytes": 513935,
+    "verdicts": {
+      "LC10a_visual_to_P1_or_DNa02": "PASS",
+      "vAB3_contact_tap_to_P1": "NO_GO",
+      "P1_to_song_pIP10_dPR1": "PASS",
+      "Song_DNge035_DNpe050_to_vPR6_LoomAbort": "PASS",
+      "cVA_mated_female_suppression": "PASS",
+      "Escape_LPLC2_to_GF": "PASS",
+      "Feeding_LB3bc_to_MN9": "PARTIAL",
+      "Groom_BM_InOm_to_aDN": "PASS"
+    },
+    "notes": {
+      "LC10a_visual_to_P1_or_DNa02": "P1=24.1 Hz, DNa02=288.5 Hz",
+      "vAB3_contact_tap_to_P1": "P1=0.0 Hz, mAL=0.0 Hz",
+      "P1_to_song_pIP10_dPR1": "pIP10=280.5 Hz, dPR1=336.0 Hz, vPR6=0.0 Hz",
+      "Song_DNge035_DNpe050_to_vPR6_LoomAbort": "vPR6=16.1 -> loom 0.3 Hz",
+      "cVA_mated_female_suppression": "mAL=21.3 Hz; dPR1 \u0394=+3.0, vPR6 \u0394=-14.7 Hz",
+      "Escape_LPLC2_to_GF": "GF=412.7 Hz",
+      "Feeding_LB3bc_to_MN9": "MN9=4.6 Hz",
+      "Groom_BM_InOm_to_aDN": "aDN=195.1 Hz"
+    }
+  },
+  "export_wall_sec": 10.97
+}
