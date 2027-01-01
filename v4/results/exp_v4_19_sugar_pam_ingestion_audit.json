@@ -1,0 +1,450 @@
+{
+  "experiment": "exp_v4_19_sugar_pam_ingestion_audit",
+  "milestone": "V4.8b",
+  "anatomy": {
+    "counts": {
+      "LB3bc_sugar": 34,
+      "LB1ad_bitter": 16,
+      "DAN_PAM": 316,
+      "DAN_PAM_sugar_sub_h2gt50": 9,
+      "DAN_PPL1": 16,
+      "DAN_PPL1_bitter_sub_h2gt0": 7,
+      "MN9": 2,
+      "Fdg": 2,
+      "IN1": 4525,
+      "ALPN": 219
+    },
+    "sugar_to_PAM_h1_sum": 0.0,
+    "sugar_to_PAM_h2_sum": 1910.0,
+    "sugar_to_PAM_h2_max": 86.0,
+    "sugar_to_PAM_h3_sum": 11667056.0,
+    "sugar_to_PAM_pos_frac_h2": 0.3956,
+    "bitter_to_PPL1_h2_sum": 706.0,
+    "fdg_to_PAM_h1_sum": 0.0,
+    "in1_to_PAM_h1_sum": 0.0,
+    "top_2hop_sugar_to_PAM_bridges": [
+      {
+        "idx": 3393,
+        "type": "GNG322",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 4.0,
+        "w1_to_pam": 201.0,
+        "prod_2hop": 804.0
+      },
+      {
+        "idx": 131939,
+        "type": "GNG289",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 6.0,
+        "w1_to_pam": 61.0,
+        "prod_2hop": 366.0
+      },
+      {
+        "idx": 4176,
+        "type": "GNG664",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 9.0,
+        "w1_to_pam": 20.0,
+        "prod_2hop": 180.0
+      },
+      {
+        "idx": 7197,
+        "type": "GNG321",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 1.0,
+        "w1_to_pam": 139.0,
+        "prod_2hop": 139.0
+      },
+      {
+        "idx": 4742,
+        "type": "GNG664",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 4.0,
+        "w1_to_pam": 30.0,
+        "prod_2hop": 120.0
+      },
+      {
+        "idx": 131406,
+        "type": "GNG289",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 1.0,
+        "w1_to_pam": 92.0,
+        "prod_2hop": 92.0
+      },
+      {
+        "idx": 124922,
+        "type": "ANXXX434",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 2.0,
+        "w1_to_pam": 42.0,
+        "prod_2hop": 84.0
+      },
+      {
+        "idx": 120460,
+        "type": "GNG597",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 1.0,
+        "w1_to_pam": 67.0,
+        "prod_2hop": 67.0
+      },
+      {
+        "idx": 5966,
+        "type": "M_lvPNm24",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 3.0,
+        "w1_to_pam": 15.0,
+        "prod_2hop": 45.0
+      },
+      {
+        "idx": 6019,
+        "type": "GNG488",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 1.0,
+        "w1_to_pam": 37.0,
+        "prod_2hop": 37.0
+      },
+      {
+        "idx": 122872,
+        "type": "SLP406",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 2.0,
+        "w1_to_pam": 12.0,
+        "prod_2hop": 24.0
+      },
+      {
+        "idx": 10653,
+        "type": "AN09B059",
+        "nt": "acetylcholine",
+        "h1_from_sugar": 4.0,
+        "w1_to_pam": 6.0,
+        "prod_2hop": 24.0
+      }
+    ]
+  },
+  "arms": {
+    "baseline": {
+      "stim": {},
+      "pop_hz": 0.0,
+      "DAN_PAM_all": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "DAN_PPL1_all": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "MN9": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "MDN": {
+        "mean": 0.0,
+        "sd": 0.0
+      }
+    },
+    "LB3bc_sugar_250": {
+      "stim": {
+        "LB3bc": 250.0
+      },
+      "pop_hz": 1.4731,
+      "DAN_PAM_all": {
+        "mean": 0.092,
+        "sd": 0.0254
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "DAN_PPL1_all": {
+        "mean": 88.0273,
+        "sd": 2.7335
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 135.9608,
+        "sd": 4.9395
+      },
+      "MN9": {
+        "mean": 118.9844,
+        "sd": 5.5394
+      },
+      "MDN": {
+        "mean": 35.9375,
+        "sd": 8.3569
+      }
+    },
+    "LB3bc_sugar_400": {
+      "stim": {
+        "LB3bc": 400.0
+      },
+      "pop_hz": 2.4823,
+      "DAN_PAM_all": {
+        "mean": 25.3159,
+        "sd": 71.3646
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 29.4623,
+        "sd": 83.3319
+      },
+      "DAN_PPL1_all": {
+        "mean": 102.8516,
+        "sd": 77.8286
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 145.1787,
+        "sd": 77.5931
+      },
+      "MN9": {
+        "mean": 157.4219,
+        "sd": 4.537
+      },
+      "MDN": {
+        "mean": 20.1953,
+        "sd": 13.3065
+      }
+    },
+    "LB3bc_250_plus_ALPN_180": {
+      "stim": {
+        "LB3bc": 250.0,
+        "ALPN": 180.0
+      },
+      "pop_hz": 12.721,
+      "DAN_PAM_all": {
+        "mean": 225.3528,
+        "sd": 0.1466
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 255.4385,
+        "sd": 0.1883
+      },
+      "DAN_PPL1_all": {
+        "mean": 306.6504,
+        "sd": 0.2906
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 348.0104,
+        "sd": 0.387
+      },
+      "MN9": {
+        "mean": 131.5625,
+        "sd": 4.7832
+      },
+      "MDN": {
+        "mean": 0.0,
+        "sd": 0.0
+      }
+    },
+    "LB3bc_250_plus_topBridges_120": {
+      "stim": {
+        "LB3bc": 250.0,
+        "top_bridges": 120.0
+      },
+      "pop_hz": 5.7637,
+      "DAN_PAM_all": {
+        "mean": 102.0014,
+        "sd": 108.6942
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 119.2555,
+        "sd": 127.304
+      },
+      "DAN_PPL1_all": {
+        "mean": 194.4336,
+        "sd": 108.3121
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 244.5528,
+        "sd": 99.6587
+      },
+      "MN9": {
+        "mean": 136.5625,
+        "sd": 18.45
+      },
+      "MDN": {
+        "mean": 12.6172,
+        "sd": 14.5697
+      }
+    },
+    "LB1ad_bitter_250": {
+      "stim": {
+        "LB1ad": 250.0
+      },
+      "pop_hz": 1.6296,
+      "DAN_PAM_all": {
+        "mean": 0.2225,
+        "sd": 0.0119
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "DAN_PPL1_all": {
+        "mean": 109.8926,
+        "sd": 1.0913
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 167.5682,
+        "sd": 1.4347
+      },
+      "MN9": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "MDN": {
+        "mean": 67.3828,
+        "sd": 3.7011
+      }
+    },
+    "LB1ad_250_plus_ALPN_180": {
+      "stim": {
+        "LB1ad": 250.0,
+        "ALPN": 180.0
+      },
+      "pop_hz": 12.5164,
+      "DAN_PAM_all": {
+        "mean": 225.2939,
+        "sd": 0.1868
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 255.2476,
+        "sd": 0.2434
+      },
+      "DAN_PPL1_all": {
+        "mean": 307.9688,
+        "sd": 0.2129
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 350.2647,
+        "sd": 0.6112
+      },
+      "MN9": {
+        "mean": 51.9531,
+        "sd": 0.9704
+      },
+      "MDN": {
+        "mean": 0.0,
+        "sd": 0.0
+      }
+    },
+    "LB3bc_250_plus_Fdg_150": {
+      "stim": {
+        "LB3bc": 250.0,
+        "Fdg": 150.0
+      },
+      "pop_hz": 2.4014,
+      "DAN_PAM_all": {
+        "mean": 25.5195,
+        "sd": 71.9293
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 29.5838,
+        "sd": 83.6757
+      },
+      "DAN_PPL1_all": {
+        "mean": 103.3887,
+        "sd": 77.4374
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 146.1162,
+        "sd": 76.8536
+      },
+      "MN9": {
+        "mean": 140.5469,
+        "sd": 6.8664
+      },
+      "MDN": {
+        "mean": 17.9297,
+        "sd": 10.2193
+      }
+    },
+    "LB3bc_250_plus_IN1_150": {
+      "stim": {
+        "LB3bc": 250.0,
+        "IN1": 150.0
+      },
+      "pop_hz": 6.6655,
+      "DAN_PAM_all": {
+        "mean": 0.2418,
+        "sd": 0.0188
+      },
+      "DAN_PAM_sugar_sub": {
+        "mean": 0.0,
+        "sd": 0.0
+      },
+      "DAN_PPL1_all": {
+        "mean": 106.8164,
+        "sd": 1.2917
+      },
+      "DAN_PPL1_bitter_sub": {
+        "mean": 165.7602,
+        "sd": 1.5501
+      },
+      "MN9": {
+        "mean": 10.7031,
+        "sd": 3.9449
+      },
+      "MDN": {
+        "mean": 51.7578,
+        "sd": 2.7444
+      }
+    }
+  },
+  "stats": {
+    "sugar250_vs_base_PAM_sub": {
+      "diff": 0.0,
+      "p": 1.0,
+      "mean_a": 0.0,
+      "mean_b": 0.0
+    },
+    "sugar400_vs_base_PAM_sub": {
+      "diff": 29.4623,
+      "p": 0.3506166628202074,
+      "mean_a": 29.4623,
+      "mean_b": 0.0
+    },
+    "sugar_ALPN_vs_bitter_ALPN_PAM_sub": {
+      "diff": 0.191,
+      "p": 0.10246359198199682,
+      "mean_a": 255.4385,
+      "mean_b": 255.2476
+    },
+    "bitter_vs_sugar_PPL1_all": {
+      "diff": 21.8652,
+      "p": 4.498710510868346e-09,
+      "mean_a": 109.8926,
+      "mean_b": 88.0273
+    },
+    "sugar_topBridges_vs_base_PAM_sub": {
+      "diff": 119.2555,
+      "p": 0.03296055055037588,
+      "mean_a": 119.2555,
+      "mean_b": 0.0
+    },
+    "sugar_Fdg_vs_base_PAM_sub": {
+      "diff": 29.5838,
+      "p": 0.3506166628202074,
+      "mean_a": 29.5838,
+      "mean_b": 0.0
+    },
+    "sugar_IN1_vs_base_PAM_sub": {
+      "diff": 0.0,
+      "p": 1.0,
+      "mean_a": 0.0,
+      "mean_b": 0.0
+    }
+  },
+  "verdict": {
+    "SUGAR_ALONE_DRIVES_PAM_SUB": false,
+    "ALPN_COINCIDENCE_UNLOCKS_PAM_SUB": false,
+    "BITTER_SELECTIVE_PPL1": true,
+    "INGESTION_BRIDGE_UNLOCKS_PAM_SUB": true
+  },
+  "wall_sec": 203.14
+}

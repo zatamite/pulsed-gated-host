@@ -1,0 +1,368 @@
+{
+  "experiment": "exp_v4_22_larva_winding2023_connectome",
+  "milestone": "V4.10",
+  "dataset": "Winding et al. (2023, Science) L1 larva brain (fly_larva.csv)",
+  "nt_sign_note": "Dataset lacks per-neuron NT predictions; class-signed uses documented Drosophila larval class signs (LN/MB-FFN/mPN/APL=-1, MBIN=0 fast EPSP + 3-factor STDP gate, others=+1). Sensitivity check vs all-excitatory included.",
+  "w_syn_mv": 0.4,
+  "w_syn_calibration_sweep": [
+    {
+      "w_syn": 0.06,
+      "base_pop_hz": 0.0,
+      "orn_pop_hz": 2.462,
+      "orn_PN": 0.821,
+      "orn_KC": 0.0,
+      "orn_kc_frac": 0.0,
+      "orn_MBON": 0.0
+    },
+    {
+      "w_syn": 0.1,
+      "base_pop_hz": 0.0,
+      "orn_pop_hz": 2.841,
+      "orn_PN": 3.418,
+      "orn_KC": 0.0,
+      "orn_kc_frac": 0.0,
+      "orn_MBON": 0.0
+    },
+    {
+      "w_syn": 0.16,
+      "base_pop_hz": 0.0,
+      "orn_pop_hz": 3.278,
+      "orn_PN": 6.574,
+      "orn_KC": 0.0,
+      "orn_kc_frac": 0.0,
+      "orn_MBON": 0.0
+    },
+    {
+      "w_syn": 0.22,
+      "base_pop_hz": 0.0,
+      "orn_pop_hz": 3.59,
+      "orn_PN": 8.776,
+      "orn_KC": 0.0,
+      "orn_kc_frac": 0.0,
+      "orn_MBON": 0.0
+    },
+    {
+      "w_syn": 0.275,
+      "base_pop_hz": 0.0,
+      "orn_pop_hz": 3.819,
+      "orn_PN": 10.269,
+      "orn_KC": 0.003,
+      "orn_kc_frac": 0.0009,
+      "orn_MBON": 0.0
+    },
+    {
+      "w_syn": 0.4,
+      "base_pop_hz": 0.0,
+      "orn_pop_hz": 4.216,
+      "orn_PN": 12.516,
+      "orn_KC": 0.208,
+      "orn_kc_frac": 0.0365,
+      "orn_MBON": 0.0
+    },
+    {
+      "w_syn": 0.6,
+      "base_pop_hz": 0.0,
+      "orn_pop_hz": 55.333,
+      "orn_PN": 23.912,
+      "orn_KC": 104.753,
+      "orn_kc_frac": 0.9818,
+      "orn_MBON": 265.729
+    }
+  ],
+  "group_counts": {
+    "ORN": 42,
+    "gust_ext": 132,
+    "gust_phar": 110,
+    "noci": 12,
+    "noci_2nd": 84,
+    "mechano": 12,
+    "visual": 29,
+    "PN": 206,
+    "LN": 110,
+    "KC": 144,
+    "MBON": 48,
+    "MBIN": 28,
+    "LHN": 202,
+    "pre_DN_VNC": 476,
+    "DN_VNC": 182,
+    "DN_SEZ": 164
+  },
+  "edge_types": {
+    "ad": 63545,
+    "aa": 40636,
+    "dd": 9019,
+    "da": 3722
+  },
+  "class_signed_suite": {
+    "baseline": {
+      "stim": {},
+      "pop_hz": 0.0,
+      "kc_active_frac": 0.0,
+      "ORN": 0.0,
+      "PN": 0.0,
+      "LN": 0.0,
+      "KC": 0.0,
+      "MBON": 0.0,
+      "LHN": 0.0,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.0,
+      "DN_SEZ": 0.0,
+      "noci_2nd": 0.0
+    },
+    "ORN_olfactory_150": {
+      "stim": {
+        "ORN": 150.0
+      },
+      "pop_hz": 4.201,
+      "kc_active_frac": 0.0642,
+      "ORN": 149.03,
+      "PN": 12.444,
+      "LN": 28.427,
+      "KC": 0.192,
+      "MBON": 0.0,
+      "LHN": 0.434,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.0,
+      "DN_SEZ": 1.529,
+      "noci_2nd": 0.0
+    },
+    "ORN_olfactory_250": {
+      "stim": {
+        "ORN": 250.0
+      },
+      "pop_hz": 7.133,
+      "kc_active_frac": 0.3507,
+      "ORN": 248.529,
+      "PN": 21.342,
+      "LN": 42.85,
+      "KC": 2.579,
+      "MBON": 2.6,
+      "LHN": 2.171,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.001,
+      "DN_SEZ": 2.542,
+      "noci_2nd": 0.032
+    },
+    "noci_escape_150": {
+      "stim": {
+        "noci": 150.0
+      },
+      "pop_hz": 0.802,
+      "kc_active_frac": 0.0,
+      "ORN": 0.0,
+      "PN": 0.0,
+      "LN": 0.0,
+      "KC": 0.0,
+      "MBON": 0.0,
+      "LHN": 0.167,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.285,
+      "DN_SEZ": 0.0,
+      "noci_2nd": 5.772
+    },
+    "mechano_150": {
+      "stim": {
+        "mechano": 150.0
+      },
+      "pop_hz": 0.655,
+      "kc_active_frac": 0.0,
+      "ORN": 0.0,
+      "PN": 0.0,
+      "LN": 0.0,
+      "KC": 0.0,
+      "MBON": 0.0,
+      "LHN": 0.062,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.089,
+      "DN_SEZ": 0.0,
+      "noci_2nd": 0.272
+    },
+    "gust_ext_150": {
+      "stim": {
+        "gust_ext": 150.0
+      },
+      "pop_hz": 8.396,
+      "kc_active_frac": 0.0,
+      "ORN": 0.0,
+      "PN": 15.7,
+      "LN": 4.762,
+      "KC": 0.0,
+      "MBON": 0.0,
+      "LHN": 0.02,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.0,
+      "DN_SEZ": 6.469,
+      "noci_2nd": 0.0
+    },
+    "visual_150": {
+      "stim": {
+        "visual": 150.0
+      },
+      "pop_hz": 1.745,
+      "kc_active_frac": 0.0,
+      "ORN": 0.0,
+      "PN": 1.041,
+      "LN": 5.01,
+      "KC": 0.0,
+      "MBON": 0.0,
+      "LHN": 0.017,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.0,
+      "DN_SEZ": 0.0,
+      "noci_2nd": 0.041
+    },
+    "noci_plus_ORN": {
+      "stim": {
+        "noci": 150.0,
+        "ORN": 150.0
+      },
+      "pop_hz": 5.03,
+      "kc_active_frac": 0.0668,
+      "ORN": 151.663,
+      "PN": 12.666,
+      "LN": 28.829,
+      "KC": 0.216,
+      "MBON": 0.008,
+      "LHN": 0.509,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.257,
+      "DN_SEZ": 1.574,
+      "noci_2nd": 4.828
+    }
+  },
+  "all_excitatory_sensitivity": {
+    "baseline": {
+      "stim": {},
+      "pop_hz": 0.0,
+      "kc_active_frac": 0.0,
+      "ORN": 0.0,
+      "PN": 0.0,
+      "LN": 0.0,
+      "KC": 0.0,
+      "MBON": 0.0,
+      "LHN": 0.0,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.0,
+      "DN_SEZ": 0.0,
+      "noci_2nd": 0.0
+    },
+    "ORN_olfactory_150": {
+      "stim": {
+        "ORN": 150.0
+      },
+      "pop_hz": 64.182,
+      "kc_active_frac": 1.0,
+      "ORN": 185.259,
+      "PN": 75.742,
+      "LN": 130.91,
+      "KC": 159.307,
+      "MBON": 259.434,
+      "LHN": 95.644,
+      "pre_DN_VNC": 45.856,
+      "DN_VNC": 40.113,
+      "DN_SEZ": 25.248,
+      "noci_2nd": 24.025
+    },
+    "ORN_olfactory_250": {
+      "stim": {
+        "ORN": 250.0
+      },
+      "pop_hz": 67.606,
+      "kc_active_frac": 1.0,
+      "ORN": 270.725,
+      "PN": 83.806,
+      "LN": 139.282,
+      "KC": 162.002,
+      "MBON": 260.773,
+      "LHN": 100.085,
+      "pre_DN_VNC": 47.076,
+      "DN_VNC": 41.113,
+      "DN_SEZ": 27.178,
+      "noci_2nd": 25.332
+    },
+    "noci_escape_150": {
+      "stim": {
+        "noci": 150.0
+      },
+      "pop_hz": 0.779,
+      "kc_active_frac": 0.0,
+      "ORN": 0.0,
+      "PN": 0.0,
+      "LN": 0.0,
+      "KC": 0.0,
+      "MBON": 0.0,
+      "LHN": 0.158,
+      "pre_DN_VNC": 0.0,
+      "DN_VNC": 0.248,
+      "DN_SEZ": 0.0,
+      "noci_2nd": 5.3
+    }
+  },
+  "larval_mb_stdp": {
+    "n_plastic_kc_mbon_edges": 3032,
+    "mean_abs_dw_pct": 1.404,
+    "baseline_pref_hz": 0.193,
+    "acquisition": {
+      "keyed_mean": 0.179,
+      "frozen_mean": 0.146,
+      "shuffled_mean": 0.244,
+      "vs_frozen_p": 0.6723041811821175,
+      "vs_shuffled_p": 0.34833001361265187
+    },
+    "retention_post_wash": {
+      "keyed_mean": 0.293,
+      "frozen_mean": 0.179,
+      "shuffled_mean": 0.163,
+      "vs_frozen_p": 0.15194478277300555,
+      "vs_shuffled_p": 0.14364211412013653
+    },
+    "reversal": {
+      "keyed_mean": 0.228,
+      "frozen_mean": 0.146,
+      "shuffled_mean": 0.212,
+      "vs_frozen_p": 0.08537261703980469,
+      "vs_shuffled_p": 0.786156508838696
+    },
+    "verdict": {
+      "ACQ_PASS": false,
+      "RET_PASS": false,
+      "REV_PASS": false
+    }
+  },
+  "three_connectome_comparison": {
+    "larva_winding2023": {
+      "n_neurons": 2956,
+      "n_edges_dedup": 110140,
+      "total_synapses": 352611,
+      "mean_out_degree": 37.26,
+      "n_KC": 144,
+      "n_PN": 206,
+      "KC_per_PN": 0.699,
+      "ORN_to_DN_VNC_mean_hop": 2.78,
+      "noci_to_DN_VNC_mean_hop": 1.89
+    },
+    "adult_female_flywire_v783": {
+      "n_neurons": 138639,
+      "n_edges_dedup": 15091983,
+      "n_KC_approx": 5177,
+      "n_PN_approx": 680,
+      "KC_per_PN_approx": 7.61,
+      "note": "brain + optic lobes only (no VNC)"
+    },
+    "adult_male_malecns_v1": {
+      "n_neurons_active_minw1": 144743,
+      "note": "full brain + optic lobes + VNC (min_w=1 traced-only)"
+    },
+    "expansion_factors_larva_to_adult_female": {
+      "neurons_x": 46.9,
+      "KC_x": 36.0
+    }
+  },
+  "verdict": {
+    "OLFACTORY_CASCADE_ACTIVE": true,
+    "NOCI_ESCAPE_RECRUITS_DN": false,
+    "INHIBITION_SPARSIFIES_KC_VS_ALL_EXC": true,
+    "LARVAL_MB_LEARNING": "NO_GO"
+  },
+  "wall_sec": 107.77
+}

@@ -39,6 +39,41 @@
     </div>
   </header>
 
+  <!-- Compact floating live brood lifecycle counter (click to inspect Firstborn / active child brain!) -->
+  <button id="chip-brood" class="brood-pill" type="button" title="Click to open the Firstborn / active child's maturing 3D brain window (or click any offspring/larva in the terrarium)">🥚 0 · 🐛 0 · 🫘 0 · 🪰 0</button>
+
+  <!-- Standalone Clickable Maturing Child Brain Window -->
+  <aside id="child-brain-win" class="child-brain-win hidden" aria-label="Child Maturing Brain">
+    <div class="cb-head">
+      <div>
+        <strong id="cb-title">🪰 Firstborn Resident Brain</strong>
+        <span id="cb-stage" class="cb-stage">Golden wᵃ • Waiting for hatch</span>
+      </div>
+      <button id="cb-close" class="icon-btn" type="button" title="Close child brain window">✕</button>
+    </div>
+    <div class="cb-canvas-wrap">
+      <canvas id="child-brain-canvas"></canvas>
+      <span id="cb-scale-tag" class="cb-scale-tag">~3K → 140K neurons</span>
+    </div>
+    <div class="cb-mat-box">
+      <div class="cb-mat-row">
+        <span id="cb-mat-lbl">Brain Maturation</span>
+        <b id="cb-mat-pct">0%</b>
+      </div>
+      <div class="cb-mat-track"><div id="cb-mat-fill" class="cb-mat-fill"></div></div>
+      <div id="cb-mat-txt" class="cb-mat-txt">Winding 2023 Larva (2,956n, KC/PN 0.70) → Adult (138K–145K, KC/PN 7.61)</div>
+    </div>
+    <div class="cb-meters">
+      <div class="mrow"><span>Optic Sight</span><div class="mt"><i id="cb-m-opt" class="mf-m"></i></div><b id="cb-v-opt">0</b></div>
+      <div class="mrow"><span>MB Learning</span><div class="mt"><i id="cb-m-mb" class="mf-t"></i></div><b id="cb-v-mb">0</b></div>
+      <div class="mrow"><span>Sugar Feed</span><div class="mt"><i id="cb-m-sug" class="mf-g"></i></div><b id="cb-v-sug">0</b></div>
+      <div class="mrow"><span>GF Escape</span><div class="mt"><i id="cb-m-gf" class="mf-r"></i></div><b id="cb-v-gf">0</b></div>
+    </div>
+    <div class="cb-foot">
+      <strong>Honest Science:</strong> Maturation morph is Winding 2023 → Adult scale visual; live firing mirrors this fly's world sensors &amp; parent EM layout (no 3rd worker).
+    </div>
+  </aside>
+
   <!-- Live Copulation Phase Banner (shown only during active dorsal mount / Crickmore 2-phase timer) -->
   <div id="cop-banner" class="cop-banner hidden">
     <div class="cop-title" id="cop-phase-lbl">PHASE A — Locked Persistence (0–6 min bio)</div>

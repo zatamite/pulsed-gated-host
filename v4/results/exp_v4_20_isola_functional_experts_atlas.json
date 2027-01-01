@@ -1,0 +1,822 @@
+{
+  "experiment": "exp_v4_20_isola_functional_experts_atlas",
+  "milestone": "V4.9a",
+  "source_atlas": "exp_v4_00_h100_471dn_atlas.json",
+  "source_pairs": "exp_v4_00_h100_30x30_pairs.json",
+  "n_total_nodes": 533,
+  "n_sig_active_nodes_p01": 348,
+  "metrics_12": [
+    "walk_stance_hz",
+    "walk_swing_hz",
+    "T1_groom_ratio",
+    "GF",
+    "TTMn",
+    "MN9",
+    "DNa02_RL",
+    "LR_leg_turn_hz",
+    "wing_steering_MNs",
+    "vPR6",
+    "dPR1",
+    "MDN"
+  ],
+  "dimensionality": {
+    "effective_rank_k_eff": 4.413,
+    "n_pcs_for_80pct": 5,
+    "n_pcs_for_90pct": 7,
+    "pcs": [
+      {
+        "pc": 1,
+        "var_pct": 41.08,
+        "cum_pct": 41.08,
+        "top_loadings": [
+          [
+            "MDN",
+            -0.469
+          ],
+          [
+            "walk_swing_hz",
+            -0.458
+          ],
+          [
+            "wing_steering_MNs",
+            -0.405
+          ],
+          [
+            "walk_stance_hz",
+            -0.333
+          ]
+        ]
+      },
+      {
+        "pc": 2,
+        "var_pct": 18.6,
+        "cum_pct": 59.68,
+        "top_loadings": [
+          [
+            "dPR1",
+            0.502
+          ],
+          [
+            "LR_leg_turn_hz",
+            0.481
+          ],
+          [
+            "DNa02_RL",
+            0.432
+          ],
+          [
+            "MN9",
+            0.429
+          ]
+        ]
+      },
+      {
+        "pc": 3,
+        "var_pct": 8.95,
+        "cum_pct": 68.63,
+        "top_loadings": [
+          [
+            "GF",
+            -0.565
+          ],
+          [
+            "TTMn",
+            -0.532
+          ],
+          [
+            "T1_groom_ratio",
+            0.463
+          ],
+          [
+            "MDN",
+            0.286
+          ]
+        ]
+      },
+      {
+        "pc": 4,
+        "var_pct": 7.22,
+        "cum_pct": 75.85,
+        "top_loadings": [
+          [
+            "T1_groom_ratio",
+            0.574
+          ],
+          [
+            "GF",
+            0.456
+          ],
+          [
+            "TTMn",
+            0.355
+          ],
+          [
+            "walk_stance_hz",
+            -0.313
+          ]
+        ]
+      },
+      {
+        "pc": 5,
+        "var_pct": 6.37,
+        "cum_pct": 82.22,
+        "top_loadings": [
+          [
+            "vPR6",
+            -0.962
+          ],
+          [
+            "walk_stance_hz",
+            0.161
+          ],
+          [
+            "T1_groom_ratio",
+            -0.144
+          ],
+          [
+            "GF",
+            -0.101
+          ]
+        ]
+      },
+      {
+        "pc": 6,
+        "var_pct": 4.5,
+        "cum_pct": 86.72,
+        "top_loadings": [
+          [
+            "walk_stance_hz",
+            0.808
+          ],
+          [
+            "DNa02_RL",
+            0.241
+          ],
+          [
+            "TTMn",
+            -0.239
+          ],
+          [
+            "T1_groom_ratio",
+            0.228
+          ]
+        ]
+      }
+    ]
+  },
+  "functional_experts": [
+    {
+      "cluster_id": 4,
+      "label": "DNa02_RL_DOWN",
+      "n_nodes": 180,
+      "top_features_z": [
+        [
+          "DNa02_RL",
+          -1.58
+        ],
+        [
+          "MDN",
+          1.52
+        ],
+        [
+          "LR_leg_turn_hz",
+          -1.5
+        ]
+      ],
+      "exemplars": [
+        {
+          "node": "DN::MDN",
+          "score": 5.91
+        },
+        {
+          "node": "MOD::MDN",
+          "score": 5.75
+        },
+        {
+          "node": "DN::DNa03",
+          "score": 5.05
+        },
+        {
+          "node": "DN::DNpe023",
+          "score": 4.83
+        },
+        {
+          "node": "DN::DNpe022",
+          "score": 4.72
+        },
+        {
+          "node": "MOD::DNa03",
+          "score": 4.66
+        }
+      ]
+    },
+    {
+      "cluster_id": 5,
+      "label": "wing_steering_MNs_UP",
+      "n_nodes": 45,
+      "top_features_z": [
+        [
+          "wing_steering_MNs",
+          1.61
+        ],
+        [
+          "walk_swing_hz",
+          1.42
+        ],
+        [
+          "MDN",
+          1.18
+        ]
+      ],
+      "exemplars": [
+        {
+          "node": "MOD::AN_all",
+          "score": 8.82
+        },
+        {
+          "node": "MOD::BDN2_DNg100",
+          "score": 3.93
+        },
+        {
+          "node": "DN::DNg100",
+          "score": 3.92
+        },
+        {
+          "node": "DN::DNp13",
+          "score": 3.56
+        },
+        {
+          "node": "DN::DNge133",
+          "score": 3.54
+        },
+        {
+          "node": "DN::DNg85",
+          "score": 3.49
+        }
+      ]
+    },
+    {
+      "cluster_id": 3,
+      "label": "T1_groom_ratio_UP",
+      "n_nodes": 41,
+      "top_features_z": [
+        [
+          "T1_groom_ratio",
+          3.39
+        ],
+        [
+          "MDN",
+          2.36
+        ],
+        [
+          "walk_swing_hz",
+          1.71
+        ]
+      ],
+      "exemplars": [
+        {
+          "node": "DN::DNge024",
+          "score": 6.93
+        },
+        {
+          "node": "DN::DNge078",
+          "score": 6.43
+        },
+        {
+          "node": "MOD::DNg12_all",
+          "score": 6.4
+        },
+        {
+          "node": "DN::DNge022",
+          "score": 6.27
+        },
+        {
+          "node": "DN::DNp14",
+          "score": 6.22
+        },
+        {
+          "node": "DN::DNg12_e",
+          "score": 6.19
+        }
+      ]
+    },
+    {
+      "cluster_id": 2,
+      "label": "dPR1_UP",
+      "n_nodes": 37,
+      "top_features_z": [
+        [
+          "dPR1",
+          3.57
+        ],
+        [
+          "wing_steering_MNs",
+          2.7
+        ],
+        [
+          "MN9",
+          2.32
+        ]
+      ],
+      "exemplars": [
+        {
+          "node": "MOD::LC10a",
+          "score": 8.53
+        },
+        {
+          "node": "MOD::MBON_approach",
+          "score": 8.52
+        },
+        {
+          "node": "MOD::KC_gamma",
+          "score": 8.24
+        },
+        {
+          "node": "MOD::P1_strict",
+          "score": 8.05
+        },
+        {
+          "node": "MOD::T4a",
+          "score": 7.84
+        },
+        {
+          "node": "DN::DNg15",
+          "score": 7.79
+        }
+      ]
+    },
+    {
+      "cluster_id": 1,
+      "label": "wing_steering_MNs_UP",
+      "n_nodes": 19,
+      "top_features_z": [
+        [
+          "wing_steering_MNs",
+          0.77
+        ],
+        [
+          "T1_groom_ratio",
+          0.0
+        ],
+        [
+          "walk_swing_hz",
+          0.0
+        ]
+      ],
+      "exemplars": [
+        {
+          "node": "MOD::wing_steering_MNs",
+          "score": 13.02
+        },
+        {
+          "node": "DN::DNbe001",
+          "score": 0.38
+        },
+        {
+          "node": "DN::DNp63",
+          "score": 0.34
+        },
+        {
+          "node": "DN::DNg82",
+          "score": 0.16
+        },
+        {
+          "node": "DN::DNg02_c",
+          "score": 0.1
+        },
+        {
+          "node": "DN::DNp19",
+          "score": 0.09
+        }
+      ]
+    },
+    {
+      "cluster_id": 6,
+      "label": "MN9_UP",
+      "n_nodes": 10,
+      "top_features_z": [
+        [
+          "MN9",
+          3.56
+        ],
+        [
+          "walk_swing_hz",
+          2.86
+        ],
+        [
+          "MDN",
+          0.65
+        ]
+      ],
+      "exemplars": [
+        {
+          "node": "MOD::MN9",
+          "score": 9.81
+        },
+        {
+          "node": "MOD::FTi_ext",
+          "score": 6.61
+        },
+        {
+          "node": "MOD::ThC_pro",
+          "score": 6.56
+        },
+        {
+          "node": "DN::DNge080",
+          "score": 6.13
+        },
+        {
+          "node": "MOD::LB3bc_sugar",
+          "score": 5.64
+        },
+        {
+          "node": "DN::DNge062",
+          "score": 5.0
+        }
+      ]
+    },
+    {
+      "cluster_id": 8,
+      "label": "GF_UP",
+      "n_nodes": 10,
+      "top_features_z": [
+        [
+          "GF",
+          5.79
+        ],
+        [
+          "TTMn",
+          4.22
+        ],
+        [
+          "vPR6",
+          2.31
+        ]
+      ],
+      "exemplars": [
+        {
+          "node": "MOD::LPLC2",
+          "score": 13.4
+        },
+        {
+          "node": "MOD::LC4",
+          "score": 12.16
+        },
+        {
+          "node": "MOD::TTMn",
+          "score": 10.87
+        },
+        {
+          "node": "MOD::T5b",
+          "score": 10.64
+        },
+        {
+          "node": "MOD::vPR6",
+          "score": 8.14
+        },
+        {
+          "node": "MOD::GF",
+          "score": 7.38
+        }
+      ]
+    },
+    {
+      "cluster_id": 7,
+      "label": "walk_stance_hz_UP",
+      "n_nodes": 6,
+      "top_features_z": [
+        [
+          "walk_stance_hz",
+          4.7
+        ],
+        [
+          "T1_groom_ratio",
+          0.1
+        ],
+        [
+          "walk_swing_hz",
+          0.01
+        ]
+      ],
+      "exemplars": [
+        {
+          "node": "MOD::FTi_flex",
+          "score": 14.09
+        },
+        {
+          "node": "MOD::ThC_ret",
+          "score": 14.06
+        },
+        {
+          "node": "DN::DNp22",
+          "score": 0.02
+        },
+        {
+          "node": "DN::DNa09",
+          "score": 0.01
+        },
+        {
+          "node": "MOD::DNp15",
+          "score": 0.01
+        },
+        {
+          "node": "DN::DNae002",
+          "score": 0.0
+        }
+      ]
+    }
+  ],
+  "pairwise_nonlinear_summary": {
+    "n_pairs": 435,
+    "n_dominant_single_expert": 149,
+    "n_mixed_blend": 273,
+    "n_silent_or_weak": 13,
+    "top_15_synergies": [
+      {
+        "pair": "LPLC2+GF",
+        "metric": "GF",
+        "pair_val": 1125.96,
+        "a": 402.69,
+        "b": 246.35,
+        "synergy": 476.92,
+        "z": 14.093
+      },
+      {
+        "pair": "LC4+GF",
+        "metric": "GF",
+        "pair_val": 1117.31,
+        "a": 400.0,
+        "b": 246.35,
+        "synergy": 470.96,
+        "z": 13.917
+      },
+      {
+        "pair": "CO_swing+PFL3",
+        "metric": "GF",
+        "pair_val": 63.85,
+        "a": 0.39,
+        "b": 0.0,
+        "synergy": 63.46,
+        "z": 1.875
+      },
+      {
+        "pair": "BM_InOm+CO_swing",
+        "metric": "MDN",
+        "pair_val": 128.94,
+        "a": 52.5,
+        "b": 0.0,
+        "synergy": 76.44,
+        "z": 1.838
+      },
+      {
+        "pair": "DNg12_all+DNp23",
+        "metric": "T1_groom_ratio",
+        "pair_val": 11.38,
+        "a": 8.02,
+        "b": 0.44,
+        "synergy": 2.91,
+        "z": 1.77
+      },
+      {
+        "pair": "BM_InOm+MBON_avoid",
+        "metric": "MDN",
+        "pair_val": 152.69,
+        "a": 52.5,
+        "b": 29.14,
+        "synergy": 71.06,
+        "z": 1.709
+      },
+      {
+        "pair": "LC4+BM_InOm",
+        "metric": "MDN",
+        "pair_val": 114.52,
+        "a": 4.33,
+        "b": 52.5,
+        "synergy": 57.69,
+        "z": 1.388
+      },
+      {
+        "pair": "LPLC2+LC4",
+        "metric": "MDN",
+        "pair_val": 84.71,
+        "a": 24.71,
+        "b": 4.33,
+        "synergy": 55.67,
+        "z": 1.339
+      },
+      {
+        "pair": "PFL3+vPR6",
+        "metric": "MN9",
+        "pair_val": 48.27,
+        "a": 3.65,
+        "b": 19.04,
+        "synergy": 25.58,
+        "z": 1.282
+      },
+      {
+        "pair": "LPLC2+BM_InOm",
+        "metric": "MDN",
+        "pair_val": 127.6,
+        "a": 24.71,
+        "b": 52.5,
+        "synergy": 50.38,
+        "z": 1.212
+      },
+      {
+        "pair": "BM_InOm+vMS11",
+        "metric": "MDN",
+        "pair_val": 102.6,
+        "a": 52.5,
+        "b": 0.0,
+        "synergy": 50.1,
+        "z": 1.205
+      },
+      {
+        "pair": "aDN+DNp23",
+        "metric": "T1_groom_ratio",
+        "pair_val": 9.16,
+        "a": 6.87,
+        "b": 0.44,
+        "synergy": 1.84,
+        "z": 1.119
+      },
+      {
+        "pair": "BM_InOm+CO_stance",
+        "metric": "MDN",
+        "pair_val": 104.71,
+        "a": 52.5,
+        "b": 5.87,
+        "synergy": 46.35,
+        "z": 1.115
+      },
+      {
+        "pair": "DNp35+pIP1",
+        "metric": "MN9",
+        "pair_val": 44.23,
+        "a": 0.0,
+        "b": 22.89,
+        "synergy": 21.35,
+        "z": 1.07
+      },
+      {
+        "pair": "PFL3+DNg12_all",
+        "metric": "T1_groom_ratio",
+        "pair_val": 10.65,
+        "a": 0.99,
+        "b": 8.02,
+        "synergy": 1.65,
+        "z": 1.0
+      }
+    ],
+    "top_15_conflicts": [
+      {
+        "pair": "LPLC2+LB3bc_sugar",
+        "metric": "MN9",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 116.54,
+        "suppression": -116.54,
+        "z": -5.841
+      },
+      {
+        "pair": "LC4+LB3bc_sugar",
+        "metric": "MN9",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 116.54,
+        "suppression": -116.54,
+        "z": -5.841
+      },
+      {
+        "pair": "LPLC2+BM_InOm",
+        "metric": "MN9",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 85.77,
+        "suppression": -85.77,
+        "z": -4.299
+      },
+      {
+        "pair": "LC4+BM_InOm",
+        "metric": "MN9",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 85.77,
+        "suppression": -85.77,
+        "z": -4.299
+      },
+      {
+        "pair": "LC10a+DNg12_all",
+        "metric": "T1_groom_ratio",
+        "pair_val": 1.16,
+        "a": 0.45,
+        "b": 8.02,
+        "suppression": -6.86,
+        "z": -4.167
+      },
+      {
+        "pair": "LPLC2+DNg12_all",
+        "metric": "T1_groom_ratio",
+        "pair_val": 1.57,
+        "a": 1.02,
+        "b": 8.02,
+        "suppression": -6.45,
+        "z": -3.915
+      },
+      {
+        "pair": "LC4+DNg12_all",
+        "metric": "T1_groom_ratio",
+        "pair_val": 1.98,
+        "a": 0.8,
+        "b": 8.02,
+        "suppression": -6.04,
+        "z": -3.667
+      },
+      {
+        "pair": "MBON_approach+aDN",
+        "metric": "MDN",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 144.33,
+        "suppression": -144.33,
+        "z": -3.471
+      },
+      {
+        "pair": "LPLC2+LC10a",
+        "metric": "MN9",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 68.27,
+        "suppression": -68.27,
+        "z": -3.422
+      },
+      {
+        "pair": "LC4+LC10a",
+        "metric": "MN9",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 68.27,
+        "suppression": -68.27,
+        "z": -3.422
+      },
+      {
+        "pair": "CO_swing+aDN",
+        "metric": "MDN",
+        "pair_val": 4.52,
+        "a": 0.0,
+        "b": 144.33,
+        "suppression": -139.81,
+        "z": -3.362
+      },
+      {
+        "pair": "DNg12_all+P1_strict",
+        "metric": "T1_groom_ratio",
+        "pair_val": 2.53,
+        "a": 8.02,
+        "b": 0.56,
+        "suppression": -5.49,
+        "z": -3.334
+      },
+      {
+        "pair": "LPLC2+MBON_approach",
+        "metric": "MN9",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 65.58,
+        "suppression": -65.58,
+        "z": -3.287
+      },
+      {
+        "pair": "LC4+MBON_approach",
+        "metric": "MN9",
+        "pair_val": 0.0,
+        "a": 0.0,
+        "b": 65.58,
+        "suppression": -65.58,
+        "z": -3.287
+      },
+      {
+        "pair": "CO_swing+DNg12_all",
+        "metric": "T1_groom_ratio",
+        "pair_val": 2.61,
+        "a": 0.41,
+        "b": 8.02,
+        "suppression": -5.41,
+        "z": -3.287
+      }
+    ]
+  },
+  "bio_randopt_reachability_5000": {
+    "pct_reaching_any_strong_behavior": 97.24,
+    "per_behavior_pct": {
+      "GF": 19.12,
+      "TTMn": 18.4,
+      "MN9": 55.9,
+      "vPR6": 6.84,
+      "MDN": 42.82,
+      "T1_groom_ratio": 18.06,
+      "walk_stance_hz": 36.9
+    }
+  },
+  "wall_sec": 0.03
+}

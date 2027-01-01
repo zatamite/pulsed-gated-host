@@ -31,6 +31,17 @@ let renderer, scene, camera, controls;
 let camMode = 'wide';
 let predatorGroup, predatorShadow, dustGroup;
 let eggsGroup, eggMeshes = [];
+let broodGroup, larvae = [], offspringFlies = [];
+let firstbornChild = null;
+let childCounter = 0;
+let selectedChild = null;
+let flyTemplateModel = null;
+let cbRenderer = null, cbScene = null, cbCamera = null, cbControls = null;
+let cbCloud = null, cbCorePos = null, cbAdultPos = null, cbCurPos = null, cbBaseCol = null, cbCurCol = null, cbBeams = null, cbSexBuilt = null;
+let cbFlashTimer = 0;
+const raycaster = new THREE.Raycaster();
+const pointerNdc = new THREE.Vector2();
+let ptrDownXY = { x: 0, y: 0 };
 let cvaMistMesh;
 let peachAromaRing;
 let dustMotes;
@@ -73,6 +84,7 @@ const male = {
   singSide: 1,          // +1 left wing, -1 right wing
   wanderAng: 0.4,
   wanderCd: 2.0,
+  walkPhase: 0,
   pose: makePose(),
   root: null, model: null, joints: {}, restQuats: {},
 };
@@ -96,6 +108,7 @@ const female = {
   eggDeposited: false,
   wanderAng: -1.8,
   wanderCd: 2.5,
+  walkPhase: 0,
   pose: makePose(),
   root: null, model: null, joints: {}, restQuats: {},
 };
@@ -579,6 +592,10 @@ function initTerrarium() {
   eggsGroup = new THREE.Group();
   scene.add(eggsGroup);
 
+  // Brood container (L1/L2/L3 peristaltic larvae, darkening puparia, and newly eclosed young flies!)
+  broodGroup = new THREE.Group();
+  scene.add(broodGroup);
+
   // Subtle sunlit pollen/dust motes floating lazily in air
   const moteCount = 90;
   const motePos = new Float32Array(moteCount * 3);
@@ -631,6 +648,7 @@ function initTerrarium() {
   // Load dimorphic Male + Female PBR fly models from shared rigged GLB
   const loader = new GLTFLoader();
   loader.load('./assets/neuromechfly_rigged.glb', (gltf) => {
+    flyTemplateModel = gltf.scene;
     setupFlyModel(male, gltf.scene.clone(true), 'male');
     setupFlyModel(female, gltf.scene.clone(true), 'female');
     toast('Both PBR flies in terrarium — real connectomes firing!');
@@ -655,9 +673,9 @@ function setupFlyModel(fly, model, sex) {
   // 4. Sex combs: Male-only dark bristle row on front first tarsal segment (lf_tarsus1 / rf_tarsus1)
   model.scale.setScalar(isMale ? 0.54 : 0.65);
   model.position.set(0, 0.06, 0);
-  // Subtle halo ring on ground to quickly distinguish Male (sky) vs Female (rose)
+  // Subtle ground halo ring sized cleanly to exact GLB footprint
   const halo = new THREE.Mesh(
-    new THREE.RingGeometry(isMale ? 0.56 : 0.68, isMale ? 0.63 : 0.75, 32),
+    new THREE.RingGeometry(isMale ? 0.72 : 0.86, isMale ? 0.79 : 0.94, 32),
     new THREE.MeshBasicMaterial({ color: isMale ? 0x38bdf8 : 0xfb7185, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false })
   );
   halo.rotation.x = -Math.PI / 2;
@@ -1017,9 +1035,9 @@ function spawnEgg(customX = null, customZ = null) {
     eggGroup.add(fil);
   });
 
-  // Keep every deposited egg firmly inside the soft peach flesh (never beside the rim!)
-  let ex = customX !== null ? customX : (female.x - Math.sin(female.yaw) * 0.52);
-  let ez = customZ !== null ? customZ : (female.z - Math.cos(female.yaw) * 0.52);
+  // Keep every deposited egg firmly inside the soft peach flesh right under ovipositor tip (~-1.0)
+  let ex = customX !== null ? customX : (female.x - Math.sin(female.yaw) * 0.96);
+  let ez = customZ !== null ? customZ : (female.z - Math.cos(female.yaw) * 0.96);
   const dxP = ex - PEACH_POS.x, dzP = ez - PEACH_POS.y;
   const dPeach = Math.hypot(dxP, dzP);
   if (dPeach > PEACH_R * 0.62) {
@@ -1030,10 +1048,604 @@ function spawnEgg(customX = null, customZ = null) {
   eggGroup.position.set(ex, ey, ez);
   eggGroup.rotation.y = female.yaw + (Math.random() - 0.5) * 0.5;
   eggGroup.userData.bornT = 0;
+  eggGroup.userData.ageS = 0;
+  eggGroup.userData.hatchAt = 16 + Math.random() * 8;
   eggGroup.scale.setScalar(0.25); // smooth emerge pop!
   eggsGroup.add(eggGroup);
   eggMeshes.push(eggGroup);
   toast('🥚 Egg deposited in peach with twin dorsal breathing filaments (oviDN)!');
+}
+
+function createLarvaMesh() {
+  const root = new THREE.Group();
+  const bodyGroup = new THREE.Group();
+  const segMat = new THREE.MeshStandardMaterial({
+    color: 0xf7f2df, emissive: 0x5c5339, emissiveIntensity: 0.14,
+    roughness: 0.28, metalness: 0.02, transparent: true, opacity: 0.92,
+  });
+  const radii = [0.044, 0.060, 0.069, 0.072, 0.069, 0.060, 0.045]; // head (+Z) -> tail (-Z)
+  const zOffsets = [0.165, 0.115, 0.060, 0.000, -0.060, -0.115, -0.165];
+  const segments = [];
+  for (let i = 0; i < radii.length; i++) {
+    const seg = new THREE.Mesh(new THREE.SphereGeometry(radii[i], 10, 8), segMat);
+    seg.scale.set(0.95, 0.84, 1.18);
+    seg.position.set(0, radii[i] * 0.65, zOffsets[i]);
+    seg.castShadow = true;
+    seg.userData.baseZ = zOffsets[i];
+    bodyGroup.add(seg);
+    segments.push(seg);
+  }
+  // Tiny dark chitin mouth hooks on anterior head segment
+  const hookMat = new THREE.MeshStandardMaterial({ color: 0x1c140d, roughness: 0.35 });
+  [-0.015, 0.015].forEach((ox) => {
+    const hook = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.030, 5), hookMat);
+    hook.rotation.x = Math.PI * 0.52;
+    hook.position.set(ox, 0.026, 0.215);
+    bodyGroup.add(hook);
+  });
+  // Pair of amber posterior spiracles on tail
+  const spirMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.35 });
+  [-0.014, 0.014].forEach((ox) => {
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.022, 5), spirMat);
+    sp.rotation.x = -Math.PI * 0.45;
+    sp.position.set(ox, 0.038, -0.205);
+    bodyGroup.add(sp);
+  });
+  root.add(bodyGroup);
+
+  // Hidden ribbed amber barrel puparium (shown during 52–76 s metamorphosis)
+  const pupaGroup = new THREE.Group();
+  const pupaMat = new THREE.MeshStandardMaterial({
+    color: 0xd9a13b, emissive: 0x452508, emissiveIntensity: 0.10, roughness: 0.42, metalness: 0.06,
+  });
+  const barrel = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 10), pupaMat);
+  barrel.scale.set(0.84, 0.78, 1.55);
+  barrel.position.set(0, 0.075, 0);
+  barrel.castShadow = true;
+  pupaGroup.add(barrel);
+  // Subtle darker transverse cuticle rings
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0x6b3a17, roughness: 0.55 });
+  [-0.09, -0.03, 0.03, 0.09].forEach((rz) => {
+    const rMesh = new THREE.Mesh(new THREE.TorusGeometry(0.094 - Math.abs(rz) * 0.18, 0.006, 6, 16), ringMat);
+    rMesh.scale.set(0.95, 0.88, 1.0);
+    rMesh.position.set(0, 0.075, rz);
+    pupaGroup.add(rMesh);
+  });
+  // Anterior spiracle horns
+  [-0.030, 0.030].forEach((ox) => {
+    const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.011, 0.055, 5), ringMat);
+    horn.position.set(ox, 0.115, 0.145);
+    horn.rotation.x = 0.55;
+    horn.rotation.z = ox < 0 ? 0.35 : -0.35;
+    pupaGroup.add(horn);
+  });
+  pupaGroup.visible = false;
+  root.add(pupaGroup);
+
+  return { root, bodyGroup, segments, pupaGroup, pupaMat };
+}
+
+function spawnLarva(x, z) {
+  if (!broodGroup) return;
+  const mesh = createLarvaMesh();
+  const yaw = Math.random() * Math.PI * 2;
+  mesh.root.position.set(x, 0.21, z);
+  mesh.root.rotation.y = yaw;
+  mesh.root.scale.setScalar(0.45);
+  broodGroup.add(mesh.root);
+
+  const pAng = Math.random() * Math.PI * 2;
+  const pRad = Math.min(ARENA_R - 0.85, PEACH_R + 0.65 + Math.random() * 1.45);
+  const lv = {
+    ...mesh,
+    x, z, yaw,
+    ageS: 0,
+    phase: Math.random() * Math.PI * 2,
+    stage: 'L1',
+    isLarva: true,
+    isResident: false,
+    sex: Math.random() < 0.5 ? 'male' : 'female',
+    label: 'Developing Larva',
+    maturity: 0.14,
+    wanderAng: yaw,
+    wanderCd: 1.4 + Math.random() * 1.6,
+    pupaTarget: {
+      x: Math.max(-ARENA_R + 0.85, Math.min(ARENA_R - 0.85, PEACH_POS.x + Math.cos(pAng) * pRad)),
+      z: Math.max(-ARENA_R + 0.85, Math.min(ARENA_R - 0.85, PEACH_POS.y + Math.sin(pAng) * pRad)),
+    },
+  };
+  mesh.root.traverse((obj) => { obj.userData.broodRef = lv; });
+  larvae.push(lv);
+  toast('🐛 L1 larva hatched on the peach! (Click it or the brood pill to peek at its brain)');
+}
+
+function spawnOffspringFly(x, z, yaw, inheritedRef = null) {
+  if (!flyTemplateModel || !broodGroup) return;
+  childCounter += 1;
+  const isResident = firstbornChild === null;
+  // Keep max 1 active non-resident sibling alongside the permanent Firstborn Resident (max 4 total flies!)
+  if (!isResident) {
+    const activeSibs = offspringFlies.filter((f) => !f.departing && !f.isResident);
+    if (activeSibs.length >= 1) {
+      activeSibs[0].departing = true;
+      activeSibs[0].speed = 0.85;
+      toast(`🪰 ${activeSibs[0].label} took flight to make room in the terrarium!`);
+    }
+  }
+  const sex = inheritedRef ? inheritedRef.sex : (Math.random() < 0.5 ? 'male' : 'female');
+  const isMale = sex === 'male';
+  const model = flyTemplateModel.clone(true);
+  const root = new THREE.Group();
+  const baseScale = (isMale ? 0.54 : 0.65) * (isResident ? 0.90 : 0.84);
+  model.scale.setScalar(baseScale);
+  model.position.set(0, 0.06, 0);
+
+  // Distinct unmistakable look for the Firstborn Roost Resident (classic Drosophila w^a apricot-eye golden variant + emerald halo!)
+  if (isResident) {
+    const rHalo = new THREE.Mesh(
+      new THREE.RingGeometry(0.62, 0.70, 32),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false })
+    );
+    rHalo.rotation.x = -Math.PI / 2;
+    rHalo.position.y = 0.028;
+    root.add(rHalo);
+  }
+
+  const joints = {};
+  const restQuats = {};
+  const tintMats = [];
+  const teneralColor = new THREE.Color(isResident ? 0xf6dc99 : 0xe5c16c);
+  const targetColor = new THREE.Color(isResident ? 0xeab656 : (isMale ? 0xa86b2c : 0xbd803b));
+  model.traverse((obj) => {
+    if (obj.name) {
+      joints[obj.name] = obj;
+      restQuats[obj.name] = obj.quaternion.clone();
+    }
+    if (obj.isMesh) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.material = obj.material.clone();
+      const nm = obj.name || '';
+      if (nm.includes('_eye')) {
+        if (isResident) {
+          obj.material.color.setHex(0xff7b00); // classic w^a bright amber-apricot eyes!
+          obj.material.emissive.setHex(0x7c2d12);
+          obj.material.emissiveIntensity = 0.34;
+        } else {
+          obj.material.color.setHex(0xb91c1c);
+        }
+        obj.material.roughness = 0.16;
+      } else if (nm.includes('_wing')) {
+        obj.castShadow = false;
+        obj.receiveShadow = false;
+        obj.material.color.setHex(isResident ? 0xcffafe : 0xf2faff);
+        obj.material.transparent = true;
+        obj.material.opacity = isResident ? 0.50 : 0.44;
+        obj.material.depthWrite = false;
+        obj.material.side = THREE.DoubleSide;
+      } else if (nm.includes('head') || nm.includes('thorax') || nm.includes('abdomen')) {
+        obj.material.color.copy(teneralColor);
+        obj.material.roughness = 0.32;
+        tintMats.push({ mat: obj.material, target: targetColor.clone() });
+      } else {
+        obj.material.color.setHex(isResident ? 0xa16207 : (isMale ? 0x7c5028 : 0x8f5d2c));
+        obj.material.roughness = 0.40;
+      }
+    }
+  });
+  root.add(model);
+  root.position.set(x, 0, z);
+  broodGroup.add(root);
+
+  const flyObj = {
+    x, z, y: 0, yaw, sex,
+    isLarva: false,
+    isResident,
+    label: isResident ? 'Firstborn Resident (Golden wᵃ)' : `Sibling #${childCounter}`,
+    stayLimitS: isResident ? Infinity : (22 + Math.random() * 12),
+    maturity: 0.48,
+    speed: 0.45,
+    ageS: 0,
+    walkPhase: 0,
+    wanderAng: yaw,
+    wanderCd: 1.5 + Math.random() * 2.0,
+    departing: false,
+    root, joints, restQuats, tintMats, teneralColor,
+    pose: makePose(),
+  };
+  root.traverse((obj) => { obj.userData.broodRef = flyObj; });
+  offspringFlies.push(flyObj);
+
+  if (isResident) {
+    firstbornChild = flyObj;
+    toast(`✨ Firstborn ${isMale ? '♂' : '♀'} Resident eclosed (golden wᵃ apricot eyes + green ring — stays forever! Click to watch its brain mature!)`);
+  } else {
+    toast(`🪰 ${flyObj.label} (${isMale ? '♂' : '♀'}) eclosed — will explore briefly, then fly the coop!`);
+  }
+
+  // Seamless larva/pupa -> young adult handoff if user had its pupa brain window open!
+  if (inheritedRef && selectedChild === inheritedRef) {
+    openChildBrain(flyObj);
+  }
+}
+
+function updateBrood(dt) {
+  // 1. Incubate laid eggs & hatch into L1 larvae (cap 6 active larvae/pupae)
+  for (let i = eggMeshes.length - 1; i >= 0; i--) {
+    const eg = eggMeshes[i];
+    if (eg.userData.bornT < 1.0) {
+      eg.userData.bornT = Math.min(1.0, eg.userData.bornT + dt * 1.4);
+      eg.scale.setScalar(0.25 + 0.75 * smoothstep(eg.userData.bornT));
+    }
+    eg.userData.ageS = (eg.userData.ageS || 0) + dt;
+    const hatchAt = eg.userData.hatchAt || 20;
+    if (eg.userData.ageS > hatchAt - 3.0) {
+      eg.rotation.z = Math.sin(animT * 26 + i * 2.1) * 0.14;
+    }
+    if (eg.userData.ageS >= hatchAt && larvae.length < 6) {
+      const lx = eg.position.x, lz = eg.position.z;
+      eggsGroup.remove(eg);
+      eggMeshes.splice(i, 1);
+      spawnLarva(lx, lz);
+    }
+  }
+
+  // 2. Step L1 -> L2 -> L3 wandering -> Puparium -> Eclosion
+  let nLarva = 0, nPupa = 0;
+  const paleAmber = new THREE.Color(0xd9a13b);
+  const chestnut = new THREE.Color(0x6b3a17);
+  for (let i = larvae.length - 1; i >= 0; i--) {
+    const lv = larvae[i];
+    lv.ageS += dt;
+    const t = lv.ageS;
+    if (t < 16) {
+      // L1: stays on ripe peach foraging
+      lv.stage = 'L1';
+      lv.maturity = 0.14 + 0.06 * (t / 16);
+      lv.root.scale.setScalar(0.45 + (0.72 - 0.45) * (t / 16));
+      nLarva++;
+    } else if (t < 34) {
+      // L2: larger active peach foraging
+      lv.stage = 'L2';
+      lv.maturity = 0.20 + 0.07 * ((t - 16) / 18);
+      lv.root.scale.setScalar(0.72 + (1.05 - 0.72) * ((t - 16) / 18));
+      nLarva++;
+    } else if (t < 52) {
+      // L3 wandering: climbs off peach toward dry pupariation spot on floor
+      if (lv.stage !== 'L3') {
+        lv.stage = 'L3';
+        toast('🐛 L3 larva wandering off peach to pupate…');
+      }
+      lv.maturity = 0.27 + 0.08 * ((t - 34) / 18);
+      lv.root.scale.setScalar(1.05 + (1.32 - 1.05) * ((t - 34) / 18));
+      nLarva++;
+    } else if (t < 76) {
+      // Puparium metamorphosis (pale amber -> chestnut brown)
+      if (lv.stage !== 'pupa') {
+        lv.stage = 'pupa';
+        lv.bodyGroup.visible = false;
+        lv.pupaGroup.visible = true;
+        lv.root.scale.setScalar(1.08);
+        toast('🫘 Puparium formed — metamorphosis underway!');
+      }
+      const pFrac = Math.min(1, (t - 52) / 24);
+      lv.maturity = 0.35 + 0.13 * pFrac;
+      lv.pupaMat.color.copy(paleAmber).lerp(chestnut, smoothstep(pFrac));
+      const dPeachP = Math.hypot(lv.x - PEACH_POS.x, lv.z - PEACH_POS.y);
+      const py = dPeachP <= PEACH_R * 0.85 ? 0.21 : (dPeachP >= PEACH_R * 1.18 ? 0.05 : THREE.MathUtils.lerp(0.21, 0.05, (dPeachP - PEACH_R * 0.85) / (PEACH_R * 0.33)));
+      lv.root.position.set(lv.x, py, lv.z);
+      nPupa++;
+      continue;
+    } else {
+      // Eclosion -> spawn young teneral adult fly (transfer selectedChild seamlessly!)
+      const ex = lv.x, ez = lv.z, eyaw = lv.yaw;
+      broodGroup.remove(lv.root);
+      larvae.splice(i, 1);
+      spawnOffspringFly(ex, ez, eyaw, lv);
+      continue;
+    }
+
+    // Active larval peristaltic locomotion + subtle olfactory head casting
+    let spd = lv.stage === 'L1' ? 0.14 : (lv.stage === 'L2' ? 0.21 : 0.30);
+    if (lv.stage === 'L1' || lv.stage === 'L2') {
+      lv.wanderCd -= dt;
+      if (lv.wanderCd <= 0) {
+        lv.wanderCd = 1.2 + Math.random() * 1.8;
+        lv.wanderAng += (Math.random() - 0.5) * 1.9;
+      }
+      const dxP = lv.x - PEACH_POS.x, dzP = lv.z - PEACH_POS.y;
+      if (Math.hypot(dxP, dzP) > PEACH_R * 0.68) {
+        lv.wanderAng = Math.atan2(-dxP, -dzP) + (Math.random() - 0.5) * 0.6;
+      }
+    } else {
+      // L3 climbs toward dry mossy pupariation spot
+      const tx = lv.pupaTarget.x - lv.x, tz = lv.pupaTarget.z - lv.z;
+      const td = Math.hypot(tx, tz);
+      if (td > 0.18) {
+        lv.wanderAng = Math.atan2(tx, tz);
+      } else {
+        spd = 0.04;
+        lv.wanderAng += (Math.random() - 0.5) * dt * 1.4;
+      }
+    }
+    const castAng = Math.sin(animT * 3.8 + lv.phase) * 0.20;
+    lv.yaw = lerpAngle(lv.yaw, lv.wanderAng + castAng, Math.min(1, dt * 3.0));
+    lv.x += Math.sin(lv.yaw) * spd * dt;
+    lv.z += Math.cos(lv.yaw) * spd * dt;
+    const dPeach = Math.hypot(lv.x - PEACH_POS.x, lv.z - PEACH_POS.y);
+    const py = dPeach <= PEACH_R * 0.85
+      ? 0.21
+      : (dPeach >= PEACH_R * 1.18
+        ? 0.06
+        : THREE.MathUtils.lerp(0.21, 0.06, (dPeach - PEACH_R * 0.85) / (PEACH_R * 0.33)));
+    lv.root.position.set(lv.x, py, lv.z);
+    lv.root.rotation.y = lv.yaw;
+
+    // Posterior-to-anterior peristaltic wave across the 7 segments
+    lv.phase += dt * (lv.stage === 'L3' ? 7.5 : 5.4);
+    for (let s = 0; s < lv.segments.length; s++) {
+      const seg = lv.segments[s];
+      const wave = Math.sin(lv.phase - (lv.segments.length - 1 - s) * 0.85);
+      const bump = Math.max(0, wave);
+      seg.position.z = seg.userData.baseZ + wave * 0.011;
+      seg.scale.set(0.95 + bump * 0.12, 0.84 + bump * 0.14, 1.18 - bump * 0.14);
+    }
+  }
+
+  // 3. Autonomous young teneral offspring flies (Firstborn stays permanently; siblings explore then fly off!)
+  for (let i = offspringFlies.length - 1; i >= 0; i--) {
+    const f = offspringFlies[i];
+    f.ageS += dt;
+    // Maturation progression (Firstborn 0.48 -> 1.00 over 90s; siblings 0.48 -> 0.72 over 30s)
+    f.maturity = f.isResident
+      ? Math.min(1.0, 0.48 + 0.52 * (f.ageS / 90.0))
+      : Math.min(0.72, 0.48 + 0.24 * (f.ageS / 30.0));
+    if (f.ageS <= 10.5) {
+      const dark = smoothstep(Math.min(1, f.ageS / 10.0));
+      for (let m = 0; m < f.tintMats.length; m++) {
+        f.tintMats[m].mat.color.copy(f.teneralColor).lerp(f.tintMats[m].target, dark);
+      }
+    }
+    if (!f.isResident && !f.departing && f.ageS >= f.stayLimitS) {
+      f.departing = true;
+      f.speed = 0.85;
+      toast(`🪰 ${f.label} spread its wings and flew the coop!`);
+    }
+    if (f.departing) {
+      f.y += dt * 3.2;
+      f.x += Math.sin(f.yaw) * 1.3 * dt;
+      f.z += Math.cos(f.yaw) * 1.3 * dt;
+      const flap = Math.sin(animT * 52 + i) * 0.55;
+      setJointRot(f, 'l_wing', 0, 0.35, 0.45 + flap);
+      setJointRot(f, 'r_wing', 0, -0.35, -0.45 - flap);
+      f.root.position.set(f.x, f.y, f.z);
+      f.root.rotation.set(0, f.yaw - Math.PI * 0.5, 0.25);
+      if (f.y > 5.5) {
+        if (selectedChild === f) {
+          closeChildBrain();
+          toast(`🪰 ${f.label} left the terrarium — child brain window closed.`);
+        }
+        broodGroup.remove(f.root);
+        offspringFlies.splice(i, 1);
+      }
+      continue;
+    }
+    f.wanderCd -= dt;
+    if (f.wanderCd <= 0) {
+      f.wanderCd = 1.6 + Math.random() * 2.4;
+      f.wanderAng += (Math.random() - 0.5) * 1.8;
+    }
+    f.yaw = lerpAngle(f.yaw, f.wanderAng, Math.min(1, dt * 3.2));
+    f.x += Math.sin(f.yaw) * f.speed * dt;
+    f.z += Math.cos(f.yaw) * f.speed * dt;
+    f.walkPhase = (f.walkPhase || 0) + f.speed * dt * 16.0;
+    keepInsideArena(f);
+    f.root.position.set(f.x, peachSurfaceY(f.x, f.z), f.z);
+    f.root.rotation.order = 'YXZ';
+    f.root.rotation.set(0, f.yaw - Math.PI * 0.5, 0);
+    // Distance-integrated tripod leg gait (no foot skating!)
+    const legNames = ['lf', 'lm', 'lh', 'rf', 'rm', 'rh'];
+    const ph = [0, Math.PI, 0, Math.PI, 0, Math.PI];
+    const amp = Math.abs(f.speed) > 0.01 ? Math.min(1.0, Math.abs(f.speed) / 0.50) : 0;
+    legNames.forEach((lg, idx) => {
+      const sw = Math.sin(f.walkPhase + ph[idx]) * 0.26 * amp;
+      setJointRot(f, `${lg}_coxa`, 0, sw, 0);
+      setJointRot(f, `${lg}_femur`, 0, 0, -Math.max(0, Math.cos(f.walkPhase + ph[idx])) * 0.16 * amp);
+    });
+    setJointRot(f, 'l_wing', 0, 0.05, 0);
+    setJointRot(f, 'r_wing', 0, -0.05, 0);
+  }
+
+  const bc = $('chip-brood');
+  if (bc) {
+    const nYoung = offspringFlies.filter((f) => !f.departing).length;
+    bc.textContent = `🥚 ${eggMeshes.length} · 🐛 ${nLarva} · 🫘 ${nPupa} · 🪰 ${nYoung}`;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Standalone Clickable Child Maturing Brain Window (Winding 2023 -> Adult Scale)
+// -----------------------------------------------------------------------------
+function initChildBrainCanvas() {
+  const cv = $('child-brain-canvas');
+  if (!cv || cbRenderer) return;
+  cbRenderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  cbRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  cbScene = new THREE.Scene();
+  cbCamera = new THREE.PerspectiveCamera(40, 2.0, 0.1, 20);
+  cbCamera.position.set(0, 0.35, 3.0);
+  cbControls = new OrbitControls(cbCamera, cv);
+  cbControls.enableDamping = true;
+  cbControls.dampingFactor = 0.08;
+  cbControls.minDistance = 1.4;
+  cbControls.maxDistance = 6.5;
+  cbControls.target.set(0, 0, 0);
+  const w = cv.clientWidth || 298;
+  const h = cv.clientHeight || 152;
+  cbRenderer.setSize(w, h, false);
+  cbCamera.aspect = w / h;
+  cbCamera.updateProjectionMatrix();
+}
+
+function rebuildChildBrainCloud(sex) {
+  initChildBrainCanvas();
+  if (!cbScene) return;
+  if (cbCloud) {
+    cbScene.remove(cbCloud);
+    cbCloud.geometry.dispose();
+    cbCloud.material.dispose();
+    cbCloud = null;
+  }
+  const N = 640;
+  const srcPts = (sex === 'male' ? mCloud : fCloud) || fCloud || mCloud;
+  const srcAttr = srcPts ? srcPts.geometry.attributes.position : null;
+  cbCorePos = new Float32Array(N * 3);
+  cbAdultPos = new Float32Array(N * 3);
+  cbCurPos = new Float32Array(N * 3);
+  cbBaseCol = new Float32Array(N * 3);
+  cbCurCol = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    let ax, ay, az;
+    if (srcAttr && srcAttr.count > 0) {
+      const si = Math.floor((i / N) * srcAttr.count);
+      ax = srcAttr.getX(si) * 0.96;
+      ay = srcAttr.getY(si) * 0.96;
+      az = srcAttr.getZ(si) * 0.96;
+    } else {
+      const u = ((i * 2654435761) >>> 0) / 4294967296;
+      const th = u * Math.PI * 2;
+      const ph = Math.acos(2 * (((i * 0.6180339) % 1)) - 1);
+      const rad = 0.45 + 0.55 * (((i * 0.381966) % 1));
+      ax = Math.sin(ph) * Math.cos(th) * rad * 1.15;
+      ay = Math.cos(ph) * rad * 0.62;
+      az = Math.sin(ph) * Math.sin(th) * rad * 0.72;
+    }
+    cbAdultPos[i * 3] = ax; cbAdultPos[i * 3 + 1] = ay; cbAdultPos[i * 3 + 2] = az;
+    // Compact central larval/teneral core (optic lobes & expanded MB calyces grow outward!)
+    cbCorePos[i * 3] = ax * 0.34;
+    cbCorePos[i * 3 + 1] = ay * 0.38;
+    cbCorePos[i * 3 + 2] = az * 0.40;
+    cbCurPos[i * 3] = cbCorePos[i * 3];
+    cbCurPos[i * 3 + 1] = cbCorePos[i * 3 + 1];
+    cbCurPos[i * 3 + 2] = cbCorePos[i * 3 + 2];
+    const isOpt = Math.abs(ax) > 0.52;
+    const isMb = Math.abs(ax) < 0.45 && ay > 0.10;
+    const r = isOpt ? 0.24 : (isMb ? 0.96 : 0.22);
+    const g = isOpt ? 0.80 : (isMb ? 0.78 : 0.74);
+    const b = isOpt ? 0.72 : (isMb ? 0.28 : 0.55);
+    cbBaseCol[i * 3] = r * 0.32; cbBaseCol[i * 3 + 1] = g * 0.32; cbBaseCol[i * 3 + 2] = b * 0.32;
+    cbCurCol[i * 3] = cbBaseCol[i * 3]; cbCurCol[i * 3 + 1] = cbBaseCol[i * 3 + 1]; cbCurCol[i * 3 + 2] = cbBaseCol[i * 3 + 2];
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(cbCurPos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(cbCurCol, 3));
+  const mat = new THREE.PointsMaterial({
+    size: 0.048, vertexColors: true, transparent: true, opacity: 0.88,
+    blending: THREE.NormalBlending, depthWrite: false,
+  });
+  cbCloud = new THREE.Points(geo, mat);
+  cbBeams = createBeamPool(cbCloud, cbCurPos);
+  cbScene.add(cbCloud);
+  cbSexBuilt = sex;
+}
+
+function openChildBrain(entity) {
+  selectedChild = entity;
+  const win = $('child-brain-win');
+  if (win) win.classList.remove('hidden');
+  if (!cbCloud || cbSexBuilt !== entity.sex) rebuildChildBrainCloud(entity.sex);
+  if (cbRenderer && cbCamera) {
+    const cv = $('child-brain-canvas');
+    const w = cv.clientWidth || 298;
+    const h = cv.clientHeight || 152;
+    cbRenderer.setSize(w, h, false);
+    cbCamera.aspect = w / h;
+    cbCamera.updateProjectionMatrix();
+  }
+}
+
+function closeChildBrain() {
+  selectedChild = null;
+  const win = $('child-brain-win');
+  if (win) win.classList.add('hidden');
+}
+
+function updateChildBrain(dt) {
+  if (!selectedChild || !cbRenderer || !cbCloud) return;
+  const ent = selectedChild;
+  const win = $('child-brain-win');
+  if (!win || win.classList.contains('hidden')) return;
+
+  const matVal = Math.max(0.12, Math.min(1.0, ent.maturity || 0.14));
+  const blend = smoothstep(matVal);
+  const N = cbCurPos.length / 3;
+  const pupaPulse = (!ent.isLarva) ? 0 : (ent.stage === 'pupa' ? (0.04 * Math.sin(animT * 6.0)) : 0);
+  for (let i = 0; i < N; i++) {
+    const p = i * 3;
+    cbCurPos[p] = cbCorePos[p] + (cbAdultPos[p] - cbCorePos[p]) * blend;
+    cbCurPos[p + 1] = cbCorePos[p + 1] + (cbAdultPos[p + 1] - cbCorePos[p + 1]) * blend;
+    cbCurPos[p + 2] = cbCorePos[p + 2] + (cbAdultPos[p + 2] - cbCorePos[p + 2]) * blend;
+    cbCurCol[p] = cbCurCol[p] * 0.86 + (cbBaseCol[p] + pupaPulse) * 0.14;
+    cbCurCol[p + 1] = cbCurCol[p + 1] * 0.86 + (cbBaseCol[p + 1] + pupaPulse * 0.7) * 0.14;
+    cbCurCol[p + 2] = cbCurCol[p + 2] * 0.86 + cbBaseCol[p + 2] * 0.14;
+  }
+  cbCloud.geometry.attributes.position.needsUpdate = true;
+  cbCloud.geometry.attributes.color.needsUpdate = true;
+  cbCloud.rotation.x = 0.20;
+  cbCloud.rotation.y = animT * 0.42;
+
+  // Sensor-coupled live meters & calm NormalBlending synaptic firing lines
+  const dPeach = Math.hypot(ent.x - PEACH_POS.x, ent.z - PEACH_POS.y);
+  const dParents = Math.min(Math.hypot(ent.x - male.x, ent.z - male.z), Math.hypot(ent.x - female.x, ent.z - female.z));
+  const sugHz = dPeach < PEACH_R * 1.15 ? 92 : (world.sugarBoost > 0 ? 36 : 4);
+  const optHz = ent.isLarva ? (ent.stage === 'pupa' ? 4 : 14) : Math.round((1.0 - Math.min(1, dParents / 7.5)) * 120 * blend);
+  const mbHz = ent.stage === 'pupa' ? 28 : Math.round((sugHz * 0.45 + 18) * (0.45 + 0.55 * blend));
+  const gfHz = world.predActive ? Math.round(140 * (ent.isLarva ? 0.3 : blend)) : 0;
+
+  cbFlashTimer += dt;
+  if (cbFlashTimer > 0.08 && cbBeams) {
+    cbFlashTimer = 0;
+    const activeN = Math.max(80, Math.floor(N * (0.28 + 0.72 * blend)));
+    const bursts = gfHz > 40 ? 10 : (sugHz > 40 ? 6 : 3);
+    for (let k = 0; k < bursts; k++) {
+      const a = Math.floor(Math.random() * activeN);
+      const b = Math.floor(Math.random() * activeN);
+      const col = gfHz > 40 ? [0.98, 0.44, 0.52] : (sugHz > 40 ? [0.98, 0.80, 0.24] : [0.32, 0.86, 0.66]);
+      cbCurCol[a * 3] = col[0]; cbCurCol[a * 3 + 1] = col[1]; cbCurCol[a * 3 + 2] = col[2];
+      // Push line beam into pool (matches createBeamPool: { lines, pos, col, baseCol, life, ptr })
+      const idx = cbBeams.ptr;
+      cbBeams.ptr = (cbBeams.ptr + 1) % MAX_BEAMS;
+      const o = idx * 6;
+      cbBeams.pos[o] = cbCurPos[a * 3]; cbBeams.pos[o + 1] = cbCurPos[a * 3 + 1]; cbBeams.pos[o + 2] = cbCurPos[a * 3 + 2];
+      cbBeams.pos[o + 3] = cbCurPos[b * 3]; cbBeams.pos[o + 4] = cbCurPos[b * 3 + 1]; cbBeams.pos[o + 5] = cbCurPos[b * 3 + 2];
+      cbBeams.baseCol[idx * 3] = col[0]; cbBeams.baseCol[idx * 3 + 1] = col[1]; cbBeams.baseCol[idx * 3 + 2] = col[2];
+      cbBeams.life[idx] = 0.85;
+    }
+    cbBeams.lines.geometry.attributes.position.needsUpdate = true;
+  }
+  decayBrainBeams(cbBeams, dt);
+  if (cbControls) cbControls.update();
+  cbRenderer.render(cbScene, cbCamera);
+
+  // Update header, stage, maturation scale readout & 4 meters
+  const estNeurons = Math.round(2956 + (138000 - 2956) * Math.pow(blend, 1.35));
+  const estKcPn = (0.70 + (7.61 - 0.70) * blend).toFixed(2);
+  let stageTxt = 'L1 Larva';
+  if (ent.isLarva) {
+    stageTxt = ent.stage === 'pupa' ? 'Puparium (Pruning & Remodeling)' : `${ent.stage} Larva`;
+  } else if (matVal < 0.62) stageTxt = ent.isResident ? 'Golden wᵃ • Teneral' : 'Teneral Adult';
+  else if (matVal < 0.88) stageTxt = ent.isResident ? 'Golden wᵃ • Maturing Lobes' : 'Young Adult';
+  else stageTxt = ent.isResident ? 'Golden wᵃ • Mature Resident' : 'Adult Sibling';
+
+  $('cb-title').textContent = ent.isResident ? '✨ Firstborn Resident Brain' : (ent.isLarva ? '🐛 Developing Larval Brain' : `🪰 ${ent.label} Brain`);
+  $('cb-stage').textContent = `${ent.sex === 'male' ? '♂' : '♀'} ${stageTxt}`;
+  $('cb-scale-tag').textContent = `~${estNeurons >= 10000 ? Math.round(estNeurons / 1000) + 'K' : estNeurons.toLocaleString()}n • KC/PN ${estKcPn}`;
+  $('cb-mat-pct').textContent = `${Math.round(matVal * 100)}%`;
+  $('cb-mat-fill').style.width = `${Math.round(matVal * 100)}%`;
+  $('cb-m-opt').style.width = `${Math.min(100, optHz / 1.5)}%`; $('cb-v-opt').textContent = optHz;
+  $('cb-m-mb').style.width = `${Math.min(100, mbHz)}%`; $('cb-v-mb').textContent = mbHz;
+  $('cb-m-sug').style.width = `${Math.min(100, sugHz)}%`; $('cb-v-sug').textContent = sugHz;
+  $('cb-m-gf').style.width = `${Math.min(100, gfHz / 1.5)}%`; $('cb-v-gf').textContent = gfHz;
 }
 
 function nudgeEncounter() {
@@ -1048,6 +1660,51 @@ function nudgeEncounter() {
   toast(female.mated
     ? '✨ Encounter (Mated ♀): watch male taste/smell her cVA & female reject via DNp13!'
     : '✨ Encounter (Virgin ♀): watch LC10a chase → tap → 90° wing song → dorsal mount!');
+}
+
+function peachSurfaceY(x, z) {
+  const d = Math.hypot(x - PEACH_POS.x, z - PEACH_POS.y);
+  if (d <= PEACH_R * 0.85) return 0.15;
+  if (d >= PEACH_R * 1.18) return 0.0;
+  return THREE.MathUtils.lerp(0.15, 0.0, (d - PEACH_R * 0.85) / (PEACH_R * 0.33));
+}
+
+function pushApart(a, b, minDist, lockB = false) {
+  const dx = a.x - b.x;
+  const dz = a.z - b.z;
+  const d = Math.hypot(dx, dz);
+  if (d >= minDist) return;
+  const nx = d > 1e-4 ? dx / d : 1.0;
+  const nz = d > 1e-4 ? dz / d : 0.0;
+  const ov = minDist - d;
+  if (lockB) {
+    a.x += nx * ov;
+    a.z += nz * ov;
+  } else {
+    a.x += nx * ov * 0.5;
+    a.z += nz * ov * 0.5;
+    b.x -= nx * ov * 0.5;
+    b.z -= nz * ov * 0.5;
+  }
+}
+
+function separateFlies() {
+  // Exact GLB bounds: female len ~1.70, male len ~1.42 -> 1.75 gives clean air gap even head-to-head!
+  if (male.mode !== 'vault' && male.mode !== 'mount' && male.mode !== 'dismount') {
+    const fLocked = female.mode === 'accept' || female.mode === 'lay_egg' || female.mode === 'feed';
+    pushApart(male, female, 1.75, fLocked);
+  }
+  // Prevent eclosed offspring flies from clipping through adults or each other
+  const active = offspringFlies.filter((f) => !f.departing);
+  for (let i = 0; i < active.length; i++) {
+    const off = active[i];
+    pushApart(off, male, 1.45, true);
+    pushApart(off, female, 1.45, true);
+    for (let j = i + 1; j < active.length; j++) {
+      pushApart(off, active[j], 1.35, false);
+    }
+    keepInsideArena(off);
+  }
 }
 
 function keepInsideArena(fly) {
@@ -1196,8 +1853,8 @@ function stepWorld(dt, nowMs) {
       male.mountBlend = 0;
       male.refractTimer = MALE_REFRACT_S;
       male.arousal = 0.12;
-      male.x = female.x - Math.sin(female.yaw) * 1.15;
-      male.z = female.z - Math.cos(female.yaw) * 1.15;
+      male.x = female.x - Math.sin(female.yaw) * 1.95;
+      male.z = female.z - Math.cos(female.yaw) * 1.95;
       banner.classList.add('hidden');
       toast('🦅 Phase B abort! Real GF spikes broke coupling & triggered escape.');
     } else if (world.copTimer >= COP_TOTAL_S) {
@@ -1209,11 +1866,13 @@ function stepWorld(dt, nowMs) {
       banner.classList.add('hidden');
       toast('✨ Copulation complete — male dismounting smoothly before aDN grooming!');
     } else {
-      // Keep male locked strictly on female's dorsal rear half, SAME heading!
+      // Exact GLB dorsal offset (1.05): male head clears female mid-abdomen, zero clipping!
       female.mode = 'mounted';
+      female.speed = 0.0;
+      male.speed = 0.0;
       male.mountBlend = 1.0;
-      male.x = female.x - Math.sin(female.yaw) * 0.28;
-      male.z = female.z - Math.cos(female.yaw) * 0.28;
+      male.x = female.x - Math.sin(female.yaw) * 1.05;
+      male.z = female.z - Math.cos(female.yaw) * 1.05;
       male.yaw = female.yaw;
     }
   } else if (male.mode === 'approach_mount') {
@@ -1226,9 +1885,9 @@ function stepWorld(dt, nowMs) {
     } else {
       male.approachTimer += dt;
       female.mode = 'accept';
-      female.speed = Math.max(0, female.speed - dt * 1.5);
-      const sx = female.x - Math.sin(female.yaw) * 0.92;
-      const sz = female.z - Math.cos(female.yaw) * 0.92;
+      female.speed = 0.0;
+      const sx = female.x - Math.sin(female.yaw) * 1.85;
+      const sz = female.z - Math.cos(female.yaw) * 1.85;
       const dStage = Math.hypot(sx - male.x, sz - male.z);
       const angToStage = Math.atan2(sx - male.x, sz - male.z);
       if (dStage > 0.22) {
@@ -1237,7 +1896,7 @@ function stepWorld(dt, nowMs) {
         male.x += Math.sin(male.yaw) * male.speed * dt;
         male.z += Math.cos(male.yaw) * male.speed * dt;
       } else {
-        male.speed = 0.20;
+        male.speed = 0.0; // pivot cleanly in place to align yaw before vaulting
         male.yaw = lerpAngle(male.yaw, female.yaw, dt * 7.5);
       }
       const angErr = Math.abs(wrapAngle(female.yaw - male.yaw));
@@ -1253,8 +1912,8 @@ function stepWorld(dt, nowMs) {
     $('cop-banner').classList.add('hidden');
     male.vaultT = Math.min(1.0, male.vaultT + dt / 0.85);
     const s = smoothstep(male.vaultT);
-    const tx = female.x - Math.sin(female.yaw) * 0.28;
-    const tz = female.z - Math.cos(female.yaw) * 0.28;
+    const tx = female.x - Math.sin(female.yaw) * 1.05;
+    const tz = female.z - Math.cos(female.yaw) * 1.05;
     male.x = THREE.MathUtils.lerp(male.vaultStart.x, tx, s);
     male.z = THREE.MathUtils.lerp(male.vaultStart.z, tz, s);
     male.yaw = lerpAngle(male.vaultStart.yaw, female.yaw, s);
@@ -1272,17 +1931,17 @@ function stepWorld(dt, nowMs) {
     $('cop-banner').classList.add('hidden');
     male.dismountT = Math.min(1.0, male.dismountT + dt / 0.75);
     const s = smoothstep(male.dismountT);
-    const sx = female.x - Math.sin(female.yaw) * 0.28;
-    const sz = female.z - Math.cos(female.yaw) * 0.28;
-    const ex = female.x - Math.sin(female.yaw) * 1.18;
-    const ez = female.z - Math.cos(female.yaw) * 1.18;
+    const sx = female.x - Math.sin(female.yaw) * 1.05;
+    const sz = female.z - Math.cos(female.yaw) * 1.05;
+    const ex = female.x - Math.sin(female.yaw) * 1.95;
+    const ez = female.z - Math.cos(female.yaw) * 1.95;
     male.x = THREE.MathUtils.lerp(sx, ex, s);
     male.z = THREE.MathUtils.lerp(sz, ez, s);
     male.yaw = female.yaw;
     male.mountBlend = 1.0 - s;
     male.speed = -0.35;
     female.mode = 'wander';
-    female.speed = 0.05;
+    female.speed = 0.0;
     if (male.dismountT >= 1.0) {
       male.mountBlend = 0;
       male.mode = 'wander';
@@ -1335,8 +1994,8 @@ function stepWorld(dt, nowMs) {
     } else if (male.groomTimer > 0) {
       male.mode = 'groom';
       male.speed = 0.0;
-    } else if (canCourt && distMm < 20.0 && world.encounterCd <= 0 && (mCmd.chaseOn || mCmd.songOn || distMm < 3.6)) {
-      if (distMm < 3.6 && (fRates.vpoDN || 0) < 10.0 && ((fRates.JO_B || 0) > 45.0 || cvaHigh) && female.rejectCd <= 0) {
+    } else if (canCourt && distMm < 20.0 && world.encounterCd <= 0 && (mCmd.chaseOn || mCmd.songOn || distMm < 4.6)) {
+      if (distMm < 4.6 && (fRates.vpoDN || 0) < 10.0 && ((fRates.JO_B || 0) > 45.0 || cvaHigh) && female.rejectCd <= 0) {
         // Real mated-state EM flip: FlyWire v783 vpoDN dropped to 0 Hz while JO-B/cVA fired!
         female.rejectCd = 9.0;
         female.mode = 'reject';
@@ -1346,18 +2005,18 @@ function stepWorld(dt, nowMs) {
         male.wanderAng = male.yaw + Math.PI * 0.85;
         world.encounterCd = 10.0;
         toast('♀ Non-mating rejection: v783 vpoDN=0 Hz + DA1 cVA brake!');
-      } else if (distMm < 3.6 && mCmd.songOn) {
+      } else if (distMm < 4.6 && mCmd.songOn) {
         male.mode = 'sing';
-        male.speed = distMm > 1.8 ? 0.82 : 0.22;
+        male.speed = distMm > 3.9 ? 0.72 : 0.0; // halt outside 1.75u (3.5mm) collision shell and pivot cleanly!
         male.yaw = lerpAngle(male.yaw, angMtoF, dt * 7);
         male.singSide = wrapAngle(angMtoF - male.yaw) >= 0 ? 1 : -1;
         playWingSongBurst(nowMs);
         // Female receptivity ONLY climbs when REAL FlyWire v783 vpoDN > 22 Hz AND JO_B > 45 Hz!
         if ((fRates.vpoDN || 0) > 22.0 && (fRates.JO_B || 0) > 45.0) {
-          const songRate = 1.0 / Math.pow(Math.max(0.8, distMm) / 2.0, 1.3);
-          female.receptivity = Math.min(1.2, female.receptivity + dt * 0.16 * songRate);
+          const songRate = 1.0 / Math.pow(Math.max(1.2, distMm) / 3.0, 1.2);
+          female.receptivity = Math.min(1.2, female.receptivity + dt * 0.18 * songRate);
           if (female.receptivity > 0.55) female.mode = 'accept';
-          if (female.receptivity >= 0.85 && distMm < 4.0) {
+          if (female.receptivity >= 0.85 && distMm < 5.0) {
             male.mode = 'approach_mount';
             male.approachTimer = 0;
             female.mode = 'accept';
@@ -1372,7 +2031,7 @@ function stepWorld(dt, nowMs) {
       }
     } else if (mPeach) {
       male.mode = 'feed';
-      male.speed = 0.08;
+      male.speed = 0.0; // planted firmly while sipping nectar (zero forward floating!)
     } else {
       male.mode = 'wander';
       male.wanderCd -= dt;
@@ -1403,14 +2062,14 @@ function stepWorld(dt, nowMs) {
     } else if (fCmd.accept > 0.35 && male.mode === 'sing') {
       female.layActive = false; female.layPhase = 'none';
       female.mode = 'accept';
-      female.speed = 0.08;
+      female.speed = 0.0; // receptive female halts cleanly as in real Drosophila!
     } else if (female.layActive) {
       // Realistic 3-phase Drosophila oviposition on the ripe peach!
       female.layT += dt;
       female.mode = 'lay_egg';
       if (female.layT < 1.15) {
         female.layPhase = 'probe';
-        female.speed = 0.04;
+        female.speed = 0.0;
       } else if (female.layT < 3.25) {
         female.layPhase = 'deposit';
         female.speed = 0.0;
@@ -1428,7 +2087,7 @@ function stepWorld(dt, nowMs) {
       }
     } else if (fPeach) {
       female.mode = female.mated ? 'lay_egg' : 'feed';
-      female.speed = 0.08;
+      female.speed = 0.0; // planted firmly on peach while feeding/awaiting oviposition!
       if (female.mated) {
         female.eggCd -= dt;
         if (female.eggCd <= 0) {
@@ -1455,11 +2114,12 @@ function stepWorld(dt, nowMs) {
       female.speed = male.mode === 'sing' ? 0.35 : 0.78;
     }
 
-    // Integrate planar movement
+    // Integrate planar movement + enforce non-clipping body separation
     male.x += Math.sin(male.yaw) * male.speed * dt;
     male.z += Math.cos(male.yaw) * male.speed * dt;
     female.x += Math.sin(female.yaw) * female.speed * dt;
     female.z += Math.cos(female.yaw) * female.speed * dt;
+    separateFlies();
     keepInsideArena(male);
     keepInsideArena(female);
   }
@@ -1472,8 +2132,8 @@ function stepWorld(dt, nowMs) {
   // Zero direct P1 / pC1a / GF / aDN overrides — purely physical world sensors!
   if (brainsReady && worker) {
     const isSinging = male.mode === 'sing' || male.mode === 'approach_mount' || male.mode === 'vault' || male.mode === 'mount';
-    const jobHz = isSinging && distMm < 5.6
-      ? Math.min(250, 250 / Math.pow(Math.max(0.8, distMm) / 0.8, 1.8)) // steep near-field decay
+    const jobHz = isSinging && distMm < 6.5
+      ? Math.min(250, 250 / Math.pow(Math.max(1.2, distMm) / 1.4, 1.5)) // near-field song decay scaled to GLB footprint
       : 0;
     const cvaHzM = female.mated && distMm < 15 ? (1.0 - distMm / 15) * 200 * female.cvaCoat : 0;
     const cvaHzF = distMm < 15 ? (1.0 - distMm / 15) * 140 : 0;
@@ -1500,7 +2160,7 @@ function stepWorld(dt, nowMs) {
         vab3: 0, // honestly silent in brain-only EM
         p1: 0,   // zero override — pure LC10a -> P1 -> DNa02 / dPR1 EM pathway!
         cva: cvaHzM,
-        dnSong: (male.mode === 'sing' && distMm < 3.0) ? 210 : 0,
+        dnSong: (male.mode === 'sing' && distMm < 4.8) ? 210 : 0,
         loom: loomHz,
         sugar: mPeach ? 160 : (world.sugarBoost > 0 ? 50 : 0),
         bitter: mBitter ? 160 : 0,
@@ -1545,12 +2205,16 @@ function stepWorld(dt, nowMs) {
 function poseFly(fly, t, dt, isMale) {
   if (!fly.root) return;
   const mb = isMale ? (fly.mountBlend || 0) : 0;
-  const arcLift = (isMale && fly.mode === 'vault') ? Math.sin(Math.PI * fly.vaultT) * 0.16 : 0;
+  const arcLift = (isMale && fly.mode === 'vault')
+    ? Math.sin(Math.PI * fly.vaultT) * 0.25
+    : ((isMale && fly.mode === 'dismount') ? Math.sin(Math.PI * fly.dismountT) * 0.16 : 0);
+  const groundY = (isMale && mb > 0.001) ? peachSurfaceY(female.x, female.z) : peachSurfaceY(fly.x, fly.z);
   const targetY = (isMale && mb > 0.001)
-    ? (0.52 * mb + arcLift)
-    : (fly.mode === 'flee' ? 0.25 + Math.abs(Math.sin(t * 14)) * 0.35 : 0);
+    ? (groundY + 0.90 * mb + arcLift)
+    : (fly.mode === 'flee' ? groundY + 0.25 + Math.abs(Math.sin(t * 14)) * 0.35 : groundY);
+  // +X is forward (head), +Y is up -> positive rotation.z pitches HEAD UP cleanly above female!
   const targetPitch = (isMale && mb > 0.001)
-    ? (-0.34 * mb)
+    ? (0.34 * mb)
     : (!isMale && fly.layPhase === 'deposit' ? -0.14 : 0);
 
   let tLwY = 0.04, tLwZ = 0, tRwY = -0.04, tRwZ = 0;
@@ -1573,7 +2237,7 @@ function poseFly(fly, t, dt, isMale) {
   let tAbd3 = 0, tAbd5 = 0;
   if (isMale && (mb > 0.05 || fly.mode === 'approach_mount')) {
     const c = fly.mode === 'approach_mount' ? 0.25 : mb;
-    tAbd3 = 0.38 * c; tAbd5 = 0.44 * c;
+    tAbd3 = 0.42 * c; tAbd5 = 0.52 * c;
   } else if (!isMale && fly.layPhase === 'deposit') {
     // Sharp real ovipositor bend downward into the soft peach flesh with rhythmic pulses!
     const pulse = 0.07 * Math.sin(t * 11);
@@ -1614,9 +2278,9 @@ function poseFly(fly, t, dt, isMale) {
   setJointRot(fly, 'c_abdomen5', 0, 0, p.abd5);
   setJointRot(fly, 'c_head', 0, 0, p.headZ);
 
-  // Legs: tripod walk vs grooming vs foreleg tapping vs smooth dorsal clasping
-  const walkAmp = Math.abs(fly.speed) > 0.15 ? Math.min(1, Math.abs(fly.speed) / 1.1) : 0;
-  const spd = fly.speed < 0 ? -12 : 12;
+  // Distance-integrated tripod gait: feet lock planted at speed=0, step in lockstep when moving!
+  fly.walkPhase = (fly.walkPhase || 0) + fly.speed * dt * 16.0;
+  const walkAmp = Math.abs(fly.speed) > 0.01 ? Math.min(1.0, Math.abs(fly.speed) / 0.50) : 0;
   const legNames = ['lf', 'lm', 'lh', 'rf', 'rm', 'rh'];
   const ph = [0, Math.PI, 0, Math.PI, 0, Math.PI];
   legNames.forEach((lg, i) => {
@@ -1630,9 +2294,10 @@ function poseFly(fly, t, dt, isMale) {
     } else if (!isMale && fly.mode === 'reject' && (lg === 'lh' || lg === 'rh')) {
       setJointRot(fly, `${lg}_coxa`, 0, 0, 0.5 * Math.abs(Math.sin(t * 18)));
     } else {
-      const s = Math.sin(t * spd + ph[i]) * walkAmp * 0.26;
-      setJointRot(fly, `${lg}_coxa`, 0, s, 0);
-      setJointRot(fly, `${lg}_femur`, 0, 0, -Math.abs(s) * 0.32);
+      const sw = Math.sin(fly.walkPhase + ph[i]) * walkAmp * 0.26;
+      const lift = Math.max(0, Math.cos(fly.walkPhase + ph[i])) * walkAmp * 0.16;
+      setJointRot(fly, `${lg}_coxa`, 0, sw, 0);
+      setJointRot(fly, `${lg}_femur`, 0, 0, -lift);
     }
   });
 }
@@ -1699,17 +2364,10 @@ function animate(nowMs) {
     );
   }
 
-  // Subtle floating dust motes, nectar shimmer, and smooth egg emerge animation
+  // Subtle floating dust motes, nectar shimmer, and full Egg -> Larva -> Pupa -> Eclosion lifecycle
   if (dustMotes) dustMotes.rotation.y = animT * 0.025;
   if (peachAromaRing) peachAromaRing.material.opacity = 0.10 + (world.sugarBoost > 0 ? 0.22 : 0) + 0.05 * Math.sin(animT * 2.4);
-  for (let i = 0; i < eggMeshes.length; i++) {
-    const eg = eggMeshes[i];
-    if (eg.userData.bornT < 1.0) {
-      eg.userData.bornT = Math.min(1.0, eg.userData.bornT + dt * 1.4);
-      const s = 0.25 + 0.75 * smoothstep(eg.userData.bornT);
-      eg.scale.setScalar(s);
-    }
-  }
+  updateBrood(dt);
 
   updateCamera(dt);
   controls.update();
@@ -1734,6 +2392,9 @@ function animate(nowMs) {
     if (bControls) bControls.update();
     bRenderer.render(bScene, bCamera);
   }
+
+  // Update standalone clickable Child Maturing Brain window if open
+  updateChildBrain(dt);
 }
 
 function wireUI() {
@@ -1814,6 +2475,43 @@ function wireUI() {
     $('btn-expand-brain').textContent = '⤢';
     const c = dock.classList.toggle('collapsed');
     $('btn-collapse-brain').textContent = c ? '+' : '–';
+  });
+
+  // Child Maturing Brain window controls + #chip-brood shortcut + 3D click raycaster on broodGroup
+  const cbClose = $('cb-close');
+  if (cbClose) cbClose.addEventListener('click', closeChildBrain);
+  const broodBtn = $('chip-brood');
+  if (broodBtn) {
+    broodBtn.addEventListener('click', () => {
+      const target = firstbornChild || offspringFlies.find((f) => !f.departing) || larvae[0];
+      if (target) {
+        openChildBrain(target);
+      } else {
+        toast('🥚 No hatched child yet — wait for an egg to hatch (or click Encounter)!');
+      }
+    });
+  }
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    ptrDownXY.x = e.clientX;
+    ptrDownXY.y = e.clientY;
+  });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (Math.hypot(e.clientX - ptrDownXY.x, e.clientY - ptrDownXY.y) > 6 || !broodGroup) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObjects(broodGroup.children, true);
+    for (const h of hits) {
+      let obj = h.object;
+      while (obj) {
+        if (obj.userData && obj.userData.broodRef) {
+          openChildBrain(obj.userData.broodRef);
+          return;
+        }
+        obj = obj.parent;
+      }
+    }
   });
 }
 
