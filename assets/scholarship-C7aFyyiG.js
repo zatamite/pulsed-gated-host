@@ -1,0 +1,21 @@
+import"./modulepreload-polyfill-B5Qt9EMX.js";async function $(){const i=document.getElementById("cal-grid");try{const o=await fetch("./assets/dual_gym_calibration_v10.json");if(!o.ok)throw new Error("HTTP "+o.status);const s=await o.json(),p=(r,n,a)=>{const c=Object.entries(a.verdicts||{}).map(([d,m])=>{const h=a.notes&&a.notes[d]?a.notes[d]:"";return`<tr><td><code>${d}</code></td><td><span class="pill p-${m}">${m}</span></td><td style="color:#94a3b8">${h}</td></tr>`}).join("");return`<div class="panel"><h3>${r}</h3><p style="font-size:0.78rem;color:#94a3b8;margin-top:2px">${n}</p><table><thead><tr><th>Channel</th><th>Verdict</th><th>Measured</th></tr></thead><tbody>${c}</tbody></table></div>`};i.innerHTML=p("Female — FlyWire v783",`${s.female.n_neurons.toLocaleString()} live gym neurons / ${s.female.n_edges.toLocaleString()} edges (from 138,639 full brain)`,s.female)+p("Male — MaleCNS v1.0",`${s.male.n_neurons.toLocaleString()} live gym neurons / ${s.male.n_edges.toLocaleString()} edges (from full CNS min_w=1)`,s.male)}catch(o){i.innerHTML=`<div class="panel" style="grid-column:1/-1;color:#fda4af">Could not load dual_gym_calibration_v10.json: ${o}</div>`}}async function f(){const i=document.getElementById("era-bar"),o=document.getElementById("era-view");try{const s=await fetch("./assets/tuning_history.json");if(!s.ok)throw new Error("HTTP "+s.status);const p=await s.json(),r=p.eras||[];let n=Math.max(0,r.findIndex(d=>d.id===p.default_era)),a=!1;const c=()=>{const d=r.map((e,t)=>`<button class="era-btn ${!a&&t===n?"active":""}" data-i="${t}">${e.short_label}</button>`).join(""),m=`<button class="era-btn cmp ${a?"active":""}" data-cmp="1">Compare All</button>`,h=`<div class="era-step">
+            <button class="era-btn" data-step="1" ${a||n>=r.length-1?'disabled style="opacity:0.4"':""}>← Walk Back</button>
+            <button class="era-btn" data-step="-1" ${a||n<=0?'disabled style="opacity:0.4"':""}>Step Forward →</button>
+          </div>`;if(i.innerHTML=d+m+h,i.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>{a=!1,n=Number(e.dataset.i),c()}),i.querySelector("[data-cmp]").onclick=()=>{a=!a,c()},i.querySelectorAll("[data-step]").forEach(e=>e.onclick=()=>{const t=n+Number(e.dataset.step);t>=0&&t<r.length&&(a=!1,n=t,c())}),a){const e=r.map(t=>`<tr>
+              <td><strong>${t.short_label}</strong><br><span style="color:#94a3b8;font-size:0.68rem">${t.date_milestone}</span></td>
+              <td><code>${t.params.engine}</code></td>
+              <td><code>${t.params.w_syn_mv}</code></td>
+              <td><code>${t.params.alpha_rin}</code></td>
+              <td>${t.key_metrics.upright_walk}</td>
+              <td>${t.key_metrics.on_t4a_dsi}</td>
+              <td>${t.key_metrics.larva_mb_stdp}</td>
+            </tr>`).join("");o.innerHTML=`<table><thead><tr><th>Era</th><th>Engine</th><th>w_syn (mV)</th><th>α_Rin</th><th>Upright Walk</th><th>ON T4a DSI</th><th>Larva MB STDP</th></tr></thead><tbody>${e}</tbody></table>`;return}const l=r[n],u=l.badge.startsWith("PASS")?"p-PASS":l.badge.startsWith("PARTIAL")?"p-PARTIAL":"p-NO_GO",g=Object.entries(l.params).map(([e,t])=>`<div class="era-kv"><span>${e.replace(/_/g," ")}</span><b>${t}</b></div>`).join(""),y=l.headline_wins.map(e=>`<li>${e}</li>`).join(""),b=l.honest_limits.map(e=>`<li>${e}</li>`).join("");o.innerHTML=`
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+              <div><h3 style="font-size:1.05rem">${l.title}</h3><span style="font-size:0.75rem;color:#94a3b8">${l.date_milestone} • ${n===0?"Starting default (most biologically tuned version)":`Historical snapshot #${n+1} of ${r.length}`}</span></div>
+              <span class="pill ${u}">${l.badge}</span>
+            </div>
+            <div class="era-meta-grid">${g}</div>
+            <div class="era-cols">
+              <div><strong style="font-size:0.76rem;color:#6ee7b7">Key Verified Breakthroughs</strong><ul class="era-list">${y}</ul></div>
+              <div><strong style="font-size:0.76rem;color:#fda4af">Honest Limitations at This Era</strong><ul class="era-list">${b}</ul></div>
+            </div>`};c()}catch(s){o.innerHTML=`<p style="color:#fda4af">Could not load tuning_history.json: ${s}</p>`}}f();$();
