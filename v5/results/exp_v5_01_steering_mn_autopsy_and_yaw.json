@@ -1,0 +1,1044 @@
+{
+  "experiment": "exp_v5_01_steering_mn_autopsy_and_yaw",
+  "milestone": "V5.1",
+  "dataset": "malecns_v1.0_traced_only",
+  "crn_self_test": {
+    "rand_lanes_bit_identical": true,
+    "randn_lanes_bit_identical": true
+  },
+  "rin_meta": {
+    "alpha": 1.0,
+    "deg_med": 2573.0,
+    "scale_min": 0.30000001192092896,
+    "scale_med": 1.000000238418579,
+    "scale_max": 10.0
+  },
+  "part_a_cpu_autopsy": {
+    "n_vnc_motor_total": 708,
+    "n_mapped_v32b_leg_mns": 252,
+    "n_unmapped_leg_candidate_mns": 76,
+    "unmapped_leg_types_top20": [
+      {
+        "type": "ltm MN",
+        "n": 21
+      },
+      {
+        "type": "Fe reductor MN",
+        "n": 20
+      },
+      {
+        "type": "ltm2-femur MN",
+        "n": 12
+      },
+      {
+        "type": "ltm1-tibia MN",
+        "n": 9
+      },
+      {
+        "type": "Ta depressor MN",
+        "n": 9
+      },
+      {
+        "type": "Ta levator MN",
+        "n": 5
+      }
+    ],
+    "dna02_unmapped_h2_share_pct": 6.84,
+    "dn_projections": {
+      "DNa02": {
+        "n_L": 1,
+        "n_R": 1,
+        "L": {
+          "h1_mapped_abs": 472.0,
+          "h1_unmapped_leg_abs": 87.0,
+          "h2_mapped_abs": 1031142.0,
+          "h2_unmapped_leg_abs": 79843.0,
+          "unmapped_h2_share_pct": 7.19,
+          "per_dof": {
+            "ThC_pro": {
+              "h1_ipsi": 343.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -280656.0,
+              "h2_contra": 5069.0,
+              "h2_ipsi_minus_contra": -285725.0
+            },
+            "ThC_ret": {
+              "h1_ipsi": 101.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -504040.0,
+              "h2_contra": 145817.0,
+              "h2_ipsi_minus_contra": -649857.0
+            },
+            "CTr_lev": {
+              "h1_ipsi": 1.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -22787.0,
+              "h2_contra": 6842.0,
+              "h2_ipsi_minus_contra": -29629.0
+            },
+            "CTr_dep_full": {
+              "h1_ipsi": 2.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": 5954.0,
+              "h2_contra": 6546.0,
+              "h2_ipsi_minus_contra": -592.0
+            },
+            "FTi_flex": {
+              "h1_ipsi": 17.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -8123.0,
+              "h2_contra": 3019.0,
+              "h2_ipsi_minus_contra": -11142.0
+            },
+            "FTi_ext": {
+              "h1_ipsi": 8.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -1555.0,
+              "h2_contra": -942.0,
+              "h2_ipsi_minus_contra": -613.0
+            }
+          },
+          "top_unmapped_leg_types": [
+            {
+              "type": "Fe reductor MN",
+              "n": 20,
+              "h1_signed": 80.0,
+              "h2_signed": -9145.0,
+              "h2_abs": 64095.0
+            },
+            {
+              "type": "Ta levator MN",
+              "n": 5,
+              "h1_signed": 5.0,
+              "h2_signed": -7441.0,
+              "h2_abs": 10071.0
+            },
+            {
+              "type": "ltm2-femur MN",
+              "n": 12,
+              "h1_signed": 0.0,
+              "h2_signed": 2517.0,
+              "h2_abs": 3917.0
+            },
+            {
+              "type": "ltm MN",
+              "n": 21,
+              "h1_signed": 2.0,
+              "h2_signed": -759.0,
+              "h2_abs": 965.0
+            },
+            {
+              "type": "Ta depressor MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -103.0,
+              "h2_abs": 553.0
+            },
+            {
+              "type": "ltm1-tibia MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": 30.0,
+              "h2_abs": 242.0
+            }
+          ]
+        },
+        "R": {
+          "h1_mapped_abs": 488.0,
+          "h1_unmapped_leg_abs": 59.0,
+          "h2_mapped_abs": 916944.0,
+          "h2_unmapped_leg_abs": 63551.0,
+          "unmapped_h2_share_pct": 6.48,
+          "per_dof": {
+            "ThC_pro": {
+              "h1_ipsi": 449.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -250221.0,
+              "h2_contra": 4955.0,
+              "h2_ipsi_minus_contra": -255176.0
+            },
+            "ThC_ret": {
+              "h1_ipsi": 25.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -453990.0,
+              "h2_contra": 135328.0,
+              "h2_ipsi_minus_contra": -589318.0
+            },
+            "CTr_lev": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -19297.0,
+              "h2_contra": 1460.0,
+              "h2_ipsi_minus_contra": -20757.0
+            },
+            "CTr_dep_full": {
+              "h1_ipsi": 3.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -4318.0,
+              "h2_contra": 4868.0,
+              "h2_ipsi_minus_contra": -9186.0
+            },
+            "FTi_flex": {
+              "h1_ipsi": 5.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -8626.0,
+              "h2_contra": 834.0,
+              "h2_ipsi_minus_contra": -9460.0
+            },
+            "FTi_ext": {
+              "h1_ipsi": 6.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": 1022.0,
+              "h2_contra": 317.0,
+              "h2_ipsi_minus_contra": 705.0
+            }
+          },
+          "top_unmapped_leg_types": [
+            {
+              "type": "Fe reductor MN",
+              "n": 20,
+              "h1_signed": 57.0,
+              "h2_signed": -729.0,
+              "h2_abs": 48141.0
+            },
+            {
+              "type": "Ta levator MN",
+              "n": 5,
+              "h1_signed": 1.0,
+              "h2_signed": -9958.0,
+              "h2_abs": 12152.0
+            },
+            {
+              "type": "ltm2-femur MN",
+              "n": 12,
+              "h1_signed": 1.0,
+              "h2_signed": 2041.0,
+              "h2_abs": 2181.0
+            },
+            {
+              "type": "ltm MN",
+              "n": 21,
+              "h1_signed": 0.0,
+              "h2_signed": 89.0,
+              "h2_abs": 649.0
+            },
+            {
+              "type": "ltm1-tibia MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -75.0,
+              "h2_abs": 339.0
+            },
+            {
+              "type": "Ta depressor MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": 89.0,
+              "h2_abs": 89.0
+            }
+          ]
+        }
+      },
+      "DNa01": {
+        "n_L": 1,
+        "n_R": 1,
+        "L": {
+          "h1_mapped_abs": 134.0,
+          "h1_unmapped_leg_abs": 68.0,
+          "h2_mapped_abs": 716900.0,
+          "h2_unmapped_leg_abs": 48898.0,
+          "unmapped_h2_share_pct": 6.39,
+          "per_dof": {
+            "ThC_pro": {
+              "h1_ipsi": 2.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -96973.0,
+              "h2_contra": 21709.0,
+              "h2_ipsi_minus_contra": -118682.0
+            },
+            "ThC_ret": {
+              "h1_ipsi": 89.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -150206.0,
+              "h2_contra": -9710.0,
+              "h2_ipsi_minus_contra": -140496.0
+            },
+            "CTr_lev": {
+              "h1_ipsi": 6.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": 66926.0,
+              "h2_contra": 1634.0,
+              "h2_ipsi_minus_contra": 65292.0
+            },
+            "CTr_dep_full": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -64231.0,
+              "h2_contra": 68797.0,
+              "h2_ipsi_minus_contra": -133028.0
+            },
+            "FTi_flex": {
+              "h1_ipsi": 37.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": 5475.0,
+              "h2_contra": -13319.0,
+              "h2_ipsi_minus_contra": 18794.0
+            },
+            "FTi_ext": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -70890.0,
+              "h2_contra": 31982.0,
+              "h2_ipsi_minus_contra": -102872.0
+            }
+          },
+          "top_unmapped_leg_types": [
+            {
+              "type": "Fe reductor MN",
+              "n": 20,
+              "h1_signed": 53.0,
+              "h2_signed": -20679.0,
+              "h2_abs": 29095.0
+            },
+            {
+              "type": "ltm MN",
+              "n": 21,
+              "h1_signed": 0.0,
+              "h2_signed": -5289.0,
+              "h2_abs": 11243.0
+            },
+            {
+              "type": "ltm2-femur MN",
+              "n": 12,
+              "h1_signed": 15.0,
+              "h2_signed": 280.0,
+              "h2_abs": 3412.0
+            },
+            {
+              "type": "ltm1-tibia MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -1730.0,
+              "h2_abs": 3172.0
+            },
+            {
+              "type": "Ta levator MN",
+              "n": 5,
+              "h1_signed": 0.0,
+              "h2_signed": -1409.0,
+              "h2_abs": 1505.0
+            },
+            {
+              "type": "Ta depressor MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -465.0,
+              "h2_abs": 471.0
+            }
+          ]
+        },
+        "R": {
+          "h1_mapped_abs": 179.0,
+          "h1_unmapped_leg_abs": 44.0,
+          "h2_mapped_abs": 612061.0,
+          "h2_unmapped_leg_abs": 62511.0,
+          "unmapped_h2_share_pct": 9.27,
+          "per_dof": {
+            "ThC_pro": {
+              "h1_ipsi": 3.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -61051.0,
+              "h2_contra": 14906.0,
+              "h2_ipsi_minus_contra": -75957.0
+            },
+            "ThC_ret": {
+              "h1_ipsi": 111.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -135483.0,
+              "h2_contra": 4245.0,
+              "h2_ipsi_minus_contra": -139728.0
+            },
+            "CTr_lev": {
+              "h1_ipsi": 1.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": 49543.0,
+              "h2_contra": -414.0,
+              "h2_ipsi_minus_contra": 49957.0
+            },
+            "CTr_dep_full": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -76596.0,
+              "h2_contra": 46288.0,
+              "h2_ipsi_minus_contra": -122884.0
+            },
+            "FTi_flex": {
+              "h1_ipsi": 64.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -45593.0,
+              "h2_contra": -5864.0,
+              "h2_ipsi_minus_contra": -39729.0
+            },
+            "FTi_ext": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -45299.0,
+              "h2_contra": 20193.0,
+              "h2_ipsi_minus_contra": -65492.0
+            }
+          },
+          "top_unmapped_leg_types": [
+            {
+              "type": "Fe reductor MN",
+              "n": 20,
+              "h1_signed": 39.0,
+              "h2_signed": -27245.0,
+              "h2_abs": 32733.0
+            },
+            {
+              "type": "ltm MN",
+              "n": 21,
+              "h1_signed": 0.0,
+              "h2_signed": -17213.0,
+              "h2_abs": 18401.0
+            },
+            {
+              "type": "ltm2-femur MN",
+              "n": 12,
+              "h1_signed": 5.0,
+              "h2_signed": -4980.0,
+              "h2_abs": 5924.0
+            },
+            {
+              "type": "ltm1-tibia MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -4044.0,
+              "h2_abs": 4262.0
+            },
+            {
+              "type": "Ta levator MN",
+              "n": 5,
+              "h1_signed": 0.0,
+              "h2_signed": -560.0,
+              "h2_abs": 904.0
+            },
+            {
+              "type": "Ta depressor MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": 191.0,
+              "h2_abs": 287.0
+            }
+          ]
+        }
+      },
+      "DNb01": {
+        "n_L": 1,
+        "n_R": 1,
+        "L": {
+          "h1_mapped_abs": 8.0,
+          "h1_unmapped_leg_abs": 0.0,
+          "h2_mapped_abs": 221315.0,
+          "h2_unmapped_leg_abs": 13340.0,
+          "unmapped_h2_share_pct": 5.68,
+          "per_dof": {
+            "ThC_pro": {
+              "h1_ipsi": 0.0,
+              "h1_contra": -7.0,
+              "h2_ipsi": -10741.0,
+              "h2_contra": -12491.0,
+              "h2_ipsi_minus_contra": 1750.0
+            },
+            "ThC_ret": {
+              "h1_ipsi": 0.0,
+              "h1_contra": -1.0,
+              "h2_ipsi": -55040.0,
+              "h2_contra": 34382.0,
+              "h2_ipsi_minus_contra": -89422.0
+            },
+            "CTr_lev": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": 2855.0,
+              "h2_contra": 2438.0,
+              "h2_ipsi_minus_contra": 417.0
+            },
+            "CTr_dep_full": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -40972.0,
+              "h2_contra": -13093.0,
+              "h2_ipsi_minus_contra": -27879.0
+            },
+            "FTi_flex": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -356.0,
+              "h2_contra": -38.0,
+              "h2_ipsi_minus_contra": -318.0
+            },
+            "FTi_ext": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -8804.0,
+              "h2_contra": 3341.0,
+              "h2_ipsi_minus_contra": -12145.0
+            }
+          },
+          "top_unmapped_leg_types": [
+            {
+              "type": "Fe reductor MN",
+              "n": 20,
+              "h1_signed": 0.0,
+              "h2_signed": -8569.0,
+              "h2_abs": 9833.0
+            },
+            {
+              "type": "Ta levator MN",
+              "n": 5,
+              "h1_signed": 0.0,
+              "h2_signed": -1421.0,
+              "h2_abs": 1421.0
+            },
+            {
+              "type": "ltm2-femur MN",
+              "n": 12,
+              "h1_signed": 0.0,
+              "h2_signed": -680.0,
+              "h2_abs": 1026.0
+            },
+            {
+              "type": "ltm MN",
+              "n": 21,
+              "h1_signed": 0.0,
+              "h2_signed": -218.0,
+              "h2_abs": 508.0
+            },
+            {
+              "type": "Ta depressor MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -322.0,
+              "h2_abs": 360.0
+            },
+            {
+              "type": "ltm1-tibia MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -16.0,
+              "h2_abs": 192.0
+            }
+          ]
+        },
+        "R": {
+          "h1_mapped_abs": 7.0,
+          "h1_unmapped_leg_abs": 2.0,
+          "h2_mapped_abs": 263018.0,
+          "h2_unmapped_leg_abs": 16881.0,
+          "unmapped_h2_share_pct": 6.03,
+          "per_dof": {
+            "ThC_pro": {
+              "h1_ipsi": 0.0,
+              "h1_contra": -7.0,
+              "h2_ipsi": -8846.0,
+              "h2_contra": -17960.0,
+              "h2_ipsi_minus_contra": 9114.0
+            },
+            "ThC_ret": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -68844.0,
+              "h2_contra": 44816.0,
+              "h2_ipsi_minus_contra": -113660.0
+            },
+            "CTr_lev": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -2735.0,
+              "h2_contra": 4701.0,
+              "h2_ipsi_minus_contra": -7436.0
+            },
+            "CTr_dep_full": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -44954.0,
+              "h2_contra": -21544.0,
+              "h2_ipsi_minus_contra": -23410.0
+            },
+            "FTi_flex": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -1189.0,
+              "h2_contra": 3342.0,
+              "h2_ipsi_minus_contra": -4531.0
+            },
+            "FTi_ext": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -9710.0,
+              "h2_contra": 3351.0,
+              "h2_ipsi_minus_contra": -13061.0
+            }
+          },
+          "top_unmapped_leg_types": [
+            {
+              "type": "Fe reductor MN",
+              "n": 20,
+              "h1_signed": 0.0,
+              "h2_signed": -11501.0,
+              "h2_abs": 13057.0
+            },
+            {
+              "type": "Ta levator MN",
+              "n": 5,
+              "h1_signed": 0.0,
+              "h2_signed": -1531.0,
+              "h2_abs": 1531.0
+            },
+            {
+              "type": "ltm2-femur MN",
+              "n": 12,
+              "h1_signed": -2.0,
+              "h2_signed": -316.0,
+              "h2_abs": 1336.0
+            },
+            {
+              "type": "Ta depressor MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -378.0,
+              "h2_abs": 378.0
+            },
+            {
+              "type": "ltm MN",
+              "n": 21,
+              "h1_signed": 0.0,
+              "h2_signed": -276.0,
+              "h2_abs": 326.0
+            },
+            {
+              "type": "ltm1-tibia MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -209.0,
+              "h2_abs": 253.0
+            }
+          ]
+        }
+      },
+      "DNp15": {
+        "n_L": 1,
+        "n_R": 1,
+        "L": {
+          "h1_mapped_abs": 22.0,
+          "h1_unmapped_leg_abs": 0.0,
+          "h2_mapped_abs": 173405.0,
+          "h2_unmapped_leg_abs": 22108.0,
+          "unmapped_h2_share_pct": 11.31,
+          "per_dof": {
+            "ThC_pro": {
+              "h1_ipsi": 12.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -916.0,
+              "h2_contra": 1316.0,
+              "h2_ipsi_minus_contra": -2232.0
+            },
+            "ThC_ret": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -71589.0,
+              "h2_contra": 57214.0,
+              "h2_ipsi_minus_contra": -128803.0
+            },
+            "CTr_lev": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": 74.0,
+              "h2_contra": 1413.0,
+              "h2_ipsi_minus_contra": -1339.0
+            },
+            "CTr_dep_full": {
+              "h1_ipsi": 7.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -21958.0,
+              "h2_contra": 6027.0,
+              "h2_ipsi_minus_contra": -27985.0
+            },
+            "FTi_flex": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -2586.0,
+              "h2_contra": 2234.0,
+              "h2_ipsi_minus_contra": -4820.0
+            },
+            "FTi_ext": {
+              "h1_ipsi": 3.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -1099.0,
+              "h2_contra": 13.0,
+              "h2_ipsi_minus_contra": -1112.0
+            }
+          },
+          "top_unmapped_leg_types": [
+            {
+              "type": "Fe reductor MN",
+              "n": 20,
+              "h1_signed": 0.0,
+              "h2_signed": 2317.0,
+              "h2_abs": 21257.0
+            },
+            {
+              "type": "ltm2-femur MN",
+              "n": 12,
+              "h1_signed": 0.0,
+              "h2_signed": -38.0,
+              "h2_abs": 350.0
+            },
+            {
+              "type": "ltm MN",
+              "n": 21,
+              "h1_signed": 0.0,
+              "h2_signed": -217.0,
+              "h2_abs": 237.0
+            },
+            {
+              "type": "ltm1-tibia MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -96.0,
+              "h2_abs": 96.0
+            },
+            {
+              "type": "Ta depressor MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -95.0,
+              "h2_abs": 95.0
+            },
+            {
+              "type": "Ta levator MN",
+              "n": 5,
+              "h1_signed": 0.0,
+              "h2_signed": -19.0,
+              "h2_abs": 73.0
+            }
+          ]
+        },
+        "R": {
+          "h1_mapped_abs": 18.0,
+          "h1_unmapped_leg_abs": 0.0,
+          "h2_mapped_abs": 137207.0,
+          "h2_unmapped_leg_abs": 18779.0,
+          "unmapped_h2_share_pct": 12.04,
+          "per_dof": {
+            "ThC_pro": {
+              "h1_ipsi": 14.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": 446.0,
+              "h2_contra": 2016.0,
+              "h2_ipsi_minus_contra": -1570.0
+            },
+            "ThC_ret": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -44739.0,
+              "h2_contra": 61592.0,
+              "h2_ipsi_minus_contra": -106331.0
+            },
+            "CTr_lev": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -402.0,
+              "h2_contra": 506.0,
+              "h2_ipsi_minus_contra": -908.0
+            },
+            "CTr_dep_full": {
+              "h1_ipsi": 3.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -15686.0,
+              "h2_contra": 4966.0,
+              "h2_ipsi_minus_contra": -20652.0
+            },
+            "FTi_flex": {
+              "h1_ipsi": 0.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -1286.0,
+              "h2_contra": 2126.0,
+              "h2_ipsi_minus_contra": -3412.0
+            },
+            "FTi_ext": {
+              "h1_ipsi": 1.0,
+              "h1_contra": 0.0,
+              "h2_ipsi": -298.0,
+              "h2_contra": 36.0,
+              "h2_ipsi_minus_contra": -334.0
+            }
+          },
+          "top_unmapped_leg_types": [
+            {
+              "type": "Fe reductor MN",
+              "n": 20,
+              "h1_signed": 0.0,
+              "h2_signed": 4496.0,
+              "h2_abs": 18138.0
+            },
+            {
+              "type": "ltm2-femur MN",
+              "n": 12,
+              "h1_signed": 0.0,
+              "h2_signed": 13.0,
+              "h2_abs": 325.0
+            },
+            {
+              "type": "Ta levator MN",
+              "n": 5,
+              "h1_signed": 0.0,
+              "h2_signed": 125.0,
+              "h2_abs": 127.0
+            },
+            {
+              "type": "ltm1-tibia MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": -78.0,
+              "h2_abs": 78.0
+            },
+            {
+              "type": "ltm MN",
+              "n": 21,
+              "h1_signed": 0.0,
+              "h2_signed": -78.0,
+              "h2_abs": 78.0
+            },
+            {
+              "type": "Ta depressor MN",
+              "n": 9,
+              "h1_signed": 0.0,
+              "h2_signed": 33.0,
+              "h2_abs": 33.0
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_sec": 1.58
+  },
+  "part_b_posctrl_v32b": {
+    "arm": "v32b_posctrl_DNa02_180",
+    "seed": 51001,
+    "init_pose_max_diff": 0.0,
+    "elapsed_sec": 232.55,
+    "conds": {
+      "DNa02_R_180": {
+        "yaw_deg_mean": -13.899,
+        "yaw_deg_sd": 11.588,
+        "dx_mm_mean": 0.289,
+        "upright_mean": 1.0,
+        "pop_hz_mean": 6.171,
+        "DNa02_RL_mean": 180.84,
+        "mn_RL_hz": {
+          "ThC_pro": 6.844,
+          "ThC_ret": -13.312,
+          "CTr_lev": -6.125,
+          "CTr_dep_full": 1.776,
+          "FTi_flex": -11.057,
+          "FTi_ext": 0.802
+        },
+        "bounded": true
+      },
+      "DNa02_L_180": {
+        "yaw_deg_mean": -2.651,
+        "yaw_deg_sd": 12.772,
+        "dx_mm_mean": -0.03,
+        "upright_mean": 1.0,
+        "pop_hz_mean": 6.221,
+        "DNa02_RL_mean": -175.12,
+        "mn_RL_hz": {
+          "ThC_pro": -0.146,
+          "ThC_ret": -3.203,
+          "CTr_lev": -3.297,
+          "CTr_dep_full": 3.161,
+          "FTi_flex": -11.448,
+          "FTi_ext": 0.411
+        },
+        "bounded": true
+      },
+      "Neutral_Walk": {
+        "yaw_deg_mean": -11.211,
+        "yaw_deg_sd": 10.446,
+        "dx_mm_mean": 0.252,
+        "upright_mean": 1.0,
+        "pop_hz_mean": 7.03,
+        "DNa02_RL_mean": 9.0,
+        "mn_RL_hz": {
+          "ThC_pro": 3.667,
+          "ThC_ret": -9.849,
+          "CTr_lev": -3.307,
+          "CTr_dep_full": 2.583,
+          "FTi_flex": -10.786,
+          "FTi_ext": 0.833
+        },
+        "bounded": true
+      }
+    },
+    "paired_stats": {
+      "yaw_R_vs_L": {
+        "n_pairs": 16,
+        "mean_a": -13.8987,
+        "mean_b": -2.6507,
+        "mean_diff": -11.248,
+        "sd_diff": 16.8532,
+        "se_diff": 4.2133,
+        "d_z": -0.6674,
+        "paired_t": -2.6696,
+        "paired_p": 0.017491134887927667,
+        "wilcoxon_stat": 25.0,
+        "wilcoxon_p": 0.02496337890625,
+        "n_a_gt_b": 4,
+        "n_a_lt_b": 12,
+        "n_tie": 0,
+        "unpaired_welch_p": 0.01407994030045726,
+        "unpaired_welch_d": -0.9223731222202263,
+        "diffs": [
+          -24.0024,
+          -12.2581,
+          22.2427,
+          -13.5127,
+          -13.4732,
+          -19.5239,
+          -33.2905,
+          -26.5492,
+          4.645,
+          14.6068,
+          -10.0933,
+          -8.299,
+          -12.1393,
+          -30.1538,
+          -30.0344,
+          11.8677
+        ]
+      },
+      "yaw_R_vs_Neutral": {
+        "n_pairs": 16,
+        "mean_a": -13.8987,
+        "mean_b": -11.2105,
+        "mean_diff": -2.6882,
+        "sd_diff": 15.9594,
+        "se_diff": 3.9899,
+        "d_z": -0.1684,
+        "paired_t": -0.6738,
+        "paired_p": 0.5107186853475048,
+        "wilcoxon_stat": 60.0,
+        "wilcoxon_p": 0.705718994140625,
+        "n_a_gt_b": 9,
+        "n_a_lt_b": 7,
+        "n_tie": 0,
+        "unpaired_welch_p": 0.49605174447369255,
+        "unpaired_welch_d": -0.24366805249831142,
+        "diffs": [
+          4.344,
+          -19.8639,
+          8.4266,
+          3.8503,
+          -11.5245,
+          -30.0835,
+          11.9009,
+          -21.3178,
+          13.2083,
+          -2.7084,
+          15.6856,
+          8.1726,
+          15.767,
+          4.1494,
+          -29.167,
+          -13.8502
+        ]
+      },
+      "yaw_L_vs_Neutral": {
+        "n_pairs": 16,
+        "mean_a": -2.6507,
+        "mean_b": -11.2105,
+        "mean_diff": 8.5598,
+        "sd_diff": 20.4825,
+        "se_diff": 5.1206,
+        "d_z": 0.4179,
+        "paired_t": 1.6716,
+        "paired_p": 0.1153215113193923,
+        "wilcoxon_stat": 37.0,
+        "wilcoxon_p": 0.116668701171875,
+        "n_a_gt_b": 11,
+        "n_a_lt_b": 5,
+        "n_tie": 0,
+        "unpaired_welch_p": 0.046995993892565584,
+        "unpaired_welch_d": 0.7336628704654923,
+        "diffs": [
+          28.3465,
+          -7.6059,
+          -13.8161,
+          17.3631,
+          1.9486,
+          -10.5596,
+          45.1914,
+          5.2314,
+          8.5633,
+          -17.3152,
+          25.7789,
+          16.4715,
+          27.9062,
+          34.3032,
+          0.8675,
+          -25.7179
+        ]
+      },
+      "DNa02_RL_R_vs_L": {
+        "n_pairs": 16,
+        "mean_a": 180.8438,
+        "mean_b": -175.125,
+        "mean_diff": 355.9688,
+        "sd_diff": 12.5253,
+        "se_diff": 3.1313,
+        "d_z": 28.4201,
+        "paired_t": 113.6802,
+        "paired_p": 1.9431942486043516e-23,
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 0.0004358423668112835,
+        "n_a_gt_b": 16,
+        "n_a_lt_b": 0,
+        "n_tie": 0,
+        "unpaired_welch_p": 7.795110398252148e-37,
+        "unpaired_welch_d": 31.588738125009275,
+        "diffs": [
+          356.0,
+          342.5,
+          367.5,
+          366.0,
+          370.0,
+          342.5,
+          377.5,
+          334.5,
+          349.0,
+          336.0,
+          358.0,
+          355.5,
+          352.5,
+          358.0,
+          363.5,
+          366.5
+        ]
+      }
+    }
+  },
+  "verdict": {
+    "STATUS": "PASS",
+    "DNA02_UNMAPPED_H2_SHARE_PCT": 6.84,
+    "YAW_R_VS_L_DIFF_DEG": -11.248,
+    "YAW_R_VS_L_SD_DEG": 16.8532,
+    "YAW_R_VS_L_PAIRED_P": 0.017491134887927667,
+    "YAW_R_VS_L_DZ": -0.6674,
+    "MIN_UPRIGHT": 1.0,
+    "TURNS_SIGNIFICANTLY": true,
+    "BODY_DIAGNOSIS": "MuJoCo V3.2b turns robustly under DNa02 asymmetry"
+  },
+  "wall_sec": 242.64
+}

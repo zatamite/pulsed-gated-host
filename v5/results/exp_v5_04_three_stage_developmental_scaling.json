@@ -1,0 +1,132 @@
+{
+  "experiment": "exp_v5_04_three_stage_developmental_scaling",
+  "milestone": "V5.4",
+  "stages": [
+    {
+      "stage": "Larva_L1_Winding2023",
+      "model_note": "LIF class-signed NT (LN/MB-FFN/mPN/APL=-1)",
+      "topology": {
+        "n_neurons": 2956,
+        "n_edges": 116922,
+        "mean_degree": 39.55,
+        "n_pn": 206,
+        "n_kc": 144,
+        "kc_to_pn_ratio": 0.699,
+        "n_mbon": 48,
+        "n_kc_to_mbon_edges": 3403,
+        "kc_mbon_fanin_mean": 70.9,
+        "n_apl": 2,
+        "n_dan_or_mbin": 28,
+        "inh_neuron_frac": 0.0683
+      },
+      "escape_latency": {
+        "sens_name": "nociceptive/mechano",
+        "n_sens": 94,
+        "out_name": "Basin/MDN/Goro/A00c",
+        "n_out": 8,
+        "pre_hz": 0.0,
+        "peak_hz": 93.75,
+        "mean_post_hz": 31.82,
+        "onset_latency_ms": 15.0,
+        "peak_latency_ms": 341.0
+      },
+      "mb_learning_verified_ref": {
+        "source": "exp_v4_22b_larva_mb_compartment_stdp",
+        "kc_active_frac": 0.1476,
+        "acq_delta_hz": 22.8612,
+        "acq_d": 8.5216,
+        "ret_delta_hz": 20.2338,
+        "rev_delta_hz": -22.1502,
+        "wash_drift_abs_pct": 0.0
+      }
+    },
+    {
+      "stage": "Adult_Female_FlyWire_v783",
+      "model_note": "Shiu LIF + EM top_nt sign hygiene",
+      "topology": {
+        "n_neurons": 138639,
+        "n_edges": 15091983,
+        "mean_degree": 108.86,
+        "n_pn": 685,
+        "n_kc": 5177,
+        "kc_to_pn_ratio": 7.558,
+        "n_mbon": 96,
+        "n_kc_to_mbon_edges": 62261,
+        "kc_mbon_fanin_mean": 648.6,
+        "n_apl": 2,
+        "n_dan_or_mbin": 331,
+        "inh_neuron_frac": 0.3174
+      },
+      "escape_latency": {
+        "sens_name": "LPLC2",
+        "n_sens": 210,
+        "out_name": "GF (DNp01)",
+        "n_out": 2,
+        "pre_hz": 0.0,
+        "peak_hz": 750.0,
+        "mean_post_hz": 244.92,
+        "onset_latency_ms": 5.0,
+        "peak_latency_ms": 5.0
+      },
+      "mb_learning_verified_ref": {
+        "source": "results/arc2 (missing file)"
+      }
+    },
+    {
+      "stage": "Adult_Male_MaleCNS_v1",
+      "model_note": "COBA + Slowpoke SFA + EM top_nt sign hygiene (Brain+VNC)",
+      "topology": {
+        "n_neurons": 164587,
+        "n_edges": 24624658,
+        "mean_degree": 149.61,
+        "n_pn": 262,
+        "n_kc": 4062,
+        "kc_to_pn_ratio": 15.504,
+        "n_mbon": 95,
+        "n_kc_to_mbon_edges": 58025,
+        "kc_mbon_fanin_mean": 610.8,
+        "n_apl": 2,
+        "n_dan_or_mbin": 332,
+        "inh_neuron_frac": 0.3143
+      },
+      "escape_latency": {
+        "sens_name": "LPLC2",
+        "n_sens": 185,
+        "out_name": "GF (DNp01)",
+        "n_out": 2,
+        "pre_hz": 0.0,
+        "peak_hz": 1000.0,
+        "mean_post_hz": 395.47,
+        "onset_latency_ms": 3.0,
+        "peak_latency_ms": 3.0
+      },
+      "mb_learning_verified_ref": {
+        "source": "exp_v4_12b_malecns_mb_full_confirm",
+        "kc_active_frac": 0.016,
+        "acq_delta_hz": 0.813,
+        "ret_delta_hz": 0.697,
+        "rev_delta_hz": 0.998,
+        "wash_drift_abs_rel": 0.0
+      }
+    }
+  ],
+  "scaling_ratios": {
+    "neurons_female_vs_larva": 46.9,
+    "neurons_male_vs_larva": 55.68,
+    "kc_female_vs_larva": 35.95,
+    "kc_male_vs_larva": 28.21,
+    "kc_pn_ratio_expansion_female": 10.81,
+    "kc_pn_ratio_expansion_male": 22.18,
+    "kc_mbon_fanin_female_vs_larva": 9.15,
+    "kc_mbon_fanin_male_vs_larva": 8.61,
+    "edges_male_vs_larva": 210.61
+  },
+  "verdict": {
+    "STATUS": "PASS",
+    "THREE_STAGES_COMPLETE": true,
+    "KC_PN_EXPANSION_CONFIRMED": true,
+    "ZERO_WASH_DRIFT_LARVA_AND_MALE": true,
+    "CAVEAT": "Larva uses class-signed NT (LIF), Female v783 uses Shiu LIF + EM top_nt, MaleCNS v1 uses COBA + SFA + EM top_nt."
+  },
+  "wall_sec": 56.02
+}
