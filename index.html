@@ -3,273 +3,225 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Window Into the Mind v5.0 — Live FlyWire v783 Drosophila Connectome</title>
-  <script type="module" crossorigin src="./assets/main-CdcTLqfi.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
-  <link rel="modulepreload" crossorigin href="./assets/OrbitControls-DcmUYWxf.js">
-  <link rel="modulepreload" crossorigin href="./assets/GLTFLoader-CDC8140K.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-CMN55Zol.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231e2b1d' stroke='%23eab308' stroke-width='2'/%3E%3Ccircle cx='12' cy='16' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='20' cy='16' r='4.5' fill='%23fb7185'/%3E%3C/svg%3E" />
+  <title>Living Dual-Fly Gym v10.2 — MaleCNS + FlyWire v783 Terrarium</title>
+  <script type="module" crossorigin src="./assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+  <script type="module" crossorigin src="./assets/OrbitControls-CC4TZEEt.js"></script>
+  <script type="module" crossorigin src="./assets/GLTFLoader-C7e_RJ24.js"></script>
+  <script type="module" crossorigin src="./assets/gymMain-DpEa6fph.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/gymMain-D5kf30kg.css">
 </head>
 <body>
-  <div id="arena-canvas-wrap"></div>
+  <!-- Full-screen sunlit 3D terrarium -->
+  <div id="terrarium-wrap"></div>
 
-  <!-- Top Observatory Bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-dot"></div>
+  <!-- Minimal floating top bar -->
+  <header class="gym-topbar">
+    <div class="gym-brand">
+      <div class="brand-pair">
+        <span class="dot-m"></span>
+        <span class="dot-f"></span>
+      </div>
       <div>
-        <h1>WINDOW INTO THE MIND <span class="ver-tag">v5.0</span></h1>
-        <p class="subtitle">FlyWire v783 • Arcs 1–7 Zero-Bypass • 10.2K Live / 138K Native</p>
+        <h1>Living Dual-Fly Gym <span class="vpill">v10.2</span></h1>
+        <p class="sub">Real-time MaleCNS v1.0 ♂ + FlyWire v783 ♀</p>
       </div>
     </div>
 
-    <!-- Center Survival Strip -->
-    <div class="vitals-strip">
-      <div class="vital-bar">
-        <div class="vb-head"><span>ENERGY</span><strong id="v-energy-txt">100%</strong></div>
-        <div class="vb-track"><div id="v-energy-fill" class="vb-fill vb-energy" style="width:100%"></div></div>
+    <div class="story-strip">
+      <div id="scene-banner" class="scene-banner">Warming up connectomes…</div>
+      <div class="state-chips">
+        <span id="chip-m" class="schip schip-m">♂ Male: Loading…</span>
+        <span id="chip-f" class="schip schip-f">♀ Female: Loading…</span>
       </div>
-      <div class="vital-bar">
-        <div class="vb-head"><span>HEALTH</span><strong id="v-health-txt">100%</strong></div>
-        <div class="vb-track"><div id="v-health-fill" class="vb-fill vb-health" style="width:100%"></div></div>
-      </div>
-      <div class="vital-stat"><span>MEALS</span><strong id="v-meals">0</strong></div>
-      <div class="vital-stat"><span>SURVIVED</span><strong id="v-surv">0.0s</strong></div>
-      <div id="beh-badge" class="beh-badge beh-walk">WALKING</div>
     </div>
 
-    <div class="topbar-right">
-      <nav class="connectome-tabs" aria-label="Connectome selector">
-        <a class="ctab ctab-v783 active" href="./index.html">v783 Brain</a>
-        <a class="ctab ctab-mcns" href="./malecns.html">MaleCNS +VNC</a>
-        <a class="ctab ctab-coba" href="./coba.html">COBA v7.0</a>
-        <a class="ctab ctab-v8" href="./embodied.html">3D Body v8.0</a>
-        <a class="ctab ctab-v9" href="./probe.html">Probe v9.0</a>
-        <a class="ctab ctab-v9" style="color:#86efac" href="./gym.html">Gym v10</a>
-        <a class="ctab ctab-v783" href="./scholarship.html">Lab</a>
-      </nav>
-      <span id="mode-badge" class="badge badge-connecting">CONNECTING...</span>
-      <span id="rt-badge" class="badge badge-rt">0.00× RT</span>
-      <button id="btn-sound" class="btn-icon" title="Toggle synthesized audio">🔇</button>
-      <a id="download-btn" class="btn-download" href="https://github.com/zatamite/pulsed-gated-host/releases/latest" target="_blank" rel="noopener">
-        ⬇ 138K App
-      </a>
+    <div class="top-actions">
+      <span id="clock-badge" class="clock-badge" title="Real EM spikes drive escape (GF), grooming (aDN), chase/song (LC10a→P1/dPR1), and acceptance (SAG→vpoDN); gait & 60× AbG timers are procedural">🧠 Brain-in-Loop • 60×</span>
+      <span id="rt-pill" class="rt-pill">Brains: —</span>
+      <a class="btn-lab btn-world" href="./world.html">🎮 Fly World ↗</a>
+      <a class="btn-lab" href="./scholarship.html">Scholarship Lab ↗</a>
     </div>
   </header>
 
-  <!-- Docked 3D Holographic Whole-Brain Window (Live Plasticity Theater) -->
-  <aside class="brain-panel">
-    <div class="panel-header">
-      <span>LIVE 3D CONNECTOME <small>(138,625)</small></span>
-      <div class="panel-actions">
-        <button id="btn-expand-brain" class="pill-btn" title="Expand 3D Connectome window">⤢ Expand</button>
-        <button id="btn-zoom-mb" class="pill-btn" title="Zoom directly into Mushroom Body learning hub">Zoom MB</button>
-        <span id="kc-pill" class="pill-mini">KCs: 0</span>
-      </div>
-    </div>
+  <!-- Compact floating live brood lifecycle counter (click to inspect Firstborn / active child brain!) -->
+  <button id="chip-brood" class="brood-pill" type="button" title="Click to open the Firstborn / active child's maturing 3D brain window (or click any offspring/larva in the terrarium)">🥚 0 · 🐛 0 · 🫘 0 · 🪰 0</button>
 
-    <div id="learning-banner" class="learning-banner state-idle">
-      <span class="lb-dot"></span>
-      <span id="learning-text">GATE LOCKED — waiting for surprise burst</span>
+  <!-- Standalone Clickable Maturing Child Brain Window -->
+  <aside id="child-brain-win" class="child-brain-win hidden" aria-label="Child Maturing Brain">
+    <div class="cb-head">
+      <div>
+        <strong id="cb-title">🪰 Firstborn Resident Brain</strong>
+        <span id="cb-stage" class="cb-stage">Golden wᵃ • Waiting for hatch</span>
+      </div>
+      <button id="cb-close" class="icon-btn" type="button" title="Close child brain window">✕</button>
     </div>
-
-    <div class="mem-card">
-      <div class="mem-head">
-        <span>LEARNED ODOR MEMORY <small>(62,261 KC→MBON)</small></span>
-        <span class="mem-scale">AVOID ← 0 → APPROACH</span>
-      </div>
-      <div class="mem-row">
-        <span id="mem1-lbl" class="mem-lbl mem-emerald">Odor 1</span>
-        <div class="mem-track"><div class="mem-zero"></div><div id="mem1-fill" class="mem-fill"></div></div>
-        <strong id="mem1-val" class="mem-val">+0.00</strong>
-      </div>
-      <div class="mem-row">
-        <span id="mem2-lbl" class="mem-lbl mem-coral">Odor 2</span>
-        <div class="mem-track"><div class="mem-zero"></div><div id="mem2-fill" class="mem-fill"></div></div>
-        <strong id="mem2-val" class="mem-val">+0.00</strong>
-      </div>
-      <div id="lobe-mem-row" class="lobe-mem-row">
-        <span>γ ST: <strong id="lobe-g">0.00 / 0.00</strong></span>
-        <span>α/β LT: <strong id="lobe-ab">0.00 / 0.00</strong></span>
-      </div>
+    <div class="cb-canvas-wrap">
+      <canvas id="child-brain-canvas"></canvas>
+      <span id="cb-scale-tag" class="cb-scale-tag">~3K → 140K neurons</span>
     </div>
+    <div class="cb-mat-box">
+      <div class="cb-mat-row">
+        <span id="cb-mat-lbl">Brain Maturation</span>
+        <b id="cb-mat-pct">0%</b>
+      </div>
+      <div class="cb-mat-track"><div id="cb-mat-fill" class="cb-mat-fill"></div></div>
+      <div id="cb-mat-txt" class="cb-mat-txt">Winding 2023 Larva (2,956n, KC/PN 0.70) → Adult (138K–145K, KC/PN 7.61)</div>
+    </div>
+    <div class="cb-meters">
+      <div class="mrow"><span>Optic Sight</span><div class="mt"><i id="cb-m-opt" class="mf-m"></i></div><b id="cb-v-opt">0</b></div>
+      <div class="mrow"><span>MB Learning</span><div class="mt"><i id="cb-m-mb" class="mf-t"></i></div><b id="cb-v-mb">0</b></div>
+      <div class="mrow"><span>Sugar Feed</span><div class="mt"><i id="cb-m-sug" class="mf-g"></i></div><b id="cb-v-sug">0</b></div>
+      <div class="mrow"><span>GF Escape</span><div class="mt"><i id="cb-m-gf" class="mf-r"></i></div><b id="cb-v-gf">0</b></div>
+    </div>
+    <div class="cb-foot">
+      <strong>Honest Science:</strong> Real Winding 2023 larval core coords (<code>larva_winding2023_v10.bin</code>) morphing smoothly into parent EM adult layout; live firing mirrors world sensors (no 3rd worker).
+    </div>
+  </aside>
 
-    <div class="cx-card" id="cx-card">
-      <canvas id="cx-compass" width="96" height="96"></canvas>
-      <div class="cx-stats">
-        <div class="cx-head"><span>CX COMPASS (EPG / FC2)</span><strong id="cx-cue">CUE 0°</strong></div>
-        <div class="cx-pills">
-          <span>FB1H <strong id="cx-fb1h">0 Hz</strong></span>
-          <span>DPM <strong id="cx-dpm">0 Hz</strong></span>
-          <span>MB11 <strong id="cx-m11">0 Hz</strong></span>
+  <!-- Live Copulation Phase Banner (shown only during active dorsal mount / Crickmore 2-phase timer) -->
+  <div id="cop-banner" class="cop-banner hidden">
+    <div class="cop-title" id="cop-phase-lbl">PHASE A — Locked Persistence (0–6 min bio)</div>
+    <div class="cop-bar-track"><div id="cop-bar-fill" class="cop-bar-fill"></div><div class="cop-mark" title="6 min bio: Crz Sperm + Sex Peptide + cVA Transfer"></div></div>
+    <div class="cop-sub" id="cop-sub-lbl">No sperm transferred yet — male refuses to abort under predator shadow!</div>
+  </div>
+
+  <!-- Sleek collapsible floating Live 3D Dual-Brain Glass Window -->
+  <aside id="brain-dock" class="brain-dock">
+    <div class="bd-head">
+      <div class="bd-title">
+        <strong>Live 3D Brains</strong>
+        <span id="brain-counts" class="bd-sub">EM Connectomes</span>
+      </div>
+      <div class="bd-controls">
+        <div class="mini-seg" id="brain-view-seg">
+          <button class="mseg active" data-bview="both">Both</button>
+          <button class="mseg" data-bview="male">♂</button>
+          <button class="mseg" data-bview="female">♀</button>
         </div>
-        <div class="cx-legend"><i style="background:#38bdf8"></i>EPG Heading <i style="background:#fbbf24"></i>FC2 Goal</div>
+        <button id="btn-expand-brain" class="icon-btn" title="Expand / Shrink Live 3D Brains">⤢</button>
+        <button id="btn-collapse-brain" class="icon-btn" title="Collapse/Expand brain window">–</button>
       </div>
     </div>
 
-    <div class="brain-stage">
-      <div id="brain-canvas-wrap"></div>
-      <div id="mb-labels" class="mb-labels hidden">
-        <span class="mb-tag" style="top:18%;left:14%;color:#34d399">Kenyon Cells</span>
-        <span class="mb-tag" style="top:22%;right:10%;color:#fbbf24">PAM MBONs</span>
-        <span class="mb-tag" style="bottom:30%;right:12%;color:#fb7185">PPL1 MBONs</span>
-        <span class="mb-tag" style="bottom:14%;left:32%;color:#f97316">DNa02 Turn</span>
+    <div class="bd-body">
+      <div class="brain-canvas-box">
+        <canvas id="brain-3d-canvas"></canvas>
+        <div class="bc-labels" id="bc-labels">
+          <span class="bcl-m">♂ MaleCNS</span>
+          <span class="bcl-f">♀ FlyWire v783</span>
+        </div>
       </div>
-    </div>
 
-    <div class="brain-legend">
-      <span><i style="background:#38bdf8"></i>ALPN</span>
-      <span><i style="background:#34d399"></i>KC</span>
-      <span><i style="background:#fbbf24"></i>PAM</span>
-      <span><i style="background:#fb7185"></i>PPL1</span>
-      <span><i style="background:#a78bfa"></i>CX/PFL3</span>
-      <span><i style="background:#f97316"></i>DNa02</span>
-      <span><i style="background:#2dd4bf"></i>DNx Groom</span>
-      <span><i style="background:#e879f9"></i>MDN</span>
-      <span><i style="background:#ffffff"></i>MN9_L</span>
-    </div>
-    <div class="beam-legend">
-      <span class="beam-gold">━━ Reward rewiring (PAM)</span>
-      <span class="beam-coral">━━ Punishment rewiring (PPL1)</span>
-    </div>
+      <div class="meters-dual">
+        <div class="mcol">
+          <div class="mcol-h mcol-m">♂ Male Circuits</div>
+          <div class="mrow"><span>LC10a Sight</span><div class="mt"><i id="bm-lc10" class="mf-m"></i></div><b id="vm-lc10">0</b></div>
+          <div class="mrow"><span>P1 Arousal</span><div class="mt"><i id="bm-p1" class="mf-m"></i></div><b id="vm-p1">0</b></div>
+          <div class="mrow"><span>dPR1/vPR6</span><div class="mt"><i id="bm-song" class="mf-t"></i></div><b id="vm-song">0</b></div>
+          <div class="mrow"><span>DA1 cVA</span><div class="mt"><i id="bm-cva" class="mf-a"></i></div><b id="vm-cva">0</b></div>
+          <div class="mrow"><span>GF Escape</span><div class="mt"><i id="bm-gf" class="mf-r"></i></div><b id="vm-gf">0</b></div>
+          <div class="mrow"><span>MN9 Feed</span><div class="mt"><i id="bm-mn9" class="mf-g"></i></div><b id="vm-mn9">0</b></div>
+        </div>
+        <div class="mcol">
+          <div class="mcol-h mcol-f">♀ Female Circuits</div>
+          <div class="mrow"><span>JO-B Song</span><div class="mt"><i id="bf-job" class="mf-t"></i></div><b id="vf-job">0</b></div>
+          <div class="mrow"><span>SAG→pC1a</span><div class="mt"><i id="bf-pc1a" class="mf-f"></i></div><b id="vf-pc1a">0</b></div>
+          <div class="mrow"><span>vpoDN Accept</span><div class="mt"><i id="bf-vpo" class="mf-g"></i></div><b id="vf-vpo">0</b></div>
+          <div class="mrow"><span>DNp13 Reject</span><div class="mt"><i id="bf-dnp13" class="mf-r"></i></div><b id="vf-dnp13">0</b></div>
+          <div class="mrow"><span>aIPg Defend</span><div class="mt"><i id="bf-aipg" class="mf-a"></i></div><b id="vf-aipg">0</b></div>
+          <div class="mrow"><span>oviDN / MN9</span><div class="mt"><i id="bf-mn9" class="mf-g"></i></div><b id="vf-mn9">0</b></div>
+        </div>
+      </div>
 
-    <div class="telemetry-grid">
-      <div class="metric-card">
-        <div class="m-top"><span>MBON Valence</span><strong id="m-val">0.00</strong></div>
-        <canvas id="sp-val" width="160" height="28"></canvas>
-      </div>
-      <div class="metric-card">
-        <div class="m-top"><span>DNa02 (L − R)</span><strong id="m-dna">0.0 Hz</strong></div>
-        <canvas id="sp-dna" width="160" height="28"></canvas>
-      </div>
-      <div class="metric-card">
-        <div class="m-top"><span>MN9_L Tongue</span><strong id="m-mn9">0.0 Hz</strong></div>
-        <canvas id="sp-mn9" width="160" height="28"></canvas>
-      </div>
-      <div class="metric-card">
-        <div class="m-top"><span>Gate Open %</span><strong id="m-gate">0%</strong></div>
-        <canvas id="sp-gate" width="160" height="28"></canvas>
-      </div>
-      <div class="metric-card">
-        <div class="m-top"><span>Weight Drift ΔL2</span><strong id="m-drift">0.000</strong></div>
-        <canvas id="sp-drift" width="160" height="28"></canvas>
-      </div>
-      <div class="metric-card">
-        <div class="m-top"><span>Plasticity |Δw|</span><strong id="m-dw">0.00</strong></div>
-        <canvas id="sp-dw" width="160" height="28"></canvas>
-      </div>
-      <div class="metric-card">
-        <div class="m-top"><span>DNp01 / DNp04</span><strong id="m-esc">0 / 0 Hz</strong></div>
-        <canvas id="sp-esc" width="160" height="22"></canvas>
-      </div>
-      <div class="metric-card">
-        <div class="m-top"><span>aDN1 / DNg11</span><strong id="m-groom">0 / 0 Hz</strong></div>
-        <canvas id="sp-groom" width="160" height="22"></canvas>
+      <div class="honesty-foot">
+        <strong>EM Decisions:</strong> <code>GF</code>, <code>aDN</code>, <code>LC10a→P1/dPR1</code>, <code>SAG→vpoDN</code> &nbsp;•&nbsp; <strong>Procedural:</strong> 60 FPS gait &amp; 60× AbG
       </div>
     </div>
   </aside>
 
-  <!-- Left Scientific Control Deck -->
-  <section class="control-deck">
-    <div class="deck-group">
-      <label>PLASTICITY GATE</label>
-      <div class="seg-row" id="gate-row">
-        <button class="seg active" data-gate="local">Local Per-MBON</button>
-        <button class="seg" data-gate="global">Global V_live</button>
-        <button class="seg" data-gate="nogate">No Gate</button>
-        <button class="seg" data-gate="frozen">Frozen</button>
+  <!-- Zoomable Synapse Microscope Modal ("Tiny Hairs of Learning" — Real 3-Factor KC->MBON STDP) -->
+  <section id="syn-win" class="syn-win hidden" aria-label="Synapse Microscope">
+    <div class="syn-head">
+      <div>
+        <strong>🔬 Synapse Microscope — Mushroom Body</strong>
+        <span id="syn-zoom-lbl" class="syn-sub">FOV ~100 µm • γ Short-Term (Left) &amp; α/β Long-Term (Right)</span>
+      </div>
+      <div class="syn-head-btns">
+        <div class="mini-seg">
+          <button id="syn-sex-m" class="mseg active">♂ Male</button>
+          <button id="syn-sex-f" class="mseg">♀ Female</button>
+        </div>
+        <button id="syn-close" class="icon-btn" title="Close microscope">✕</button>
       </div>
     </div>
-
-    <div class="deck-group">
-      <label>FORAGING &amp; LAB ACTIONS</label>
-      <div class="btn-grid">
-        <button id="btn-drop" class="ctrl-btn ctrl-sugar">＋ Drop Sugar</button>
-        <button id="btn-shadow" class="ctrl-btn ctrl-bitter">🦅 Predator Shadow</button>
-        <button id="btn-eye-dust" class="ctrl-btn ctrl-groom">✦ Eye Dust (aDN1)</button>
-        <button id="btn-ant-dust" class="ctrl-btn ctrl-groom">✦ Ant. Dust (DNg11)</button>
-        <button id="btn-groom" class="ctrl-btn ctrl-groom">✦ Groom</button>
-        <button id="btn-flight" class="ctrl-btn ctrl-flight">✈ Buzz Flight</button>
-        <button id="btn-swap" class="ctrl-btn">⇄ Swap Rules</button>
-        <button id="btn-rotate-cue" class="ctrl-btn">⟲ Rotate Cue 180°</button>
-        <button id="btn-wash" class="ctrl-btn ctrl-warn">≈ 5s Wash (41%)</button>
-        <button id="btn-sugar" class="ctrl-btn ctrl-sugar">2s Sugar Lab</button>
-        <button id="btn-both" class="ctrl-btn ctrl-bitter">2s Sug+Bitter</button>
-        <button id="btn-xray" class="ctrl-btn ctrl-xray">◎ X-Ray Head</button>
-        <button id="btn-pause" class="ctrl-btn">❚❚ Pause</button>
-        <button id="btn-reset" class="ctrl-btn">↺ Revive / Reset</button>
+    <div class="syn-canvas-wrap">
+      <canvas id="syn-canvas"></canvas>
+      <div class="syn-labels">
+        <span class="sl-g">γ Lobe (Short-Term)</span>
+        <span id="syn-wave-txt" class="sl-w">Quiet baseline — watching actin micro-hairs</span>
+        <span class="sl-ab">α/β Lobe (Long-Term)</span>
       </div>
     </div>
-
-    <div class="deck-group">
-      <label>WIRING JITTER (15.05M EDGES)</label>
-      <div class="seg-row" id="jitter-row">
-        <button class="seg active" data-jitter="0">0%</button>
-        <button class="seg" data-jitter="0.2">±20%</button>
-        <button class="seg" data-jitter="0.3">±30% Cliff</button>
+    <div class="syn-foot">
+      <div class="mini-seg" id="syn-zoom-seg">
+        <button class="mseg active" data-zoom="lobe">Lobe 100µm</button>
+        <button class="mseg" data-zoom="zone">Zone 25µm</button>
+        <button class="mseg" data-zoom="spine">Spine 2µm</button>
+      </div>
+      <div class="syn-stats">
+        <span>γ Δw: <b id="syn-st">+0.000</b></span>
+        <span>α/β Δw: <b id="syn-lt">+0.000</b></span>
+        <span id="syn-cnt">0 grown / 0 pruned</span>
+      </div>
+      <div class="syn-pulses">
+        <button id="syn-pam" class="sp-btn sp-gold">+PAM Peach</button>
+        <button id="syn-ppl1" class="sp-btn sp-rose">+PPL1 Bitter</button>
       </div>
     </div>
-
-    <div class="deck-group">
-      <label>SLEEP &amp; BRAIN SAVE</label>
-      <div class="btn-grid">
-        <button id="btn-sleep-save" class="ctrl-btn ctrl-sleep span-2">☾ Sleep &amp; Consolidate (γ→α/β)</button>
-        <button id="btn-wipe-gamma" class="ctrl-btn ctrl-wipe span-2">⚡ Wipe Short-Term (γ) Memory</button>
-        <button id="btn-export-fly" class="ctrl-btn">⬇ Export .fly</button>
-        <button id="btn-import-fly" class="ctrl-btn">⬆ Load .fly</button>
-      </div>
-      <input id="input-import-fly" type="file" accept=".fly,application/octet-stream" style="display:none" />
-    </div>
-
-    <div class="deck-note">
-      <strong>Drag liquid droplets</strong> on the glass floor.
-      <span id="plume-legend">Emerald nectar = Sugar (consumable) · Coral = Bitter poison.</span>
+    <div class="syn-honesty">
+      <strong>Honest Science:</strong> Real 3-factor <code>KC→MBON</code> STDP <code>Δw</code> driven by live gym meals &amp; shocks; dendritic hair geometry is procedurally grown &amp; time-accelerated. Drag or scroll to zoom freely!
     </div>
   </section>
 
-  <!-- Realistic Death / Neural Flatline Card -->
-  <div id="death-overlay" class="death-overlay hidden">
-    <div class="death-card">
-      <div class="dc-tag">ECG / NEURAL FLATLINE • 0.0 Hz</div>
-      <h2 id="dc-title">FLY DECEASED</h2>
-      <p id="dc-cause">Cause: Starvation</p>
-      <div class="dc-stats">
-        <div><span>Survived</span><strong id="dc-surv">0.0 s</strong></div>
-        <div><span>Meals Eaten</span><strong id="dc-meals">0</strong></div>
-        <div><span>Gate Mode</span><strong id="dc-gate">Local Per-MBON</strong></div>
-      </div>
-      <div class="death-actions">
-        <button id="btn-revive-keep" class="btn-revive-keep">↻ Revive Fly (Keep Learned Brain)</button>
-        <button id="btn-revive" class="btn-revive">↺ Spawn New Fly (Fresh Brain)</button>
-        <button id="btn-death-dismiss" class="btn-death-dismiss">Inspect Deceased Fly</button>
-      </div>
+  <!-- Compact Live EPG Neural Compass Ring (V4.11b: Sun Lock vs Dark NMDA 4-Basin Drift) -->
+  <aside id="compass-hud" class="compass-hud" aria-label="EPG Neural Compass">
+    <canvas id="compass-canvas" width="84" height="84"></canvas>
+    <div class="ch-meta">
+      <strong id="ch-title">EPG Compass</strong>
+      <span id="ch-deg" class="ch-deg">0° • R=0.85</span>
+      <span id="ch-mode" class="ch-mode">Sun Lock (Daylight)</span>
     </div>
-  </div>
+  </aside>
 
-  <!-- Bottom Plain-English Status Strip -->
-  <footer id="status-strip" class="status-strip">
-    <span id="status-text">Initializing macro-lab arena and 138,625-neuron FlyWire v783 map...</span>
-    <div class="status-right">
-      <nav class="study-links" aria-label="Study and repository links">
-        <a class="study-link" href="https://zenodo.org/records/25674035" target="_blank" rel="noopener">Zenodo Study</a>
-        <a class="study-link" href="https://github.com/zatamite/pulsed-gated-host/releases/latest/download/River_in_the_Riverbed_Zenodo_Preprint.pdf" target="_blank" rel="noopener">Preprint PDF</a>
-        <a class="study-link" href="https://github.com/zatamite/pulsed-gated-host" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-      <span id="sim-clock" class="sim-clock">t = 0.00 s</span>
+  <!-- Subtle bottom-left Event Toast Log -->
+  <div id="event-toast" class="event-toast">Initializing sunlit terrarium…</div>
+
+  <!-- Clean floating bottom World Action Dock -->
+  <footer class="world-dock">
+    <div class="dock-group">
+      <button id="act-sugar" class="wbtn wbtn-peach" title="Freshen ripe peach nectar aroma">🍑 Peach</button>
+      <button id="act-bitter" class="wbtn wbtn-bitter" title="Trigger bitter mold recoil near pair">🧪 Bitter</button>
+      <button id="act-dust" class="wbtn wbtn-dust" title="Puff sunlit dust onto flies (grooming)">💨 Dust</button>
+      <button id="act-loom" class="wbtn wbtn-pred" title="Sweep predator shadow overhead (test Phase A lock vs Phase B abort!)">🦅 Shadow</button>
+      <button id="act-dark" class="wbtn wbtn-dark" title="Toggle pitch darkness (watch V4.11b EPG NMDA 4-basin compass drift!)">🌑 Dark</button>
+    </div>
+    <div class="dock-sep"></div>
+    <div class="dock-group">
+      <button id="act-mated" class="wbtn wbtn-state" title="Toggle female internal state: Virgin (SAG/pC1a ON) vs Mated (Sex Peptide OFF + faint cVA)">♀ Virgin</button>
+      <button id="act-nudge" class="wbtn wbtn-pair" title="Guide male within visual range to spark a fresh encounter">✨ Encounter</button>
+      <button id="act-syn" class="wbtn wbtn-syn" title="Open Zoomable Synapse Microscope (watch Mushroom Body micro-hairs grow & prune from live learning)">🔬 Synapses</button>
+      <button id="act-auto" class="wbtn active" title="Autonomous random world events">Auto-Life</button>
+      <button id="act-audio" class="wbtn" title="Synthesized courtship pulse+sine wing song">🔇</button>
+    </div>
+    <div class="dock-sep"></div>
+    <div class="dock-group cam-group" id="cam-seg">
+      <button class="wbtn active" data-cam="wide">Wide</button>
+      <button class="wbtn" data-cam="pair">Pair</button>
+      <button class="wbtn" data-cam="male">♂</button>
+      <button class="wbtn" data-cam="female">♀</button>
     </div>
   </footer>
 
-  <!-- Mobile Quick Pills & Bottom Navigation (hidden on desktop > 900px) -->
-  <div id="mobile-fab" class="mobile-fab">
-    <button id="mob-btn-revive" class="mob-pill mob-pill-revive">↺ New Fly</button>
-    <button id="mob-btn-drop" class="mob-pill mob-pill-sugar">＋ Sugar</button>
-    <button id="mob-btn-sleep" class="mob-pill mob-pill-sleep">☾ Sleep</button>
-  </div>
-  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile views">
-    <button class="mob-tab active" data-mob-tab="arena">🪰 Arena</button>
-    <button class="mob-tab" data-mob-tab="controls">🧪 Lab &amp; Save</button>
-    <button class="mob-tab" data-mob-tab="brain">🧠 3D Brain</button>
-  </nav>
-
 </body>
 </html>
