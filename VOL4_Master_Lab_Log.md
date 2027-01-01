@@ -311,14 +311,18 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
   - Focused above-rest `Delta7` sweep (`v_half = -51.5` to `-49.5 mV`, `k = 1.5 mV`, `g = 60–150 Hz`, `g_tonic_e ∈ {0.07, 0.085, 0.095}`, `tau_slow ∈ {100, 150} ms`): restored `EPG` firing (`6.4–13.7 Hz`, `ER = 0.85–1.94 Hz`, `pop = 0.35–1.27 Hz`), **yet all 8 arms collapsed below `NoCue`** (`R_late = 0.134–0.170` vs `NoCue R = 0.177–0.208`, `err = 70.5–98.3°`, `pers = 0/32`).
   - Best intact arm: `d7_vh-49.5_g150_t0.085_s150` (`late = 12.3 Hz, R = 0.159, err = 88.3°, NoCue = 0.178, p = 0.456`).
   - Replicated causal ablation `abl_D7sil_d7_vh-49.5_g150_t0.085_s150`: **`late = 38.5 Hz, R = 0.327 (NoCue = 0.184, p = 1.82e-7, pers = 1/32)`**. Decisively closes the `Delta7` sigmoid tuning hypothesis under receptor-class homeostasis at `g_tonic ≤ 0.095`.
+- **`exp_v4_16_v45d_on_t4_mi4_mi9_flicker.json` (`791.9 s`, parity `0 / 437` pure & mixed mismatches — `PARTIAL`, Flicker Cracked):**
+  - Added real `MaleCNS` medulla inhibitors: `Mi4` (`1,772n`, GABA), `Mi9` (`1,775n`, GluCl driven by `L3`), and `C3` (`1,779n`, GABA driven by `L1`).
+  - **`plus_Mi4_Mi9_slow30_g150`:** **`T4a_R = 0.24 / 0.00 / F0.01 Hz (DSI = +0.975, vs CCW p = 8.36e-25, vs Flicker p = 1.20e-24, d = +47.00)`**; **`T4b_R = 0.00 / 0.10 / F0.00 Hz (DSI = +1.000, vs Flicker p = 1.40e-32, d = +55.59)`**; `HS = +85.3/-9.5 Hz`, `max_pop = 8.10 Hz`. Honest tradeoff: `Mi9` `g=200` reduced `T5a` to `+0.252` (`T5b = +0.187`).
+  - **`plus_Mi4_C3_strong_t4g10`:** Preserved full `T5a = +0.816`, `T5b = +0.827`, `HS = +38.6/-73.2 Hz`, `max_pop = 9.70 Hz`, while boosting **`T4a = 2.85 / 1.09 / F2.92 Hz (DSI = +0.447)`** and **`T4b = 0.42 / 2.40 / F1.62 Hz (DSI = +0.700)`**, narrowing the `T4a` Flicker gap from `9.8%` to **`2.4%` (`-0.074 Hz`)**.
 
 ---
 
-## 15. Milestone `V4.6` — Full Volume 4 Local Red-Team Audit (`v4/results/audit_v4_00_full_v4_redteam.json`, `18.9 s`)
+## 15. Milestone `V4.6` — Full Volume 4 Local Red-Team Audit (`v4/results/audit_v4_00_full_v4_redteam.json`, `19.1 s`)
 
 **`OVERALL_PASS = True` (`5/5` Gates):**
-1. **AST & Anti-Cheat (`v4/**/*.py`):** `pass=True` (`27/27` files parsed, **`0` hits** on `.backward(`, `autograd`, `xfrc_applied`, `torch.optim`, `nn.Parameter`; `@torch.no_grad()` confirmed on all engine `_step*` methods).
-2. **Strict RFC-8259 Finite JSONs (`v4/results/*.json`):** `pass=True` (**`24/24` JSONs**, **`0` `*.ckpt.json` leftovers**, zero `NaN`/`Infinity`).
-3. **Independent Statistical Recomputation:** `pass=True` (**`102/102` Welch/exact checks**, **`max_abs_p_err = 0.000e+00`**, **`max_abs_d_err = 0.000e+00`**).
+1. **AST & Anti-Cheat (`v4/**/*.py`):** `pass=True` (`28/28` files parsed, **`0` hits** on `.backward(`, `autograd`, `xfrc_applied`, `torch.optim`, `nn.Parameter`; `@torch.no_grad()` confirmed on all engine `_step*` methods).
+2. **Strict RFC-8259 Finite JSONs (`v4/results/*.json`):** `pass=True` (**`25/25` JSONs**, **`0` `*.ckpt.json` leftovers**, zero `NaN`/`Infinity`).
+3. **Independent Statistical Recomputation:** `pass=True` (**`126/126` Welch/exact checks**, **`max_abs_p_err = 0.000e+00`**, **`max_abs_d_err = 0.000e+00`**).
 4. **Live Engine Parities (`200` steps each):** `pass=True` — `v4_brake_sim`: `1,003` spikes / **`0` mismatches**; `v4_graded_sim`: `320` spikes / **`0` pure & `0` mixed mismatches**; `v4_mb_coba_sim`: `13,350` spikes / **`0` mismatches**.
 5. **Frozen Volumes 1–3 Diff Guard (`a74abd0`):** `pass=True`, **`changed_files = []`**.

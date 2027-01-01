@@ -243,16 +243,17 @@ def _recompute_stats() -> dict[str, Any]:
                 _check_stat_pair(checks, f"exp_v4_13:{lk}:HS_RL", st["HS_RL_cw_vs_ccw"], cw["HS_RL_trials"], ccw["HS_RL_trials"])
                 _check_stat_pair(checks, f"exp_v4_13:{lk}:DNp15_RL", st["DNp15_RL_cw_vs_ccw"], cw["DNp15_RL_trials"], ccw["DNp15_RL_trials"])
 
-    # V4.2b (exp_v4_07), V4.5c (exp_v4_14), and V4.5c-r2 (exp_v4_15)
+    # V4.2b (exp_v4_07), V4.5c (exp_v4_14), V4.5c-r2 (exp_v4_15), and V4.5d (exp_v4_16)
     for fn, pk_epg, pk_on in [
         ("exp_v4_07_v42b_compass_rin_and_on_t4_gain.json", "part_a_dark_compass", "part_b_on_t4_gain"),
         ("exp_v4_14_v45c_compass_and_t4_flicker.json", "part_a_dark_compass", "part_b_on_t4_flicker"),
         ("exp_v4_15_v45c_compass_delta7_focus.json", "part_a_dark_compass", None),
+        ("exp_v4_16_v45d_on_t4_mi4_mi9_flicker.json", None, "part_b_on_t4_flicker"),
     ]:
         d = _load(fn)
         if not d:
             continue
-        pa = d.get(pk_epg, {})
+        pa = d.get(pk_epg, {}) if pk_epg else {}
         if isinstance(pa, dict):
             for lk, lv in pa.items():
                 if isinstance(lv, dict) and "R_late_cue_vs_nocue" in lv:

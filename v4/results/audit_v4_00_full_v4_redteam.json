@@ -1,8 +1,8 @@
 {
   "schema_version": "audit_v4_00_full_v4_redteam_v1",
   "ast_and_anticheat": {
-    "n_py_files": 27,
-    "ast_parsed_ok": 27,
+    "n_py_files": 28,
+    "ast_parsed_ok": 28,
     "ast_errors": [],
     "anti_cheat_hits": [],
     "engine_step_no_grad": {
@@ -13,7 +13,7 @@
     "pass": true
   },
   "json_finiteness": {
-    "n_json_files": 24,
+    "n_json_files": 25,
     "n_ckpt_leftovers": 0,
     "ckpt_leftovers": [],
     "errors": [],
@@ -139,6 +139,12 @@
         "finite_ok": true
       },
       {
+        "file": "exp_v4_16_v45d_on_t4_mi4_mi9_flicker.json",
+        "bytes": 112884,
+        "numeric_leaves": 4407,
+        "finite_ok": true
+      },
+      {
         "file": "sanity_v4_00.json",
         "bytes": 12708,
         "numeric_leaves": 413,
@@ -166,7 +172,7 @@
     "pass": true
   },
   "stat_recomputation": {
-    "n_checks": 102,
+    "n_checks": 126,
     "n_failed": 0,
     "max_abs_p_err": 0.0,
     "max_abs_d_err": 0.0,
@@ -207,5 +213,5 @@
     "pass": true
   },
   "overall_pass": true,
-  "total_runtime_sec": 18.92
+  "total_runtime_sec": 19.13
 }
