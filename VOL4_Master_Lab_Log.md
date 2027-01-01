@@ -307,14 +307,18 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
 - **`exp_v4_14_v45c_compass_and_t4_flicker.json` (`2,317.4 s`, parity `0 / 320` pure & mixed mismatches):**
   - **Part A (Dark Compass — honest `NO_GO`):** Receptor-class homeostasis (`EPG` `deg_e 808–1507`, `PEN_a->EPG 216–439`) with `g_tonic=0.04–0.12` and `Delta7` sigmoid `v_half=-53.5, g=250–400` over-inhibited the ring (`EPG = 1.3–5.4 Hz, R = 0.178–0.203, pers = 0/32`, `ER = 0.09–0.71 Hz`). Causal ablation **`abl_D7sil` jumped to `EPG = 32.8 Hz, R = 0.371 (NoCue 0.207, p=5.74e-7, pers=3/32)`**, while `abl_ERsil` dropped to `R = 0.132` — proving `Delta7` gain/threshold is the exact bottleneck.
   - **Part B (`ON` `T4a/T4b` Flicker Gate — `PARTIAL`):** Adding slow `Mi1` (`tau_m = 15–40 ms`) vs fast `Tm3` (`3 ms`) + `L1` `sustain=0.60, trans=0.90` (`Mi1_tau30_Tm3_3_L1tr09`) **doubled** `T4a_CW` (`1.30 -> 2.85 Hz, DSI=+0.321`) and `T4b_CCW` (`1.15 -> 2.39 Hz, DSI=+0.571`) with `T5a DSI=+0.819`, `HS=+27.7/-71.4 Hz`, and `pop=9.93 Hz < 10.0 Hz`, narrowing the `T4a` Flicker gap from `21%` to `9.8%` (`2.85 vs F3.13 Hz`).
+- **`exp_v4_15_v45c_compass_delta7_focus.json` (`1,737.3 s`, parity `0 / 320` pure & mixed mismatches — honest `NO_GO`):**
+  - Focused above-rest `Delta7` sweep (`v_half = -51.5` to `-49.5 mV`, `k = 1.5 mV`, `g = 60–150 Hz`, `g_tonic_e ∈ {0.07, 0.085, 0.095}`, `tau_slow ∈ {100, 150} ms`): restored `EPG` firing (`6.4–13.7 Hz`, `ER = 0.85–1.94 Hz`, `pop = 0.35–1.27 Hz`), **yet all 8 arms collapsed below `NoCue`** (`R_late = 0.134–0.170` vs `NoCue R = 0.177–0.208`, `err = 70.5–98.3°`, `pers = 0/32`).
+  - Best intact arm: `d7_vh-49.5_g150_t0.085_s150` (`late = 12.3 Hz, R = 0.159, err = 88.3°, NoCue = 0.178, p = 0.456`).
+  - Replicated causal ablation `abl_D7sil_d7_vh-49.5_g150_t0.085_s150`: **`late = 38.5 Hz, R = 0.327 (NoCue = 0.184, p = 1.82e-7, pers = 1/32)`**. Decisively closes the `Delta7` sigmoid tuning hypothesis under receptor-class homeostasis at `g_tonic ≤ 0.095`.
 
 ---
 
-## 15. Milestone `V4.6` — Full Volume 4 Local Red-Team Audit (`v4/results/audit_v4_00_full_v4_redteam.json`, `19.5 s`)
+## 15. Milestone `V4.6` — Full Volume 4 Local Red-Team Audit (`v4/results/audit_v4_00_full_v4_redteam.json`, `18.9 s`)
 
 **`OVERALL_PASS = True` (`5/5` Gates):**
-1. **AST & Anti-Cheat (`v4/**/*.py`):** `pass=True` (`26/26` files parsed, **`0` hits** on `.backward(`, `autograd`, `xfrc_applied`, `torch.optim`, `nn.Parameter`; `@torch.no_grad()` confirmed on all engine `_step*` methods).
-2. **Strict RFC-8259 Finite JSONs (`v4/results/*.json`):** `pass=True` (**`23/23` JSONs**, **`0` `*.ckpt.json` leftovers**, zero `NaN`/`Infinity`).
-3. **Independent Statistical Recomputation:** `pass=True` (**`93/93` Welch/exact checks**, **`max_abs_p_err = 0.000e+00`**, **`max_abs_d_err = 0.000e+00`**).
+1. **AST & Anti-Cheat (`v4/**/*.py`):** `pass=True` (`27/27` files parsed, **`0` hits** on `.backward(`, `autograd`, `xfrc_applied`, `torch.optim`, `nn.Parameter`; `@torch.no_grad()` confirmed on all engine `_step*` methods).
+2. **Strict RFC-8259 Finite JSONs (`v4/results/*.json`):** `pass=True` (**`24/24` JSONs**, **`0` `*.ckpt.json` leftovers**, zero `NaN`/`Infinity`).
+3. **Independent Statistical Recomputation:** `pass=True` (**`102/102` Welch/exact checks**, **`max_abs_p_err = 0.000e+00`**, **`max_abs_d_err = 0.000e+00`**).
 4. **Live Engine Parities (`200` steps each):** `pass=True` — `v4_brake_sim`: `1,003` spikes / **`0` mismatches**; `v4_graded_sim`: `320` spikes / **`0` pure & `0` mixed mismatches**; `v4_mb_coba_sim`: `13,350` spikes / **`0` mismatches**.
 5. **Frozen Volumes 1–3 Diff Guard (`a74abd0`):** `pass=True`, **`changed_files = []`**.

@@ -243,10 +243,11 @@ def _recompute_stats() -> dict[str, Any]:
                 _check_stat_pair(checks, f"exp_v4_13:{lk}:HS_RL", st["HS_RL_cw_vs_ccw"], cw["HS_RL_trials"], ccw["HS_RL_trials"])
                 _check_stat_pair(checks, f"exp_v4_13:{lk}:DNp15_RL", st["DNp15_RL_cw_vs_ccw"], cw["DNp15_RL_trials"], ccw["DNp15_RL_trials"])
 
-    # V4.2b (exp_v4_07) and V4.5c (exp_v4_14)
+    # V4.2b (exp_v4_07), V4.5c (exp_v4_14), and V4.5c-r2 (exp_v4_15)
     for fn, pk_epg, pk_on in [
         ("exp_v4_07_v42b_compass_rin_and_on_t4_gain.json", "part_a_dark_compass", "part_b_on_t4_gain"),
         ("exp_v4_14_v45c_compass_and_t4_flicker.json", "part_a_dark_compass", "part_b_on_t4_flicker"),
+        ("exp_v4_15_v45c_compass_delta7_focus.json", "part_a_dark_compass", None),
     ]:
         d = _load(fn)
         if not d:
@@ -256,7 +257,7 @@ def _recompute_stats() -> dict[str, Any]:
             for lk, lv in pa.items():
                 if isinstance(lv, dict) and "R_late_cue_vs_nocue" in lv:
                     _check_stat_pair(checks, f"{fn}:{lk}:R_late", lv["R_late_cue_vs_nocue"], lv["cue"]["R_late_trials"], lv["nocue"]["R_late_trials"])
-        pb = d.get(pk_on, {})
+        pb = d.get(pk_on, {}) if pk_on else {}
         if isinstance(pb, dict):
             for lk, lv in pb.items():
                 if isinstance(lv, dict) and "stats" in lv and "conds" in lv:
