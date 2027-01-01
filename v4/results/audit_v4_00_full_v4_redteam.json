@@ -1,8 +1,8 @@
 {
   "schema_version": "audit_v4_00_full_v4_redteam_v1",
   "ast_and_anticheat": {
-    "n_py_files": 28,
-    "ast_parsed_ok": 28,
+    "n_py_files": 44,
+    "ast_parsed_ok": 44,
     "ast_errors": [],
     "anti_cheat_hits": [],
     "engine_step_no_grad": {
@@ -13,11 +13,29 @@
     "pass": true
   },
   "json_finiteness": {
-    "n_json_files": 25,
+    "n_json_files": 36,
     "n_ckpt_leftovers": 0,
     "ckpt_leftovers": [],
     "errors": [],
     "checked_files": [
+      {
+        "file": "audit_cx_compass_eigenmodes.json",
+        "bytes": 12214,
+        "numeric_leaves": 386,
+        "finite_ok": true
+      },
+      {
+        "file": "audit_larva_escape_and_mbon_paths.json",
+        "bytes": 37752,
+        "numeric_leaves": 579,
+        "finite_ok": true
+      },
+      {
+        "file": "audit_optomotor_steering_bottleneck.json",
+        "bytes": 2518,
+        "numeric_leaves": 60,
+        "finite_ok": true
+      },
       {
         "file": "exp_v4_00_h100_30x30_pairs.json",
         "bytes": 658299,
@@ -145,6 +163,54 @@
         "finite_ok": true
       },
       {
+        "file": "exp_v4_17_dual_brain_social_calibration.json",
+        "bytes": 103110,
+        "numeric_leaves": 2665,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_18_paired_seed_embodied_yaw.json",
+        "bytes": 8019,
+        "numeric_leaves": 330,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_19_sugar_pam_ingestion_audit.json",
+        "bytes": 9262,
+        "numeric_leaves": 225,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_20_isola_functional_experts_atlas.json",
+        "bytes": 15587,
+        "numeric_leaves": 298,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_21_cross_sex_rosetta_stone.json",
+        "bytes": 9435,
+        "numeric_leaves": 342,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_22_larva_winding2023_connectome.json",
+        "bytes": 8053,
+        "numeric_leaves": 261,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_22b_larva_mb_compartment_stdp.json",
+        "bytes": 4717,
+        "numeric_leaves": 102,
+        "finite_ok": true
+      },
+      {
+        "file": "exp_v4_23_dark_compass_epg_peg_nmda.json",
+        "bytes": 34740,
+        "numeric_leaves": 1201,
+        "finite_ok": true
+      },
+      {
         "file": "sanity_v4_00.json",
         "bytes": 12708,
         "numeric_leaves": 413,
@@ -206,12 +272,11 @@
       "results",
       "v2",
       "v3",
-      "paper",
-      "demo"
+      "paper"
     ],
     "changed_files": [],
     "pass": true
   },
   "overall_pass": true,
-  "total_runtime_sec": 19.13
+  "total_runtime_sec": 23.14
 }

@@ -39,6 +39,9 @@ let flyTemplateModel = null;
 let cbRenderer = null, cbScene = null, cbCamera = null, cbControls = null;
 let cbCloud = null, cbCorePos = null, cbAdultPos = null, cbCurPos = null, cbBaseCol = null, cbCurCol = null, cbBeams = null, cbSexBuilt = null;
 let cbFlashTimer = 0;
+let larvaRealPos = null; // Real Winding et al. (2023) larval 3D coordinates (loaded async from larva_winding2023_v10.bin)
+let larvaRealRole = null;
+let larvaMeta = null;
 const raycaster = new THREE.Raycaster();
 const pointerNdc = new THREE.Vector2();
 let ptrDownXY = { x: 0, y: 0 };
@@ -1487,6 +1490,32 @@ function initChildBrainCanvas() {
   cbCamera.updateProjectionMatrix();
 }
 
+async function loadLarvaConnectomeBin() {
+  try {
+    const resp = await fetch('./assets/larva_winding2023_v10.bin');
+    if (!resp.ok) return;
+    const buf = await resp.arrayBuffer();
+    const dv = new DataView(buf);
+    const metaLen = dv.getUint32(8, true);
+    const metaText = new TextDecoder().decode(new Uint8Array(buf, 12, metaLen));
+    const meta = JSON.parse(metaText);
+    const pad = (4 - (metaLen % 4)) % 4;
+    let off = 12 + metaLen + pad;
+    off += meta.n_neurons * 4; // sub_to_full int32
+    off += (meta.n_neurons + 1) * 4; // pre_indptr uint32
+    off += meta.n_edges * 2; // st_post uint16
+    off += meta.n_edges * 2; // st_cnt int16
+    larvaRealPos = new Float32Array(buf, off, meta.n_neurons * 3).slice();
+    off += meta.n_neurons * 12;
+    larvaRealRole = new Uint8Array(buf, off, meta.n_neurons).slice();
+    larvaMeta = meta;
+    // Rebuild child cloud if already open so real Winding 2023 coords show immediately!
+    if (selectedChild && cbCloud) rebuildChildBrainCloud(selectedChild.sex);
+  } catch (e) {
+    console.warn('Optional larva_winding2023_v10.bin skipped:', e);
+  }
+}
+
 function rebuildChildBrainCloud(sex) {
   initChildBrainCanvas();
   if (!cbScene) return;
@@ -1499,6 +1528,7 @@ function rebuildChildBrainCloud(sex) {
   const N = 640;
   const srcPts = (sex === 'male' ? mCloud : fCloud) || fCloud || mCloud;
   const srcAttr = srcPts ? srcPts.geometry.attributes.position : null;
+  const larvN = larvaRealPos ? Math.floor(larvaRealPos.length / 3) : 0;
   cbCorePos = new Float32Array(N * 3);
   cbAdultPos = new Float32Array(N * 3);
   cbCurPos = new Float32Array(N * 3);
@@ -1521,19 +1551,23 @@ function rebuildChildBrainCloud(sex) {
       az = Math.sin(ph) * Math.sin(th) * rad * 0.72;
     }
     cbAdultPos[i * 3] = ax; cbAdultPos[i * 3 + 1] = ay; cbAdultPos[i * 3 + 2] = az;
-    // Compact central larval/teneral core (optic lobes & expanded MB calyces grow outward!)
-    cbCorePos[i * 3] = ax * 0.34;
-    cbCorePos[i * 3 + 1] = ay * 0.38;
-    cbCorePos[i * 3 + 2] = az * 0.40;
+    // Use REAL Winding et al. (2023) larval brain coordinates when loaded!
+    if (larvN > 0) {
+      const li = Math.floor((i / N) * larvN);
+      cbCorePos[i * 3] = larvaRealPos[li * 3];
+      cbCorePos[i * 3 + 1] = larvaRealPos[li * 3 + 1];
+      cbCorePos[i * 3 + 2] = larvaRealPos[li * 3 + 2];
+    } else {
+      cbCorePos[i * 3] = ax * 0.34;
+      cbCorePos[i * 3 + 1] = ay * 0.38;
+      cbCorePos[i * 3 + 2] = az * 0.40;
+    }
     cbCurPos[i * 3] = cbCorePos[i * 3];
     cbCurPos[i * 3 + 1] = cbCorePos[i * 3 + 1];
     cbCurPos[i * 3 + 2] = cbCorePos[i * 3 + 2];
-    const isOpt = Math.abs(ax) > 0.52;
-    const isMb = Math.abs(ax) < 0.45 && ay > 0.10;
-    const r = isOpt ? 0.24 : (isMb ? 0.96 : 0.22);
-    const g = isOpt ? 0.80 : (isMb ? 0.78 : 0.74);
-    const b = isOpt ? 0.72 : (isMb ? 0.28 : 0.55);
-    cbBaseCol[i * 3] = r * 0.32; cbBaseCol[i * 3 + 1] = g * 0.32; cbBaseCol[i * 3 + 2] = b * 0.32;
+    const rt = (larvaRealRole && larvN > 0) ? larvaRealRole[Math.floor((i / N) * larvN)] : 0;
+    const rc = ROLE_COLORS[rt] || [0.22, 0.74, 0.55];
+    cbBaseCol[i * 3] = rc[0] * 0.42; cbBaseCol[i * 3 + 1] = rc[1] * 0.42; cbBaseCol[i * 3 + 2] = rc[2] * 0.42;
     cbCurCol[i * 3] = cbBaseCol[i * 3]; cbCurCol[i * 3 + 1] = cbBaseCol[i * 3 + 1]; cbCurCol[i * 3 + 2] = cbBaseCol[i * 3 + 2];
   }
   const geo = new THREE.BufferGeometry();
@@ -2534,4 +2568,5 @@ synapseScope = new SynapseMicroscope({
 });
 wireUI();
 initBrainWorker();
+loadLarvaConnectomeBin();
 requestAnimationFrame(animate);

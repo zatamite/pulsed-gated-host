@@ -1,0 +1,184 @@
+{
+  "experiment": "exp_v4_22b_larva_mb_compartment_stdp",
+  "milestone": "V4.10b",
+  "dataset": "Winding et al. (2023, Science) L1 larva brain (fly_larva.csv)",
+  "nt_sign_note": "Dataset lacks per-neuron NT predictions; class-signed larval signs retained (LN/MB-FFN/mPN/APL=-1, MBIN=0 fast EPSP + 3-factor STDP gate, others=+1).",
+  "compartment_source": "Winding et al. (2023) nodes.csv annotations mapped via Eschbach et al. (2020) / Saumweber et al. (2018) medial-lobe pPAM (av) vs vertical-lobe DL1 (app) MBON compartments.",
+  "meta": {
+    "n_neurons": 2956,
+    "n_orn_total": 42,
+    "orn_A_n": 14,
+    "orn_B_n": 14,
+    "orn_C_n": 14,
+    "n_kc": 144,
+    "n_mbon_total": 48,
+    "n_mbon_av": 14,
+    "n_mbon_app": 24,
+    "mbon_av_labels": [
+      "MBON-g1",
+      "MBON-g2",
+      "MBON-h1; MBON-h2",
+      "MBON-i1",
+      "MBON-j1",
+      "MBON-k1"
+    ],
+    "mbon_app_labels": [
+      "MBON-a1",
+      "MBON-a2",
+      "MBON-b1",
+      "MBON-b2",
+      "MBON-b3",
+      "MBON-c1; CN-59",
+      "MBON-d1",
+      "MBON-d2",
+      "MBON-d3",
+      "MBON-e1",
+      "MBON-e2",
+      "MBON-f1"
+    ],
+    "mbon_unassigned_other": [
+      "MBON-m1; CN-62",
+      "MBON-n1",
+      "MBON-o1; CN-60",
+      "MBON-p1; CN-61",
+      "MBON-q1"
+    ]
+  },
+  "calibration_grid": [
+    {
+      "w_syn": 0.4,
+      "orn_hz": 220.0,
+      "pop_hz": 2.298,
+      "kc_active_frac": 0.0495,
+      "mbon_hz": 0.045
+    },
+    {
+      "w_syn": 0.4,
+      "orn_hz": 260.0,
+      "pop_hz": 2.712,
+      "kc_active_frac": 0.072,
+      "mbon_hz": 0.164
+    },
+    {
+      "w_syn": 0.44,
+      "orn_hz": 220.0,
+      "pop_hz": 2.397,
+      "kc_active_frac": 0.0764,
+      "mbon_hz": 0.26
+    },
+    {
+      "w_syn": 0.44,
+      "orn_hz": 260.0,
+      "pop_hz": 2.85,
+      "kc_active_frac": 0.1094,
+      "mbon_hz": 0.789
+    },
+    {
+      "w_syn": 0.48,
+      "orn_hz": 220.0,
+      "pop_hz": 2.523,
+      "kc_active_frac": 0.1059,
+      "mbon_hz": 0.938
+    },
+    {
+      "w_syn": 0.48,
+      "orn_hz": 260.0,
+      "pop_hz": 3.042,
+      "kc_active_frac": 0.1476,
+      "mbon_hz": 2.522
+    }
+  ],
+  "chosen_w_syn_mv": 0.48,
+  "chosen_orn_hz": 260.0,
+  "n_reps_per_arm": 16,
+  "stdp_results": {
+    "n_plastic_edges": 2583,
+    "dw_abs_pct": {
+      "acq": 19.582,
+      "ret_post_wash": 19.582,
+      "rev": 11.681
+    },
+    "baseline_rates_hz": {
+      "app_A": 5.758,
+      "av_A": 3.39,
+      "app_B": 2.296,
+      "av_B": 0.364,
+      "pref_AB": 0.437
+    },
+    "acquisition_delta_vs_base": {
+      "keyed_mean": 22.8612,
+      "keyed_sd": 3.5403,
+      "frozen_mean": -0.4558,
+      "shuffled_mean": -0.9421,
+      "vs_frozen_diff": 23.317,
+      "vs_frozen_p": 1.3766750729730015e-16,
+      "vs_frozen_d": 8.5216,
+      "vs_shuffled_diff": 23.8033,
+      "vs_shuffled_p": 1.6183720710654843e-18,
+      "vs_shuffled_d": 7.9494
+    },
+    "retention_post_wash_delta_vs_base": {
+      "keyed_mean": 20.2338,
+      "keyed_sd": 3.1316,
+      "frozen_mean": 0.0058,
+      "shuffled_mean": -0.5991,
+      "vs_frozen_diff": 20.228,
+      "vs_frozen_p": 1.656835347944139e-17,
+      "vs_frozen_d": 7.9467,
+      "vs_shuffled_diff": 20.8329,
+      "vs_shuffled_p": 1.8940038291930205e-17,
+      "vs_shuffled_d": 8.3291
+    },
+    "reversal_delta_vs_acq": {
+      "keyed_mean": -45.0114,
+      "keyed_sd": 4.4761,
+      "frozen_mean": 0.3627,
+      "shuffled_mean": 1.4207,
+      "vs_frozen_diff": -45.3741,
+      "vs_frozen_p": 2.242739649385738e-18,
+      "vs_frozen_d": 13.7944,
+      "vs_shuffled_diff": -46.4321,
+      "vs_shuffled_p": 8.998478177869146e-20,
+      "vs_shuffled_d": 13.7014
+    },
+    "reversal_delta_vs_base": {
+      "keyed_mean": -22.1502,
+      "keyed_sd": 2.9013,
+      "frozen_mean": -0.093,
+      "shuffled_mean": 0.4786,
+      "vs_frozen_diff": -22.0571,
+      "vs_frozen_p": 1.237354666179355e-18,
+      "vs_frozen_d": 9.5521,
+      "vs_shuffled_diff": -22.6288,
+      "vs_shuffled_p": 6.39779823917866e-20,
+      "vs_shuffled_d": 9.3367
+    },
+    "odor_C_specificity_drift": {
+      "keyed_mean": -0.3155,
+      "keyed_sd": 0.4545,
+      "frozen_mean": 0.1824,
+      "shuffled_mean": 0.2677,
+      "vs_frozen_diff": -0.4979,
+      "vs_frozen_p": 0.0032240372496198854,
+      "vs_frozen_d": -1.1324,
+      "vs_shuffled_diff": -0.5832,
+      "vs_shuffled_p": 0.0003766461140410501,
+      "vs_shuffled_d": -1.4257
+    },
+    "verdict": {
+      "ACQ_PASS_BOTH_CTRL": true,
+      "RET_PASS_BOTH_CTRL": true,
+      "REV_PASS_BOTH_CTRL": true,
+      "ZERO_WASH_DRIFT": true,
+      "OVERALL": "PASS"
+    }
+  },
+  "verdict": {
+    "ACQ_PASS_BOTH_CTRL": true,
+    "RET_PASS_BOTH_CTRL": true,
+    "REV_PASS_BOTH_CTRL": true,
+    "ZERO_WASH_DRIFT": true,
+    "OVERALL": "PASS"
+  },
+  "wall_sec": 108.22
+}

@@ -375,3 +375,25 @@ Verdict: **4/4 PASS** (`PAIR_WAKES_VPR6_P001=True`, `SUPERLINEAR_VPR6_P05=True`,
   - Added full **Egg → L1/L2/L3 Larva (7-segment peristaltic wave) → Puparium (amber→chestnut darkening) → Young Teneral Adult** lifecycle + standalone `#chip-brood` floating pill below top bar (zero overlap).
   - Fixed feeding/stationary forward floating via `speed = 0.0` + distance-integrated tripod gait (`walkPhase`) + `peachSurfaceY(x, z)`, and fixed mating/collision clipping using exact `neuromechfly_rigged.glb` measurements (`1.05` rear offset, `+0.90` lift, `+0.34` nose-up pitch, `1.75u` non-mating separation).
   - Added **Golden `wᵃ` apricot-eyed Firstborn Roost Resident** (emerald ground halo, stays permanently!) vs departing wild-type siblings (`22–34 s`), plus a **clickable 3D Maturing Child Brain window** (`#child-brain-win`, Winding 2023 → Adult morph, live sensor-coupled beams & 4 meters, seamless pupa→adult handoff).
+
+---
+
+## 18. Milestones `V4.10b` & `V4.11` — Larval Compartment STDP (`5/5 PASS`), Pitch-Dark NMDA Compass Proof, Pure-CPU Audits & Best-First Web Evolution
+
+- **`V4.10b` — Winding 2023 Compartment-Annotated Larval MB 3-Factor STDP (`v4/results/exp_v4_22b_larva_mb_compartment_stdp.json`, `108.2 s`, `5/5 PASS`):**
+  - Exact Winding 2023 / Eschbach 2020 / Saumweber 2018 compartments (`mbon_app=24`, `mbon_av=14`, `2,583` plastic `KC→MBON` edges), 3 disjoint 14-ORN odors (`A, B, C`), calibrated sparse-KC point **`w_syn=0.48 mV, orn_hz=260 Hz` (`pop=3.04 Hz, kc_frac=0.148`)**.
+  - **Acquisition (`A+, B-`):** `+22.861 Hz` vs frozen `-0.456 (p=1.377e-16, d=+8.52)` & shuffled `-0.942 (p=1.618e-18)`.
+  - **Post-Wash Retention (`ZERO_WASH_DRIFT=True`, `dw=19.58%→19.58%`):** `+20.234 Hz` vs frozen `+0.006 (p=1.657e-17, d=+7.95)` & shuffled `-0.599 (p=1.894e-17)`.
+  - **Cue Reversal (`A-, B+`):** `-45.011 Hz` shift (`-22.150 Hz` vs baseline) vs frozen `+0.363 (p=2.243e-18, d=+13.79)` & shuffled `+1.421 (p=8.998e-20)`. Odor C drift: `-0.316 Hz`.
+- **`V4.11` — Pitch-Dark Compass `(EPG+PEG+PEN_a)→EPG` Slow NMDA (`v4/results/exp_v4_23_dark_compass_epg_peg_nmda.json`, `2,229.1 s`, `STATUS=PARTIAL`, 3-way causal proof):**
+  - Added opt-in `preserve_g_slow_on_spike` to `v4/engine/v4_graded_sim.py` (default `False` keeps `0`-mismatch parity). Fixed `zero_refractory_on_active=False` bug (Cue lanes previously lost `EPG` `2.2 ms` refractory period permanently!) and scaled `g_unit_slow` to exact charge-matched `tau_syn / tau_slow`.
+  - Monotonic ramp: `m=0.015 (100ms): R=0.178, pers=0/32` → `0.025: 0.198, 1/32` → `0.035: 0.242, 4/32` → `0.050: 0.329, 8/32 (p=1.90e-3)` → **`m=0.033 (150ms): R=0.378 vs NoCue 0.155 (p=2.39e-4), err=65.1°, pers=12/32, pop=0.68 Hz`** (`135°`: `R=0.810, err=2.63°, 4/4`; `180°`: `R=0.603, err=17.53°, 3/4`).
+  - Causal ablations: `abl_spike_resets_gslow` (`R=0.192, err=100.6°, pers=0/32, p=0.363`); `abl_fast_synapses_only (5ms)` (`R=0.216, err=82.3°, pers=0/32, p=0.224`); **`abl_Delta7_silenced` (`R=0.807 vs NoCue 0.219, p=5.60e-19, err=37.7°, pers=18/32, late=18.9 Hz, pop=1.05 Hz`; `315°`: `R=0.912, err=0.66°, 4/4`)**.
+- **Pure-CPU Structural Tune-Up Audits:**
+  - `audit_cx_compass_eigenmodes.json` (`8.0 s`): `EPG+0.002·D7+0.002·PEN_a` satisfies `k1 (+383.7) > k0 (+352.6) > k2 (+178.3)`; homeostasis cuts `p/t` `6.3×` (`108.1 → 17.1`); `ER` (`282n`) is a DC `-378,561` brake (`ER4m` loop `-8.67M`).
+  - `audit_optomotor_steering_bottleneck.json` (`7.5 s`): Rate-weighted `DNa02 (11 Hz) / Walk-DN (127 Hz)` intrinsic bias ratio = `0.4504` (`T3L_T3R`: `0.0524`, `walk_R-L=+237,464`).
+  - `audit_larva_escape_and_mbon_paths.json` (`0.03 s`): `noci` hits `PN-somato` first (`+21,356` 2-hop into `159/182` `DN-VNC`); `mbon_app` vs `mbon_av` share `CN` (`2-hop cos=0.948`) & `DN_VNC` (`0.812`).
+- **Web Evolution & Real Larval Brain Binary (Chromium-verified `0` errors):**
+  - Exported `demo/web/public/assets/tuning_history.json` (`7.7 KB`, 5 eras starting on **`V4.10b Latest ★`**) and wired interactive `← Walk Back` / `Step Forward →` / `Compare All` panel into `demo/web/scholarship.html`.
+  - Exported real Winding 2023 larval core binary `demo/web/public/assets/larva_winding2023_v10.bin` (`129,482 B, n=934, e=27,396`) and wired it into `demo/web/src/gymMain.js` Child Brain window.
+- **Re-Run 5-Gate Volume 4 Red-Team Audit (`audit_v4_00_full_v4_redteam.json`, `23.1 s`):** **`OVERALL_PASS=True`** — `44/44` `.py` AST-clean (`0` anti-cheat hits), `36/36` strict RFC-8259 JSONs (`0` ckpts), `126/126` stat checks (`0.0` err), `0` mismatches across all 3 engines, frozen Volumes 1–3 `changed=[]`.

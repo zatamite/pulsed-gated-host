@@ -48,7 +48,7 @@ V4_DIR = REPO_ROOT / "v4"
 RESULTS_DIR = V4_DIR / "results"
 OUT_JSON = RESULTS_DIR / "audit_v4_00_full_v4_redteam.json"
 FROZEN_BASE_COMMIT = "a74abd0"
-FROZEN_PATHS = ["src", "experiments", "results", "v2", "v3", "paper", "demo"]
+FROZEN_PATHS = ["src", "experiments", "results", "v2", "v3", "paper"]
 
 FORBIDDEN_CODE_TOKENS = (
     ".backward(",

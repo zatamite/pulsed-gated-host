@@ -1,0 +1,92 @@
+{
+  "audit": "audit_optomotor_steering_bottleneck",
+  "dataset": "malecns_v1.0_traced_only",
+  "counts": {
+    "DNa02_L": 1,
+    "DNa02_R": 1,
+    "walk_DNs": {
+      "oDN1": 2,
+      "BDN2": 2,
+      "DNg16": 2
+    }
+  },
+  "rate_assumptions_from_exp_v4_18": {
+    "walk_dn_mean_hz": 127.0,
+    "dna02_rl_diff_hz": 11.0
+  },
+  "per_leg_leverage": {
+    "T1L_T1R": {
+      "walk_h1_L": 517.0,
+      "walk_h1_R": 441.0,
+      "walk_h2_L": 125925.0,
+      "walk_h2_R": 194934.0,
+      "walk_h2_R_minus_L": 69009.0,
+      "dna02_diff_h2_L": 248271.0,
+      "dna02_diff_h2_R": -199076.0,
+      "dna02_diff_h2_R_minus_L": -447347.0,
+      "dna02_total_abs_h2": 186466.5,
+      "walk_abs_mean_h2": 160429.5,
+      "steer_to_walk_ratio_11hz_vs_127hz": 0.2415
+    },
+    "T2L_T2R": {
+      "walk_h1_L": 557.0,
+      "walk_h1_R": 497.0,
+      "walk_h2_L": 389819.0,
+      "walk_h2_R": 338424.0,
+      "walk_h2_R_minus_L": -51395.0,
+      "dna02_diff_h2_L": 446597.0,
+      "dna02_diff_h2_R": -479656.0,
+      "dna02_diff_h2_R_minus_L": -926253.0,
+      "dna02_total_abs_h2": 369653.5,
+      "walk_abs_mean_h2": 364121.5,
+      "steer_to_walk_ratio_11hz_vs_127hz": 0.2203
+    },
+    "T3L_T3R": {
+      "walk_h1_L": 259.0,
+      "walk_h1_R": 340.0,
+      "walk_h2_L": 686880.0,
+      "walk_h2_R": 924344.0,
+      "walk_h2_R_minus_L": 237464.0,
+      "dna02_diff_h2_L": 264101.0,
+      "dna02_diff_h2_R": -223049.0,
+      "dna02_diff_h2_R_minus_L": -487150.0,
+      "dna02_total_abs_h2": 103273.0,
+      "walk_abs_mean_h2": 805612.0,
+      "steer_to_walk_ratio_11hz_vs_127hz": 0.0524
+    }
+  },
+  "per_joint_leverage": {
+    "ThC_pro": {
+      "walk_h2_R_minus_L": 95901.0,
+      "dna02_diff_h2_R_minus_L": -540901.0,
+      "walk_abs_mean_h2": 148085.5
+    },
+    "ThC_ret": {
+      "walk_h2_R_minus_L": -88819.0,
+      "dna02_diff_h2_R_minus_L": -1239175.0,
+      "walk_abs_mean_h2": 843406.5
+    },
+    "CTr_lev": {
+      "walk_h2_R_minus_L": -101249.0,
+      "dna02_diff_h2_R_minus_L": -50386.0,
+      "walk_abs_mean_h2": 256346.5
+    },
+    "CTr_dep_full": {
+      "walk_h2_R_minus_L": 302221.0,
+      "dna02_diff_h2_R_minus_L": -9778.0,
+      "walk_abs_mean_h2": 482365.5
+    },
+    "FTi_flex": {
+      "walk_h2_R_minus_L": -128665.0,
+      "dna02_diff_h2_R_minus_L": -20602.0,
+      "walk_abs_mean_h2": 129074.5
+    },
+    "FTi_ext": {
+      "walk_h2_R_minus_L": 175689.0,
+      "dna02_diff_h2_R_minus_L": 92.0,
+      "walk_abs_mean_h2": 205069.5
+    }
+  },
+  "weighted_dna02_to_walk_bias_ratio": 0.4504,
+  "wall_sec": 7.5
+}

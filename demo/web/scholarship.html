@@ -82,6 +82,24 @@
     .p-PASS { background: rgba(52,211,153,0.18); color: #6ee7b7; }
     .p-PARTIAL { background: rgba(251,191,36,0.18); color: #fde68a; }
     .p-NO_GO { background: rgba(251,113,133,0.18); color: #fda4af; }
+    .era-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .era-btn {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78); color: #cbd5e1; font-size: 0.74rem; font-weight: 600;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .era-btn:hover { border-color: var(--sky); color: #fff; }
+    .era-btn.active { background: rgba(52, 211, 153, 0.22); border-color: var(--emerald); color: #a7f3d0; }
+    .era-btn.cmp { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.45); color: #ddd6fe; }
+    .era-btn.cmp.active { background: rgba(167, 139, 250, 0.30); border-color: var(--violet); color: #fff; }
+    .era-step { margin-left: auto; display: flex; gap: 6px; }
+    .era-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0 12px; }
+    .era-kv { background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148,163,184,0.12); border-radius: 10px; padding: 8px 10px; }
+    .era-kv span { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .era-kv b { font-size: 0.80rem; color: #f8fafc; }
+    .era-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .era-list { margin: 6px 0 0 18px; font-size: 0.80rem; color: #cbd5e1; }
+    .era-list li { margin-bottom: 5px; }
     .doc-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
     .doc-btn {
       padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
@@ -101,8 +119,14 @@
         <h1>Pulsed Gated-Host — Scholarship &amp; Lab Portal</h1>
         <p class="sub">Scientific instruments, raw telemetry, and Volume 4 honest PASS / PARTIAL / NO_GO benchmarks. Separate from the Living Dual-Fly Gym.</p>
       </div>
-      <a class="cta-gym" href="./gym.html">← Launch Living Dual-Fly Gym (v10.0)</a>
+      <a class="cta-gym" href="./gym.html">← Launch Living Dual-Fly Gym (v10.1)</a>
     </header>
+
+    <div class="section-title">Evolution of Reality — Best Version First (Walk Back Anytime)</div>
+    <div class="panel" id="era-panel">
+      <div class="era-bar" id="era-bar"></div>
+      <div id="era-view"><p style="color:#94a3b8;font-size:0.84rem">Loading tuning_history.json…</p></div>
+    </div>
 
     <div class="section-title">Connectome Research Instruments (Volumes 1–4)</div>
     <div class="grid">
@@ -147,6 +171,23 @@
       <strong>Scientific Honesty Charter:</strong> Strictly <code>@torch.no_grad()</code>, zero backpropagation, zero per-edge weight edits. In the Living Dual-Fly Gym (<code>gym.html</code>), both brain clouds step real untouched EM synapses live inside a Web Worker (Female <code>SAG→pC1a→vpoDN</code> runs with zero direct <code>pC1a</code> override). Key honest caveats: (1) <code>vAB3</code> tapping and mated-female <code>JO-B→DNp13</code> stay silent in brain-only EM without below-neck VNC/<code>pC2l</code> pathways; (2) high <code>cVA</code> (200 Hz) crushes pulse song <code>vPR6</code> (16.1→1.4 Hz) while raising global <code>pop_hz</code> (~10 Hz) and <code>dPR1</code>; (3) compact 2-hop browser sub-connectomes lose the multi-hop SEZ <code>sugar→MN9</code> drive (3.2–4.6 Hz in full brains); (4) below-neck abdominal ganglion timers (Crickmore 6-min sperm transfer lock, 20–23 min copulation, Sex Peptide 7-day refractory switch) and Mushroom Body spine/filopodia geometry are explicitly labeled as a <strong>60× time-compressed biophysical body model</strong>.
     </div>
 
+    <div class="section-title">Volume 4 Scientific Triple Crown (V4.8–V4.10b — Verified Benchmarks)</div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th>Milestone</th><th>Experiment</th><th>Verdict</th><th>Key Exact Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>V4.8a</code></td><td>Paired-Seed 3D Optomotor Yaw (<code>exp_v4_18</code>)</td><td><span class="pill p-PARTIAL">PARTIAL</span></td><td><code>n=32</code> CRN paired, <code>up=0.973–1.000</code>; neural PASS (<code>HS +110.85 Hz p=2.7e-62</code>, <code>DNa02 +11.00 Hz p=5.4e-8</code>); 3D yaw <code>+9.40°±51.14° p=0.307</code> (chaotic foot contact)</td></tr>
+          <tr><td><code>V4.8b</code></td><td>Sugar → <code>DAN_PAM</code> Ingestion Audit (<code>exp_v4_19</code>)</td><td><span class="pill p-PASS">PASS</span></td><td><code>LB3bc_250</code> alone <code>PAM_sub=0.0 Hz</code>; <code>Fdg+150 Hz → 29.58 Hz (pop=2.40)</code>, top <code>GNG</code> bridges <code>→ 119.26 Hz</code>; bitter-selective <code>PPL1=109.89 Hz</code></td></tr>
+          <tr><td><code>V4.9a</code></td><td>Isola Functional Experts Atlas (<code>exp_v4_20</code>)</td><td><span class="pill p-PASS">PASS</span></td><td><code>348/533</code> active nodes, effective rank <code>k_eff=4.41/12</code>; top synergy <code>LPLC2+GF (z=+14.09)</code>, conflict <code>LPLC2+sugar (z=-5.84)</code></td></tr>
+          <tr><td><code>V4.9b</code></td><td>Cross-Sex Rosetta Stone ♀ vs ♂ (<code>exp_v4_21</code>)</td><td><span class="pill p-PASS">PASS</span></td><td>Survival scaffold <code>cos=0.814</code> (<code>LPLC2=0.921</code>) vs dimorphic divergence <code>cos=0.446</code> (<code>SAG=0.026</code>); Procrustes residual <code>0.754</code></td></tr>
+          <tr><td><code>V4.10</code></td><td>Winding 2023 Whole-Brain Larva (<code>exp_v4_22</code>)</td><td><span class="pill p-PARTIAL">PARTIAL</span></td><td><code>2,956n / 110,140e</code>; calibrated <code>w_syn=0.40 mV</code> gives sparse <code>KC=6% (pop=4.20)</code> vs all-exc runaway (<code>pop=64.18</code>); <code>46.9×</code> jump to Adult</td></tr>
+          <tr><td><code>V4.10b</code></td><td>Larval Compartment MB STDP (<code>exp_v4_22b</code>)</td><td><span class="pill p-PASS">PASS</span></td><td><code>5/5 PASS</code> (<code>2,583</code> real <code>KC→MBON</code> edges, <code>14.8%</code> sparse <code>KC</code>): Acq <code>+22.86 Hz (p=1.4e-16)</code>, Ret <code>+20.23 Hz</code> (zero wash drift), Rev <code>-45.01 Hz (p=2.2e-18)</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <div class="section-title">Papers, Lab Logs &amp; Source Code</div>
     <div class="panel">
       <p style="font-size:0.86rem;color:#cbd5e1">Every experiment JSON, red-team audit script, and connectome loader is reproducible from the public GitHub repository:</p>
@@ -156,6 +197,8 @@
         <a class="doc-btn" href="https://github.com/zatamite/pulsed-gated-host/blob/main/VOL4_Master_Lab_Log.md" target="_blank" rel="noopener">VOL4_Master_Lab_Log.md ↗</a>
         <a class="doc-btn" href="https://github.com/zatamite/pulsed-gated-host/blob/main/v4/results/audit_v4_00_full_v4_redteam.json" target="_blank" rel="noopener">V4.6 Red-Team Audit JSON ↗</a>
         <a class="doc-btn" href="https://github.com/zatamite/pulsed-gated-host/blob/main/v4/results/exp_v4_17_dual_brain_social_calibration.json" target="_blank" rel="noopener">V4.7 exp_v4_17 Calibration JSON ↗</a>
+        <a class="doc-btn" href="https://github.com/zatamite/pulsed-gated-host/blob/main/v4/results/exp_v4_21_cross_sex_rosetta_stone.json" target="_blank" rel="noopener">V4.9b Rosetta Stone JSON ↗</a>
+        <a class="doc-btn" href="https://github.com/zatamite/pulsed-gated-host/blob/main/v4/results/exp_v4_22b_larva_mb_compartment_stdp.json" target="_blank" rel="noopener">V4.10b Larva MB STDP JSON ↗</a>
       </div>
     </div>
   </div>
@@ -181,6 +224,71 @@
         box.innerHTML = `<div class="panel" style="grid-column:1/-1;color:#fda4af">Could not load dual_gym_calibration_v10.json: ${e}</div>`;
       }
     }
+    async function loadTuningHistory() {
+      const bar = document.getElementById('era-bar');
+      const view = document.getElementById('era-view');
+      try {
+        const res = await fetch('./assets/tuning_history.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const eras = data.eras || [];
+        let curIdx = Math.max(0, eras.findIndex((e) => e.id === data.default_era));
+        let compareMode = false;
+
+        const render = () => {
+          const pills = eras.map((e, i) =>
+            `<button class="era-btn ${(!compareMode && i === curIdx) ? 'active' : ''}" data-i="${i}">${e.short_label}</button>`
+          ).join('');
+          const cmpBtn = `<button class="era-btn cmp ${compareMode ? 'active' : ''}" data-cmp="1">Compare All</button>`;
+          const stepper = `<div class="era-step">
+            <button class="era-btn" data-step="1" ${compareMode || curIdx >= eras.length - 1 ? 'disabled style="opacity:0.4"' : ''}>← Walk Back</button>
+            <button class="era-btn" data-step="-1" ${compareMode || curIdx <= 0 ? 'disabled style="opacity:0.4"' : ''}>Step Forward →</button>
+          </div>`;
+          bar.innerHTML = pills + cmpBtn + stepper;
+
+          bar.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => { compareMode = false; curIdx = Number(b.dataset.i); render(); });
+          bar.querySelector('[data-cmp]').onclick = () => { compareMode = !compareMode; render(); };
+          bar.querySelectorAll('[data-step]').forEach((b) => b.onclick = () => {
+            const ni = curIdx + Number(b.dataset.step);
+            if (ni >= 0 && ni < eras.length) { compareMode = false; curIdx = ni; render(); }
+          });
+
+          if (compareMode) {
+            const rows = eras.map((e) => `<tr>
+              <td><strong>${e.short_label}</strong><br><span style="color:#94a3b8;font-size:0.68rem">${e.date_milestone}</span></td>
+              <td><code>${e.params.engine}</code></td>
+              <td><code>${e.params.w_syn_mv}</code></td>
+              <td><code>${e.params.alpha_rin}</code></td>
+              <td>${e.key_metrics.upright_walk}</td>
+              <td>${e.key_metrics.on_t4a_dsi}</td>
+              <td>${e.key_metrics.larva_mb_stdp}</td>
+            </tr>`).join('');
+            view.innerHTML = `<table><thead><tr><th>Era</th><th>Engine</th><th>w_syn (mV)</th><th>α_Rin</th><th>Upright Walk</th><th>ON T4a DSI</th><th>Larva MB STDP</th></tr></thead><tbody>${rows}</tbody></table>`;
+            return;
+          }
+
+          const e = eras[curIdx];
+          const pClass = e.badge.startsWith('PASS') ? 'p-PASS' : (e.badge.startsWith('PARTIAL') ? 'p-PARTIAL' : 'p-NO_GO');
+          const kvs = Object.entries(e.params).map(([k, v]) => `<div class="era-kv"><span>${k.replace(/_/g, ' ')}</span><b>${v}</b></div>`).join('');
+          const wins = e.headline_wins.map((w) => `<li>${w}</li>`).join('');
+          const lims = e.honest_limits.map((l) => `<li>${l}</li>`).join('');
+          view.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+              <div><h3 style="font-size:1.05rem">${e.title}</h3><span style="font-size:0.75rem;color:#94a3b8">${e.date_milestone} • ${curIdx === 0 ? 'Starting default (most biologically tuned version)' : `Historical snapshot #${curIdx + 1} of ${eras.length}`}</span></div>
+              <span class="pill ${pClass}">${e.badge}</span>
+            </div>
+            <div class="era-meta-grid">${kvs}</div>
+            <div class="era-cols">
+              <div><strong style="font-size:0.76rem;color:#6ee7b7">Key Verified Breakthroughs</strong><ul class="era-list">${wins}</ul></div>
+              <div><strong style="font-size:0.76rem;color:#fda4af">Honest Limitations at This Era</strong><ul class="era-list">${lims}</ul></div>
+            </div>`;
+        };
+        render();
+      } catch (e) {
+        view.innerHTML = `<p style="color:#fda4af">Could not load tuning_history.json: ${e}</p>`;
+      }
+    }
+    loadTuningHistory();
     loadCal();
   </script>
 </body>

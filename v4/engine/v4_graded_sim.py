@@ -26,6 +26,7 @@ class V4GradedParams(V3Params):
     graded_mode: str = "relu_vrest"   # "relu_vrest" (exact V3 default) or "sigmoid"
     graded_v_half_mv: float = -54.0   # Sigmoid half-release voltage (mV)
     graded_k_mv: float = 2.5          # Sigmoid slope factor (mV)
+    preserve_g_slow_on_spike: bool = False  # Opt-in: real postsynaptic NMDA conductance persists across somatic spikes
 
 
 class V4GradedBiophysicalSimulator(V3BiophysicalSimulator):
@@ -139,12 +140,24 @@ class V4GradedBiophysicalSimulator(V3BiophysicalSimulator):
         graded_ext_idx: torch.Tensor | None = None,
         graded_ext_mv: torch.Tensor | None = None,
     ) -> torch.Tensor:
+        # Opt-in: preserve slow postsynaptic NMDA conductance across somatic action potentials
+        g_slow_expected: torch.Tensor | None = None
+        if self.params.preserve_g_slow_on_spike and self.W_slow is not None and self.g_slow is not None:
+            del_spk_pre = self.delay_buf[self.delay_ptr].to(torch.float32)
+            syn_sl_pre = torch.sparse.mm(self.W_slow, del_spk_pre)
+            g_slow_expected = self.g_slow.mul(self._a_slow).add(syn_sl_pre, alpha=float(self.params.g_unit_slow))
+
         if self.params.graded_mode == "relu_vrest" or self.graded_delay is None or self._gr_vhalf_t is None or self._gr_is_sig_t is None:
-            return super()._step_coba_v3(poi_idx, poi_probs, graded_ext_idx, graded_ext_mv)
+            spikes = super()._step_coba_v3(poi_idx, poi_probs, graded_ext_idx, graded_ext_mv)
+            if g_slow_expected is not None and self.g_slow is not None:
+                self.g_slow.copy_(g_slow_expected)
+            return spikes
 
         # Save pointer written in step 8 (super() advances self.delay_ptr by +1)
         write_ptr = self.delay_ptr
         spikes = super()._step_coba_v3(poi_idx, poi_probs, graded_ext_idx, graded_ext_mv)
+        if g_slow_expected is not None and self.g_slow is not None:
+            self.g_slow.copy_(g_slow_expected)
 
         # Override Step 8 ONLY for rows marked sigmoid; preserve exact V3 relu_vrest elsewhere
         v_gr = self.v.index_select(0, self.graded_t)

@@ -1,0 +1,1605 @@
+{
+  "audit": "audit_larva_escape_and_mbon_paths",
+  "dataset": "Winding et al. (2023, Science) L1 larva brain (fly_larva.csv)",
+  "escape_pathways": {
+    "noci": {
+      "n_src": 12,
+      "totals": {
+        "CN": {
+          "h1_sum": 0.0,
+          "h1_n_hit": 0,
+          "h2_sum": 1571.0,
+          "h2_n_hit": 86,
+          "h3_sum": 526873.0
+        },
+        "pre_DN_VNC": {
+          "h1_sum": 76.0,
+          "h1_n_hit": 34,
+          "h2_sum": 38500.0,
+          "h2_n_hit": 389,
+          "h3_sum": 3913564.0
+        },
+        "DN_VNC": {
+          "h1_sum": 180.0,
+          "h1_n_hit": 40,
+          "h2_sum": 21356.0,
+          "h2_n_hit": 159,
+          "h3_sum": 1886429.0
+        },
+        "DN_SEZ": {
+          "h1_sum": 16.0,
+          "h1_n_hit": 9,
+          "h2_sum": 3975.0,
+          "h2_n_hit": 82,
+          "h3_sum": 809797.0
+        }
+      },
+      "top_1hop_all": [
+        {
+          "idx": 439,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 77.0
+        },
+        {
+          "idx": 1306,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 49.0
+        },
+        {
+          "idx": 1047,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN; mechano-Ch 2nd_order PN",
+          "score": 36.0
+        },
+        {
+          "idx": 426,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 35.0
+        },
+        {
+          "idx": 1675,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 32.0
+        },
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 30.0
+        },
+        {
+          "idx": 2242,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 28.0
+        },
+        {
+          "idx": 127,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 25.0
+        },
+        {
+          "idx": 416,
+          "cell_type": "PN-somato",
+          "ann": "FFN-29; noci 2nd_order PN",
+          "score": 25.0
+        },
+        {
+          "idx": 1487,
+          "cell_type": "LHN",
+          "ann": "noci 2nd_order PN",
+          "score": 25.0
+        }
+      ],
+      "top_1hop_DN_VNC": [
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 30.0
+        },
+        {
+          "idx": 1991,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 14.0
+        },
+        {
+          "idx": 2107,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 12.0
+        },
+        {
+          "idx": 45,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 10.0
+        },
+        {
+          "idx": 2123,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 10.0
+        },
+        {
+          "idx": 1857,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 10.0
+        },
+        {
+          "idx": 1709,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 9.0
+        },
+        {
+          "idx": 2159,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 9.0
+        },
+        {
+          "idx": 2323,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 8.0
+        },
+        {
+          "idx": 60,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 6.0
+        }
+      ],
+      "top_2hop_DN_VNC": [
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 2193.0
+        },
+        {
+          "idx": 1305,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1210.0
+        },
+        {
+          "idx": 1991,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1159.0
+        },
+        {
+          "idx": 2107,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 909.0
+        },
+        {
+          "idx": 2321,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 776.0
+        },
+        {
+          "idx": 60,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 694.0
+        },
+        {
+          "idx": 870,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 643.0
+        },
+        {
+          "idx": 896,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 642.0
+        },
+        {
+          "idx": 2323,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 564.0
+        },
+        {
+          "idx": 2400,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 464.0
+        }
+      ],
+      "top_2hop_pre_DN_VNC": [
+        {
+          "idx": 1036,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1084.0
+        },
+        {
+          "idx": 91,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 995.0
+        },
+        {
+          "idx": 7,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 886.0
+        },
+        {
+          "idx": 9,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 844.0
+        },
+        {
+          "idx": 772,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 816.0
+        },
+        {
+          "idx": 444,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 799.0
+        },
+        {
+          "idx": 348,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 785.0
+        },
+        {
+          "idx": 432,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 769.0
+        }
+      ]
+    },
+    "mechano": {
+      "n_src": 12,
+      "totals": {
+        "CN": {
+          "h1_sum": 2.0,
+          "h1_n_hit": 1,
+          "h2_sum": 1485.0,
+          "h2_n_hit": 85,
+          "h3_sum": 368110.0
+        },
+        "pre_DN_VNC": {
+          "h1_sum": 80.0,
+          "h1_n_hit": 32,
+          "h2_sum": 21707.0,
+          "h2_n_hit": 364,
+          "h3_sum": 2822885.0
+        },
+        "DN_VNC": {
+          "h1_sum": 45.0,
+          "h1_n_hit": 12,
+          "h2_sum": 8696.0,
+          "h2_n_hit": 134,
+          "h3_sum": 1337810.0
+        },
+        "DN_SEZ": {
+          "h1_sum": 5.0,
+          "h1_n_hit": 4,
+          "h2_sum": 3551.0,
+          "h2_n_hit": 82,
+          "h3_sum": 621900.0
+        }
+      },
+      "top_1hop_all": [
+        {
+          "idx": 274,
+          "cell_type": "ascending",
+          "ann": "unknown modality",
+          "score": 33.0
+        },
+        {
+          "idx": 63,
+          "cell_type": "ascending",
+          "ann": "unknown modality",
+          "score": 23.0
+        },
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 23.0
+        },
+        {
+          "idx": 62,
+          "cell_type": "PN-somato",
+          "ann": "mechano-Ch 2nd_order PN",
+          "score": 23.0
+        },
+        {
+          "idx": 20,
+          "cell_type": "PN-somato",
+          "ann": "mechano-Ch 2nd_order PN",
+          "score": 22.0
+        },
+        {
+          "idx": 273,
+          "cell_type": "LHN",
+          "ann": "noci 2nd_order PN; mechano-Ch 2nd_order PN",
+          "score": 22.0
+        },
+        {
+          "idx": 359,
+          "cell_type": "PN-somato",
+          "ann": "mechano-Ch 2nd_order PN",
+          "score": 19.0
+        },
+        {
+          "idx": 1894,
+          "cell_type": "PN-somato",
+          "ann": "mechano-Ch 2nd_order PN",
+          "score": 19.0
+        },
+        {
+          "idx": 46,
+          "cell_type": "ascending",
+          "ann": "A00c_a6; noci",
+          "score": 18.0
+        },
+        {
+          "idx": 356,
+          "cell_type": "PN-somato",
+          "ann": "mechano-Ch 2nd_order PN",
+          "score": 18.0
+        }
+      ],
+      "top_1hop_DN_VNC": [
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 23.0
+        },
+        {
+          "idx": 2107,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 7.0
+        },
+        {
+          "idx": 1893,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3.0
+        },
+        {
+          "idx": 60,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 2.0
+        },
+        {
+          "idx": 575,
+          "cell_type": "DN-VNC",
+          "ann": "CN-28; PL-17",
+          "score": 2.0
+        },
+        {
+          "idx": 1305,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 2.0
+        },
+        {
+          "idx": 45,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1.0
+        },
+        {
+          "idx": 1667,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1.0
+        },
+        {
+          "idx": 2216,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1.0
+        },
+        {
+          "idx": 2324,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1.0
+        }
+      ],
+      "top_2hop_DN_VNC": [
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1125.0
+        },
+        {
+          "idx": 2107,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 601.0
+        },
+        {
+          "idx": 1893,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 340.0
+        },
+        {
+          "idx": 2323,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 330.0
+        },
+        {
+          "idx": 1760,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 313.0
+        },
+        {
+          "idx": 677,
+          "cell_type": "DN-VNC",
+          "ann": "_telegoro-1",
+          "score": 291.0
+        },
+        {
+          "idx": 896,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 290.0
+        },
+        {
+          "idx": 45,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 280.0
+        },
+        {
+          "idx": 1991,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 260.0
+        },
+        {
+          "idx": 1389,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 257.0
+        }
+      ],
+      "top_2hop_pre_DN_VNC": [
+        {
+          "idx": 432,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1117.0
+        },
+        {
+          "idx": 82,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1019.0
+        },
+        {
+          "idx": 1510,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 716.0
+        },
+        {
+          "idx": 2341,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 615.0
+        },
+        {
+          "idx": 91,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 610.0
+        },
+        {
+          "idx": 2335,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 547.0
+        },
+        {
+          "idx": 833,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 546.0
+        },
+        {
+          "idx": 7,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 480.0
+        }
+      ]
+    },
+    "noci_plus_mechano": {
+      "n_src": 24,
+      "totals": {
+        "CN": {
+          "h1_sum": 2.0,
+          "h1_n_hit": 1,
+          "h2_sum": 3056.0,
+          "h2_n_hit": 97,
+          "h3_sum": 894983.0
+        },
+        "pre_DN_VNC": {
+          "h1_sum": 156.0,
+          "h1_n_hit": 57,
+          "h2_sum": 60207.0,
+          "h2_n_hit": 427,
+          "h3_sum": 6736449.0
+        },
+        "DN_VNC": {
+          "h1_sum": 225.0,
+          "h1_n_hit": 45,
+          "h2_sum": 30052.0,
+          "h2_n_hit": 167,
+          "h3_sum": 3224239.0
+        },
+        "DN_SEZ": {
+          "h1_sum": 21.0,
+          "h1_n_hit": 13,
+          "h2_sum": 7526.0,
+          "h2_n_hit": 94,
+          "h3_sum": 1431697.0
+        }
+      },
+      "top_1hop_all": [
+        {
+          "idx": 439,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 93.0
+        },
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 53.0
+        },
+        {
+          "idx": 1306,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 49.0
+        },
+        {
+          "idx": 1047,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN; mechano-Ch 2nd_order PN",
+          "score": 41.0
+        },
+        {
+          "idx": 426,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 41.0
+        },
+        {
+          "idx": 62,
+          "cell_type": "PN-somato",
+          "ann": "mechano-Ch 2nd_order PN",
+          "score": 34.0
+        },
+        {
+          "idx": 274,
+          "cell_type": "ascending",
+          "ann": "unknown modality",
+          "score": 33.0
+        },
+        {
+          "idx": 1675,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 32.0
+        },
+        {
+          "idx": 273,
+          "cell_type": "LHN",
+          "ann": "noci 2nd_order PN; mechano-Ch 2nd_order PN",
+          "score": 31.0
+        },
+        {
+          "idx": 2242,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 29.0
+        }
+      ],
+      "top_1hop_DN_VNC": [
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 53.0
+        },
+        {
+          "idx": 2107,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 19.0
+        },
+        {
+          "idx": 1991,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 14.0
+        },
+        {
+          "idx": 45,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 11.0
+        },
+        {
+          "idx": 2123,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 10.0
+        },
+        {
+          "idx": 1857,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 10.0
+        },
+        {
+          "idx": 1709,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 10.0
+        },
+        {
+          "idx": 2159,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 9.0
+        },
+        {
+          "idx": 2323,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 8.0
+        },
+        {
+          "idx": 60,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 8.0
+        }
+      ],
+      "top_2hop_DN_VNC": [
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3318.0
+        },
+        {
+          "idx": 2107,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1510.0
+        },
+        {
+          "idx": 1991,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1419.0
+        },
+        {
+          "idx": 1305,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1381.0
+        },
+        {
+          "idx": 896,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 932.0
+        },
+        {
+          "idx": 2323,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 894.0
+        },
+        {
+          "idx": 2321,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 856.0
+        },
+        {
+          "idx": 1760,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 769.0
+        },
+        {
+          "idx": 60,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 759.0
+        },
+        {
+          "idx": 870,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 716.0
+        }
+      ],
+      "top_2hop_pre_DN_VNC": [
+        {
+          "idx": 432,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1886.0
+        },
+        {
+          "idx": 82,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1773.0
+        },
+        {
+          "idx": 91,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1605.0
+        },
+        {
+          "idx": 7,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1366.0
+        },
+        {
+          "idx": 2341,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1336.0
+        },
+        {
+          "idx": 9,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1283.0
+        },
+        {
+          "idx": 1036,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1246.0
+        },
+        {
+          "idx": 444,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 1187.0
+        }
+      ]
+    },
+    "noci_2nd": {
+      "n_src": 74,
+      "totals": {
+        "CN": {
+          "h1_sum": 197.0,
+          "h1_n_hit": 49,
+          "h2_sum": 40675.0,
+          "h2_n_hit": 100,
+          "h3_sum": 6738958.0
+        },
+        "pre_DN_VNC": {
+          "h1_sum": 2497.0,
+          "h1_n_hit": 286,
+          "h2_sum": 229109.0,
+          "h2_n_hit": 473,
+          "h3_sum": 24242731.0
+        },
+        "DN_VNC": {
+          "h1_sum": 1025.0,
+          "h1_n_hit": 94,
+          "h2_sum": 120533.0,
+          "h2_n_hit": 181,
+          "h3_sum": 11963371.0
+        },
+        "DN_SEZ": {
+          "h1_sum": 243.0,
+          "h1_n_hit": 36,
+          "h2_sum": 46065.0,
+          "h2_n_hit": 117,
+          "h3_sum": 4773204.0
+        }
+      },
+      "top_1hop_all": [
+        {
+          "idx": 7,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 85.0
+        },
+        {
+          "idx": 9,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 73.0
+        },
+        {
+          "idx": 348,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 58.0
+        },
+        {
+          "idx": 349,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 52.0
+        },
+        {
+          "idx": 60,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 52.0
+        },
+        {
+          "idx": 91,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 50.0
+        },
+        {
+          "idx": 2400,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 50.0
+        },
+        {
+          "idx": 173,
+          "cell_type": "MB-FFN",
+          "ann": "FFN-23",
+          "score": 49.0
+        },
+        {
+          "idx": 439,
+          "cell_type": "PN-somato",
+          "ann": "noci 2nd_order PN",
+          "score": 47.0
+        },
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 45.0
+        }
+      ],
+      "top_1hop_DN_VNC": [
+        {
+          "idx": 60,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 52.0
+        },
+        {
+          "idx": 2400,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 50.0
+        },
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 45.0
+        },
+        {
+          "idx": 2159,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 40.0
+        },
+        {
+          "idx": 1305,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 36.0
+        },
+        {
+          "idx": 896,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 35.0
+        },
+        {
+          "idx": 2107,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 34.0
+        },
+        {
+          "idx": 1808,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 31.0
+        },
+        {
+          "idx": 870,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 30.0
+        },
+        {
+          "idx": 2161,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 29.0
+        }
+      ],
+      "top_2hop_DN_VNC": [
+        {
+          "idx": 2400,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3725.0
+        },
+        {
+          "idx": 60,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3704.0
+        },
+        {
+          "idx": 2107,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3613.0
+        },
+        {
+          "idx": 425,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3496.0
+        },
+        {
+          "idx": 1760,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3172.0
+        },
+        {
+          "idx": 1808,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3032.0
+        },
+        {
+          "idx": 2128,
+          "cell_type": "DN-VNC",
+          "ann": "_telegoro-1",
+          "score": 2556.0
+        },
+        {
+          "idx": 2045,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 2532.0
+        },
+        {
+          "idx": 677,
+          "cell_type": "DN-VNC",
+          "ann": "_telegoro-1",
+          "score": 2504.0
+        },
+        {
+          "idx": 896,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 2472.0
+        }
+      ],
+      "top_2hop_pre_DN_VNC": [
+        {
+          "idx": 7,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 4883.0
+        },
+        {
+          "idx": 9,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3880.0
+        },
+        {
+          "idx": 91,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3789.0
+        },
+        {
+          "idx": 349,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3542.0
+        },
+        {
+          "idx": 875,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 2517.0
+        },
+        {
+          "idx": 1510,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 2324.0
+        },
+        {
+          "idx": 219,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 2293.0
+        },
+        {
+          "idx": 82,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 2293.0
+        }
+      ]
+    }
+  },
+  "mbon_compartment_pathways": {
+    "mbon_app": {
+      "n_src": 24,
+      "totals": {
+        "CN": {
+          "h1_sum": 1254.0,
+          "h1_n_hit": 85,
+          "h2_sum": 144364.0,
+          "h2_n_hit": 100,
+          "h3_sum": 21232483.0
+        },
+        "pre_DN_VNC": {
+          "h1_sum": 508.0,
+          "h1_n_hit": 67,
+          "h2_sum": 188691.0,
+          "h2_n_hit": 447,
+          "h3_sum": 34420987.0
+        },
+        "DN_VNC": {
+          "h1_sum": 106.0,
+          "h1_n_hit": 17,
+          "h2_sum": 29787.0,
+          "h2_n_hit": 172,
+          "h3_sum": 9206564.0
+        },
+        "DN_SEZ": {
+          "h1_sum": 141.0,
+          "h1_n_hit": 21,
+          "h2_sum": 22796.0,
+          "h2_n_hit": 130,
+          "h3_sum": 4048773.0
+        }
+      },
+      "top_1hop_all": [
+        {
+          "idx": 1043,
+          "cell_type": "LHN",
+          "ann": "no official annotation",
+          "score": 119.0
+        },
+        {
+          "idx": 1504,
+          "cell_type": "LHN",
+          "ann": "no official annotation",
+          "score": 103.0
+        },
+        {
+          "idx": 1162,
+          "cell_type": "LN",
+          "ann": "CN-2",
+          "score": 89.0
+        },
+        {
+          "idx": 105,
+          "cell_type": "MB-FBN",
+          "ann": "CN-33; FAN-7",
+          "score": 70.0
+        },
+        {
+          "idx": 1156,
+          "cell_type": "LHN",
+          "ann": "LHN-21; CN-57",
+          "score": 69.0
+        },
+        {
+          "idx": 758,
+          "cell_type": "LHN",
+          "ann": "LHN-21; CN-57",
+          "score": 63.0
+        },
+        {
+          "idx": 598,
+          "cell_type": "MB-FBN",
+          "ann": "CN-36; FAN-4; PL-9",
+          "score": 62.0
+        },
+        {
+          "idx": 594,
+          "cell_type": "MB-FBN",
+          "ann": "FAN-8",
+          "score": 61.0
+        },
+        {
+          "idx": 337,
+          "cell_type": "MB-FBN",
+          "ann": "CN-33; FAN-7",
+          "score": 58.0
+        },
+        {
+          "idx": 138,
+          "cell_type": "pre-DN-SEZ",
+          "ann": "CN-30",
+          "score": 58.0
+        }
+      ],
+      "top_1hop_DN_VNC": [
+        {
+          "idx": 676,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 23.0
+        },
+        {
+          "idx": 1729,
+          "cell_type": "DN-VNC",
+          "ann": "CN-28; PL-17",
+          "score": 22.0
+        },
+        {
+          "idx": 1197,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 20.0
+        },
+        {
+          "idx": 575,
+          "cell_type": "DN-VNC",
+          "ann": "CN-28; PL-17",
+          "score": 11.0
+        },
+        {
+          "idx": 1780,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 5.0
+        },
+        {
+          "idx": 2840,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 5.0
+        },
+        {
+          "idx": 2216,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 4.0
+        },
+        {
+          "idx": 1190,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3.0
+        },
+        {
+          "idx": 2930,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3.0
+        },
+        {
+          "idx": 2716,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 2.0
+        }
+      ],
+      "top_2hop_DN_VNC": [
+        {
+          "idx": 676,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1280.0
+        },
+        {
+          "idx": 1197,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1261.0
+        },
+        {
+          "idx": 1840,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1181.0
+        },
+        {
+          "idx": 2045,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 870.0
+        },
+        {
+          "idx": 1729,
+          "cell_type": "DN-VNC",
+          "ann": "CN-28; PL-17",
+          "score": 857.0
+        },
+        {
+          "idx": 627,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 829.0
+        },
+        {
+          "idx": 1834,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 811.0
+        },
+        {
+          "idx": 2827,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 726.0
+        },
+        {
+          "idx": 2814,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 705.0
+        },
+        {
+          "idx": 2716,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 684.0
+        }
+      ],
+      "top_2hop_pre_DN_VNC": [
+        {
+          "idx": 1153,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 5841.0
+        },
+        {
+          "idx": 1496,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 4469.0
+        },
+        {
+          "idx": 1152,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 4043.0
+        },
+        {
+          "idx": 230,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3597.0
+        },
+        {
+          "idx": 1505,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3100.0
+        },
+        {
+          "idx": 237,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3090.0
+        },
+        {
+          "idx": 1138,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3050.0
+        },
+        {
+          "idx": 1657,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3045.0
+        }
+      ]
+    },
+    "mbon_av": {
+      "n_src": 14,
+      "totals": {
+        "CN": {
+          "h1_sum": 784.0,
+          "h1_n_hit": 56,
+          "h2_sum": 121359.0,
+          "h2_n_hit": 99,
+          "h3_sum": 17954083.0
+        },
+        "pre_DN_VNC": {
+          "h1_sum": 220.0,
+          "h1_n_hit": 37,
+          "h2_sum": 97722.0,
+          "h2_n_hit": 401,
+          "h3_sum": 26467660.0
+        },
+        "DN_VNC": {
+          "h1_sum": 35.0,
+          "h1_n_hit": 6,
+          "h2_sum": 16921.0,
+          "h2_n_hit": 165,
+          "h3_sum": 6107169.0
+        },
+        "DN_SEZ": {
+          "h1_sum": 27.0,
+          "h1_n_hit": 7,
+          "h2_sum": 15435.0,
+          "h2_n_hit": 97,
+          "h3_sum": 2876639.0
+        }
+      },
+      "top_1hop_all": [
+        {
+          "idx": 594,
+          "cell_type": "MB-FBN",
+          "ann": "FAN-8",
+          "score": 88.0
+        },
+        {
+          "idx": 736,
+          "cell_type": "MBON",
+          "ann": "MBON-a2",
+          "score": 85.0
+        },
+        {
+          "idx": 667,
+          "cell_type": "MBON",
+          "ann": "MBON-a2",
+          "score": 85.0
+        },
+        {
+          "idx": 147,
+          "cell_type": "MB-FBN",
+          "ann": "FAN-8",
+          "score": 68.0
+        },
+        {
+          "idx": 979,
+          "cell_type": "CN",
+          "ann": "no official annotation",
+          "score": 59.0
+        },
+        {
+          "idx": 2797,
+          "cell_type": "CN",
+          "ann": "no official annotation",
+          "score": 58.0
+        },
+        {
+          "idx": 602,
+          "cell_type": "MBON",
+          "ann": "MBON-d1",
+          "score": 56.0
+        },
+        {
+          "idx": 195,
+          "cell_type": "",
+          "ann": "",
+          "score": 52.0
+        },
+        {
+          "idx": 341,
+          "cell_type": "",
+          "ann": "",
+          "score": 52.0
+        },
+        {
+          "idx": 603,
+          "cell_type": "MBON",
+          "ann": "MBON-d1",
+          "score": 51.0
+        }
+      ],
+      "top_1hop_DN_VNC": [
+        {
+          "idx": 1729,
+          "cell_type": "DN-VNC",
+          "ann": "CN-28; PL-17",
+          "score": 17.0
+        },
+        {
+          "idx": 575,
+          "cell_type": "DN-VNC",
+          "ann": "CN-28; PL-17",
+          "score": 8.0
+        },
+        {
+          "idx": 676,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 4.0
+        },
+        {
+          "idx": 2840,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 3.0
+        },
+        {
+          "idx": 1197,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 2.0
+        },
+        {
+          "idx": 2818,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1.0
+        }
+      ],
+      "top_2hop_DN_VNC": [
+        {
+          "idx": 676,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1572.0
+        },
+        {
+          "idx": 1729,
+          "cell_type": "DN-VNC",
+          "ann": "CN-28; PL-17",
+          "score": 1433.0
+        },
+        {
+          "idx": 1197,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 1347.0
+        },
+        {
+          "idx": 1834,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 858.0
+        },
+        {
+          "idx": 575,
+          "cell_type": "DN-VNC",
+          "ann": "CN-28; PL-17",
+          "score": 697.0
+        },
+        {
+          "idx": 2814,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 518.0
+        },
+        {
+          "idx": 1903,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 492.0
+        },
+        {
+          "idx": 2100,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 482.0
+        },
+        {
+          "idx": 2151,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 369.0
+        },
+        {
+          "idx": 2840,
+          "cell_type": "DN-VNC",
+          "ann": "no official annotation",
+          "score": 325.0
+        }
+      ],
+      "top_2hop_pre_DN_VNC": [
+        {
+          "idx": 1823,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3312.0
+        },
+        {
+          "idx": 2802,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3291.0
+        },
+        {
+          "idx": 2059,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 3088.0
+        },
+        {
+          "idx": 1274,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 2832.0
+        },
+        {
+          "idx": 713,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 2772.0
+        },
+        {
+          "idx": 230,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 2754.0
+        },
+        {
+          "idx": 237,
+          "cell_type": "pre-DN-VNC",
+          "ann": "no official annotation",
+          "score": 2637.0
+        },
+        {
+          "idx": 2883,
+          "cell_type": "pre-DN-VNC",
+          "ann": "PL-24",
+          "score": 2164.0
+        }
+      ]
+    }
+  },
+  "mbon_app_vs_av_h2_cosine": {
+    "CN": 0.9476,
+    "pre_DN_VNC": 0.6142,
+    "DN_VNC": 0.8124,
+    "DN_SEZ": 0.7358
+  },
+  "wall_sec": 0.02
+}

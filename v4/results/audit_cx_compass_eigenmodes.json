@@ -1,0 +1,555 @@
+{
+  "audit": "audit_cx_compass_eigenmodes",
+  "dataset": "malecns_v1.0_traced_only",
+  "counts": {
+    "EPG": 46,
+    "PEG": 18,
+    "PEN_a": 20,
+    "Delta7": 42,
+    "ER": 282
+  },
+  "wedge_counts": {
+    "0": 7,
+    "45": 5,
+    "90": 4,
+    "135": 7,
+    "180": 6,
+    "225": 5,
+    "270": 6,
+    "315": 6
+  },
+  "wedge_coupling_analysis": {
+    "raw": {
+      "e2e": {
+        "circulant_profile_0_to_315": [
+          142.4,
+          52.211,
+          3.951,
+          0.877,
+          1.981,
+          0.846,
+          3.84,
+          45.41
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": 251.515,
+          "k1": 208.23,
+          "k2": 136.59,
+          "k3": 72.609,
+          "k4": 52.828
+        },
+        "k1_minus_k0": -43.286,
+        "k1_gt_k2": true,
+        "leading_eigval": 253.384,
+        "leading_eigvec_8w": [
+          0.1426,
+          0.1645,
+          0.1853,
+          0.1399,
+          0.0873,
+          0.098,
+          0.0689,
+          0.1134
+        ],
+        "peak_to_trough_ratio": 2.688,
+        "pinned_angle_deg": 65.3,
+        "pinned_R": 0.2004
+      },
+      "peg_2hop": {
+        "circulant_profile_0_to_315": [
+          3333.209,
+          787.264,
+          685.289,
+          327.622,
+          603.83,
+          341.988,
+          667.781,
+          863.943
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": 7610.926,
+          "k1": 3423.473,
+          "k2": 2583.968,
+          "k3": 2035.285,
+          "k4": 2969.292
+        },
+        "k1_minus_k0": -4187.453,
+        "k1_gt_k2": true,
+        "leading_eigval": 7664.98,
+        "leading_eigvec_8w": [
+          0.1273,
+          0.1337,
+          0.1759,
+          0.1287,
+          0.1184,
+          0.1293,
+          0.1131,
+          0.0736
+        ],
+        "peak_to_trough_ratio": 2.39,
+        "pinned_angle_deg": 104.4,
+        "pinned_R": 0.1083
+      },
+      "pena_2hop": {
+        "circulant_profile_0_to_315": [
+          38603.103,
+          23349.117,
+          6953.873,
+          838.873,
+          44.565,
+          585.365,
+          6612.608,
+          24655.633
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": 101643.137,
+          "k1": 71495.934,
+          "k2": 25081.186,
+          "k3": 5621.143,
+          "k4": 2785.16
+        },
+        "k1_minus_k0": -30147.203,
+        "k1_gt_k2": true,
+        "leading_eigval": 104199.036,
+        "leading_eigvec_8w": [
+          0.1118,
+          0.1567,
+          0.2268,
+          0.1754,
+          0.1026,
+          0.0857,
+          0.0738,
+          0.0673
+        ],
+        "peak_to_trough_ratio": 3.373,
+        "pinned_angle_deg": 93.5,
+        "pinned_R": 0.2802
+      },
+      "d7_2hop_signed": {
+        "circulant_profile_0_to_315": [
+          -1067.664,
+          -1589.658,
+          -5176.927,
+          -9468.818,
+          -11070.689,
+          -9492.283,
+          -4814.105,
+          -1666.584
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": -44346.729,
+          "k1": 21108.038,
+          "k2": -2147.322,
+          "k3": -1101.988,
+          "k4": 87.958
+        },
+        "k1_minus_k0": 65454.767,
+        "k1_gt_k2": true,
+        "leading_eigval": 22910.662,
+        "leading_eigvec_8w": [
+          0.2122,
+          0.1253,
+          0.0002,
+          0.1304,
+          0.2027,
+          0.1766,
+          0.0048,
+          0.1478
+        ],
+        "peak_to_trough_ratio": 982.289,
+        "pinned_angle_deg": 254.8,
+        "pinned_R": 0.0551
+      },
+      "er_2hop_signed": {
+        "circulant_profile_0_to_315": [
+          -48096.232,
+          -47302.188,
+          -47633.363,
+          -46838.509,
+          -46857.377,
+          -47218.161,
+          -47115.624,
+          -47499.012
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": -378560.466,
+          "k1": -1765.316,
+          "k2": -204.621,
+          "k3": -712.393,
+          "k4": -844.727
+        },
+        "k1_minus_k0": 376795.151,
+        "k1_gt_k2": false,
+        "leading_eigval": 8.244,
+        "leading_eigvec_8w": [
+          0.0708,
+          0.0575,
+          0.1238,
+          0.224,
+          0.3792,
+          0.06,
+          0.0731,
+          0.0115
+        ],
+        "peak_to_trough_ratio": 32.95,
+        "pinned_angle_deg": 156.6,
+        "pinned_R": 0.5017
+      },
+      "comb_e2e_plus_002_d7_pena": {
+        "circulant_profile_0_to_315": [
+          217.471,
+          95.73,
+          7.505,
+          -16.383,
+          -20.071,
+          -16.968,
+          7.437,
+          91.388
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": 366.108,
+          "k1": 393.437,
+          "k2": 182.458,
+          "k3": 81.647,
+          "k4": 58.574
+        },
+        "k1_minus_k0": 27.329,
+        "k1_gt_k2": true,
+        "leading_eigval": 419.967,
+        "leading_eigvec_8w": [
+          0.0906,
+          0.1958,
+          0.266,
+          0.1743,
+          0.0025,
+          0.0994,
+          0.1096,
+          0.0618
+        ],
+        "peak_to_trough_ratio": 108.055,
+        "pinned_angle_deg": 75.9,
+        "pinned_R": 0.3137
+      }
+    },
+    "homeostatic": {
+      "e2e": {
+        "circulant_profile_0_to_315": [
+          138.08,
+          49.031,
+          3.655,
+          0.842,
+          1.862,
+          0.773,
+          3.675,
+          44.334
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": 242.252,
+          "k1": 201.095,
+          "k2": 132.613,
+          "k3": 71.341,
+          "k4": 52.293
+        },
+        "k1_minus_k0": -41.157,
+        "k1_gt_k2": true,
+        "leading_eigval": 248.318,
+        "leading_eigvec_8w": [
+          0.1606,
+          0.1365,
+          0.1071,
+          0.0836,
+          0.0781,
+          0.1051,
+          0.1174,
+          0.2117
+        ],
+        "peak_to_trough_ratio": 2.711,
+        "pinned_angle_deg": 338.0,
+        "pinned_R": 0.2105
+      },
+      "peg_2hop": {
+        "circulant_profile_0_to_315": [
+          3018.891,
+          704.88,
+          623.017,
+          295.354,
+          557.177,
+          315.03,
+          594.112,
+          782.81
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": 6891.271,
+          "k1": 3082.063,
+          "k2": 2358.939,
+          "k3": 1841.366,
+          "k4": 2695.123
+        },
+        "k1_minus_k0": -3809.207,
+        "k1_gt_k2": true,
+        "leading_eigval": 6941.72,
+        "leading_eigvec_8w": [
+          0.1431,
+          0.1354,
+          0.1437,
+          0.1202,
+          0.1221,
+          0.1115,
+          0.1383,
+          0.0857
+        ],
+        "peak_to_trough_ratio": 1.676,
+        "pinned_angle_deg": 73.9,
+        "pinned_R": 0.0485
+      },
+      "pena_2hop": {
+        "circulant_profile_0_to_315": [
+          37997.388,
+          22967.71,
+          6498.247,
+          790.64,
+          45.421,
+          595.457,
+          6559.779,
+          24046.197
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": 99500.838,
+          "k1": 70215.701,
+          "k2": 24984.783,
+          "k3": 5688.232,
+          "k4": 2700.831
+        },
+        "k1_minus_k0": -29285.137,
+        "k1_gt_k2": true,
+        "leading_eigval": 100241.487,
+        "leading_eigvec_8w": [
+          0.1024,
+          0.1283,
+          0.1524,
+          0.1546,
+          0.1422,
+          0.1234,
+          0.1134,
+          0.0834
+        ],
+        "peak_to_trough_ratio": 1.853,
+        "pinned_angle_deg": 133.1,
+        "pinned_R": 0.127
+      },
+      "d7_2hop_signed": {
+        "circulant_profile_0_to_315": [
+          -1067.664,
+          -1589.658,
+          -5176.927,
+          -9468.818,
+          -11070.689,
+          -9492.283,
+          -4814.105,
+          -1666.584
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": -44346.729,
+          "k1": 21108.038,
+          "k2": -2147.322,
+          "k3": -1101.988,
+          "k4": 87.958
+        },
+        "k1_minus_k0": 65454.767,
+        "k1_gt_k2": true,
+        "leading_eigval": 22910.662,
+        "leading_eigvec_8w": [
+          0.2122,
+          0.1253,
+          0.0002,
+          0.1304,
+          0.2027,
+          0.1766,
+          0.0048,
+          0.1478
+        ],
+        "peak_to_trough_ratio": 982.289,
+        "pinned_angle_deg": 254.8,
+        "pinned_R": 0.0551
+      },
+      "er_2hop_signed": {
+        "circulant_profile_0_to_315": [
+          -48096.232,
+          -47302.188,
+          -47633.363,
+          -46838.509,
+          -46857.377,
+          -47218.161,
+          -47115.624,
+          -47499.012
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": -378560.466,
+          "k1": -1765.316,
+          "k2": -204.621,
+          "k3": -712.393,
+          "k4": -844.727
+        },
+        "k1_minus_k0": 376795.151,
+        "k1_gt_k2": false,
+        "leading_eigval": 8.244,
+        "leading_eigvec_8w": [
+          0.0708,
+          0.0575,
+          0.1238,
+          0.224,
+          0.3792,
+          0.06,
+          0.0731,
+          0.0115
+        ],
+        "peak_to_trough_ratio": 32.95,
+        "pinned_angle_deg": 156.6,
+        "pinned_R": 0.5017
+      },
+      "comb_e2e_plus_002_d7_pena": {
+        "circulant_profile_0_to_315": [
+          211.94,
+          91.787,
+          6.297,
+          -16.514,
+          -20.188,
+          -17.021,
+          7.166,
+          89.093
+        ],
+        "fft_real_modes_k0_to_k4": {
+          "k0": 352.56,
+          "k1": 383.743,
+          "k2": 178.288,
+          "k3": 80.513,
+          "k4": 57.87
+        },
+        "k1_minus_k0": 31.182,
+        "k1_gt_k2": true,
+        "leading_eigval": 391.821,
+        "leading_eigvec_8w": [
+          0.1534,
+          0.2016,
+          0.1754,
+          0.0582,
+          0.0947,
+          0.1735,
+          0.1314,
+          0.0118
+        ],
+        "peak_to_trough_ratio": 17.093,
+        "pinned_angle_deg": 64.6,
+        "pinned_R": 0.107
+      }
+    }
+  },
+  "top_15_er_subtypes": [
+    {
+      "type": "ER4m",
+      "n": 11,
+      "from_epg_syn": 4487.0,
+      "to_epg_syn": -21202.0,
+      "epg_er_epg_loop_sum": -8671108.0
+    },
+    {
+      "type": "ER6",
+      "n": 4,
+      "from_epg_syn": 4580.0,
+      "to_epg_syn": -1925.0,
+      "epg_er_epg_loop_sum": -2210701.0
+    },
+    {
+      "type": "ER2_c",
+      "n": 20,
+      "from_epg_syn": 2701.0,
+      "to_epg_syn": -14590.0,
+      "epg_er_epg_loop_sum": -1975446.0
+    },
+    {
+      "type": "ER4d",
+      "n": 26,
+      "from_epg_syn": 2598.0,
+      "to_epg_syn": -12335.0,
+      "epg_er_epg_loop_sum": -1236816.0
+    },
+    {
+      "type": "ER2_a",
+      "n": 12,
+      "from_epg_syn": 1357.0,
+      "to_epg_syn": -8225.0,
+      "epg_er_epg_loop_sum": -928971.0
+    },
+    {
+      "type": "ER1_b",
+      "n": 13,
+      "from_epg_syn": 1003.0,
+      "to_epg_syn": -5634.0,
+      "epg_er_epg_loop_sum": -443255.0
+    },
+    {
+      "type": "ER3w_b",
+      "n": 18,
+      "from_epg_syn": 587.0,
+      "to_epg_syn": -10568.0,
+      "epg_er_epg_loop_sum": -346928.0
+    },
+    {
+      "type": "ER3w_a",
+      "n": 7,
+      "from_epg_syn": 593.0,
+      "to_epg_syn": -4034.0,
+      "epg_er_epg_loop_sum": -340255.0
+    },
+    {
+      "type": "ER2_d",
+      "n": 5,
+      "from_epg_syn": 511.0,
+      "to_epg_syn": -3295.0,
+      "epg_er_epg_loop_sum": -337138.0
+    },
+    {
+      "type": "ER2_b",
+      "n": 4,
+      "from_epg_syn": 334.0,
+      "to_epg_syn": -2474.0,
+      "epg_er_epg_loop_sum": -207364.0
+    },
+    {
+      "type": "ER1_a",
+      "n": 11,
+      "from_epg_syn": 519.0,
+      "to_epg_syn": -4292.0,
+      "epg_er_epg_loop_sum": -201969.0
+    },
+    {
+      "type": "ER3w_c",
+      "n": 6,
+      "from_epg_syn": 262.0,
+      "to_epg_syn": -3513.0,
+      "epg_er_epg_loop_sum": -153517.0
+    },
+    {
+      "type": "ER1_c",
+      "n": 4,
+      "from_epg_syn": 203.0,
+      "to_epg_syn": -1552.0,
+      "epg_er_epg_loop_sum": -78562.0
+    },
+    {
+      "type": "ER3p_a",
+      "n": 14,
+      "from_epg_syn": 99.0,
+      "to_epg_syn": -8924.0,
+      "epg_er_epg_loop_sum": -65052.0
+    },
+    {
+      "type": "ER3a_c",
+      "n": 4,
+      "from_epg_syn": 48.0,
+      "to_epg_syn": -656.0,
+      "epg_er_epg_loop_sum": -8201.0
+    }
+  ],
+  "wall_sec": 8.0
+}
