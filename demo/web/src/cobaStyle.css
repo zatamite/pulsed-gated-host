@@ -142,3 +142,5 @@ html, body {
 .fill-violet { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
 .fill-amber { background: linear-gradient(90deg, #d97706, #fbbf24); }
 .fill-rose { background: linear-gradient(90deg, #be123c, #fb7185); }
+
+.ctab-v9:hover { color: #ddd6fe; background: rgba(167, 139, 250, 0.22); }

@@ -13,6 +13,7 @@ export default defineConfig({
         malecns: resolve(__dirname, 'malecns.html'),
         coba: resolve(__dirname, 'coba.html'),
         embodied: resolve(__dirname, 'embodied.html'),
+        probe: resolve(__dirname, 'probe.html'),
       },
     },
   },

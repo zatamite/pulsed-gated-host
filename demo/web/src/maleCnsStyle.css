@@ -174,3 +174,5 @@ html, body {
   font-size: 10px; color: #f8fafc;
 }
 .sim-clock { font-family: Consolas, monospace; color: #f59e0b; }
+
+.ctab-v9:hover { color: #ddd6fe; background: rgba(167, 139, 250, 0.22); }

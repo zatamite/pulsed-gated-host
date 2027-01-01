@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23071320' stroke='%23a78bfa' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23a78bfa'/%3E%3C/svg%3E" />
+  <title>Window Into the Mind v9.0 — Interactive Brain Probe &amp; A100 Atlas (Volume 4)</title>
+  <link rel="stylesheet" href="./src/probeStyle.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>BRAIN PROBE LAB <span class="ver-tag">v9.0</span></h1>
+        <p class="subtitle">MaleCNS v1.0 A100 Atlas • 533 Nodes (n=8) • 435 Pairs (n=4) • Zero-Backprop Connectome</p>
+      </div>
+    </div>
+
+    <div id="beh-badge" class="beh-badge">IDLE • SELECT A PROBE</div>
+
+    <div class="topbar-right">
+      <nav class="connectome-tabs" aria-label="Connectome selector">
+        <a class="ctab ctab-v783" href="./index.html">v783 Brain</a>
+        <a class="ctab ctab-mcns" href="./malecns.html">MaleCNS +VNC</a>
+        <a class="ctab ctab-coba" href="./coba.html">COBA v7.0</a>
+        <a class="ctab ctab-v8" href="./embodied.html">3D Body v8.0</a>
+        <a class="ctab ctab-v9 active" href="./probe.html">Probe v9.0</a>
+      </nav>
+      <span id="mode-badge" class="badge badge-loading">LOADING...</span>
+      <button id="btn-audio" class="btn-icon" title="Toggle synthesized wing-song / probe pulse">🔇</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Probe Console -->
+    <section class="panel left-panel">
+      <div class="deck-group">
+        <label>VOLUME 4 SHOWCASE EXPERIMENTS</label>
+        <div class="btn-col" id="showcase-list"></div>
+      </div>
+
+      <div class="deck-group">
+        <label>ELECTRODE CONTROLS</label>
+        <div class="seg-row" style="margin-bottom:6px">
+          <button id="btn-stim" class="seg active">⚡ Stimulate</button>
+          <button id="btn-clear-b" class="seg">Clear B</button>
+          <button id="btn-reset" class="seg">↺ Rest</button>
+        </div>
+        <div class="active-slots">
+          <div class="slot slot-a"><span>PROBE A</span><strong id="slot-a-name">—</strong></div>
+          <div class="slot slot-b"><span>PROBE B</span><strong id="slot-b-name">Optional (30×30 pair)</strong></div>
+        </div>
+        <p class="tiny-note">Click a node to aim <strong>Probe A</strong>. Shift-click (or click <strong>+B</strong>) to add a second electrode and read real A100 <code>30×30</code> synergy/conflict.</p>
+      </div>
+
+      <div class="deck-group list-group">
+        <label>533 VERIFIED A100 NODES (SEARCH &amp; FILTER)</label>
+        <input id="node-search" class="search-inp" type="text" placeholder="Search DNpe050, LPLC2, P1, sugar..." />
+        <div class="chip-row" id="cat-chips"></div>
+        <div id="node-list" class="node-list"></div>
+      </div>
+    </section>
+
+    <!-- Center 3D Fly + Live Probe Stage -->
+    <section class="panel stage-panel">
+      <div class="stage-head">
+        <span>LIVE 3D SPECIMEN <small id="rig-sub">(NeuroMechFly PBR Male • Procedural Pose from Exact A100 Rates)</small></span>
+        <span id="probe-pill" class="stim-pill">No electrode active</span>
+      </div>
+      <div id="fly-3d-wrap" class="fly-3d-wrap"></div>
+      <div class="stage-foot">
+        <span class="honesty-pill">Honest Science: Rates &amp; Welch <em>p</em>-values are exact A100 n=8/n=4 measurements; 3D fly pose maps those rates visually.</span>
+        <div class="seg-row cam-mini" id="cam-row">
+          <button class="seg active" data-cam="iso">3/4</button>
+          <button class="seg" data-cam="side">Side</button>
+          <button class="seg" data-cam="top">Top</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Real A100 Telemetry & Synergy Readout -->
+    <section class="panel right-panel">
+      <div class="deck-group">
+        <label>PROBE A STATS (EXACT A100 n=8)</label>
+        <div class="kpi-grid" id="kpi-grid"></div>
+      </div>
+
+      <div class="deck-group">
+        <label>10 MOTOR &amp; CIRCUIT OUTPUTS (LIVE Hz)</label>
+        <div id="meter-list" class="meter-list"></div>
+      </div>
+
+      <div class="deck-group" id="synergy-card">
+        <label>DUAL-ELECTRODE 30×30 SYNERGY (A + B)</label>
+        <div id="synergy-body" class="tiny-note">Select two modules from the canonical 30×30 set (e.g. <code>LPLC2</code> + <code>LB3bc_sugar</code>) to inspect real nonlinear synergy or conflict.</div>
+      </div>
+
+      <div class="deck-group" id="showcase-card">
+        <label>EXPERIMENT BENCHMARK</label>
+        <p id="sc-summary" class="tiny-note">Pick a Volume 4 showcase on the left or probe any of the 533 real MaleCNS conditions.</p>
+        <canvas id="sc-canvas" width="290" height="120"></canvas>
+        <p id="sc-src" class="tiny-note" style="opacity:0.75"></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/probeMain.js"></script>
+</body>
+</html>

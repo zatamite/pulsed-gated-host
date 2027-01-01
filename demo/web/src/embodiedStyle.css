@@ -63,6 +63,7 @@ html, body {
 .ctab-v783:hover { color: #6ee7b7; background: rgba(16, 185, 129, 0.16); }
 .ctab-mcns:hover { color: #fde68a; background: rgba(245, 158, 11, 0.16); }
 .ctab-coba:hover { color: #99f6e4; background: rgba(45, 212, 191, 0.16); }
+.ctab-v9:hover { color: #ddd6fe; background: rgba(167, 139, 250, 0.22); }
 .ctab-v8.active { background: rgba(56, 189, 248, 0.28); color: #e0f2fe; border: 1px solid rgba(56, 189, 248, 0.65); }
 
 .badge { font-size: 9.2px; font-weight: 700; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
