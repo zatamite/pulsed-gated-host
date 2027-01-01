@@ -1,11 +1,13 @@
-// gymMain.js — Living Dual-Fly Gym v10.0
+// gymMain.js — Living Dual-Fly Gym v10.3
 // Sunlit naturalistic 3D terrarium hosting Male (MaleCNS v1.0) + Female (FlyWire v783)
 // running BOTH real EM sub-connectomes live in dualBrainWorker.js.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { SynapseMicroscope } from './synapseMicroscope.js';
+import { GymAudio } from './gymAudio.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -47,6 +49,18 @@ const pointerNdc = new THREE.Vector2();
 let ptrDownXY = { x: 0, y: 0 };
 let cvaMistMesh;
 let peachAromaRing;
+let peachMemAura, moldMemAura;
+let mainPeachMem = 0, mainMoldMem = 0;
+let groundMesh = null, peachTexShared = null, soilBumpShared = null;
+const extraPeaches = [];
+const extraMolds = [];
+let dropSeq = 1;
+let dropToolTimer = 0;
+let rainLines = null, rainVel = null, rainRipples = [];
+let sunbeamGroup = null, sunbeamMats = [];
+const predShadowTextures = {};
+const PRED_CYCLE = ['hand', 'dragonfly', 'spider'];
+let predCycleIdx = 0;
 let dustMotes;
 let synapseScope = null;
 let hemiLight = null, sunLight = null, fillLight = null, rimLight = null;
@@ -95,6 +109,7 @@ const male = {
   wanderCd: 2.0,
   walkPhase: 0,
   hopTimer: 0, hopDur: 0.55, hopHeight: 0.65, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
+  mem: new Map(),
   pose: makePose(),
   root: null, model: null, joints: {}, restQuats: {},
 };
@@ -122,6 +137,7 @@ const female = {
   wanderCd: 2.5,
   walkPhase: 0,
   hopTimer: 0, hopDur: 0.55, hopHeight: 0.60, hopStart: { x: 0, z: 0 }, hopEnd: { x: 0, z: 0 },
+  mem: new Map(),
   pose: makePose(),
   root: null, model: null, joints: {}, restQuats: {},
 };
@@ -132,6 +148,8 @@ const world = {
   autoCd: 9.0,
   predActive: false,
   predT: 0,
+  predKind: 'hand',
+  predHeading: 0,
   predStart: new THREE.Vector2(-10, -4),
   predEnd: new THREE.Vector2(10, 4),
   dustActive: false,
@@ -145,6 +163,8 @@ const world = {
   darkMode: false,
   darkBlend: 0.0,
   darkAutoTimer: 0.0,
+  rainMode: false,
+  dropTool: null, // null | 'peach' | 'mold'
   toastText: '',
 };
 
@@ -161,10 +181,8 @@ function schmitt(val, prevOn, onTh = 0.42, offTh = 0.16) {
   return prevOn ? (val > offTh) : (val > onTh);
 }
 
-// WebAudio optional wing song
-let audioOn = false;
-let audioCtx = null;
-let lastSongBeep = 0;
+// Procedural Web Audio engine (ambience, rain droplets, night crickets, authentic pulse+sine courtship song, reactive foley)
+const gymAudio = new GymAudio();
 
 function toast(msg) {
   world.toastText = msg;
@@ -375,13 +393,19 @@ function initTerrarium() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.94;
   wrap.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
   daySkyBg = makeSkyTexture();
   scene.background = daySkyBg;
-  scene.fog = new THREE.FogExp2(0xe4d7b2, 0.019);
+  scene.fog = new THREE.FogExp2(0xdccda4, 0.017);
+
+  // Subtle procedural IBL reflections (keeps rich contrast while glass, dew, eyes & wings glint!)
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.24;
+  pmrem.dispose();
 
   camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 90);
   camera.position.set(0.8, 6.2, 10.6);
@@ -395,9 +419,9 @@ function initTerrarium() {
   controls.maxPolarAngle = Math.PI * 0.47;
 
   // Golden-hour natural 3-point lighting (smoothly interpolates to moonlit darkness!)
-  hemiLight = new THREE.HemisphereLight(0xfef7d6, 0x2f3b26, 1.15);
+  hemiLight = new THREE.HemisphereLight(0xfef3c8, 0x2a3320, 0.78);
   scene.add(hemiLight);
-  sunLight = new THREE.DirectionalLight(0xfff0c4, 2.55);
+  sunLight = new THREE.DirectionalLight(0xffebc0, 2.15);
   sunLight.position.set(9, 13, 6);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
@@ -418,6 +442,7 @@ function initTerrarium() {
 
   // Rich bumped soil ground dish (flat where flies walk so feet stay planted!)
   const soil = makeSoilTextures();
+  soilBumpShared = soil.bumpMap;
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(ARENA_R + 0.8, 72),
     new THREE.MeshStandardMaterial({ map: soil.map, bumpMap: soil.bumpMap, bumpScale: 0.16, roughness: 0.94, metalness: 0.02 })
@@ -425,6 +450,7 @@ function initTerrarium() {
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
+  groundMesh = ground;
 
   // Walnut wooden base rim + moss ring + subtle glass dish wall
   const barkTex = makeBarkTexture();
@@ -440,17 +466,21 @@ function initTerrarium() {
 
   const glassWall = new THREE.Mesh(
     new THREE.CylinderGeometry(ARENA_R + 0.62, ARENA_R + 0.62, 1.35, 72, 1, true),
-    new THREE.MeshStandardMaterial({
-      color: 0xeef8f4, roughness: 0.08, metalness: 0.15,
-      transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false,
+    new THREE.MeshPhysicalMaterial({
+      color: 0xeef8f4, roughness: 0.05, metalness: 0.08,
+      clearcoat: 1.0, clearcoatRoughness: 0.05,
+      transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false,
     })
   );
   glassWall.position.y = 0.72;
   scene.add(glassWall);
 
   const glassLip = new THREE.Mesh(
-    new THREE.TorusGeometry(ARENA_R + 0.62, 0.045, 10, 72),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.06, metalness: 0.3, transparent: true, opacity: 0.35 })
+    new THREE.TorusGeometry(ARENA_R + 0.62, 0.045, 12, 72),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, roughness: 0.04, metalness: 0.18,
+      clearcoat: 1.0, clearcoatRoughness: 0.04, transparent: true, opacity: 0.42,
+    })
   );
   glassLip.rotation.x = Math.PI / 2;
   glassLip.position.y = 1.40;
@@ -460,6 +490,7 @@ function initTerrarium() {
   const peachGroup = new THREE.Group();
   peachGroup.position.set(PEACH_POS.x, 0, PEACH_POS.y);
   const peachTex = makePeachTexture();
+  peachTexShared = peachTex;
   const peachBody = new THREE.Mesh(
     new THREE.CylinderGeometry(PEACH_R * 0.74, PEACH_R * 0.88, 0.24, 40),
     [
@@ -481,7 +512,10 @@ function initTerrarium() {
   pit.castShadow = true;
   peachGroup.add(pit);
   // Glistening nectar droplets
-  const dropMat = new THREE.MeshStandardMaterial({ color: 0xfff3a8, roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.78 });
+  const dropMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfff3a8, roughness: 0.04, metalness: 0.06,
+    clearcoat: 1.0, clearcoatRoughness: 0.04, transparent: true, opacity: 0.84,
+  });
   [[-0.58, 0.34, 0.075], [0.55, 0.45, 0.062], [-0.25, -0.62, 0.068], [0.68, -0.35, 0.055], [-0.72, -0.15, 0.05], [0.28, 0.72, 0.048], [-0.46, 0.76, 0.042], [0.82, 0.18, 0.044], [-0.12, 0.88, 0.040]].forEach(([dx, dz, r]) => {
     const dr = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), dropMat);
     dr.scale.set(1.2, 0.55, 1.0);
@@ -495,6 +529,13 @@ function initTerrarium() {
   peachAromaRing.rotation.x = -Math.PI / 2;
   peachAromaRing.position.y = 0.018;
   peachGroup.add(peachAromaRing);
+  peachMemAura = new THREE.Mesh(
+    new THREE.RingGeometry(PEACH_R * 1.02, PEACH_R * 1.18, 40),
+    new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  peachMemAura.rotation.x = -Math.PI / 2;
+  peachMemAura.position.y = 0.024;
+  peachGroup.add(peachMemAura);
   scene.add(peachGroup);
 
   // Organic bitter mold patch (bumpy dark cushion + teal-grey spore tufts)
@@ -519,7 +560,70 @@ function initTerrarium() {
     puff.castShadow = true;
     bitterGroup.add(puff);
   }
+  moldMemAura = new THREE.Mesh(
+    new THREE.RingGeometry(BITTER_R * 0.88, BITTER_R * 1.04, 40),
+    new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  moldMemAura.rotation.x = -Math.PI / 2;
+  moldMemAura.position.y = 0.024;
+  bitterGroup.add(moldMemAura);
   scene.add(bitterGroup);
+
+  // Falling rain streak line-segments + ground splash ripples (hidden until #act-rain toggled!)
+  const rN = 240;
+  const rPos = new Float32Array(rN * 6);
+  rainVel = new Float32Array(rN);
+  for (let i = 0; i < rN; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const rr = Math.sqrt(Math.random()) * ARENA_R;
+    const rx = Math.cos(a) * rr;
+    const ry = Math.random() * 7.5;
+    const rz = Math.sin(a) * rr;
+    rPos[i * 6] = rx; rPos[i * 6 + 1] = ry; rPos[i * 6 + 2] = rz;
+    rPos[i * 6 + 3] = rx - 0.04; rPos[i * 6 + 4] = ry - 0.36; rPos[i * 6 + 5] = rz;
+    rainVel[i] = 7.5 + Math.random() * 3.8;
+  }
+  const rGeo = new THREE.BufferGeometry();
+  rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
+  rainLines = new THREE.LineSegments(
+    rGeo,
+    new THREE.LineBasicMaterial({ color: 0xcbeeff, transparent: true, opacity: 0.56, depthWrite: false })
+  );
+  rainLines.visible = false;
+  scene.add(rainLines);
+
+  rainRipples = [];
+  for (let i = 0; i < 6; i++) {
+    const rpMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.14, 0.21, 24),
+      new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+    );
+    rpMesh.rotation.x = -Math.PI / 2;
+    rpMesh.position.y = 0.028;
+    rpMesh.visible = false;
+    scene.add(rpMesh);
+    rainRipples.push({ mesh: rpMesh, t: Math.random(), dur: 0.55 + Math.random() * 0.25 });
+  }
+
+  // Subtle warm volumetric sunbeam shafts descending from sunLight direction
+  sunbeamGroup = new THREE.Group();
+  sunbeamMats = [];
+  const beamTex = makeSunbeamTexture();
+  [
+    { x: 1.5, y: 4.1, z: 0.9, rx: 0.44, rz: -0.56, rt: 0.85, rb: 2.45, h: 9.4, op: 0.075 },
+    { x: -1.4, y: 3.9, z: -0.2, rx: 0.42, rz: -0.54, rt: 0.65, rb: 1.95, h: 9.0, op: 0.055 },
+  ].forEach((b) => {
+    const mat = new THREE.MeshBasicMaterial({
+      map: beamTex, color: 0xfff3c4, transparent: true, opacity: b.op,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(b.rt, b.rb, b.h, 24, 1, true), mat);
+    shaft.position.set(b.x, b.y, b.z);
+    shaft.rotation.set(b.rx, 0, b.rz);
+    sunbeamGroup.add(shaft);
+    sunbeamMats.push({ mat, baseOp: b.op });
+  });
+  scene.add(sunbeamGroup);
 
   // Natural bumped river pebbles & multi-tuft mossy cushions
   const stoneMats = [
@@ -547,6 +651,22 @@ function initTerrarium() {
     m.castShadow = true;
     m.receiveShadow = true;
     scene.add(m);
+    // Delicate macro grass/clover blades around moss cushions for richer ground detail
+    if (kind === 'moss') {
+      const bladeMat = new THREE.MeshStandardMaterial({
+        color: idx % 2 === 0 ? 0x67943f : 0x527b32, roughness: 0.68, side: THREE.DoubleSide,
+      });
+      for (let b = 0; b < 6; b++) {
+        const ba = (b / 6) * Math.PI * 2 + idx * 0.7;
+        const br = s * (0.28 + (b % 3) * 0.14);
+        const bh = 0.24 + (b % 3) * 0.12;
+        const blade = new THREE.Mesh(new THREE.ConeGeometry(0.032, bh, 4), bladeMat);
+        blade.position.set(x + Math.cos(ba) * br, bh * 0.45 + 0.05, z + Math.sin(ba) * br);
+        blade.rotation.set((Math.random() - 0.5) * 0.36, ba, (Math.random() - 0.5) * 0.36);
+        blade.castShadow = true;
+        scene.add(blade);
+      }
+    }
   });
 
   // Fallen gnarled bark twigs near edge
@@ -598,7 +718,10 @@ function initTerrarium() {
   });
 
   // Dewdrops sparkling lightly on moss
-  const dewMat = new THREE.MeshStandardMaterial({ color: 0xe6f9ff, roughness: 0.03, metalness: 0.25, transparent: true, opacity: 0.72 });
+  const dewMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe6f9ff, roughness: 0.03, metalness: 0.08,
+    clearcoat: 1.0, clearcoatRoughness: 0.03, transparent: true, opacity: 0.80,
+  });
   [[-4.5, 0.28, 3.1], [-4.8, 0.26, 3.45], [1.7, 0.25, 4.7], [0.9, 0.25, -5.0], [-3.4, 0.27, -4.1]].forEach(([dx, dy, dz]) => {
     const dw = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), dewMat);
     dw.scale.set(1.15, 0.7, 1.15);
@@ -628,7 +751,11 @@ function initTerrarium() {
   moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
   dustMotes = new THREE.Points(
     moteGeo,
-    new THREE.PointsMaterial({ color: 0xfef3c7, size: 0.08, transparent: true, opacity: 0.52 })
+    new THREE.PointsMaterial({
+      color: 0xfef3c7, map: makeSoftMoteTexture(), size: 0.24,
+      transparent: true, opacity: 0.62, alphaTest: 0.01,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    })
   );
   scene.add(dustMotes);
 
@@ -644,14 +771,20 @@ function initTerrarium() {
   }
   scene.add(dustGroup);
 
-  // Overhead Predator Shadow
+  // Biologically realistic looming predator shadows (descending hand, dragonfly, jumping spider)
+  predShadowTextures.hand = makePredatorShadowTex('hand');
+  predShadowTextures.dragonfly = makePredatorShadowTex('dragonfly');
+  predShadowTextures.spider = makePredatorShadowTex('spider');
   predatorGroup = new THREE.Group();
   predatorShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(2.4, 32),
-    new THREE.MeshBasicMaterial({ color: 0x0b0f0a, transparent: true, opacity: 0.0, depthWrite: false })
+    new THREE.PlaneGeometry(4.8, 4.8),
+    new THREE.MeshBasicMaterial({
+      map: predShadowTextures.hand, transparent: true, opacity: 0.0,
+      depthWrite: false, side: THREE.DoubleSide,
+    })
   );
   predatorShadow.rotation.x = -Math.PI / 2;
-  predatorShadow.position.y = 0.035;
+  predatorShadow.position.y = 0.042;
   scene.add(predatorShadow);
 
   // Faint cVA pheromone mist ring around mated female
@@ -708,41 +841,51 @@ function setupFlyModel(fly, model, sex) {
     if (obj.isMesh) {
       obj.castShadow = true;
       obj.receiveShadow = true;
-      obj.material = obj.material.clone();
+      const baseMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.34, metalness: 0.02 });
       const nm = obj.name || '';
       if (nm.includes('_eye')) {
-        obj.material.color.setHex(0xb91c1c);
-        obj.material.emissive.setHex(0x450a0a);
-        obj.material.emissiveIntensity = 0.22;
-        obj.material.roughness = 0.16;
+        baseMat.color.setHex(0xb91c1c);
+        baseMat.emissive.setHex(0x450a0a);
+        baseMat.emissiveIntensity = 0.22;
+        baseMat.roughness = 0.14;
+        baseMat.clearcoat = 0.65;
+        baseMat.clearcoatRoughness = 0.18;
       } else if (nm.includes('_wing')) {
         obj.castShadow = false;
         obj.receiveShadow = false;
-        obj.material.color.setHex(0xeef8ff);
-        obj.material.transparent = true;
-        obj.material.opacity = 0.42;
-        obj.material.depthWrite = false;
-        obj.material.side = THREE.DoubleSide;
-        obj.material.roughness = 0.12;
+        baseMat.color.setHex(0xeef8ff);
+        baseMat.transparent = true;
+        baseMat.opacity = 0.44;
+        baseMat.depthWrite = false;
+        baseMat.side = THREE.DoubleSide;
+        baseMat.roughness = 0.14;
+        baseMat.clearcoat = 0.85;
+        baseMat.clearcoatRoughness = 0.12;
       } else if (isMale && (nm.includes('abdomen4') || nm.includes('abdomen5') || nm.includes('abdomen6'))) {
-        obj.material.color.setHex(0x13100d); // glossy solid black male rear cap
-        obj.material.roughness = 0.24;
+        baseMat.color.setHex(0x13100d); // glossy solid black male rear cap
+        baseMat.roughness = 0.24;
+        baseMat.clearcoat = 0.42;
       } else if (!isMale && (nm.includes('abdomen2') || nm.includes('abdomen4') || nm.includes('abdomen6'))) {
-        obj.material.color.setHex(0x3a2415); // female narrow dark tergite bands
-        obj.material.roughness = 0.34;
+        baseMat.color.setHex(0x3a2415); // female narrow dark tergite bands
+        baseMat.roughness = 0.34;
+        baseMat.clearcoat = 0.35;
       } else if (!isMale && (nm.includes('abdomen1') || nm.includes('abdomen3') || nm.includes('abdomen5'))) {
-        obj.material.color.setHex(0xd49c54); // warm golden-tan female stripes
-        obj.material.roughness = 0.30;
+        baseMat.color.setHex(0xd49c54); // warm golden-tan female stripes
+        baseMat.roughness = 0.30;
+        baseMat.clearcoat = 0.35;
       } else if (isMale && (nm.includes('lf_tarsus1') || nm.includes('rf_tarsus1'))) {
-        obj.material.color.setHex(0x14100d); // male-only dark sex comb region
-        obj.material.roughness = 0.30;
+        baseMat.color.setHex(0x14100d); // male-only dark sex comb region
+        baseMat.roughness = 0.30;
       } else if (nm.includes('head') || nm.includes('thorax') || nm.includes('abdomen')) {
-        obj.material.color.setHex(isMale ? 0xa86b2c : 0xbd803b);
-        obj.material.roughness = 0.34;
+        baseMat.color.setHex(isMale ? 0xa86b2c : 0xbd803b);
+        baseMat.roughness = 0.32;
+        baseMat.clearcoat = 0.45;
+        baseMat.clearcoatRoughness = 0.25;
       } else {
-        obj.material.color.setHex(isMale ? 0x6b4320 : 0x7c4e24);
-        obj.material.roughness = 0.42;
+        baseMat.color.setHex(isMale ? 0x6b4320 : 0x7c4e24);
+        baseMat.roughness = 0.42;
       }
+      obj.material = baseMat;
     }
   });
 
@@ -982,22 +1125,207 @@ function updateBrainMeters() {
 }
 
 // -----------------------------------------------------------------------------
-// Audio Synthesis (Optional real Drosophila ~160 Hz Pulse + ~140 Hz Sine Hum)
+// Procedural Graphics Helpers (Soft Motes, Sunbeam Shafts & Realistic Predator Shadows)
 // -----------------------------------------------------------------------------
-function playWingSongBurst(nowMs) {
-  if (!audioOn || nowMs - lastSongBeep < 140) return;
-  lastSongBeep = nowMs;
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const t = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(165 + Math.random() * 25, t);
-  g.gain.setValueAtTime(0.025, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
-  osc.connect(g).connect(audioCtx.destination);
-  osc.start(t);
-  osc.stop(t + 0.05);
+function makeSoftMoteTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0.0, 'rgba(255, 250, 224, 1.0)');
+  g.addColorStop(0.35, 'rgba(254, 240, 178, 0.55)');
+  g.addColorStop(1.0, 'rgba(254, 240, 178, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeSunbeamTexture() {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0.0, 'rgba(255, 245, 200, 0.0)');
+  g.addColorStop(0.18, 'rgba(255, 245, 200, 0.92)');
+  g.addColorStop(0.75, 'rgba(255, 240, 185, 0.35)');
+  g.addColorStop(1.0, 'rgba(255, 240, 185, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 256);
+  return new THREE.CanvasTexture(c);
+}
+
+function makePredatorShadowTex(kind) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+  ctx.fillStyle = '#070a08';
+  ctx.strokeStyle = '#070a08';
+  ctx.shadowColor = '#070a08';
+  ctx.shadowBlur = 14;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (kind === 'hand') {
+    // Organic feathered human hand shadow reaching in (no boxy wrist edge, smooth penumbra!)
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    // Smooth palm + tapered wrist fading downward
+    ctx.moveTo(86, 232);
+    ctx.quadraticCurveTo(80, 192, 80, 166);
+    ctx.quadraticCurveTo(72, 152, 54, 134);
+    ctx.quadraticCurveTo(44, 122, 56, 114);
+    ctx.quadraticCurveTo(68, 112, 84, 132);
+    // Index
+    ctx.quadraticCurveTo(82, 88, 84, 62);
+    ctx.quadraticCurveTo(88, 46, 98, 52);
+    ctx.quadraticCurveTo(104, 62, 105, 112);
+    // Middle
+    ctx.quadraticCurveTo(109, 68, 114, 42);
+    ctx.quadraticCurveTo(120, 28, 129, 40);
+    ctx.quadraticCurveTo(132, 64, 131, 112);
+    // Ring
+    ctx.quadraticCurveTo(139, 76, 146, 54);
+    ctx.quadraticCurveTo(154, 42, 161, 56);
+    ctx.quadraticCurveTo(160, 86, 154, 120);
+    // Pinky
+    ctx.quadraticCurveTo(166, 96, 174, 80);
+    ctx.quadraticCurveTo(182, 72, 186, 86);
+    ctx.quadraticCurveTo(182, 114, 170, 148);
+    // Outer palm edge down to tapered forearm
+    ctx.quadraticCurveTo(168, 190, 156, 232);
+    ctx.quadraticCurveTo(122, 248, 86, 232);
+    ctx.closePath();
+    ctx.fill();
+    // Soft alpha fade over bottom wrist so it never clips hard
+    const fade = ctx.createLinearGradient(0, 198, 0, 254);
+    fade.addColorStop(0, 'rgba(0,0,0,0)');
+    fade.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 198, 256, 58);
+    ctx.globalCompositeOperation = 'source-over';
+  } else if (kind === 'dragonfly') {
+    // Fast-overhead 4-wing dragonfly/wasp silhouette (heading = +Y / up)
+    ctx.beginPath(); ctx.ellipse(128, 128, 10, 82, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(128, 56, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(68, 88, 62, 16, -0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(188, 88, 62, 16, 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(76, 122, 52, 14, 0.12, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(180, 122, 52, 14, -0.12, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Crouched 8-legged jumping spider silhouette lunging forward
+    ctx.beginPath(); ctx.ellipse(128, 112, 22, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(128, 154, 28, 34, 0, 0, Math.PI * 2); ctx.fill();
+    const legPairs = [
+      [[108, 104], [74, 72], [58, 42]],
+      [[106, 114], [62, 102], [38, 88]],
+      [[108, 126], [64, 142], [44, 162]],
+      [[112, 136], [76, 174], [66, 204]],
+    ];
+    ctx.lineWidth = 8.5;
+    legPairs.forEach((pts) => {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      ctx.lineTo(pts[1][0], pts[1][1]);
+      ctx.lineTo(pts[2][0], pts[2][1]);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(256 - pts[0][0], pts[0][1]);
+      ctx.lineTo(256 - pts[1][0], pts[1][1]);
+      ctx.lineTo(256 - pts[2][0], pts[2][1]);
+      ctx.stroke();
+    });
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// Extra click-to-drop peach/mold patches + per-fly spatial MB memory rings
+function updateDropButtons() {
+  const s = $('act-sugar');
+  const b = $('act-bitter');
+  if (s) s.classList.toggle('arm-drop', world.dropTool === 'peach');
+  if (b) b.classList.toggle('arm-drop', world.dropTool === 'mold');
+}
+
+function dropExtraPeach(x, z) {
+  if (extraPeaches.length >= 4) {
+    const old = extraPeaches.shift();
+    scene.remove(old.mesh);
+  }
+  const r = 1.05;
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(r * 0.74, r * 0.88, 0.21, 32),
+    [
+      new THREE.MeshStandardMaterial({ color: 0xd96136, roughness: 0.54 }),
+      new THREE.MeshStandardMaterial({ map: peachTexShared, roughness: 0.34, metalness: 0.04 }),
+      new THREE.MeshStandardMaterial({ color: 0xb54026, roughness: 0.7 }),
+    ]
+  );
+  body.position.y = 0.08; body.receiveShadow = true; body.castShadow = true;
+  g.add(body);
+  const pit = new THREE.Mesh(
+    makeBumpyRock(0.20, 2.1 + dropSeq, 0.45),
+    new THREE.MeshStandardMaterial({ color: 0x6c3520, roughness: 0.65 })
+  );
+  pit.position.set(0.06, 0.19, -0.02); pit.castShadow = true;
+  g.add(pit);
+  const aura = new THREE.Mesh(
+    new THREE.RingGeometry(r * 0.94, r * 1.12, 32),
+    new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  aura.rotation.x = -Math.PI / 2; aura.position.y = 0.024;
+  g.add(aura);
+  g.position.set(x, 0, z);
+  scene.add(g);
+  extraPeaches.push({ id: `p${dropSeq++}`, x, z, r, mesh: g, aura, mem: 0 });
+}
+
+function dropExtraMold(x, z) {
+  if (extraMolds.length >= 4) {
+    const old = extraMolds.shift();
+    scene.remove(old.mesh);
+  }
+  const r = 0.95;
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(
+    makeBumpyRock(r * 0.72, 6.3 + dropSeq, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x343f34, bumpMap: soilBumpShared, bumpScale: 0.10, roughness: 0.96 })
+  );
+  base.position.y = 0.03; base.receiveShadow = true; base.castShadow = true;
+  g.add(base);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + dropSeq * 0.4;
+    const puff = new THREE.Mesh(
+      makeBumpyRock(0.15 + (i % 2) * 0.04, i * 1.9 + dropSeq, 0.48),
+      new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x526b5c : 0x3e4f43, roughness: 0.98 })
+    );
+    puff.position.set(Math.cos(a) * 0.32, 0.07, Math.sin(a) * 0.32);
+    puff.castShadow = true;
+    g.add(puff);
+  }
+  const aura = new THREE.Mesh(
+    new THREE.RingGeometry(r * 0.90, r * 1.08, 32),
+    new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  aura.rotation.x = -Math.PI / 2; aura.position.y = 0.024;
+  g.add(aura);
+  g.position.set(x, 0, z);
+  scene.add(g);
+  extraMolds.push({ id: `m${dropSeq++}`, x, z, r, mesh: g, aura, mem: 0 });
+}
+
+function nearestAnyPatch(mainPos, mainR, mainId, extras, x, z) {
+  let best = { id: mainId, x: mainPos.x, z: mainPos.y, r: mainR, d: Math.hypot(x - mainPos.x, z - mainPos.y), extra: null };
+  for (const p of extras) {
+    const d = Math.hypot(x - p.x, z - p.z);
+    if (d < best.d) best = { id: p.id, x: p.x, z: p.z, r: p.r, d, extra: p };
+  }
+  return best;
 }
 
 // -----------------------------------------------------------------------------
@@ -1007,15 +1335,27 @@ function triggerPredator() {
   if (world.predActive) return;
   world.predActive = true;
   world.predT = 0;
+  world.predKind = PRED_CYCLE[predCycleIdx % PRED_CYCLE.length];
+  predCycleIdx++;
   const a = Math.random() * Math.PI * 2;
-  world.predStart.set(Math.cos(a) * 10, Math.sin(a) * 10);
-  world.predEnd.set(-Math.cos(a) * 10, -Math.sin(a) * 10);
+  const dist = world.predKind === 'hand' ? 3.2 : 9.8;
+  world.predStart.set(Math.cos(a) * dist, Math.sin(a) * dist);
+  world.predEnd.set(-Math.cos(a) * dist, -Math.sin(a) * dist);
+  world.predHeading = Math.atan2(world.predEnd.x - world.predStart.x, world.predEnd.y - world.predStart.y);
+  if (predatorShadow && predShadowTextures[world.predKind]) {
+    predatorShadow.material.map = predShadowTextures[world.predKind];
+    predatorShadow.material.needsUpdate = true;
+  }
+  gymAudio.playLoomWhoosh(world.predKind);
+  const label = world.predKind === 'hand'
+    ? '✋ Descending hand shadow looming'
+    : (world.predKind === 'dragonfly' ? '🪰 Dragonfly shadow diving overhead' : '🕷️ Jumping spider shadow lunging');
   if (male.mode === 'mount' && world.copTimer < COP_PHASE_A_S) {
-    toast('🦅 Predator shadow! Phase A (<6 min bio) — male REFUSES to break off!');
+    toast(`${label}! Phase A (<6 min bio) — male REFUSES to break off!`);
   } else if (male.mode === 'mount') {
-    toast('🦅 Predator shadow! Phase B (post-transfer) — pair breaks off & flees!');
+    toast(`${label}! Phase B (post-transfer) — pair breaks off & flees!`);
   } else {
-    toast('🦅 Predator shadow sweeping overhead — watch LPLC2 → GF escape!');
+    toast(`${label} — watch LPLC2 → GF escape!`);
   }
 }
 
@@ -1024,6 +1364,7 @@ function triggerDust() {
   world.dustT = 0;
   // Sensory-only! Real BM_InOm + JO_groom -> aDN spikes trigger grooming (zero direct timer cheat!)
   world.dustSensTimer = 3.2;
+  gymAudio.playFoley('dust');
   toast('💨 Sunlit dust puff on eyes/antennae — waiting for real aDN spikes to trigger grooming!');
 }
 
@@ -1071,6 +1412,7 @@ function spawnEgg(customX = null, customZ = null) {
   eggGroup.scale.setScalar(0.25); // smooth emerge pop!
   eggsGroup.add(eggGroup);
   eggMeshes.push(eggGroup);
+  gymAudio.playFoley('egg');
   toast('🥚 Egg deposited in peach with twin dorsal breathing filaments (oviDN)!');
 }
 
@@ -1712,10 +2054,16 @@ function nudgeEncounter() {
 }
 
 function peachSurfaceY(x, z) {
-  const d = Math.hypot(x - PEACH_POS.x, z - PEACH_POS.y);
-  if (d <= PEACH_R * 0.85) return 0.15;
-  if (d >= PEACH_R * 1.18) return 0.0;
-  return THREE.MathUtils.lerp(0.15, 0.0, (d - PEACH_R * 0.85) / (PEACH_R * 0.33));
+  let y = 0.0;
+  const check = (px, pz, r) => {
+    const d = Math.hypot(x - px, z - pz);
+    if (d <= r * 0.85) return 0.15;
+    if (d >= r * 1.18) return 0.0;
+    return THREE.MathUtils.lerp(0.15, 0.0, (d - r * 0.85) / (r * 0.33));
+  };
+  y = Math.max(y, check(PEACH_POS.x, PEACH_POS.y, PEACH_R));
+  for (const p of extraPeaches) y = Math.max(y, check(p.x, p.z, p.r));
+  return y;
 }
 
 function pushApart(a, b, minDist, lockB = false) {
@@ -1794,18 +2142,65 @@ function stepWorld(dt, nowMs) {
   world.darkBlend += (targetDark - world.darkBlend) * Math.min(1, dt * 2.4);
   if (hemiLight && sunLight && fillLight && rimLight) {
     const db = world.darkBlend;
-    hemiLight.intensity = THREE.MathUtils.lerp(1.15, 0.28, db);
-    sunLight.intensity = THREE.MathUtils.lerp(2.55, 0.14, db);
-    fillLight.intensity = THREE.MathUtils.lerp(0.62, 0.34, db);
-    rimLight.intensity = THREE.MathUtils.lerp(0.65, 1.10, db);
+    hemiLight.intensity = THREE.MathUtils.lerp(0.78, 0.24, db);
+    sunLight.intensity = THREE.MathUtils.lerp(2.15, 0.14, db);
+    fillLight.intensity = THREE.MathUtils.lerp(0.45, 0.28, db);
+    rimLight.intensity = THREE.MathUtils.lerp(0.55, 1.05, db);
     rimLight.color.setHex(db > 0.5 ? 0x67e8f9 : 0xffd79a);
     if (scene.fog) scene.fog.color.copy(dayFogCol).lerp(nightFogCol, db);
     scene.background = db > 0.55 ? nightSkyCol : daySkyBg;
+    scene.environmentIntensity = THREE.MathUtils.lerp(0.24, 0.10, db);
   }
+  if (sunbeamMats.length) {
+    sunbeamMats.forEach((b) => { b.mat.opacity = b.baseOp * Math.max(0, 1 - world.darkBlend * 1.15); });
+  }
+  gymAudio.updateAmbience(dt, world.darkMode, world.rainMode);
   world.sugarBoost = Math.max(0, world.sugarBoost - dt);
   world.bitterPulse = Math.max(0, world.bitterPulse - dt);
   world.encounterCd = Math.max(0, world.encounterCd - dt);
   world.dustSensTimer = Math.max(0, world.dustSensTimer - dt);
+  if (dropToolTimer > 0) {
+    dropToolTimer -= dt;
+    if (dropToolTimer <= 0 && world.dropTool) {
+      world.dropTool = null;
+      updateDropButtons();
+    }
+  }
+  if (rainLines) {
+    rainLines.visible = world.rainMode;
+    if (world.rainMode) {
+      const rp = rainLines.geometry.attributes.position.array;
+      for (let i = 0; i < rainVel.length; i++) {
+        let y = rp[i * 6 + 1] - rainVel[i] * dt;
+        if (y < 0.05) {
+          const a = Math.random() * Math.PI * 2;
+          const rr = Math.sqrt(Math.random()) * ARENA_R;
+          rp[i * 6] = Math.cos(a) * rr;
+          rp[i * 6 + 2] = Math.sin(a) * rr;
+          rp[i * 6 + 3] = rp[i * 6] - 0.04;
+          rp[i * 6 + 5] = rp[i * 6 + 2];
+          y = 7.2 + Math.random() * 1.2;
+        }
+        rp[i * 6 + 1] = y;
+        rp[i * 6 + 4] = y - 0.36;
+      }
+      rainLines.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+  rainRipples.forEach((rp) => {
+    rp.mesh.visible = world.rainMode;
+    if (!world.rainMode) return;
+    rp.t += dt;
+    if (rp.t >= rp.dur) {
+      rp.t = 0;
+      const a = Math.random() * Math.PI * 2;
+      const rr = Math.sqrt(Math.random()) * (ARENA_R - 0.6);
+      rp.mesh.position.set(Math.cos(a) * rr, 0.028, Math.sin(a) * rr);
+    }
+    const u = rp.t / rp.dur;
+    rp.mesh.scale.setScalar(0.35 + u * 1.85);
+    rp.mesh.material.opacity = (1 - u) * 0.45;
+  });
   male.refractTimer = Math.max(0, male.refractTimer - dt);
   if (male.refractTimer <= 0 && male.mode !== 'mount') {
     male.arousal = Math.min(0.82, male.arousal + dt * 0.035);
@@ -1826,18 +2221,25 @@ function stepWorld(dt, nowMs) {
     female.cvaCoat = Math.max(0, female.cvaCoat - dt * 0.1);
   }
 
-  // Predator swooping shadow physics
+  // Realistic looming predator shadow physics (rapid close-range expansion for hand/dragonfly/spider)
   let loomHz = 0;
   if (world.predActive) {
-    world.predT += dt * 0.36;
+    const spd = world.predKind === 'spider' ? 0.54 : (world.predKind === 'hand' ? 0.34 : 0.42);
+    world.predT += dt * spd;
     const p = THREE.MathUtils.clamp(world.predT, 0, 1);
     const sx = THREE.MathUtils.lerp(world.predStart.x, world.predEnd.x, p);
     const sz = THREE.MathUtils.lerp(world.predStart.y, world.predEnd.y, p);
-    predatorShadow.position.set(sx, 0.035, sz);
-    predatorShadow.material.opacity = Math.sin(p * Math.PI) * 0.56;
+    predatorShadow.position.set(sx, 0.042, sz);
+    const loomEnv = Math.sin(p * Math.PI);
+    const sc = world.predKind === 'hand'
+      ? (0.52 + 1.05 * loomEnv)
+      : (world.predKind === 'dragonfly' ? (0.72 + 0.38 * loomEnv) : (0.62 + 0.45 * loomEnv));
+    predatorShadow.scale.setScalar(sc);
+    predatorShadow.rotation.z = world.predKind === 'hand' ? 0.25 : world.predHeading;
+    predatorShadow.material.opacity = loomEnv * (world.predKind === 'hand' ? 0.62 : 0.56);
     const dPredM = Math.hypot(male.x - sx, male.z - sz);
     const dPredF = Math.hypot(female.x - sx, female.z - sz);
-    if (Math.min(dPredM, dPredF) < 3.6) loomHz = 175;
+    if (Math.min(dPredM, dPredF) < 3.9) loomHz = 178;
     if (world.predT >= 1.0) {
       world.predActive = false;
       predatorShadow.material.opacity = 0;
@@ -1864,11 +2266,25 @@ function stepWorld(dt, nowMs) {
   const angMtoF = Math.atan2(dx, dz);
   const relAngM = Math.abs(wrapAngle(angMtoF - male.yaw));
 
-  // Food/bitter proximity
-  const mPeach = Math.hypot(male.x - PEACH_POS.x, male.z - PEACH_POS.y) < PEACH_R;
-  const fPeach = Math.hypot(female.x - PEACH_POS.x, female.z - PEACH_POS.y) < PEACH_R;
-  const mBitter = Math.hypot(male.x - BITTER_POS.x, male.z - BITTER_POS.y) < BITTER_R;
-  const fBitter = Math.hypot(female.x - BITTER_POS.x, female.z - BITTER_POS.y) < BITTER_R;
+  // Food/bitter proximity across main + click-dropped patches + spatial MB memory stamps
+  const mP = nearestAnyPatch(PEACH_POS, PEACH_R, 'p0', extraPeaches, male.x, male.z);
+  const fP = nearestAnyPatch(PEACH_POS, PEACH_R, 'p0', extraPeaches, female.x, female.z);
+  const mM = nearestAnyPatch(BITTER_POS, BITTER_R, 'm0', extraMolds, male.x, male.z);
+  const fM = nearestAnyPatch(BITTER_POS, BITTER_R, 'm0', extraMolds, female.x, female.z);
+  const mPeach = mP.d < mP.r;
+  const fPeach = fP.d < fP.r;
+  const mBitter = mM.d < mM.r;
+  const fBitter = fM.d < fM.r;
+
+  if (mPeach) { male.mem.set(mP.id, 1.0); if (mP.extra) mP.extra.mem = Math.min(1, mP.extra.mem + dt * 0.45); else mainPeachMem = Math.min(1, mainPeachMem + dt * 0.45); }
+  if (fPeach) { female.mem.set(fP.id, 1.0); if (fP.extra) fP.extra.mem = Math.min(1, fP.extra.mem + dt * 0.45); else mainPeachMem = Math.min(1, mainPeachMem + dt * 0.45); }
+  if (mBitter) { male.mem.set(mM.id, -1.0); if (mM.extra) mM.extra.mem = Math.min(1, mM.extra.mem + dt * 0.55); else mainMoldMem = Math.min(1, mainMoldMem + dt * 0.55); }
+  if (fBitter) { female.mem.set(fM.id, -1.0); if (fM.extra) fM.extra.mem = Math.min(1, fM.extra.mem + dt * 0.55); else mainMoldMem = Math.min(1, mainMoldMem + dt * 0.55); }
+
+  if (peachMemAura) peachMemAura.material.opacity = Math.min(0.65, mainPeachMem * 0.62);
+  if (moldMemAura) moldMemAura.material.opacity = Math.min(0.65, mainMoldMem * 0.62);
+  for (const p of extraPeaches) p.aura.material.opacity = Math.min(0.65, p.mem * 0.62);
+  for (const m of extraMolds) m.aura.material.opacity = Math.min(0.65, m.mem * 0.62);
 
   // --- SMOOTH NEUROMUSCULAR INTEGRATORS FROM REAL LIVE EM SPIKES ---
   if (brainsReady) {
@@ -2028,10 +2444,12 @@ function stepWorld(dt, nowMs) {
     if (mCmd.fleeOn && male.fleeTimer <= 0) {
       male.fleeTimer = 1.8;
       male.wanderAng = Math.atan2(male.x - predatorShadow.position.x, male.z - predatorShadow.position.z);
+      gymAudio.playWingBuzz(1.0);
     }
     if (fCmd.fleeOn && female.fleeTimer <= 0) {
       female.fleeTimer = 1.8;
       female.wanderAng = Math.atan2(female.x - predatorShadow.position.x, female.z - predatorShadow.position.z);
+      gymAudio.playWingBuzz(0.88);
     }
     // Grooming triggered STRICTLY by real returning aDN spikes (minimum 2.0s smooth hold!)
     if (mCmd.groomOn && male.groomTimer <= 0 && male.fleeTimer <= 0) male.groomTimer = 2.0;
@@ -2055,6 +2473,7 @@ function stepWorld(dt, nowMs) {
       female.yaw = Math.atan2(male.x - female.x, male.z - female.z);
       male.recoilTimer = 1.25;
       male.wanderAng = Math.atan2(male.x - female.x, male.z - female.z) + 0.55;
+      gymAudio.playFoley('fend');
       toast('♀ Territorial wing-flick & lunge (pC1d/e → aIPg)! Male backs off.');
     }
 
@@ -2093,7 +2512,7 @@ function stepWorld(dt, nowMs) {
         male.speed = distMm > 3.9 ? 0.72 : 0.0; // halt outside 1.75u (3.5mm) collision shell and pivot cleanly!
         male.yaw = lerpAngle(male.yaw, angMtoF, dt * 7);
         male.singSide = wrapAngle(angMtoF - male.yaw) >= 0 ? 1 : -1;
-        playWingSongBurst(nowMs);
+        gymAudio.playCourtshipSong(nowMs);
         // Female receptivity ONLY climbs when REAL FlyWire v783 vpoDN > 22 Hz AND JO_B > 45 Hz!
         if ((fRates.vpoDN || 0) > 22.0 && (fRates.JO_B || 0) > 45.0) {
           const songRate = 1.0 / Math.pow(Math.max(1.2, distMm) / 3.0, 1.2);
@@ -2127,8 +2546,10 @@ function stepWorld(dt, nowMs) {
       male.wanderCd -= dt;
       if (male.wanderCd <= 0) {
         male.wanderCd = 2.0 + Math.random() * 2.5;
-        if (male.refractTimer > 0 && Math.random() < 0.6) {
-          male.wanderAng = Math.atan2(PEACH_POS.x - male.x, PEACH_POS.y - male.z) + (Math.random() - 0.5) * 0.7;
+        if (male.mem.get(mM.id) < 0 && mM.d < 2.6) {
+          male.wanderAng = Math.atan2(male.x - mM.x, male.z - mM.z);
+        } else if ((male.refractTimer > 0 || male.mem.get(mP.id) > 0) && Math.random() < 0.6) {
+          male.wanderAng = Math.atan2(mP.x - male.x, mP.z - male.z) + (Math.random() - 0.5) * 0.7;
         } else {
           male.wanderAng += (Math.random() - 0.5) * 1.6;
         }
@@ -2205,8 +2626,10 @@ function stepWorld(dt, nowMs) {
       female.wanderCd -= dt;
       if (female.wanderCd <= 0) {
         female.wanderCd = 2.2 + Math.random() * 2.8;
-        if ((female.mated || world.sugarBoost > 0) && Math.random() < 0.65) {
-          female.wanderAng = Math.atan2(PEACH_POS.x - female.x, PEACH_POS.y - female.z) + (Math.random() - 0.5) * 0.8;
+        if (female.mem.get(fM.id) < 0 && fM.d < 2.6) {
+          female.wanderAng = Math.atan2(female.x - fM.x, female.z - fM.z);
+        } else if ((female.mated || world.sugarBoost > 0 || female.mem.get(fP.id) > 0) && Math.random() < 0.65) {
+          female.wanderAng = Math.atan2(fP.x - female.x, fP.z - female.z) + (Math.random() - 0.5) * 0.8;
         } else {
           female.wanderAng += (Math.random() - 0.5) * 1.4;
         }
@@ -2241,7 +2664,7 @@ function stepWorld(dt, nowMs) {
     const cvaHzF = distMm < 15 ? (1.0 - distMm / 15) * 140 : 0;
     // Allow visual LC10a sight whenever female is inside front hemisphere (24 mm range)
     const lc10HzM = (distMm < 24 && relAngM < 1.35) ? (1.0 - distMm / 24) * 175 : 0;
-    const dustOn = world.dustSensTimer > 0;
+    const dustOn = world.dustSensTimer > 0 || world.rainMode;
 
     worker.postMessage({
       cmd: 'sensory',
@@ -2430,6 +2853,7 @@ function maybeStartHop(fly) {
   fly.hopTimer = fly.hopDur;
   fly.hopHeight = 0.55 + Math.random() * 0.30;
   fly.yaw = Math.atan2(tx - fly.x, tz - fly.z);
+  gymAudio.playWingBuzz(0.55);
 }
 
 function setDarkMode(on, msg = null) {
@@ -2556,10 +2980,14 @@ function animate(nowMs) {
 
   // Feed live gym reward/punishment events into the Zoomable Synapse Microscope (runs even when closed!)
   if (synapseScope) {
-    const mPeachNow = Math.hypot(male.x - PEACH_POS.x, male.z - PEACH_POS.y) < PEACH_R;
-    const fPeachNow = Math.hypot(female.x - PEACH_POS.x, female.z - PEACH_POS.y) < PEACH_R;
-    const mBitterNow = Math.hypot(male.x - BITTER_POS.x, male.z - BITTER_POS.y) < BITTER_R;
-    const fBitterNow = Math.hypot(female.x - BITTER_POS.x, female.z - BITTER_POS.y) < BITTER_R;
+    const mPN = nearestAnyPatch(PEACH_POS, PEACH_R, 'p0', extraPeaches, male.x, male.z);
+    const fPN = nearestAnyPatch(PEACH_POS, PEACH_R, 'p0', extraPeaches, female.x, female.z);
+    const mBN = nearestAnyPatch(BITTER_POS, BITTER_R, 'm0', extraMolds, male.x, male.z);
+    const fBN = nearestAnyPatch(BITTER_POS, BITTER_R, 'm0', extraMolds, female.x, female.z);
+    const mPeachNow = mPN.d < mPN.r;
+    const fPeachNow = fPN.d < fPN.r;
+    const mBitterNow = mBN.d < mBN.r;
+    const fBitterNow = fBN.d < fBN.r;
     synapseScope.step(
       dt,
       {
@@ -2616,17 +3044,35 @@ function wireUI() {
     world.sugarBoost = 8.0;
     male.wanderAng = Math.atan2(PEACH_POS.x - male.x, PEACH_POS.y - male.z);
     female.wanderAng = Math.atan2(PEACH_POS.x - female.x, PEACH_POS.y - female.z);
-    toast('🍑 Fresh ripe peach aroma — flies orienting toward sugar patch!');
+    if (world.dropTool === 'peach') {
+      world.dropTool = null; dropToolTimer = 0; updateDropButtons();
+      toast('🍑 Peach drop cancelled.');
+    } else {
+      world.dropTool = 'peach'; dropToolTimer = 10.0; updateDropButtons();
+      toast('🍑 Peach aroma wafting — click anywhere on the soil to drop an extra slice (10 s)!');
+    }
   });
   $('act-bitter').addEventListener('click', () => {
-    world.bitterPulse = 3.0;
-    male.recoilTimer = 1.6;
-    female.recoilTimer = 1.6;
-    male.wanderAng = male.yaw + Math.PI;
-    female.wanderAng = female.yaw + Math.PI;
-    toast('🧪 Bitter quinine wave — both flies back up (MDN)!');
+    if (world.dropTool === 'mold') {
+      world.dropTool = null; dropToolTimer = 0; updateDropButtons();
+      toast('🧪 Mold drop cancelled.');
+    } else {
+      world.dropTool = 'mold'; dropToolTimer = 10.0; updateDropButtons();
+      toast('🧪 Mold drop armed — click anywhere on the soil to drop a bitter patch (10 s)!');
+    }
   });
   $('act-dust').addEventListener('click', triggerDust);
+  const rainBtn = $('act-rain');
+  if (rainBtn) {
+    rainBtn.addEventListener('click', () => {
+      world.rainMode = !world.rainMode;
+      rainBtn.classList.toggle('is-rain', world.rainMode);
+      rainBtn.textContent = world.rainMode ? '🌤️ Clear' : '🌧️ Rain';
+      toast(world.rainMode
+        ? '🌧️ Rain shower ON — falling droplets trigger real hydrophobic aDN grooming!'
+        : '🌤️ Rain cleared.');
+    });
+  }
   $('act-loom').addEventListener('click', triggerPredator);
   const darkBtn = $('act-dark');
   if (darkBtn) {
@@ -2662,9 +3108,12 @@ function wireUI() {
     e.currentTarget.classList.toggle('active', world.autoLife);
   });
   $('act-audio').addEventListener('click', (e) => {
-    audioOn = !audioOn;
-    e.currentTarget.textContent = audioOn ? '🔊' : '🔇';
-    if (audioOn) playWingSongBurst(performance.now() + 500);
+    gymAudio.setEnabled(!gymAudio.enabled);
+    e.currentTarget.textContent = gymAudio.enabled ? '🔊' : '🔇';
+    if (gymAudio.enabled) {
+      gymAudio.playFoley('peach');
+      toast('🔊 Audio ON — sunlit breeze, rain droplets, night crickets & authentic pulse+sine wing song!');
+    }
   });
   $('cam-seg').querySelectorAll('button').forEach((b) => {
     b.addEventListener('click', () => {
@@ -2722,11 +3171,33 @@ function wireUI() {
     ptrDownXY.y = e.clientY;
   });
   renderer.domElement.addEventListener('pointerup', (e) => {
-    if (Math.hypot(e.clientX - ptrDownXY.x, e.clientY - ptrDownXY.y) > 6 || !broodGroup) return;
+    if (Math.hypot(e.clientX - ptrDownXY.x, e.clientY - ptrDownXY.y) > 6) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNdc, camera);
+    if (world.dropTool && groundMesh) {
+      const gHits = raycaster.intersectObject(groundMesh);
+      if (gHits.length) {
+        const pt = gHits[0].point;
+        const r = Math.hypot(pt.x, pt.z);
+        const x = r > ARENA_R - 1.15 ? (pt.x / r) * (ARENA_R - 1.15) : pt.x;
+        const z = r > ARENA_R - 1.15 ? (pt.z / r) * (ARENA_R - 1.15) : pt.z;
+        const tool = world.dropTool;
+        world.dropTool = null; dropToolTimer = 0; updateDropButtons();
+        if (tool === 'peach') {
+          dropExtraPeach(x, z);
+          gymAudio.playFoley('peach');
+          toast('🍑 Dropped extra peach slice — flies stamp emerald +PAM MB memory on visit!');
+        } else {
+          dropExtraMold(x, z);
+          gymAudio.playFoley('mold');
+          toast('🧪 Dropped bitter mold patch — flies stamp crimson -PPL1 memory & steer around!');
+        }
+        return;
+      }
+    }
+    if (!broodGroup) return;
     const hits = raycaster.intersectObjects(broodGroup.children, true);
     for (const h of hits) {
       let obj = h.object;

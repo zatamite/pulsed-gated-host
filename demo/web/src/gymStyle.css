@@ -129,12 +129,6 @@ html, body {
   transition: background 0.15s ease;
 }
 .btn-lab:hover { background: rgba(248,245,236,0.26); }
-.btn-world {
-  background: rgba(56, 189, 248, 0.20);
-  border-color: rgba(56, 189, 248, 0.48);
-  color: #e0f2fe;
-}
-.btn-world:hover { background: rgba(56, 189, 248, 0.34); }
 
 /* Copulation Phase A / Phase B Crickmore Banner */
 .cop-banner {
@@ -292,6 +286,11 @@ html, body {
 .wbtn-syn { background: rgba(167,139,250,0.22); border-color: rgba(167,139,250,0.52); color: #ede9fe; }
 .wbtn-syn:hover { background: rgba(167,139,250,0.36); }
 .wbtn-dark.is-dark { background: rgba(99,102,241,0.36); border-color: rgba(167,139,250,0.75); color: #e0e7ff; }
+.wbtn-rain.is-rain { background: rgba(56,189,248,0.34); border-color: rgba(125,211,252,0.78); color: #e0f2fe; }
+.wbtn.arm-drop {
+  background: rgba(250,204,21,0.34); border-color: rgba(253,224,71,0.88); color: #fef9c3;
+  box-shadow: 0 0 12px rgba(250,204,21,0.45);
+}
 
 /* Floating Zoomable Synapse Microscope Window */
 .syn-win {
